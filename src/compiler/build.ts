@@ -24,10 +24,41 @@ const ROOT = process.cwd();
 const DIST = path.join(ROOT, "dist");
 const AS_OF = "2026-11-30";
 
+function minifyCss(css: string): string {
+  return css
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/\s+/g, " ")
+    .replace(/\s*([{}:;,])\s*/g, "$1")
+    .replace(/;}/g, "}")
+    .trim();
+}
+
+function compactJs(js: string): string {
+  return js
+    .replace(/^\/\*[\s\S]*?\*\//, "")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l.length > 0 && !l.startsWith("//"))
+    .join("\n");
+}
+
+function compactHtml(html: string): string {
+  return html
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l.length > 0)
+    .join("\n")
+    .replace(/>\n</g, "><");
+}
+
 function writeOut(relPath: string, content: string): void {
   const target = path.join(DIST, relPath);
   fs.mkdirSync(path.dirname(target), { recursive: true });
-  fs.writeFileSync(target, content, "utf8");
+  let out = content;
+  if (relPath.endsWith(".css")) out = minifyCss(content);
+  else if (relPath.endsWith(".js")) out = compactJs(content);
+  else if (relPath.endsWith(".html")) out = compactHtml(content);
+  fs.writeFileSync(target, out, "utf8");
 }
 
 function buildStandardWorkflowPages(
@@ -39,6 +70,7 @@ function buildStandardWorkflowPages(
 
   if (questions.length === 0) {
     const evalRes = evaluateWorkflow(workflow, {}, AS_OF, bridges);
+    const routePath = `/${workflow.slug}/`;
     writeOut(
       path.join(workflow.slug, "index.html"),
       renderActionPassPage({
@@ -46,9 +78,11 @@ function buildStandardWorkflowPages(
         evaluation: evalRes,
         chips: [],
         passId: workflow.workflow_id,
+        routePath,
+        showBackToTopics: true,
       })
     );
-    routes.push(`/${workflow.slug}/`);
+    routes.push(routePath);
     return routes;
   }
 
@@ -73,6 +107,8 @@ function buildStandardWorkflowPages(
           evaluation: evalRes,
           chips,
           passId: `${workflow.workflow_id}-${pathSegments.join("-")}`,
+          routePath: currentBase,
+          showBackToTopics: false,
         })
       );
       routes.push(currentBase);
@@ -102,6 +138,7 @@ function buildStandardWorkflowPages(
         totalSteps: questions.length,
         backHref,
         optionHrefs,
+        routePath: currentBase,
       })
     );
     routes.push(currentBase);
@@ -125,6 +162,7 @@ function buildSafetyWorkflowPage(
   bridges: Map<string, LegalBridge>
 ): string[] {
   const questions = workflow.triage_questions;
+  const routePath = `/${workflow.slug}/`;
   const passes: Array<{
     label: string;
     passId: string;
@@ -138,7 +176,13 @@ function buildSafetyWorkflowPage(
       evaluation: evaluateWorkflow(workflow, {}, AS_OF, bridges),
     });
   } else {
-    const seenKeys = new Set<string>();
+    interface GroupedOutcome {
+      evaluation: ReturnType<typeof evaluateWorkflow>;
+      firstAnswers: Record<string, string>;
+      optionLabelsByQ: Set<string>[];
+    }
+    const grouped = new Map<string, GroupedOutcome>();
+
     function collect(
       qIdx: number,
       answers: Record<string, string>,
@@ -147,13 +191,16 @@ function buildSafetyWorkflowPage(
       if (qIdx >= questions.length) {
         const evalRes = evaluateWorkflow(workflow, answers, AS_OF, bridges);
         const sig = evalRes.matched_criteria_ids.join("|");
-        if (seenKeys.has(sig)) return;
-        seenKeys.add(sig);
-        passes.push({
-          label: labels.join(" — "),
-          passId: `${workflow.workflow_id}-${Object.values(answers).join("-")}`,
-          evaluation: evalRes,
-        });
+        let entry = grouped.get(sig);
+        if (!entry) {
+          entry = {
+            evaluation: evalRes,
+            firstAnswers: { ...answers },
+            optionLabelsByQ: questions.map(() => new Set<string>()),
+          };
+          grouped.set(sig, entry);
+        }
+        labels.forEach((lbl, idx) => entry!.optionLabelsByQ[idx].add(lbl));
         return;
       }
       const q = questions[qIdx];
@@ -166,13 +213,34 @@ function buildSafetyWorkflowPage(
       }
     }
     collect(0, {}, []);
+
+    for (const entry of grouped.values()) {
+      // Drop any question whose entire option set maps into this same outcome
+      // (e.g., DMV M/F/X self-selection is independent of holding a benefit letter).
+      const meaningfulParts: string[] = [];
+      questions.forEach((q, idx) => {
+        const seen = Array.from(entry.optionLabelsByQ[idx]);
+        if (seen.length < q.options.length) {
+          meaningfulParts.push(seen.join(" / "));
+        }
+      });
+      const label =
+        meaningfulParts.length > 0
+          ? meaningfulParts.join(" — ")
+          : workflow.short_title;
+      passes.push({
+        label,
+        passId: `${workflow.workflow_id}-${Object.values(entry.firstAnswers).join("-")}`,
+        evaluation: entry.evaluation,
+      });
+    }
   }
 
   writeOut(
     path.join(workflow.slug, "index.html"),
-    renderSafetySinglePage({ workflow, passes })
+    renderSafetySinglePage({ workflow, passes, routePath })
   );
-  return [`/${workflow.slug}/`];
+  return [routePath];
 }
 
 function buildLlmsTxt(workflows: RuleWorkflow[], totalCases: number): string {
@@ -229,6 +297,16 @@ function main(): void {
     const srcPath = path.join(ROOT, "site-root", cfg);
     if (fs.existsSync(srcPath)) {
       fs.copyFileSync(srcPath, path.join(DIST, cfg));
+    }
+  }
+
+  // Copy self-hosted Atkinson Hyperlegible Next Latin webfonts (OFL 1.1, zero external requests)
+  const fontsSrc = path.join(ROOT, "site-root", "assets", "fonts");
+  if (fs.existsSync(fontsSrc)) {
+    const fontsDist = path.join(DIST, "assets", "fonts");
+    fs.mkdirSync(fontsDist, { recursive: true });
+    for (const file of fs.readdirSync(fontsSrc)) {
+      fs.copyFileSync(path.join(fontsSrc, file), path.join(fontsDist, file));
     }
   }
 

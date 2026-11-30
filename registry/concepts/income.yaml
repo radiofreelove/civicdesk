@@ -1,6 +1,6 @@
 concept_id: income
 label: Countable Income
-summary: Four programs serving the same Oregon renter define "income" differently across tax units, deductions, and lookback windows—unless a Rung 5 deeming bridge skips recalculation.
+summary: Four programs serving the same Oregon renter define "income" differently across tax units, deductions, and lookback windows—unless an automatic proof skip (Searchlight Rung 5) waives recalculation.
 reconciliation_axes:
   - inclusions_exclusions
   - time_window

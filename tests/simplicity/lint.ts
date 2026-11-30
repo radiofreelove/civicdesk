@@ -1,8 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
+import zlib from "node:zlib";
 
 const DIST = path.resolve(process.cwd(), "dist");
-const MAX_TRANSFER_BYTES = 50 * 1024; // 50 KB total HTML + CSS + JS budget
+const MAX_TRANSFER_BYTES = 50 * 1024; // 50 KB total HTML + CSS + JS budget (and gzipped + fonts wire budget)
 const SAFETY_ROUTES = new Set(["/or/safety-lease/", "/or/id-records/"]);
 
 function walkHtml(dir: string): string[] {
@@ -45,8 +46,23 @@ function toRoute(filePath: string): string {
 }
 
 function main(): void {
-  const cssSize = fs.statSync(path.join(DIST, "assets/site.css")).size;
-  const jsSize = fs.statSync(path.join(DIST, "assets/app.js")).size;
+  const cssBuf = fs.readFileSync(path.join(DIST, "assets/site.css"));
+  const jsBuf = fs.readFileSync(path.join(DIST, "assets/app.js"));
+  const cssSize = cssBuf.length;
+  const jsSize = jsBuf.length;
+  const cssGzip = zlib.gzipSync(cssBuf).length;
+  const jsGzip = zlib.gzipSync(jsBuf).length;
+
+  const fontsDir = path.join(DIST, "assets/fonts");
+  let fontBytes = 0;
+  if (fs.existsSync(fontsDir)) {
+    for (const f of fs.readdirSync(fontsDir)) {
+      if (f.endsWith(".woff2")) {
+        fontBytes += fs.statSync(path.join(fontsDir, f)).size;
+      }
+    }
+  }
+
   const files = walkHtml(DIST);
   const errors: string[] = [];
 
@@ -59,12 +75,19 @@ function main(): void {
   for (const file of files) {
     const html = fs.readFileSync(file, "utf8");
     const route = toRoute(file);
-    const htmlSize = Buffer.byteLength(html, "utf8");
+    const htmlBuf = Buffer.from(html, "utf8");
+    const htmlSize = htmlBuf.length;
     const totalBytes = htmlSize + cssSize + jsSize;
+    const wireBytes = zlib.gzipSync(htmlBuf).length + cssGzip + jsGzip + fontBytes;
 
     if (totalBytes > MAX_TRANSFER_BYTES) {
       errors.push(
         `${route}: transfer budget exceeded (${totalBytes} bytes > ${MAX_TRANSFER_BYTES})`
+      );
+    }
+    if (wireBytes > MAX_TRANSFER_BYTES) {
+      errors.push(
+        `${route}: wire transfer budget with fonts exceeded (${wireBytes} bytes > ${MAX_TRANSFER_BYTES})`
       );
     }
 

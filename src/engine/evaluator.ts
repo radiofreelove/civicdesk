@@ -79,6 +79,8 @@ export function evaluateWorkflow(
       clocks: [],
       proof_chips: [],
       proof_or_chips: [],
+      proof_required: [],
+      proof_choice_groups: [],
       oververification_warnings: [],
       unlocked_bridges: [],
       unlocked_bridge_ids: [],
@@ -93,6 +95,9 @@ export function evaluateWorkflow(
   const clocks: RuleClock[] = [];
   const proofMap = new Map<string, ProofChip>();
   const proofOrMap = new Map<string, ProofChip>();
+  const proofRequiredMap = new Map<string, ProofChip>();
+  const proofChoiceGroupKeys = new Set<string>();
+  const proofChoiceGroups: ProofChip[][] = [];
   const overWarnings: string[] = [];
   const bridgeIdsSet = new Set<string>();
 
@@ -104,9 +109,35 @@ export function evaluateWorkflow(
     for (const chip of c.verification.proof_chips) {
       proofMap.set(chip.label.toLowerCase(), chip);
     }
-    if (c.verification.proof_or_chips) {
-      for (const chip of c.verification.proof_or_chips) {
+    const orChips = c.verification.proof_or_chips ?? [];
+    if (orChips.length > 0) {
+      for (const chip of orChips) {
         proofOrMap.set(chip.label.toLowerCase(), chip);
+      }
+      if (c.verification.proof_chips.length > 1) {
+        for (const reqChip of c.verification.proof_chips.slice(0, -1)) {
+          proofRequiredMap.set(reqChip.label.toLowerCase(), reqChip);
+        }
+        const paired = [
+          c.verification.proof_chips[c.verification.proof_chips.length - 1],
+          ...orChips,
+        ];
+        const key = paired.map((p) => p.label.toLowerCase()).join("|");
+        if (!proofChoiceGroupKeys.has(key)) {
+          proofChoiceGroupKeys.add(key);
+          proofChoiceGroups.push(paired);
+        }
+      } else {
+        const paired = [...c.verification.proof_chips, ...orChips];
+        const key = paired.map((p) => p.label.toLowerCase()).join("|");
+        if (!proofChoiceGroupKeys.has(key)) {
+          proofChoiceGroupKeys.add(key);
+          proofChoiceGroups.push(paired);
+        }
+      }
+    } else {
+      for (const reqChip of c.verification.proof_chips) {
+        proofRequiredMap.set(reqChip.label.toLowerCase(), reqChip);
       }
     }
     if (
@@ -144,6 +175,8 @@ export function evaluateWorkflow(
     clocks,
     proof_chips: Array.from(proofMap.values()),
     proof_or_chips: Array.from(proofOrMap.values()),
+    proof_required: Array.from(proofRequiredMap.values()),
+    proof_choice_groups: proofChoiceGroups,
     oververification_warnings: overWarnings,
     unlocked_bridges: unlockedBridges,
     unlocked_bridge_ids: unlockedBridgeIds,

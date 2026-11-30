@@ -1,6 +1,8 @@
 import type { IconName } from "../engine/types.js";
 
-const ICON_PATHS: Record<IconName, string> = {
+type UiIconName = IconName | "chevron_down" | "arrow_left" | "arrow_right";
+
+const ICON_PATHS: Record<UiIconName, string> = {
   health:
     '<path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/>',
   home:
@@ -33,12 +35,17 @@ const ICON_PATHS: Record<IconName, string> = {
     '<rect x="4" y="4" width="16" height="17" rx="1.5"/><path d="M9 21v-4h6v4M8 8h2M14 8h2M8 12h2M14 12h2"/>',
   spark:
     '<path d="M12 3l2.2 6.2L20.5 11l-6.3 1.8L12 19l-2.2-6.2L3.5 11l6.3-1.8L12 3z"/>',
+  chevron_down: '<path d="M6 9l6 6 6-6"/>',
+  arrow_left: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  arrow_right: '<path d="M5 12h14M13 6l6 6-6 6"/>',
 };
 
 export function renderIcon(name: string, className = "cd-icon"): string {
   const pathMarkup =
-    ICON_PATHS[(name as IconName) in ICON_PATHS ? (name as IconName) : "document"];
-  return `<svg class="${className}" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${pathMarkup}</svg>`;
+    ICON_PATHS[
+      (name as UiIconName) in ICON_PATHS ? (name as UiIconName) : "document"
+    ];
+  return `<svg class="${className}" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">${pathMarkup}</svg>`;
 }
 
 export function renderNoticeMatcherSvg(highlightLabel: string): string {

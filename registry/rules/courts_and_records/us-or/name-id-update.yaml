@@ -7,6 +7,7 @@ jurisdiction_label: Oregon
 slug: or/id-records
 title: Oregon Name, ID & Court Fee Waiver
 short_title: Name & ID Records
+home_cue: Court orders, $0 waivers, DMV
 summary_line: Update legal name or ID markers and waive court fees with an active benefit letter.
 icon: id_card
 safety_sensitive: true
@@ -19,22 +20,22 @@ triage_questions:
     prompt: Which step are you on?
     options:
       - value: court_order
-        label: Get court order
-        cue: Legal name or sex change
+        label: Court name or sex order
+        cue: Circuit court petition
         icon: scale
       - value: dmv_update
-        label: Update Oregon ID
-        cue: DMV license or state ID
+        label: Update Oregon DMV ID
+        cue: M, F, or X marker or name
         icon: id_card
   - id: has_benefit_letter
     prompt: Do you have a current OHP, SNAP, SSI, or TANF letter?
     options:
       - value: yes
-        label: Yes, have letter
+        label: With benefit letter ($0 fee)
         cue: Waives $124 court filing fee
         icon: check
       - value: no
-        label: No benefit letter
+        label: Without benefit letter ($124)
         cue: Standard fee or income form
         icon: document
 criteria:
