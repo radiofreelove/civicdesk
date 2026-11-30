@@ -133,7 +133,7 @@ async function checkCourtListener(): Promise<WatcherCheckResult> {
   }
   try {
     const url =
-      "https://www.courtlistener.com/api/rest/v4/dockets/?docket_number=1:26-cv-12962";
+      "https://www.courtlistener.com/api/rest/v4/dockets/?court=mad&docket_number=1:26-cv-12962";
     const data = (await fetchJson(url, {
       Authorization: `Token ${token}`,
     })) as { count?: number; results?: Array<{ case_name?: string; date_modified?: string }> };
