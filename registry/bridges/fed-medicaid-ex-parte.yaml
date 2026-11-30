@@ -1,0 +1,19 @@
+bridge_id: fed-medicaid-ex-parte
+rung: 6
+jurisdiction: us-fed
+from_proofs:
+  - medicaid
+from_label: Existing state Medicaid data
+to_program: medicaid_auto_renewal
+to_label: Automatic ex parte Medicaid renewal
+unlock_chip: Agency must check data first
+decision_mode: rule_bound
+cite: 42 C.F.R. §§ 435.916, 435.952
+source_url: https://www.law.cornell.edu/cfr/text/42/435.916
+friction_bypassed: State must renew coverage from electronic records before asking you to mail paper proof.
+cover_slip_text: Under 42 C.F.R. §§ 435.916, 435.948, and 435.952, the Medicaid agency must first attempt renewal using available electronic data sources and may not require additional paper documentation when electronic data confirms eligibility.
+oververification_warning: Ask why electronic renewal failed before gathering redundant pay stubs or employer letters.
+status_note: P.L. 119-21 § 71107 mandates 6-month renewals for expansion adults starting Q1 2027.
+effective_from: "2014-01-01"
+effective_to: null
+last_verified: "2026-11-30"

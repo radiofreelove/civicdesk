@@ -1,0 +1,52 @@
+concept_id: income
+label: Countable Income
+summary: Four programs serving the same Oregon renter define "income" differently across tax units, deductions, and lookback windows—unless a Rung 5 deeming bridge skips recalculation.
+reconciliation_axes:
+  - inclusions_exclusions
+  - time_window
+  - threshold_vs_definition
+  - downstream_feedback
+divergence_type: federal_state_split
+implications_of_change: Aligning income definitions without adjusting program thresholds creates benefits cliffs; using statutory deeming (WIC adjunct, HUD Safe Harbor, ORS 21.682) eliminates repeat paperwork without changing underlying thresholds.
+programs:
+  - program_id: us-or-medicaid-ohp
+    jurisdiction: us-or
+    program_name: Oregon Health Plan (Medicaid MAGI)
+    definition: IRS Modified Adjusted Gross Income (MAGI), excluding SSI, child support received, and most nontaxable veterans benefits.
+    household_boundary: Federal tax filing unit (plus non-filer household rules).
+    window: Current monthly or projected annual income (6-month renewal for expansion adults starting 2027).
+    cite: 42 C.F.R. § 435.603; P.L. 119-21 § 71107
+    source_url: https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-G/section-435.603
+  - program_id: us-or-snap
+    jurisdiction: us-or
+    program_name: Oregon SNAP
+    definition: Gross and net monthly cash income including earned wages, SSI, and child support, minus earned-income, standard, and shelter deductions.
+    household_boundary: People living together who customarily purchase and prepare meals together.
+    window: Recent 30-day / monthly income.
+    cite: 7 U.S.C. § 2014; 7 C.F.R. § 273.9
+    source_url: https://www.law.cornell.edu/uscode/text/7/2014
+  - program_id: us-fed-wic
+    jurisdiction: us-fed
+    program_name: WIC (Adjunct Bridge)
+    definition: Skips separate income calculation automatically when applicant holds active Medicaid, SNAP, or TANF.
+    household_boundary: Economic unit (or bypassed via adjunct eligibility).
+    window: Current enrollment proof (no separate pay-stub lookback).
+    cite: 7 C.F.R. § 246.7(d)(2)(vi)
+    source_url: https://www.law.cornell.edu/cfr/text/7/246.7
+  - program_id: us-fed-hud-hotma
+    jurisdiction: us-fed
+    program_name: HUD Subsidized Housing (HOTMA Safe Harbor)
+    definition: Participating housing authorities may accept a prior 12-month income determination from SNAP, Medicaid, TANF, WIC, SSI, or EITC instead of recalculating from pay stubs.
+    household_boundary: Assisted rental household listed on the lease.
+    window: Benefit determination dated within prior 12 months.
+    cite: 24 C.F.R. § 5.609(c)(3)
+    source_url: https://www.ecfr.gov/current/title-24/subtitle-A/part-5/subpart-F/section-5.609
+  - program_id: us-or-court-fee-waiver
+    jurisdiction: us-or
+    program_name: Oregon Civil Court Fee Waiver
+    definition: Waives civil filing and eviction-answer fees upon proof of active SNAP, OHP/Medicaid, TANF, SSI, or WIC (or income at/below threshold).
+    household_boundary: Applicant and household listed on fee-waiver form.
+    window: Active benefit enrollment on date of filing.
+    cite: ORS 21.682
+    source_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
+last_verified: "2026-11-30"

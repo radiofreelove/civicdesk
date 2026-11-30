@@ -1,0 +1,23 @@
+bridge_id: fed-hud-hotma-safe-harbor
+rung: 5
+jurisdiction: us-fed
+from_proofs:
+  - medicaid
+  - snap
+  - tanf
+  - wic
+  - ssi
+from_label: SNAP, Medicaid, TANF, WIC, or SSI
+to_program: hud_renter_recert
+to_label: HUD subsidized rent recertification
+unlock_chip: HUD rent skip
+decision_mode: local_varies
+cite: 24 C.F.R. § 5.609(c)(3)
+source_url: https://www.ecfr.gov/current/title-24/subtitle-A/part-5/subpart-F/section-5.609
+friction_bypassed: Participating housing authorities reuse your 12-month benefit income letter instead of asking for pay stubs.
+cover_slip_text: Attached is a means-tested federal benefit income determination dated within the past 12 months showing household size and annual income. Under 24 C.F.R. § 5.609(c)(3) (HOTMA Safe Harbor), please confirm whether this housing authority accepts this determination without additional pay stubs or employer letters.
+oververification_warning: Once a housing authority applies Safe Harbor, it cannot mix in extra pay stubs or bank statements.
+status_note: Optional per Public Housing Authority (PHA); check your local PHA Administrative Plan.
+effective_from: "2024-01-01"
+effective_to: null
+last_verified: "2026-11-30"

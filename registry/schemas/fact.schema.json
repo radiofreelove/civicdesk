@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://civicdesk.net/v1/schemas/fact.schema.json",
+  "title": "CivicDesk Authoritative Fact Catalog Entry (Searchlight Pillar 2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "fact_id",
+    "label",
+    "plain_description",
+    "authoritative_source",
+    "verification_mechanism",
+    "volatility",
+    "typical_validity_days",
+    "correction_process",
+    "last_verified"
+  ],
+  "properties": {
+    "fact_id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "label": { "type": "string", "minLength": 2, "maxLength": 48 },
+    "plain_description": { "type": "string", "minLength": 5, "maxLength": 160 },
+    "authoritative_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agency", "system", "url"],
+      "properties": {
+        "agency": { "type": "string", "minLength": 2 },
+        "system": { "type": "string", "minLength": 2 },
+        "url": { "type": "string", "format": "uri" }
+      }
+    },
+    "verification_mechanism": {
+      "type": "string",
+      "enum": [
+        "electronic_data_match",
+        "official_award_letter",
+        "certified_copy",
+        "court_order",
+        "self_attestation",
+        "signed_credential",
+        "written_notice"
+      ]
+    },
+    "volatility": {
+      "type": "string",
+      "enum": ["permanent", "point_in_time"]
+    },
+    "typical_validity_days": {
+      "type": ["integer", "null"],
+      "minimum": 1
+    },
+    "correction_process": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["summary", "url"],
+      "properties": {
+        "summary": { "type": "string", "minLength": 5, "maxLength": 220 },
+        "url": { "type": "string", "format": "uri" }
+      }
+    },
+    "last_verified": { "type": "string", "format": "date" }
+  }
+}

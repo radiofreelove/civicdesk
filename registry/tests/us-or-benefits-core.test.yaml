@@ -1,0 +1,78 @@
+suite_id: us-or-benefits-core-conformance
+workflow_id: us-or-benefits-core
+cases:
+  - id: OR-BEN-01
+    description: OHP renewal without other benefit letter surfaces federal ex parte floor, active Mass. v. Oz court status, and Oregon ONE 6-month check
+    origin: baseline
+    as_of: "2026-11-30"
+    inputs:
+      situation: renewal
+      has_other_benefits: "no"
+    expect:
+      matched_criteria_ids:
+        - fed_ex_parte_data_first
+        - fed_2027_community_engagement_litigation
+        - or_one_renewal_channel
+      decision_modes:
+        - rule_bound
+        - in_court
+      unlocked_bridge_ids:
+        - fed-medicaid-ex-parte
+        - or-court-fee-waiver
+      has_oververification_warning: true
+      safety_sensitive: false
+
+  - id: OR-BEN-02
+    description: OHP denial letter triggers federal 10-day aid-paid-pending fair hearing and OHA Form MSC 0443 route
+    origin: baseline
+    as_of: "2026-11-30"
+    inputs:
+      situation: denial
+      has_other_benefits: "no"
+    expect:
+      matched_criteria_ids:
+        - fed_fair_hearing_aid_pending
+        - or_oha_hearing_route
+      decision_modes:
+        - rule_bound
+      unlocked_bridge_ids: []
+      has_oververification_warning: true
+      safety_sensitive: false
+
+  - id: OR-BEN-03
+    description: Active OHP or SNAP letter unlocks WIC adjunct income skip, HUD Safe Harbor, Oregon court fee waiver, and school meals/SUN Bucks
+    origin: baseline
+    as_of: "2026-11-30"
+    inputs:
+      situation: unlock
+      has_other_benefits: "yes"
+    expect:
+      matched_criteria_ids:
+        - or_keystone_reuse_unlock
+      decision_modes:
+        - rule_bound
+      unlocked_bridge_ids:
+        - fed-wic-adjunct
+        - fed-hud-hotma-safe-harbor
+        - or-court-fee-waiver
+        - fed-school-meals-summer-ebt
+      has_oververification_warning: true
+      safety_sensitive: false
+
+  - id: OR-BEN-04
+    description: Resident without active benefit letter is routed to apply for Oregon ONE keystone first
+    origin: baseline
+    as_of: "2026-11-30"
+    inputs:
+      situation: unlock
+      has_other_benefits: "no"
+    expect:
+      matched_criteria_ids:
+        - or_start_one_keystone
+      decision_modes:
+        - rule_bound
+      unlocked_bridge_ids:
+        - fed-wic-adjunct
+        - or-court-fee-waiver
+      has_oververification_warning: true
+      safety_sensitive: false

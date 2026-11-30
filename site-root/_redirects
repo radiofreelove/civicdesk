@@ -1,0 +1,7 @@
+# Clean permanent redirects from retired legacy civicdesk.net paths
+/start / 301
+/start/ / 301
+/medicaid /or/benefits/ 301
+/medicaid/* /or/benefits/ 301
+/id-records /or/id-records/ 301
+/id-records/* /or/id-records/ 301

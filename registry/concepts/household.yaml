@@ -1,0 +1,43 @@
+concept_id: household
+label: Household Unit
+summary: Agencies count roommates, relatives, and children differently—causing honest mismatches when one web form asks for a single "household size."
+reconciliation_axes:
+  - answerability
+  - inclusions_exclusions
+  - threshold_vs_definition
+divergence_type: intentional_policy
+implications_of_change: Merging household definitions across tax, food, and lease law without statutory reform causes wrongful denials; UIs must never collapse distinct household boundaries into one unlabeled question.
+programs:
+  - program_id: us-or-medicaid-ohp
+    jurisdiction: us-or
+    program_name: Oregon Health Plan (Medicaid MAGI)
+    definition: Tax filer, spouse filing jointly, and tax dependents (separate non-filer rules apply if not filing).
+    household_boundary: Tax filing unit
+    window: Current tax year / filing plan
+    cite: 42 C.F.R. § 435.603(f)
+    source_url: https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-G/section-435.603
+  - program_id: us-or-snap
+    jurisdiction: us-or
+    program_name: Oregon SNAP
+    definition: Individuals living together who buy and prepare food together (spouses and children under 22 must be grouped regardless).
+    household_boundary: Shared-meal group
+    window: Current living arrangement
+    cite: 7 C.F.R. § 273.1(a)–(b)
+    source_url: https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-C/part-273/subpart-A/section-273.1
+  - program_id: us-fed-hud-hotma
+    jurisdiction: us-fed
+    program_name: HUD Subsidized Rental Housing
+    definition: All approved occupants on the assisted lease (live-in aides excluded from family income).
+    household_boundary: Assisted lease occupants
+    window: Annual or interim reexamination
+    cite: 24 C.F.R. § 5.403; 24 C.F.R. § 5.609
+    source_url: https://www.ecfr.gov/current/title-24/subtitle-A/part-5/subpart-F/section-5.609
+  - program_id: us-fed-wap
+    jurisdiction: us-fed
+    program_name: Weatherization Assistance Program (Renters)
+    definition: All persons occupying the rental dwelling unit as separate living quarters, regardless of family relation.
+    household_boundary: Dwelling unit occupants
+    window: 12-month eligibility window before energy audit
+    cite: 10 C.F.R. § 440.22
+    source_url: https://www.ecfr.gov/current/title-10/chapter-II/subchapter-D/part-440/section-440.22
+last_verified: "2026-11-30"

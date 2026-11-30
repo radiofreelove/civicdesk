@@ -1,0 +1,18 @@
+suite_id: us-or-renter-safety-release-conformance
+workflow_id: us-or-renter-safety-release
+cases:
+  - id: OR-SAFE-01
+    description: Survivor of abuse, assault, bias crime, or stalking gets 14-day fee-free ORS 90.453 lease release, ORS 90.459 lock change, and contextual safety_sensitive flag
+    origin: baseline
+    as_of: "2026-11-30"
+    inputs: {}
+    expect:
+      matched_criteria_ids:
+        - or_ors_90_453_release
+        - or_ors_90_459_locks
+      decision_modes:
+        - rule_bound
+      unlocked_bridge_ids:
+        - or-court-fee-waiver
+      has_oververification_warning: true
+      safety_sensitive: true

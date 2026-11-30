@@ -1,0 +1,36 @@
+suite_id: us-or-id-records-core-conformance
+workflow_id: us-or-id-records-core
+cases:
+  - id: OR-ID-01
+    description: Adult filing Oregon name or sex change with active OHP/SNAP letter unlocks $0 ORS 21.682 court fee waiver
+    origin: baseline
+    as_of: "2026-11-30"
+    inputs:
+      id_goal: court_order
+      has_benefit_letter: "yes"
+    expect:
+      matched_criteria_ids:
+        - or_court_name_sex_petition
+        - or_id_benefit_fee_waiver
+      decision_modes:
+        - rule_bound
+      unlocked_bridge_ids:
+        - or-court-fee-waiver
+      has_oververification_warning: true
+      safety_sensitive: true
+
+  - id: OR-ID-02
+    description: Resident updating Oregon DMV card receives self-selection M/F/X rule without doctor letter oververification
+    origin: baseline
+    as_of: "2026-11-30"
+    inputs:
+      id_goal: dmv_update
+      has_benefit_letter: "no"
+    expect:
+      matched_criteria_ids:
+        - or_dmv_self_select_marker
+      decision_modes:
+        - rule_bound
+      unlocked_bridge_ids: []
+      has_oververification_warning: true
+      safety_sensitive: true

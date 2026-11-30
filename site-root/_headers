@@ -1,0 +1,16 @@
+/*
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+
+/or/safety-lease/*
+  Cache-Control: no-store
+
+/or/id-records/*
+  Cache-Control: no-store
+
+/v1/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300

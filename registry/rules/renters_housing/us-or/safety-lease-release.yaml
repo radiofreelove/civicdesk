@@ -1,0 +1,87 @@
+workflow_id: us-or-renter-safety-release
+extends: null
+abstract: false
+domain: renters_housing
+jurisdiction: us-or
+jurisdiction_label: Oregon
+slug: or/safety-lease
+title: Early Lease Release for Safety
+short_title: Safety Lease Release
+summary_line: End a lease in 14 days with $0 break fees if you face abuse, assault, or stalking.
+icon: shield
+safety_sensitive: true
+effective_from: "2024-01-01"
+effective_to: null
+last_verified: "2026-11-30"
+notice_matcher: null
+triage_questions: []
+criteria:
+  - id: or_ors_90_453_release
+    authority_layer: statute
+    cite: ORS 90.453
+    source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors090.html
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: domestic_safety_verification
+      legally_sufficient: Written 14-day notice plus protective order, police report, or qualified third-party verification within 90 days.
+      proof_chips:
+        - label: 14-day written notice
+          icon: mail
+        - label: Protective order
+          icon: shield
+      proof_or_chips:
+        - label: Advocate or police statement
+          icon: document
+      common_oververification: Landlords cannot charge a lease-break fee, penalty, or forfeit your deposit under ORS 90.453.
+    when:
+      "==": [1, 1]
+    clocks:
+      - start_label: Notice delivered
+        deadline_label: 14 calendar days
+        after_label: Released with $0 break fee
+        consequence: Your lease obligations end on the release date with zero lease-break penalty.
+        days: 14
+        unit: calendar
+        ics_title: Oregon 14-day safety lease release date
+    unlocks_bridges:
+      - or-court-fee-waiver
+    action_step:
+      order: 1
+      label: Deliver a 14-day written release notice with one accepted safety verification record
+      fee_label: $0 lease-break fee
+      channels:
+        - mail
+        - in_person
+      official_url: https://oregonlawhelp.org/
+      official_label: Oregon Law Help
+      cover_slip_note: Notice of lease termination under ORS 90.453. Attached is qualified verification. Under ORS 90.453, tenant is released on the stated date with zero fees, penalties, or deposit forfeiture.
+
+  - id: or_ors_90_459_locks
+    authority_layer: statute
+    cite: ORS 90.459
+    source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors090.html
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: domestic_safety_verification
+      legally_sufficient: Tenant request for prompt lock change; landlord must change locks promptly.
+      proof_chips:
+        - label: Lock change request
+          icon: key
+      common_oververification: If the perpetrator is not on the lease, a protective order is not required just to change locks.
+    when:
+      "==": [1, 1]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 2
+      label: Request a prompt lock change under ORS 90.459 if staying in the unit
+      fee_label: Actual lock cost only
+      channels:
+        - phone_711
+        - mail
+        - in_person
+      official_url: https://www.oregonlegislature.gov/bills_laws/ors/ors090.html
+      official_label: ORS 90.459 text
+      cover_slip_note: Requesting prompt lock change under ORS 90.459.

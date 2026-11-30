@@ -1,0 +1,20 @@
+bridge_id: fed-msp-part-d-lis
+rung: 6
+jurisdiction: us-fed
+from_proofs:
+  - medicaid
+  - ssi
+from_label: Active Medicaid, MSP, or SSI
+to_program: medicare_part_d_lis
+to_label: Medicare Part D Extra Help (LIS)
+unlock_chip: Auto Part D Extra Help
+decision_mode: rule_bound
+cite: 42 C.F.R. § 423.773(c)(1)
+source_url: https://www.law.cornell.edu/cfr/text/42/423.773
+friction_bypassed: Automatically deems eligible Medicare members for full prescription Extra Help without an application.
+cover_slip_text: Under 42 C.F.R. § 423.773(c)(1), full-benefit Medicaid, Medicare Savings Program (QMB/SLMB/QI), and SSI recipients are automatically deemed eligible for full Part D Low-Income Subsidy (Extra Help).
+oververification_warning: Note that P.L. 119-21 § 71101 paused automatic SSI-to-MSP enrollment through Sept. 30, 2034—apply directly for MSP if needed.
+status_note: Full LIS deems automatically from MSP/Medicaid/SSI, but applying for MSP itself still requires state action under P.L. 119-21 § 71101.
+effective_from: "2024-01-01"
+effective_to: null
+last_verified: "2026-11-30"

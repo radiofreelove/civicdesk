@@ -1,0 +1,23 @@
+bridge_id: or-court-fee-waiver
+rung: 5
+jurisdiction: us-or
+from_proofs:
+  - medicaid
+  - snap
+  - tanf
+  - ssi
+  - wic
+from_label: OHP, SNAP, TANF, SSI, or WIC
+to_program: or_civil_court_fee_waiver
+to_label: Oregon $0 court fee waiver
+unlock_chip: $0 court waiver
+decision_mode: rule_bound
+cite: ORS 21.682
+source_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
+friction_bypassed: Waives Oregon civil filing fees for eviction answers, small claims, and name or ID orders.
+cover_slip_text: Attached is proof of current enrollment in OHP/Medicaid, SNAP, TANF, SSI, or WIC. Under ORS 21.682, please waive court filing and service fees for this civil matter.
+oververification_warning: Do not attach medical diagnoses or full bank statements when an active benefit award letter is included.
+status_note: Applies to civil filings including eviction answers, small claims, and name/sex change petitions.
+effective_from: "2007-01-01"
+effective_to: null
+last_verified: "2026-11-30"

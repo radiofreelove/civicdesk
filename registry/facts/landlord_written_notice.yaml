@@ -1,0 +1,14 @@
+fact_id: landlord_written_notice
+label: Landlord written notice
+plain_description: Dated written notice from a landlord for unpaid rent, a rent increase, or deposit deductions.
+authoritative_source:
+  agency: Oregon Judicial Department (enforcing ORS Ch. 90)
+  system: Written notice served under ORS 90.155
+  url: https://www.oregonlegislature.gov/bills_laws/ors/ors090.html
+verification_mechanism: written_notice
+volatility: point_in_time
+typical_validity_days: 90
+correction_process:
+  summary: Keep the envelope and notice date to challenge defective notice periods in court or legal aid review.
+  url: https://oregonlawhelp.org/
+last_verified: "2026-11-30"

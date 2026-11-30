@@ -1,0 +1,37 @@
+name: Report Rule or Agency Mismatch (Algedonic Channel)
+description: Report when an agency, landlord, or court asked for extra proof or disagreed with a published CivicDesk rule.
+title: "Rule mismatch: "
+labels: ["algedonic-report", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Privacy warning:** Never include your name, case number, SSN, health details, address, or landlord's personal phone number. Everything submitted here is public.
+  - type: input
+    id: workflow
+    attributes:
+      label: Workflow ID or page URL
+      placeholder: e.g. us-or-renters-core or /or/benefits/renewal/no/
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What did the agency, portal, or landlord ask for or do?
+      placeholder: Describe the requirement, fee, or proof requested—without personal details.
+    validations:
+      required: true
+  - type: input
+    id: citation
+    attributes:
+      label: Statute, rule, or form number cited (if any)
+      placeholder: e.g. ORS 90.394 or 42 C.F.R. 435.916
+    validations:
+      required: false
+  - type: checkboxes
+    id: privacy_confirm
+    attributes:
+      label: Zero-PII confirmation
+      options:
+        - label: I confirm this report contains zero personal, medical, or case-identifying details.
+          required: true

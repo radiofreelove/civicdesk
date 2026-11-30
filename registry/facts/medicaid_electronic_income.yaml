@@ -1,0 +1,14 @@
+fact_id: medicaid_electronic_income
+label: State electronic records
+plain_description: Wage, tax, and benefit data a state Medicaid agency checks before asking members for paper proof.
+authoritative_source:
+  agency: State Medicaid Agency and CMS Federal Data Services Hub
+  system: Electronic Verification Hub (42 C.F.R. 435.948)
+  url: https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-J/section-435.948
+verification_mechanism: electronic_data_match
+volatility: point_in_time
+typical_validity_days: 180
+correction_process:
+  summary: Submit current pay stubs or self-attestation if electronic wage data is outdated, or request a fair hearing.
+  url: https://www.oregon.gov/oha/hsd/ohp/pages/appeals.aspx
+last_verified: "2026-11-30"

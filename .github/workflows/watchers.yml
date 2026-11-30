@@ -1,0 +1,32 @@
+name: Policy Watchers (Offline $0 Triad)
+
+on:
+  schedule:
+    # Twice weekly: Monday & Thursday at 14:00 UTC
+    - cron: "0 14 * * 1,4"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    name: Check Compiled Law, Bills & Active Litigation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run Three-Branch Watcher Triad
+        env:
+          LEGISCAN_API_KEY: ${{ secrets.LEGISCAN_API_KEY }}
+          COURTLISTENER_API_TOKEN: ${{ secrets.COURTLISTENER_API_TOKEN }}
+        run: npm run watch:sources
+      - uses: actions/upload-artifact@v4
+        with:
+          name: watcher-report
+          path: watcher-report.json
+          retention-days: 14

@@ -1,0 +1,21 @@
+bridge_id: fed-wic-adjunct
+rung: 5
+jurisdiction: us-fed
+from_proofs:
+  - medicaid
+  - snap
+  - tanf
+from_label: Active Medicaid, SNAP, or TANF
+to_program: wic
+to_label: WIC nutrition benefits
+unlock_chip: WIC income skip
+decision_mode: rule_bound
+cite: 7 C.F.R. § 246.7(d)(2)(vi)
+source_url: https://www.law.cornell.edu/cfr/text/7/246.7
+friction_bypassed: Mandatory adjunct income eligibility skips pay stubs and separate income math.
+cover_slip_text: Attached is current proof of Medicaid, SNAP, or TANF enrollment. Under 7 C.F.R. § 246.7(d)(2)(vi), the applicant is automatically income-eligible for WIC through adjunct eligibility; separate pay stubs or income calculations are not required.
+oververification_warning: Clinics should not ask for pay stubs when active Medicaid, SNAP, or TANF proof is shown.
+status_note: Residency, categorical status, and nutrition screening still apply.
+effective_from: "2000-01-01"
+effective_to: null
+last_verified: "2026-11-30"

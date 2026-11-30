@@ -1,0 +1,183 @@
+workflow_id: us-or-benefits-core
+extends: us-fed-medicaid-floor
+abstract: false
+domain: benefits
+jurisdiction: us-or
+jurisdiction_label: Oregon
+slug: or/benefits
+title: Oregon Health Plan, SNAP & WIC
+short_title: Benefits (OHP & Food)
+summary_line: Keep health coverage and reuse one benefit letter for food, rent, and court fees.
+icon: health
+safety_sensitive: false
+effective_from: "2026-11-30"
+effective_to: null
+last_verified: "2026-11-30"
+notice_matcher:
+  title: Check ONE letter date
+  highlight_label: Notice Date
+  hint: Top right of your Oregon ONE notice.
+triage_questions:
+  - id: situation
+    prompt: What happened with your benefits?
+    options:
+      - value: renewal
+        label: Got renewal notice
+        cue: Keep OHP or SNAP active
+        icon: calendar
+      - value: denial
+        label: Got denial letter
+        cue: Coverage ended or cut
+        icon: alert
+      - value: unlock
+        label: Already have OHP/SNAP
+        cue: Use letter for WIC or rent
+        icon: key
+  - id: has_other_benefits
+    prompt: Do you have a current OHP, SNAP, or SSI letter?
+    options:
+      - value: yes
+        label: Yes, have letter
+        cue: Skips extra income checks
+        icon: check
+      - value: no
+        label: No letter yet
+        cue: Start with ONE portal
+        icon: document
+criteria:
+  - id: or_one_renewal_channel
+    authority_layer: state_option
+    cite: OAR 410-200-0110; P.L. 119-21 § 71107
+    source_url: https://one.oregon.gov/
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: Oregon ONE account update or phone confirmation; keep address current for 6-month checks.
+      proof_chips:
+        - label: ONE letter
+          icon: mail
+      common_oververification: Keep your address updated so 6-month notices reach you.
+    when:
+      "==": [{ var: "situation" }, "renewal"]
+    clocks:
+      - start_label: Renewal starts
+        deadline_label: Every 6 months
+        after_label: Next review
+        consequence: Expansion adults renew every 6 months starting 2027.
+        days: 180
+        unit: calendar
+        ics_title: Oregon Health Plan 6-month renewal check
+    unlocks_bridges:
+      - fed-medicaid-ex-parte
+      - or-court-fee-waiver
+    action_step:
+      order: 3
+      label: Update your mailing address in Oregon ONE
+      fee_label: $0 free
+      channels:
+        - online
+        - phone_711
+      official_url: https://one.oregon.gov/
+      official_label: Oregon ONE
+      cover_slip_note: Please check electronic records first under 42 C.F.R. § 435.916 before closing Oregon Health Plan coverage.
+
+  - id: or_oha_hearing_route
+    authority_layer: regulation
+    cite: OAR 410-120-1860; 42 C.F.R. § 431.231
+    source_url: https://www.oregon.gov/oha/hsd/ohp/pages/appeals.aspx
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: Form MSC 0443 or phone call to Oregon Health Authority hearing desk.
+      proof_chips:
+        - label: Denial letter
+          icon: mail
+      proof_or_chips:
+        - label: Case number
+          icon: document
+      common_oververification: Request a hearing by phone without mailing extra papers first.
+    when:
+      "==": [{ var: "situation" }, "denial"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 2
+      label: File Form MSC 0443 or call OHP appeals
+      fee_label: $0 free
+      channels:
+        - online
+        - phone_711
+      official_url: https://www.oregon.gov/oha/hsd/ohp/pages/appeals.aspx
+      official_label: OHP Appeals
+      cover_slip_note: Requesting hearing and continuing benefits under OAR 410-120-1860 and 42 C.F.R. § 431.231.
+
+  - id: or_keystone_reuse_unlock
+    authority_layer: regulation
+    cite: 7 C.F.R. § 246.7(d)(2)(vi); 24 C.F.R. § 5.609(c)(3); ORS 21.682
+    source_url: https://www.oregon.gov/oha/PH/HEALTHYPEOPLEFAMILIES/WIC/Pages/index.aspx
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: One current OHP, SNAP, TANF, or SSI letter unlocks WIC income skip and $0 court waivers.
+      proof_chips:
+        - label: Benefit letter
+          icon: check
+      common_oververification: WIC and courts do not need pay stubs with an active benefit letter.
+    when:
+      "==": [{ var: "has_other_benefits" }, "yes"]
+    clocks: []
+    unlocks_bridges:
+      - fed-wic-adjunct
+      - fed-hud-hotma-safe-harbor
+      - or-court-fee-waiver
+      - fed-school-meals-summer-ebt
+    action_step:
+      order: 4
+      label: Reuse your benefit letter for WIC, rent, and court fees
+      fee_label: $0 free
+      channels:
+        - online
+        - in_person
+      official_url: https://www.oregon.gov/oha/PH/HEALTHYPEOPLEFAMILIES/WIC/Pages/index.aspx
+      official_label: Oregon WIC
+      cover_slip_note: Attached is active Oregon benefit proof qualifying for WIC adjunct income eligibility (7 C.F.R. § 246.7(d)(2)(vi)) and civil court fee waiver (ORS 21.682).
+
+  - id: or_start_one_keystone
+    authority_layer: state_option
+    cite: OAR 461-115-0020; 7 U.S.C. § 2014
+    source_url: https://one.oregon.gov/
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: Submit one Oregon ONE application for OHP and SNAP first to unlock downstream waivers.
+      proof_chips:
+        - label: Photo ID
+          icon: id_card
+      proof_or_chips:
+        - label: Self-attestation
+          icon: document
+      common_oververification: Apply for OHP or SNAP first so your award letter skips income checks at WIC and court later.
+    when:
+      and:
+        - "==": [{ var: "situation" }, "unlock"]
+        - "==": [{ var: "has_other_benefits" }, "no"]
+    clocks: []
+    unlocks_bridges:
+      - fed-wic-adjunct
+      - or-court-fee-waiver
+    action_step:
+      order: 1
+      label: Apply for OHP or SNAP in Oregon ONE first to unlock other skips
+      fee_label: $0 free
+      channels:
+        - online
+        - phone_711
+        - mail
+        - in_person
+      official_url: https://one.oregon.gov/
+      official_label: Oregon ONE portal
+      cover_slip_note: Once approved, save your benefit award letter to skip separate income checks at WIC and Oregon circuit court.

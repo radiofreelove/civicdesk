@@ -1,0 +1,14 @@
+fact_id: active_means_tested_benefit
+label: Active benefit letter
+plain_description: Official notice showing active enrollment in SNAP, Medicaid, TANF, SSI, or WIC.
+authoritative_source:
+  agency: State Human Services Agency or SSA
+  system: State eligibility notice or SSA Benefit Verification Letter
+  url: https://one.oregon.gov/
+verification_mechanism: official_award_letter
+volatility: point_in_time
+typical_validity_days: 365
+correction_process:
+  summary: Request an updated benefit verification letter online, by phone, or at a local office.
+  url: https://www.oregon.gov/odhs/benefits/pages/default.aspx
+last_verified: "2026-11-30"

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+playwright-report/
+test-results/
+.wrangler/
+.env
+.env.*
+watcher-report.json
+*.log
+.DS_Store

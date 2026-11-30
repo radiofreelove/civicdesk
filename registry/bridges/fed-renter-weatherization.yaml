@@ -1,0 +1,21 @@
+bridge_id: fed-renter-weatherization
+rung: 5
+jurisdiction: us-fed
+from_proofs:
+  - ssi
+  - tanf
+  - liheap
+from_label: SSI, TANF, or LIHEAP
+to_program: renter_weatherization
+to_label: Free rental unit weatherization
+unlock_chip: Unlocks free rental weatherization
+decision_mode: rule_bound
+cite: 10 C.F.R. § 440.22
+source_url: https://www.ecfr.gov/current/title-10/chapter-II/subchapter-D/part-440/section-440.22
+friction_bypassed: Categorical income eligibility skips full household wage verification for insulation and heating upgrades.
+cover_slip_text: Attached is proof of SSI, TANF, or LIHEAP receipt within the past 12 months. Under 10 C.F.R. § 440.22(a)(2), this rental dwelling unit is categorically income-eligible for the Weatherization Assistance Program upon landlord written consent.
+oververification_warning: Agencies may ask for landlord written permission, not extra wage history when categorical proof is attached.
+status_note: Rental units require written landlord consent; state waitlist priority rules may apply.
+effective_from: "2000-01-01"
+effective_to: null
+last_verified: "2026-11-30"

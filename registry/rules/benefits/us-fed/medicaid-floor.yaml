@@ -1,0 +1,124 @@
+workflow_id: us-fed-medicaid-floor
+extends: null
+abstract: true
+domain: benefits
+jurisdiction: us-fed
+jurisdiction_label: Federal Floor
+slug: fed/medicaid-floor
+title: Federal Medicaid Renewal Floor
+short_title: Federal Medicaid Floor
+summary_line: Baseline federal renewal, electronic-data-first, and fair hearing protections.
+icon: health
+safety_sensitive: false
+effective_from: "2026-06-03"
+effective_to: null
+last_verified: "2026-11-30"
+notice_matcher:
+  title: Check notice date
+  highlight_label: Notice Date
+  hint: Top right corner of your letter.
+triage_questions: []
+criteria:
+  - id: fed_ex_parte_data_first
+    authority_layer: regulation
+    cite: 42 C.F.R. §§ 435.916, 435.948, 435.952
+    source_url: https://www.law.cornell.edu/cfr/text/42/435.916
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: medicaid_electronic_income
+      legally_sufficient: State electronic wage and tax data must be checked first before requesting paper forms.
+      proof_chips:
+        - label: Agency letter
+          icon: mail
+      proof_or_chips:
+        - label: Pay stub
+          icon: document
+      common_oververification: State must check electronic wage data before asking for pay stubs.
+    when:
+      "==": [{ var: "situation" }, "renewal"]
+    clocks:
+      - start_label: Notice date
+        deadline_label: Reply due date
+        after_label: Coverage ends
+        consequence: Reply by the due date to keep coverage active.
+        days: 30
+        unit: calendar
+        ics_title: Check Medicaid renewal status
+    unlocks_bridges:
+      - fed-medicaid-ex-parte
+    action_step:
+      order: 1
+      label: Ask if state records already renewed you
+      fee_label: $0 free
+      channels:
+        - online
+        - phone_711
+      official_url: https://www.medicaid.gov/
+      official_label: Medicaid.gov
+      cover_slip_note: Under 42 C.F.R. §§ 435.916 and 435.952, please confirm electronic ex parte renewal before requesting extra paper proof.
+
+  - id: fed_fair_hearing_aid_pending
+    authority_layer: regulation
+    cite: 42 C.F.R. § 431.231
+    source_url: https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-431/subpart-E/section-431.231
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: Written or phone request for a fair hearing before the effective termination date.
+      proof_chips:
+        - label: Denial letter
+          icon: mail
+      common_oververification: No lawyer or new pay stubs needed to ask for a hearing.
+    when:
+      "==": [{ var: "situation" }, "denial"]
+    clocks:
+      - start_label: Notice date
+        deadline_label: 10 days
+        after_label: Care pauses
+        consequence: Ask within 10 days to keep care during review.
+        days: 10
+        unit: calendar
+        ics_title: Medicaid 10-day fair hearing deadline
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: Request a fair hearing (judge review) within 10 days
+      fee_label: $0 free
+      channels:
+        - online
+        - phone_711
+      official_url: https://www.medicaid.gov/
+      official_label: Medicaid.gov
+      cover_slip_note: I request a fair hearing and continued benefits (aid paid pending) under 42 C.F.R. § 431.231.
+
+  - id: fed_2027_community_engagement_litigation
+    authority_layer: court_order
+    cite: 42 C.F.R. §§ 435.550–435.559; Mass. v. Oz (D. Mass. Oct. 29, 2026)
+    source_url: https://www.federalregister.gov/documents/2026/06/03/2026-11094/medicaid-program-community-engagement-requirement-for-certain-individuals
+    decision_mode: in_court
+    discretion: null
+    verification:
+      fact_ref: medicaid_electronic_income
+      legally_sufficient: State must check electronic exemption data before requesting work or activity proof.
+      proof_chips:
+        - label: Agency letter
+          icon: mail
+      common_oververification: Medically frail rules partially vacated Oct. 29, 2026; check state notice.
+    when:
+      and:
+        - "==": [{ var: "situation" }, "renewal"]
+        - "==": [{ var: "has_other_benefits" }, "no"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 2
+      label: Check 2027 work-rule exemptions before sending forms
+      fee_label: $0 free
+      channels:
+        - online
+        - phone_711
+      official_url: https://www.federalregister.gov/documents/2026/06/03/2026-11094/medicaid-program-community-engagement-requirement-for-certain-individuals
+      official_label: Federal rule
+      cover_slip_note: Note active court order in Commonwealth of Massachusetts v. Oz (Oct. 29, 2026) affecting medically frail criteria.
