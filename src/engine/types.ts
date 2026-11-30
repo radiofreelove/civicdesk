@@ -178,6 +178,7 @@ export interface RuleWorkflow {
   slug: string;
   title: string;
   short_title: string;
+  home_cue?: string | null;
   summary_line: string;
   icon: IconName;
   safety_sensitive: boolean;
@@ -221,6 +222,8 @@ export interface EvaluationResult {
   clocks: RuleClock[];
   proof_chips: ProofChip[];
   proof_or_chips: ProofChip[];
+  proof_required: ProofChip[];
+  proof_choice_groups: ProofChip[][];
   oververification_warnings: string[];
   unlocked_bridges: LegalBridge[];
   unlocked_bridge_ids: string[];

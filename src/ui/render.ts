@@ -59,15 +59,69 @@ export function renderAuthorityPill(mode: DecisionMode): string {
   return `<span class="cd-auth-pill ${m.css}">${renderIcon(m.icon, "cd-icon-sm")}<span>${esc(m.label)}</span></span>`;
 }
 
+function renderDetailsSummary(iconName: string, labelHtml: string): string {
+  return `<summary><span class="cd-summary-label">${renderIcon(iconName, "cd-icon-sm")}<span>${labelHtml}</span></span>${renderIcon("chevron_down", "cd-icon-sm cd-chevron")}</summary>`;
+}
+
+function buildMismatchUrl(params: {
+  routePath: string;
+  workflowId?: string;
+  lastVerified?: string;
+  citation?: string;
+}): string {
+  const q = new URLSearchParams();
+  q.set("template", "rule-mismatch.yml");
+  q.set(
+    "title",
+    params.workflowId
+      ? `Rule mismatch: ${params.workflowId}`
+      : `Rule mismatch: ${params.routePath}`
+  );
+  const wfValue = params.workflowId
+    ? `${params.workflowId} (${params.routePath}${params.lastVerified ? `, verified ${params.lastVerified}` : ""})`
+    : params.routePath;
+  q.set("workflow", wfValue);
+  if (params.citation) {
+    q.set("citation", params.citation);
+  }
+  return `${REPO_URL}/issues/new?${q.toString()}`;
+}
+
+type NavKey = "topics" | "bridges" | "open" | "about" | "none";
+
+function navKeyForRoute(routePath: string): NavKey {
+  if (routePath === "/" || routePath.startsWith("/or/")) return "topics";
+  if (routePath.startsWith("/bridges/")) return "bridges";
+  if (routePath.startsWith("/open/")) return "open";
+  if (routePath.startsWith("/about/")) return "about";
+  return "none";
+}
+
 interface LayoutOptions {
   title: string;
   description: string;
   safetySensitive: boolean;
   surface: "front-door" | "question" | "action-pass" | "reference";
+  routePath: string;
   bodyHtml: string;
 }
 
 export function renderLayout(opts: LayoutOptions): string {
+  const activeNav = navKeyForRoute(opts.routePath);
+  const navItems: Array<{ key: NavKey; href: string; label: string }> = [
+    { key: "topics", href: "/", label: "Topics" },
+    { key: "bridges", href: "/bridges/", label: "Reuse 1 letter" },
+    { key: "open", href: "/open/", label: "Open rules" },
+    { key: "about", href: "/about/", label: "About" },
+  ];
+
+  const navHtml = navItems
+    .map(
+      (item) =>
+        `<a href="${item.href}"${activeNav === item.key ? ' aria-current="page"' : ""}>${item.label}</a>`
+    )
+    .join("\n        ");
+
   const exitSkip = opts.safetySensitive
     ? `<a class="cd-skip" href="https://www.weather.gov" rel="nofollow noreferrer">Exit this page now</a>`
     : "";
@@ -78,6 +132,8 @@ export function renderLayout(opts: LayoutOptions): string {
         <a class="cd-exit-btn" data-cd-exit="true" href="https://www.weather.gov" rel="nofollow noreferrer">${renderIcon("shield", "cd-icon-sm")}<span>Exit this page</span></a>
       </aside>`
     : "";
+
+  const footerMismatchUrl = buildMismatchUrl({ routePath: opts.routePath });
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -101,9 +157,7 @@ export function renderLayout(opts: LayoutOptions): string {
         <span>CivicDesk</span>
       </a>
       <nav class="cd-nav" aria-label="Primary">
-        <a href="/bridges/">Reuse 1 letter</a>
-        <a href="/open/">Open rules</a>
-        <a href="/about/">Charter</a>
+        ${navHtml}
       </nav>
     </header>
     ${exitBar}
@@ -115,7 +169,7 @@ export function renderLayout(opts: LayoutOptions): string {
       <div class="cd-footer-links">
         <a href="/v1/index.json">JSON API</a>
         <a href="/llms.txt">AI rules (llms.txt)</a>
-        <a href="${REPO_URL}/issues/new">Report mismatch</a>
+        <a href="${esc(footerMismatchUrl)}">Report mismatch (opens GitHub)</a>
       </div>
     </footer>
   </div>
@@ -133,23 +187,26 @@ export function renderHomePage(workflows: RuleWorkflow[]): string {
         <span class="cd-tile-icon">${renderIcon(w.icon)}</span>
         <span class="cd-tile-body">
           <span class="cd-tile-title">${esc(w.short_title)}</span>
-          <span class="cd-tile-cue">${esc(w.jurisdiction_label)}</span>
+          <span class="cd-tile-cue">${esc(w.home_cue ?? w.jurisdiction_label)}</span>
         </span>
+        <span class="cd-tile-arrow">${renderIcon("arrow_right", "cd-icon-sm")}</span>
       </a>`
     )
     .join("\n");
 
   const body = `
+    <p class="cd-context-pill">${renderIcon("pin", "cd-icon-sm")}<span>Oregon &middot; Verified Nov 2026</span></p>
     <h1>Get clear next steps.</h1>
-    <p class="cd-lead">Pick a topic in Oregon. Nothing you tap is saved.</p>
+    <p class="cd-lead">Pick a topic. Zero data saved.</p>
     <div class="cd-tile-grid">
       ${tiles}
       <a class="cd-tile cd-tile-wide" href="/bridges/">
         <span class="cd-tile-icon">${renderIcon("key")}</span>
         <span class="cd-tile-body">
           <span class="cd-tile-title">Reuse one benefit letter</span>
-          <span class="cd-tile-cue">Skip repeat income checks and court fees</span>
+          <span class="cd-tile-cue">Skip repeat checks and fees</span>
         </span>
+        <span class="cd-tile-arrow">${renderIcon("arrow_right", "cd-icon-sm")}</span>
       </a>
     </div>
   `;
@@ -160,6 +217,7 @@ export function renderHomePage(workflows: RuleWorkflow[]): string {
       "Ultra-simple visual guides to Oregon benefits, renters' rights, and ID records backed by open machine-readable law.",
     safetySensitive: false,
     surface: "front-door",
+    routePath: "/",
     bodyHtml: body,
   });
 }
@@ -171,9 +229,19 @@ export function renderQuestionPage(params: {
   totalSteps: number;
   backHref: string;
   optionHrefs: Map<string, string>;
+  routePath: string;
 }): string {
-  const { workflow, question, stepNumber, totalSteps, backHref, optionHrefs } =
-    params;
+  const {
+    workflow,
+    question,
+    stepNumber,
+    totalSteps,
+    backHref,
+    optionHrefs,
+    routePath,
+  } = params;
+
+  const backLabel = stepNumber === 1 ? "All Oregon topics" : "Back";
 
   const cards = question.options
     .map((opt) => {
@@ -187,13 +255,14 @@ export function renderQuestionPage(params: {
           <span class="cd-tile-title">${esc(opt.label)}</span>
           ${cueHtml}
         </span>
+        <span class="cd-tile-arrow">${renderIcon("arrow_right", "cd-icon-sm")}</span>
       </a>`;
     })
     .join("\n");
 
   const body = `
     <div class="cd-step-meta">
-      <a class="cd-back-link" href="${esc(backHref)}">Back</a>
+      <a class="cd-back-link" href="${esc(backHref)}">${renderIcon("arrow_left", "cd-icon-sm")}<span>${backLabel}</span></a>
       <span class="cd-step-badge">Step ${stepNumber} of ${totalSteps}</span>
     </div>
     <h1>${esc(question.prompt)}</h1>
@@ -207,6 +276,7 @@ export function renderQuestionPage(params: {
     description: question.prompt,
     safetySensitive: workflow.safety_sensitive,
     surface: "question",
+    routePath,
     bodyHtml: body,
   });
 }
@@ -223,6 +293,8 @@ export function renderActionPassBlock(params: {
   headingTag?: "h1" | "h2";
   passId: string;
   standalone: boolean;
+  routePath: string;
+  showBackToTopics?: boolean;
   sectionLabel?: string;
 }): string {
   const {
@@ -232,8 +304,17 @@ export function renderActionPassBlock(params: {
     headingTag = "h1",
     passId,
     standalone,
+    routePath,
+    showBackToTopics = false,
     sectionLabel,
   } = params;
+
+  const backBarHtml =
+    standalone && showBackToTopics
+      ? `<div class="cd-step-meta cd-no-print">
+          <a class="cd-back-link" href="/">${renderIcon("arrow_left", "cd-icon-sm")}<span>All Oregon topics</span></a>
+        </div>`
+      : "";
 
   const chipsHtml =
     chips.length > 0
@@ -270,40 +351,49 @@ export function renderActionPassBlock(params: {
               </ol>
               <p class="cd-clock-note">${esc(clk.consequence)}</p>
               <div class="cd-tools-row cd-no-print">
-                <label for="${esc(inputId)}">Start date</label>
-                <input class="cd-date-input" id="${esc(inputId)}" type="date">
+                <label class="cd-date-label" for="${esc(inputId)}">Start date</label>
+                <input class="cd-date-input" id="${esc(inputId)}" type="date" data-cd-date-input="true" data-ics-days="${clk.days}" data-ics-unit="${clk.unit}">
+                <button class="cd-btn cd-btn-secondary cd-today-btn" type="button" data-cd-use-today="${esc(inputId)}">Use today</button>
                 <button class="cd-btn cd-btn-secondary" type="button" data-cd-ics-btn="true" data-date-input="${esc(inputId)}" data-ics-title="${esc(clk.ics_title)}" data-ics-days="${clk.days}" data-ics-unit="${clk.unit}" data-ics-note="${esc(clk.consequence)}">${renderIcon("calendar", "cd-icon-sm")}<span>Save reminder (.ics)</span></button>
               </div>
+              <p class="cd-deadline-preview cd-no-print" data-cd-deadline-preview="${esc(inputId)}" aria-live="polite"></p>
             </div>`;
           })
           .join("")
       : "";
 
-  const proofHtml =
-    evaluation.proof_chips.length > 0
-      ? `<div>
-          <p class="cd-section-label">What you need</p>
-          <div class="cd-proof-row">
-            ${evaluation.proof_chips
-              .map(
-                (p) =>
-                  `<span class="cd-proof-chip">${renderIcon(p.icon, "cd-icon-sm")}<span>${esc(p.label)}</span></span>`
-              )
-              .join("")}
-            ${
-              evaluation.proof_or_chips.length > 0
-                ? `<span class="cd-or-pill">OR</span>` +
-                  evaluation.proof_or_chips
-                    .map(
-                      (p) =>
-                        `<span class="cd-proof-chip">${renderIcon(p.icon, "cd-icon-sm")}<span>${esc(p.label)}</span></span>`
-                    )
-                    .join("")
-                : ""
-            }
-          </div>
-        </div>`
-      : "";
+  const hasProofItems =
+    evaluation.proof_required.length > 0 ||
+    evaluation.proof_choice_groups.length > 0;
+
+  const requiredProofHtml = evaluation.proof_required
+    .map(
+      (p) =>
+        `<span class="cd-proof-chip">${renderIcon(p.icon, "cd-icon-sm")}<span>${esc(p.label)}</span></span>`
+    )
+    .join("");
+
+  const choiceGroupsHtml = evaluation.proof_choice_groups
+    .map(
+      (group) =>
+        `<div class="cd-proof-choice-group" role="group" aria-label="Choose one acceptable proof">${group
+          .map(
+            (p) =>
+              `<span class="cd-proof-chip">${renderIcon(p.icon, "cd-icon-sm")}<span>${esc(p.label)}</span></span>`
+          )
+          .join(`<span class="cd-or-pill">or</span>`)}</div>`
+    )
+    .join("");
+
+  const proofHtml = hasProofItems
+    ? `<div class="cd-pass-section">
+        <p class="cd-section-label">What you need</p>
+        <div class="cd-proof-row">
+          ${requiredProofHtml}
+          ${choiceGroupsHtml}
+        </div>
+      </div>`
+    : "";
 
   const shieldHtml =
     evaluation.oververification_warnings.length > 0
@@ -312,30 +402,32 @@ export function renderActionPassBlock(params: {
         </div>`
       : "";
 
-  const stepsHtml = `<ol class="cd-steps">
-    ${evaluation.matched_criteria
-      .map((c, idx) => {
-        const channels = c.action_step.channels
-          .map((ch) => {
-            const cm = CHANNEL_META[ch];
-            return `<span class="cd-tag">${renderIcon(cm.icon, "cd-icon-sm")}<span>${esc(cm.label)}</span></span>`;
-          })
-          .join("");
-        const officialLabel = c.action_step.official_label ?? "Official site";
-        return `<li class="cd-step-item">
-          <span class="cd-step-num" aria-hidden="true">${idx + 1}</span>
-          <div class="cd-step-body">
-            <p class="cd-step-title">${esc(c.action_step.label)}</p>
-            <div class="cd-meta-row">
-              <span class="cd-tag cd-fee-tag">${esc(c.action_step.fee_label)}</span>
-              ${channels}
-              <a class="cd-official-link cd-no-print" href="${esc(c.action_step.official_url)}">${renderIcon("globe", "cd-icon-sm")}<span>${esc(officialLabel)}</span></a>
+  const stepsHtml = `<div class="cd-pass-section">
+    <ol class="cd-steps">
+      ${evaluation.matched_criteria
+        .map((c, idx) => {
+          const channels = c.action_step.channels
+            .map((ch) => {
+              const cm = CHANNEL_META[ch];
+              return `<span class="cd-tag">${renderIcon(cm.icon, "cd-icon-sm")}<span>${esc(cm.label)}</span></span>`;
+            })
+            .join("");
+          const officialLabel = c.action_step.official_label ?? "Official site";
+          return `<li class="cd-step-item">
+            <span class="cd-step-num" aria-hidden="true">${idx + 1}</span>
+            <div class="cd-step-body">
+              <p class="cd-step-title">${esc(c.action_step.label)}</p>
+              <div class="cd-meta-row">
+                <span class="cd-tag cd-fee-tag">${esc(c.action_step.fee_label)}</span>
+                ${channels}
+                <a class="cd-official-link cd-no-print" href="${esc(c.action_step.official_url)}">${renderIcon("globe", "cd-icon-sm")}<span>${esc(officialLabel)}</span></a>
+              </div>
             </div>
-          </div>
-        </li>`;
-      })
-      .join("")}
-  </ol>`;
+          </li>`;
+        })
+        .join("")}
+    </ol>
+  </div>`;
 
   const unlocksHtml =
     evaluation.unlocked_bridges.length > 0
@@ -358,8 +450,8 @@ export function renderActionPassBlock(params: {
 
   const coverSlipDetails =
     coverNotes.length > 0
-      ? `<details class="cd-details">
-          <summary>${renderIcon("document", "cd-icon-sm")}<span>Printable legal cover slip</span></summary>
+      ? `<details class="cd-details" data-cd-cover-details="true">
+          ${renderDetailsSummary("document", "Printable legal cover slip")}
           <div class="cd-details-body">
             <div class="cd-cover-slip">
               <p><strong>Attach this slip to your notice or letter:</strong></p>
@@ -373,16 +465,16 @@ export function renderActionPassBlock(params: {
         </details>`
       : "";
 
-  const mismatchUrl = `${REPO_URL}/issues/new?title=${encodeURIComponent(
-    `Rule mismatch: ${workflow.workflow_id}`
-  )}&body=${encodeURIComponent(
-    "Do NOT include personal details.\n\nWorkflow: " +
-      workflow.workflow_id +
-      "\nAgency or landlord asked for:\nRule cited:"
-  )}`;
+  const primaryCite = evaluation.matched_criteria[0]?.cite;
+  const mismatchUrl = buildMismatchUrl({
+    routePath,
+    workflowId: workflow.workflow_id,
+    lastVerified: workflow.last_verified,
+    citation: primaryCite,
+  });
 
   const proofDrawer = `<details class="cd-details">
-    <summary>${renderIcon("scale", "cd-icon-sm")}<span>Law, dates &amp; official links</span></summary>
+    ${renderDetailsSummary("scale", "Law, dates &amp; official links")}
     <div class="cd-details-body">
       <p>Effective from ${esc(workflow.effective_from)}. Last verified ${esc(workflow.last_verified)}.</p>
       <ul class="cd-proof-list">
@@ -395,14 +487,14 @@ export function renderActionPassBlock(params: {
           })
           .join("")}
       </ul>
-      <p><a href="${esc(mismatchUrl)}">Agency disagreed or asked for extra paper? Report a mismatch</a></p>
+      <p><a href="${esc(mismatchUrl)}">Agency disagreed or asked for extra paper? Report a rule mismatch (opens GitHub)</a></p>
     </div>
   </details>`;
 
   const headingMarkup = `<${headingTag}>${esc(workflow.short_title)}</${headingTag}>`;
   const ariaSection = sectionLabel ?? `${workflow.short_title} action pass`;
 
-  return `${standalone ? chipsHtml : ""}
+  return `${backBarHtml}${standalone ? chipsHtml : ""}
     <section class="cd-pass" aria-label="${esc(ariaSection)}">
       <div class="cd-pass-head">
         ${headingMarkup}
@@ -424,12 +516,15 @@ export function renderActionPassPage(params: {
   evaluation: EvaluationResult;
   chips: AnswerChip[];
   passId: string;
+  routePath: string;
+  showBackToTopics?: boolean;
 }): string {
   return renderLayout({
     title: `${params.workflow.short_title} — Your Action Pass`,
     description: params.workflow.summary_line,
     safetySensitive: params.workflow.safety_sensitive,
     surface: "action-pass",
+    routePath: params.routePath,
     bodyHtml: renderActionPassBlock({
       ...params,
       headingTag: "h1",
@@ -445,8 +540,9 @@ export function renderActionPassPage(params: {
 export function renderSafetySinglePage(params: {
   workflow: RuleWorkflow;
   passes: Array<{ label: string; passId: string; evaluation: EvaluationResult }>;
+  routePath: string;
 }): string {
-  const { workflow, passes } = params;
+  const { workflow, passes, routePath } = params;
 
   if (passes.length === 1) {
     return renderActionPassPage({
@@ -454,13 +550,15 @@ export function renderSafetySinglePage(params: {
       evaluation: passes[0].evaluation,
       chips: [],
       passId: passes[0].passId,
+      routePath,
+      showBackToTopics: true,
     });
   }
 
   const blocks = passes
     .map(
-      (p, idx) => `<details class="cd-details"${idx === 0 ? " open" : ""}>
-        <summary>${renderIcon(workflow.icon, "cd-icon-sm")}<span>${esc(p.label)}</span></summary>
+      (p, idx) => `<details class="cd-details cd-branch-details" data-cd-branch-item="${idx}" data-branch-label="${esc(p.label)}"${idx === 0 ? " open" : ""}>
+        ${renderDetailsSummary(workflow.icon, esc(p.label))}
         <div class="cd-details-body">
           ${renderActionPassBlock({
             workflow,
@@ -469,6 +567,7 @@ export function renderSafetySinglePage(params: {
             headingTag: "h2",
             passId: p.passId,
             standalone: false,
+            routePath,
             sectionLabel: p.label,
           })}
         </div>
@@ -477,9 +576,12 @@ export function renderSafetySinglePage(params: {
     .join("\n");
 
   const body = `
+    <div class="cd-step-meta cd-no-print">
+      <a class="cd-back-link" href="/">${renderIcon("arrow_left", "cd-icon-sm")}<span>All Oregon topics</span></a>
+    </div>
     <h1>${esc(workflow.short_title)}</h1>
-    <p class="cd-lead">All steps stay on this single page so choices do not appear in page URLs.</p>
-    <div class="cd-card-stack">
+    <p class="cd-lead"><strong>Privacy note:</strong> All options stay on this one page so what you tap never appears in your browser address bar or history.</p>
+    <div class="cd-card-stack cd-branch-group" data-cd-branch-group="true">
       ${blocks}
     </div>
   `;
@@ -489,6 +591,7 @@ export function renderSafetySinglePage(params: {
     description: workflow.summary_line,
     safetySensitive: true,
     surface: "reference",
+    routePath,
     bodyHtml: body,
   });
 }
@@ -504,20 +607,22 @@ export function renderBridgesPage(bridges: LegalBridge[]): string {
   ];
 
   const cards = bridges
-    .map(
-      (b) => `<article class="cd-card" id="${esc(b.bridge_id)}" data-bridge-proofs="${esc(b.from_proofs.join(","))}">
+    .map((b) => {
+      const skipType =
+        b.rung === 6 ? "Automatic data match" : "Automatic proof skip";
+      return `<article class="cd-card" id="${esc(b.bridge_id)}" data-bridge-proofs="${esc(b.from_proofs.join(","))}">
         <div class="cd-pass-head">
           <h2>${esc(b.to_label)}</h2>
           ${renderAuthorityPill(b.decision_mode)}
         </div>
-        <p class="cd-clock-note"><strong>Rung ${b.rung} bridge:</strong> ${esc(b.from_label)} &rarr; ${esc(b.friction_bypassed)}</p>
+        <p class="cd-clock-note"><strong>${skipType}:</strong> ${esc(b.from_label)} &rarr; ${esc(b.friction_bypassed)}</p>
         ${
           b.oververification_warning
             ? `<div class="cd-shield-box"><strong>Proof check:</strong> ${esc(b.oververification_warning)}</div>`
             : ""
         }
-        <details class="cd-details">
-          <summary>${renderIcon("document", "cd-icon-sm")}<span>Printable legal cover slip &amp; source</span></summary>
+        <details class="cd-details" data-cd-cover-details="true">
+          ${renderDetailsSummary("document", "Printable legal cover slip &amp; source")}
           <div class="cd-details-body">
             <div class="cd-cover-slip">
               <p>${esc(b.cover_slip_text)}</p>
@@ -529,13 +634,13 @@ export function renderBridgesPage(bridges: LegalBridge[]): string {
             </div>
           </div>
         </details>
-      </article>`
-    )
+      </article>`;
+    })
     .join("\n");
 
   const body = `
     <h1>Reuse one letter across agencies.</h1>
-    <p class="cd-lead">Select letters you already have to see Rung 5 &amp; 6 skips. Nothing leaves your screen.</p>
+    <p class="cd-lead">Select letters you already have to see which income checks and fees you can skip. Nothing leaves your screen.</p>
     <fieldset class="cd-filter-fieldset cd-no-print">
       <legend>Letters you already hold</legend>
       <div class="cd-check-grid">
@@ -549,18 +654,22 @@ export function renderBridgesPage(bridges: LegalBridge[]): string {
           .join("")}
       </div>
     </fieldset>
-    <p id="cd-bridge-status" class="cd-section-label" aria-live="polite">Showing all ${bridges.length} legal bridges.</p>
+    <div class="cd-status-row">
+      <p id="cd-bridge-status" class="cd-section-label" aria-live="polite">Showing all ${bridges.length} legal bridges.</p>
+      <button type="button" class="cd-btn cd-btn-secondary cd-btn-compact cd-hidden cd-no-print" data-cd-filter-reset="true">Clear selection</button>
+    </div>
     <div class="cd-card-stack">
       ${cards}
     </div>
   `;
 
   return renderLayout({
-    title: "Reuse One Letter — Rung 5 & 6 Legal Bridges",
+    title: "Reuse One Letter — Automatic Proof Skips",
     description:
       "Verified statutory deeming, adjunct eligibility, and automatic renewal bridges across Medicaid, SNAP, WIC, HUD housing, weatherization, and Oregon courts.",
     safetySensitive: false,
     surface: "reference",
+    routePath: "/bridges/",
     bodyHtml: body,
   });
 }
@@ -613,6 +722,7 @@ export function renderOpenRulesPage(params: {
           <span class="cd-tile-title">Static JSON index</span>
           <span class="cd-tile-cue">/v1/index.json</span>
         </span>
+        <span class="cd-tile-arrow">${renderIcon("arrow_right", "cd-icon-sm")}</span>
       </a>
       <a class="cd-tile" href="/llms.txt">
         <span class="cd-tile-icon">${renderIcon("spark")}</span>
@@ -620,6 +730,7 @@ export function renderOpenRulesPage(params: {
           <span class="cd-tile-title">AI rules guide</span>
           <span class="cd-tile-cue">/llms.txt</span>
         </span>
+        <span class="cd-tile-arrow">${renderIcon("arrow_right", "cd-icon-sm")}</span>
       </a>
     </div>
     <section class="cd-card-stack" aria-label="Cross-program reconciliation maps">
@@ -639,6 +750,7 @@ export function renderOpenRulesPage(params: {
       "Searchlight Pillars 1-4 compiled into open static JSON: layered rules, zero-PII fact catalog, reconciliation maps, and executable conformance suites.",
     safetySensitive: false,
     surface: "reference",
+    routePath: "/open/",
     bodyHtml: body,
   });
 }
@@ -647,18 +759,20 @@ export function renderAboutPage(): string {
   const body = `
     <h1>Public charter &amp; clean-slate rebuild</h1>
     <p class="cd-lead">CivicDesk rebuilt from scratch around the Searchlight Institute framework for integrated government delivery.</p>
-    <article class="cd-card">
-      <h2>Why we started over</h2>
-      <p class="cd-clock-note">Better websites do not fix conflicting rules underneath. Following Marina Nitze and Amira Boland's <a href="https://www.searchlightinstitute.org/research/integrated-benefits-our-vision-for-america-gov/">Integrated Benefits</a> blueprint (Oct. 30, 2026), every CivicDesk screen now compiles from open, tested YAML rules—not long prose guides.</p>
-    </article>
-    <article class="cd-card">
-      <h2>How we reach Rungs 5 &amp; 6 without holding your data</h2>
-      <p class="cd-clock-note">Instead of a central database, CivicDesk runs 100% as static files. You get shortest-path legal bridges, printable statutory cover slips to push back on extra paperwork, and local calendar reminders.</p>
-    </article>
-    <article class="cd-card">
-      <h2>Privacy &amp; transparency</h2>
-      <p class="cd-clock-note">Zero cookies, zero analytics, zero third-party scripts, and strict <code>no-referrer</code> headers. All code is MIT-licensed and all rules are CC BY 4.0 on <a href="${REPO_URL}">GitHub</a>.</p>
-    </article>
+    <div class="cd-card-stack">
+      <article class="cd-card">
+        <h2>Why we started over</h2>
+        <p class="cd-clock-note">Better websites do not fix conflicting rules underneath. Following Marina Nitze and Amira Boland's <a href="https://www.searchlightinstitute.org/research/integrated-benefits-our-vision-for-america-gov/">Integrated Benefits</a> blueprint (Oct. 30, 2026), every CivicDesk screen now compiles from open, tested YAML rules—not long prose guides.</p>
+      </article>
+      <article class="cd-card">
+        <h2>How we help you reuse proof once without holding your data (Rungs 5 &amp; 6)</h2>
+        <p class="cd-clock-note">In Searchlight's ladder of benefit delivery, Rung 5 means reusing one approved benefit letter to skip repeat income checks elsewhere, and Rung 6 means agencies matching records automatically without a new form. Instead of a central database, CivicDesk runs 100% as static files—giving you shortest-path legal bridges, printable cover slips to push back on extra paperwork, and local calendar reminders.</p>
+      </article>
+      <article class="cd-card">
+        <h2>Privacy &amp; transparency</h2>
+        <p class="cd-clock-note">Zero cookies, zero analytics, zero third-party scripts, and strict <code>no-referrer</code> headers. All code is MIT-licensed and all rules are CC BY 4.0 on <a href="${REPO_URL}">GitHub</a>.</p>
+      </article>
+    </div>
   `;
 
   return renderLayout({
@@ -667,6 +781,7 @@ export function renderAboutPage(): string {
       "Transparent documentation of the CivicDesk clean-slate rebuild based on the Searchlight Institute framework.",
     safetySensitive: false,
     surface: "reference",
+    routePath: "/about/",
     bodyHtml: body,
   });
 }
@@ -685,6 +800,7 @@ export function renderNotFoundPage(): string {
     description: "Start from the CivicDesk front door.",
     safetySensitive: false,
     surface: "front-door",
+    routePath: "/404.html",
     bodyHtml: body,
   });
 }

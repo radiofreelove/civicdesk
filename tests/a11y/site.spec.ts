@@ -60,7 +60,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Privacy & No-JS Gate
       const undersized = await page.evaluate(() => {
         const els = Array.from(
           document.querySelectorAll(
-            "a.cd-tile, a.cd-answer-chip, a.cd-official-link, a.cd-unlock-chip, a.cd-exit-btn, a.cd-back-link, button.cd-btn, summary, .cd-nav a, .cd-check-label"
+            "a.cd-tile, a.cd-answer-chip, a.cd-official-link, a.cd-unlock-chip, a.cd-exit-btn, a.cd-back-link, button.cd-btn, button.cd-branch-pill, summary, .cd-nav a, .cd-check-label"
           )
         );
         const bad: string[] = [];
@@ -159,11 +159,94 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Privacy & No-JS Gate
     }
   });
 
-  test("local Rung 5/6 bridge filter works in browser RAM", async ({ page }) => {
+  test("local bridge filter highlights checked pills and resets cleanly", async ({ page }) => {
     await page.goto("/bridges/", { waitUntil: "networkidle" });
+    await expect(page.locator('.cd-nav a[aria-current="page"]')).toHaveText("Reuse 1 letter");
+    const resetBtn = page.locator("[data-cd-filter-reset]");
+    await expect(resetBtn).toBeHidden();
+
     await page.getByLabel(/LIHEAP/i).check();
     await expect(page.locator("#cd-bridge-status")).toContainText("1 legal bridge");
+    await expect(page.locator(".cd-check-label.is-checked")).toHaveCount(1);
+    await expect(resetBtn).toBeVisible();
     await expect(page.locator("#fed-renter-weatherization")).toBeVisible();
     await expect(page.locator("#fed-wic-adjunct")).toBeHidden();
+
+    await resetBtn.click();
+    await expect(page.locator("#cd-bridge-status")).toContainText("Showing all 7 legal bridges.");
+    await expect(page.locator(".cd-check-label.is-checked")).toHaveCount(0);
+    await expect(resetBtn).toBeHidden();
+    await expect(page.locator("#fed-wic-adjunct")).toBeVisible();
+  });
+
+  test("about stacked cards have vertical gaps and active nav state", async ({ page }) => {
+    await page.goto("/about/", { waitUntil: "networkidle" });
+    await expect(page.locator('.cd-nav a[aria-current="page"]')).toHaveText("About");
+    const gaps = await page.evaluate(() => {
+      const cards = Array.from(document.querySelectorAll(".cd-card"));
+      const out: number[] = [];
+      for (let i = 1; i < cards.length; i++) {
+        out.push(cards[i].getBoundingClientRect().top - cards[i - 1].getBoundingClientRect().bottom);
+      }
+      return out;
+    });
+    expect(gaps.length).toBeGreaterThanOrEqual(2);
+    for (const g of gaps) expect(g).toBeGreaterThanOrEqual(14);
+  });
+
+  test("safe .ics calculator prompts on blank date, previews live deadline, and groups OR proofs", async ({
+    page,
+  }) => {
+    await page.goto("/or/safety-lease/", { waitUntil: "networkidle" });
+
+    // Universal back link on single-step topic page
+    await expect(page.locator(".cd-back-link")).toContainText("All Oregon topics");
+
+    // Grouped OR proof keeps Protective order & Advocate/police statement paired
+    const group = page.locator(".cd-proof-choice-group").first();
+    await expect(group).toContainText("Protective order");
+    await expect(group).toContainText("Advocate or police statement");
+
+    // Explicit disclosure chevron on accordions
+    expect(await page.locator(".cd-details > summary .cd-chevron").count()).toBeGreaterThanOrEqual(2);
+
+    // Blank date click warns instead of downloading silently
+    const preview = page.locator("[data-cd-deadline-preview]").first();
+    await page.locator("[data-cd-ics-btn]").first().click();
+    await expect(preview).toContainText(/Enter the start date first/i);
+
+    // Explicit date shows exact calculated deadline (Dec 1 + 14 days = Dec 15, 2026)
+    await page.locator("[data-cd-date-input]").first().fill("2026-12-01");
+    await expect(preview).toContainText("Tuesday, December 15, 2026");
+
+    // Use today helper populates input
+    await page.locator("[data-cd-use-today]").first().click();
+    await expect(preview).toContainText("Calculated deadline:");
+
+    // beforeprint auto-opens closed cover slip and afterprint restores it
+    const coverDet = page.locator("[data-cd-cover-details]").first();
+    expect(await coverDet.evaluate((el: HTMLDetailsElement) => el.open)).toBe(false);
+    await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
+    expect(await coverDet.evaluate((el: HTMLDetailsElement) => el.open)).toBe(true);
+    await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+    expect(await coverDet.evaluate((el: HTMLDetailsElement) => el.open)).toBe(false);
+  });
+
+  test("single-URL /or/id-records/ switches paths in RAM without URL leakage or bogus DMV suffix", async ({
+    page,
+  }) => {
+    await page.goto("/or/id-records/", { waitUntil: "networkidle" });
+    const startUrl = page.url();
+
+    const pills = page.locator(".cd-branch-pill");
+    await expect(pills).toHaveCount(3);
+    const dmvPill = pills.filter({ hasText: "Update Oregon DMV ID" });
+    await expect(dmvPill).toHaveCount(1);
+    await expect(dmvPill).not.toContainText(/benefit letter/i);
+
+    await dmvPill.click();
+    await expect(dmvPill).toHaveAttribute("aria-pressed", "true");
+    expect(page.url()).toBe(startUrl);
+    await expect(page.getByText(/OAR 735-062-0014|Oregon DMV/i).first()).toBeVisible();
   });
 });
