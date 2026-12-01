@@ -13,6 +13,7 @@ import {
   runConformanceSuite,
 } from "../../src/engine/evaluator.js";
 import type { RuleWorkflow } from "../../src/engine/types.js";
+import { buildFaviconIco, encodeQrVersion2M } from "../../src/ui/icons.js";
 
 const ROOT = path.resolve(process.cwd());
 
@@ -201,5 +202,127 @@ describe("Searchlight 4-Pillar Registry & Executable Conformance Suites", () => 
         "Agencies cannot demand extra pay stubs when electronic data already matches."
       )
     ).toBe(true);
+  });
+
+  it("generates a valid 32x32 PNG-in-ICO favicon and a decodable ISO/IEC 18004 QR Version 2-M matrix", () => {
+    const ico = buildFaviconIco();
+    expect(ico.readUInt16LE(0)).toBe(0);
+    expect(ico.readUInt16LE(2)).toBe(1);
+    expect(ico.readUInt16LE(4)).toBe(1);
+    expect(ico[6]).toBe(32);
+    expect(ico[7]).toBe(32);
+    // Embedded PNG signature starts at offset 22
+    expect(ico.subarray(22, 30)).toEqual(
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+    );
+
+    const payload = "https://civicdesk.net";
+    const grid = encodeQrVersion2M(payload);
+    const size = 25;
+    expect(grid.length).toBe(size);
+    expect(grid.every((row) => row.length === size)).toBe(true);
+    // Dark module (17, 8) and center of alignment pattern (18, 18)
+    expect(grid[17][8]).toBe(true);
+    expect(grid[18][18]).toBe(true);
+
+    // Read both format copies and verify identical + valid BCH(15,5)
+    const tlCoords: Array<[number, number]> = [
+      [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8],
+      [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8],
+    ];
+    let fmt1 = 0;
+    for (const [r, c] of tlCoords) fmt1 = (fmt1 << 1) | (grid[r][c] ? 1 : 0);
+    let fmt2 = 0;
+    for (let i = 0; i < 7; i++) fmt2 = (fmt2 << 1) | (grid[size - 1 - i][8] ? 1 : 0);
+    for (let i = 0; i < 8; i++) fmt2 = (fmt2 << 1) | (grid[8][size - 8 + i] ? 1 : 0);
+    expect(fmt1).toBe(fmt2);
+
+    const unmaskedFmt = fmt1 ^ 0x5412;
+    let bchRem = unmaskedFmt;
+    for (let bit = 14; bit >= 10; bit--) {
+      if ((bchRem >> bit) & 1) bchRem ^= 0x537 << (bit - 10);
+    }
+    expect(bchRem).toBe(0);
+    const eccBits = (unmaskedFmt >> 13) & 0x3;
+    const mask = (unmaskedFmt >> 10) & 0x7;
+    expect(eccBits).toBe(0b00); // Level M
+
+    // Independently unmask and read all 44 codewords (28 data + 16 EC)
+    const isFunc = (r: number, c: number): boolean => {
+      if (r <= 8 && c <= 8) return true;
+      if (r <= 8 && c >= size - 8) return true;
+      if (r >= size - 8 && c <= 8) return true;
+      if (r === 6 || c === 6) return true;
+      if (r >= 16 && r <= 20 && c >= 16 && c <= 20) return true;
+      return false;
+    };
+    const evalMask = (m: number, r: number, c: number): boolean => {
+      switch (m) {
+        case 0: return (r + c) % 2 === 0;
+        case 1: return r % 2 === 0;
+        case 2: return c % 3 === 0;
+        case 3: return (r + c) % 3 === 0;
+        case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+        case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+        case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+        default: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+      }
+    };
+
+    const rawBits: number[] = [];
+    let upward = true;
+    for (let col = size - 1; col >= 1; col -= 2) {
+      if (col === 6) col--;
+      for (let step = 0; step < size; step++) {
+        const r = upward ? size - 1 - step : step;
+        for (const c of [col, col - 1]) {
+          if (!isFunc(r, c)) {
+            const bit = grid[r][c] !== evalMask(mask, r, c) ? 1 : 0;
+            rawBits.push(bit);
+          }
+        }
+      }
+      upward = !upward;
+    }
+    expect(rawBits.length).toBe(44 * 8 + 7);
+
+    const codewords: number[] = [];
+    for (let i = 0; i < 44; i++) {
+      let cw = 0;
+      for (let b = 0; b < 8; b++) cw = (cw << 1) | rawBits[i * 8 + b];
+      codewords.push(cw);
+    }
+
+    // Verify all 16 Reed-Solomon syndromes evaluate to 0 in GF(256) (poly 0x11D)
+    const gfMul = (a: number, b: number) => {
+      let res = 0, aa = a, bb = b;
+      while (bb > 0) {
+        if (bb & 1) res ^= aa;
+        aa <<= 1;
+        if (aa & 0x100) aa ^= 0x11d;
+        bb >>= 1;
+      }
+      return res;
+    };
+    let root = 1;
+    for (let s = 0; s < 16; s++) {
+      let acc = 0;
+      for (const cw of codewords) acc = gfMul(acc, root) ^ cw;
+      expect(acc).toBe(0);
+      root = gfMul(root, 2);
+    }
+
+    // Decode Byte-mode payload directly from first 28 data codewords
+    const mode = (codewords[0] >> 4) & 0xf;
+    expect(mode).toBe(0b0100);
+    const len = ((codewords[0] & 0xf) << 4) | ((codewords[1] >> 4) & 0xf);
+    expect(len).toBe(payload.length);
+    const decodedBytes: number[] = [];
+    for (let i = 0; i < len; i++) {
+      const hi = codewords[1 + i] & 0xf;
+      const lo = (codewords[2 + i] >> 4) & 0xf;
+      decodedBytes.push((hi << 4) | lo);
+    }
+    expect(Buffer.from(decodedBytes).toString("utf8")).toBe(payload);
   });
 });

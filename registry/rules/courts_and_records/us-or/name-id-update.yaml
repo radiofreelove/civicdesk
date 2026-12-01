@@ -60,7 +60,7 @@ criteria:
         - id: photo_id
           label: Photo ID
           icon: id_card
-      common_oververification: Oregon courts do not require a doctor letter or newspaper publication for adult name or sex-change petitions.
+      common_oververification: No doctor letter or newspaper notice required for adult name or sex changes.
       rule_guardrail: Request at least 2 certified copies of your judgment for Social Security, DMV, passport, and birth records.
     when:
       "==": [{ var: "id_goal" }, "court_order"]
@@ -68,7 +68,7 @@ criteria:
     unlocks_bridges: []
     action_step:
       order: 1
-      label: File the Oregon circuit court petition to change your name or sex
+      label: File Oregon circuit court name or sex petition
       fee_label: $124 (or waiver)
       fee:
         amount_usd: 124
@@ -111,7 +111,7 @@ criteria:
       - or-court-fee-waiver
     action_step:
       order: 2
-      label: Attach your benefit letter to ask the court to waive the $124 fee
+      label: Attach benefit letter to ask to waive $124 fee
       fee_label: $0 form
       fee:
         amount_usd: 0
@@ -153,7 +153,7 @@ criteria:
           "==": [{ var: "has_benefit_letter" }, "yes"]
     action_step:
       order: 2
-      label: Ask the court to waive or defer the $124 fee if you cannot pay
+      label: Ask the court to waive or defer the $124 fee
       fee_label: $0 form (or $124)
       fee:
         amount_usd: 124
@@ -190,8 +190,8 @@ criteria:
     unlocks_bridges: []
     action_step:
       order: 3
-      label: Update your name with Social Security (Form SS-5) before visiting DMV
-      fee_label: $0
+      label: Update name at Social Security (Form SS-5) first
+      fee_label: $0 free
       fee:
         amount_usd: 0
         cite: 20 C.F.R. § 422.110
@@ -225,8 +225,8 @@ criteria:
     unlocks_bridges: []
     action_step:
       order: 4
-      label: Update your Oregon DMV card; bring your court order for name changes
-      fee_label: Card fee
+      label: Wait 1–2 business days after SSA, then update Oregon DMV card
+      fee_label: $30 card fee
       fee:
         amount_usd: 30
         cite: ORS 807.370
@@ -267,7 +267,7 @@ criteria:
     action_step:
       order: 1
       label: Update your Oregon DMV card; self-select M, F, or X with no court order
-      fee_label: Replacement DMV card fee
+      fee_label: $30 card fee
       fee:
         amount_usd: 30
         cite: ORS 807.370; OAR 735-062-0013

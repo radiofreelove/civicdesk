@@ -37,7 +37,7 @@ criteria:
         - id: case_number
           label: Case number
           icon: document
-      common_oververification: State must check electronic wage records before asking you for pay stubs.
+      common_oververification: State must check electronic records before asking for pay stubs.
       rule_guardrail: null
     when:
       "==": [{ var: "situation" }, "renewal"]
@@ -54,7 +54,7 @@ criteria:
       - fed-medicaid-ex-parte
     action_step:
       order: 1
-      label: Ask if state electronic records already renewed your coverage
+      label: Confirm if state records already renewed your coverage
       fee_label: $0 free
       fee:
         amount_usd: 0
@@ -65,7 +65,7 @@ criteria:
         - phone_711
       official_url: https://www.medicaid.gov/
       official_label: Medicaid.gov
-      cover_slip_note: Under 42 C.F.R. §§ 435.916 and 435.952, please confirm electronic automatic (ex parte) renewal before requesting extra paper proof.
+      cover_slip_note: Under 42 C.F.R. §§ 435.916 and 435.952, please confirm automatic electronic (ex parte) renewal before requesting paper proof.
 
   - id: fed_fair_hearing_aid_pending
     authority_layer: regulation
@@ -156,4 +156,4 @@ criteria:
         - phone_711
       official_url: https://www.federalregister.gov/documents/2026/06/03/2026-11094/medicaid-program-community-engagement-requirement-for-certain-individuals
       official_label: Federal rule
-      cover_slip_note: Please verify electronic wage and exemption records first under 42 C.F.R. § 435.557 and apply the medical-frailty standard following Massachusetts v. Oz (D. Mass. Oct. 29, 2026).
+      cover_slip_note: For 2027 community-engagement checks (42 C.F.R. § 435.557), verify electronic exemptions first and apply the medical-frailty standard following Massachusetts v. Oz (D. Mass. Oct. 29, 2026).
