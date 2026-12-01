@@ -1,14 +1,14 @@
 fact_id: domestic_safety_verification
 label: Safety verification record
-plain_description: Protective order, police report, or qualified third-party statement verifying abuse, assault, bias crime, or stalking.
+plain_description: Protective order, police report, conviction record, or free qualified statement verifying abuse, assault, bias crime, or stalking.
 authoritative_source:
-  agency: Oregon Circuit Court or Qualified Third Party
-  system: ORS 90.453 Verification Statement
+  agency: Oregon Circuit Court, Law Enforcement, or Qualified Third Party
+  system: ORS 90.453 Verification Record or Statement
   url: https://www.oregonlegislature.gov/bills_laws/ors/ors090.html
 verification_mechanism: court_order
 volatility: point_in_time
 typical_validity_days: 90
 correction_process:
-  summary: Ask a qualified advocate, attorney, law enforcement officer, or licensed provider to sign the ORS 90.453 form.
+  summary: Ask a qualified advocate, attorney, law enforcement officer, or licensed health provider to sign the free ORS 90.453 statement.
   url: https://www.courts.oregon.gov/programs/family/domestic-violence/Pages/default.aspx
 last_verified: "2026-11-30"

@@ -1,13 +1,13 @@
 concept_id: income
 label: Countable Income
-summary: Four programs serving the same Oregon renter define "income" differently across tax units, deductions, and lookback windows—unless an automatic proof skip (Searchlight Rung 5) waives recalculation.
+summary: Five programs serving the same Oregon household define "income" differently across tax units, deductions, and lookback windows—unless a legal proof bridge skips repeat math.
 reconciliation_axes:
   - inclusions_exclusions
   - time_window
   - threshold_vs_definition
   - downstream_feedback
 divergence_type: federal_state_split
-implications_of_change: Aligning income definitions without adjusting program thresholds creates benefits cliffs; using statutory deeming (WIC adjunct, HUD Safe Harbor, ORS 21.682) eliminates repeat paperwork without changing underlying thresholds.
+implications_of_change: Aligning income definitions without adjusting program thresholds creates benefits cliffs; reusing an approved benefit letter (WIC income skip, HUD Safe Harbor, or ORS 21.682 fee-waiver proof) avoids repeat paperwork without changing underlying thresholds.
 programs:
   - program_id: us-or-medicaid-ohp
     jurisdiction: us-or
@@ -24,29 +24,29 @@ programs:
     household_boundary: People living together who customarily purchase and prepare meals together.
     window: Recent 30-day / monthly income.
     cite: 7 U.S.C. § 2014; 7 C.F.R. § 273.9
-    source_url: https://www.law.cornell.edu/uscode/text/7/2014
+    source_url: https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title7-section2014&num=0&edition=prelim
   - program_id: us-fed-wic
     jurisdiction: us-fed
-    program_name: WIC (Adjunct Bridge)
-    definition: Skips separate income calculation automatically when applicant holds active Medicaid, SNAP, or TANF.
-    household_boundary: Economic unit (or bypassed via adjunct eligibility).
-    window: Current enrollment proof (no separate pay-stub lookback).
-    cite: 7 C.F.R. § 246.7(d)(2)(vi)
-    source_url: https://www.law.cornell.edu/cfr/text/7/246.7
+    program_name: WIC Nutrition Program
+    definition: Gross cash income of all economic-unit members before deductions at or below 185% FPL (separate calculation skipped when showing active OHP/Medicaid, SNAP, or TANF).
+    household_boundary: Related or unrelated individuals sharing income and living as one economic unit.
+    window: Past 12 months or current rate of gross income (depending on job stability).
+    cite: 7 C.F.R. § 246.7(d)(1)–(2)
+    source_url: https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-A/part-246/subpart-C/section-246.7
   - program_id: us-fed-hud-hotma
     jurisdiction: us-fed
-    program_name: HUD Subsidized Housing (HOTMA Safe Harbor)
-    definition: Participating housing authorities may accept a prior 12-month income determination from SNAP, Medicaid, TANF, WIC, SSI, or EITC instead of recalculating from pay stubs.
-    household_boundary: Assisted rental household listed on the lease.
-    window: Benefit determination dated within prior 12 months.
-    cite: 24 C.F.R. § 5.609(c)(3)
+    program_name: HUD Subsidized Housing
+    definition: Anticipated gross annual cash and asset income of assisted family members minus statutory exclusions (or a prior 12-month benefit determination if the local housing authority adopts Safe Harbor).
+    household_boundary: Assisted rental household listed on the lease (excluding live-in aides).
+    window: Projected next 12 months, or prior 12-month Safe Harbor determination.
+    cite: 24 C.F.R. § 5.609(a)–(c)
     source_url: https://www.ecfr.gov/current/title-24/subtitle-A/part-5/subpart-F/section-5.609
   - program_id: us-or-court-fee-waiver
     jurisdiction: us-or
-    program_name: Oregon Civil Court Fee Waiver
-    definition: Waives civil filing and eviction-answer fees upon proof of active SNAP, OHP/Medicaid, TANF, SSI, or WIC (or income at/below threshold).
-    household_boundary: Applicant and household listed on fee-waiver form.
-    window: Active benefit enrollment on date of filing.
+    program_name: Oregon Civil Court Fee Waiver or Deferral
+    definition: Total monthly household income, liquid assets, and subsistence expenses showing inability to pay court fees (active OHP, SNAP, TANF, SSI, or WIC supports waiver or deferral review).
+    household_boundary: Applicant and household dependents listed on the OJD financial declaration.
+    window: Current monthly income and benefit enrollment on the date of filing.
     cite: ORS 21.682
-    source_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
+    source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors021.html
 last_verified: "2026-11-30"

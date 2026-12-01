@@ -1,7 +1,25 @@
-# Clean permanent redirects from retired legacy civicdesk.net paths
+# Clean permanent redirects from retired paths
 /start / 301
 /start/ / 301
 /medicaid /or/benefits/ 301
 /medicaid/* /or/benefits/ 301
 /id-records /or/id-records/ 301
 /id-records/* /or/id-records/ 301
+/or/safety-lease /or/lease-options/ 301
+/or/safety-lease/* /or/lease-options/ 301
+/or/benefits/renewal/yes /or/benefits/renewal/expansion_19_64/ 301
+/or/benefits/renewal/yes/ /or/benefits/renewal/expansion_19_64/ 301
+/or/benefits/renewal/no /or/benefits/renewal/expansion_19_64/ 301
+/or/benefits/renewal/no/ /or/benefits/renewal/expansion_19_64/ 301
+/or/benefits/denial/yes /or/benefits/denial/ 301
+/or/benefits/denial/yes/ /or/benefits/denial/ 301
+/or/benefits/denial/no /or/benefits/denial/ 301
+/or/benefits/denial/no/ /or/benefits/denial/ 301
+/or/renters/rent_increase/yes /or/renters/rent_increase/ 301
+/or/renters/rent_increase/yes/ /or/renters/rent_increase/ 301
+/or/renters/rent_increase/no /or/renters/rent_increase/ 301
+/or/renters/rent_increase/no/ /or/renters/rent_increase/ 301
+/or/renters/subsidized_aid/yes /or/renters/subsidized_aid/ 301
+/or/renters/subsidized_aid/yes/ /or/renters/subsidized_aid/ 301
+/or/renters/subsidized_aid/no /or/renters/subsidized_aid/ 301
+/or/renters/subsidized_aid/no/ /or/renters/subsidized_aid/ 301

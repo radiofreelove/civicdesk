@@ -12,25 +12,118 @@ const MIME: Record<string, string> = {
   ".json": "application/json; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
   ".svg": "image/svg+xml",
+  ".woff2": "font/woff2",
 };
+
+interface HeaderRule {
+  regex: RegExp;
+  headers: Record<string, string>;
+}
+
+interface RedirectRule {
+  regex: RegExp;
+  target: string;
+  status: number;
+}
+
+function patternToRegex(pattern: string): RegExp {
+  const escaped = pattern
+    .replace(/[.+?^${}()|[\]\\]/g, "\\$&")
+    .replace(/\*/g, ".*");
+  return new RegExp(`^${escaped}$`);
+}
+
+function loadHeadersFile(filePath: string): HeaderRule[] {
+  if (!fs.existsSync(filePath)) return [];
+  const lines = fs.readFileSync(filePath, "utf8").split(/\r?\n/);
+  const rules: HeaderRule[] = [];
+  let current: HeaderRule | null = null;
+
+  for (const rawLine of lines) {
+    const trimmed = rawLine.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    if (/^\s/.test(rawLine)) {
+      if (!current) continue;
+      const colonIdx = trimmed.indexOf(":");
+      if (colonIdx > 0) {
+        const name = trimmed.slice(0, colonIdx).trim();
+        const value = trimmed.slice(colonIdx + 1).trim();
+        current.headers[name] = value;
+      }
+    } else {
+      current = { regex: patternToRegex(trimmed), headers: {} };
+      rules.push(current);
+    }
+  }
+  return rules;
+}
+
+function loadRedirectsFile(filePath: string): RedirectRule[] {
+  if (!fs.existsSync(filePath)) return [];
+  const lines = fs.readFileSync(filePath, "utf8").split(/\r?\n/);
+  const rules: RedirectRule[] = [];
+  for (const rawLine of lines) {
+    const trimmed = rawLine.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const parts = trimmed.split(/\s+/);
+    if (parts.length >= 2) {
+      const [source, target, statusStr] = parts;
+      const status = statusStr ? Number(statusStr) || 301 : 301;
+      rules.push({ regex: patternToRegex(source), target, status });
+    }
+  }
+  return rules;
+}
+
+const headerRules = loadHeadersFile(path.join(DIST, "_headers"));
+const redirectRules = loadRedirectsFile(path.join(DIST, "_redirects"));
+
+function resolveHeadersForPath(urlPath: string, extra: Record<string, string>): Record<string, string> {
+  const merged: Record<string, string> = {};
+  for (const rule of headerRules) {
+    if (rule.regex.test(urlPath)) {
+      for (const [k, v] of Object.entries(rule.headers)) {
+        merged[k] = v;
+      }
+    }
+  }
+  return { ...merged, ...extra };
+}
 
 const server = http.createServer((req, res) => {
   const urlPath = (req.url ?? "/").split("?")[0];
+
+  for (const rule of redirectRules) {
+    if (rule.regex.test(urlPath)) {
+      res.writeHead(
+        rule.status,
+        resolveHeadersForPath(urlPath, { Location: rule.target })
+      );
+      res.end();
+      return;
+    }
+  }
+
   let filePath = path.join(DIST, urlPath);
   if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
     filePath = path.join(filePath, "index.html");
   }
   if (!fs.existsSync(filePath)) {
     const notFound = path.join(DIST, "404.html");
-    res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
+    res.writeHead(
+      404,
+      resolveHeadersForPath(urlPath, { "Content-Type": "text/html; charset=utf-8" })
+    );
     res.end(fs.existsSync(notFound) ? fs.readFileSync(notFound) : "Not found");
     return;
   }
   const ext = path.extname(filePath);
-  res.writeHead(200, {
-    "Content-Type": MIME[ext] ?? "application/octet-stream",
-    "Referrer-Policy": "no-referrer",
-  });
+  res.writeHead(
+    200,
+    resolveHeadersForPath(urlPath, {
+      "Content-Type": MIME[ext] ?? "application/octet-stream",
+    })
+  );
   fs.createReadStream(filePath).pipe(res);
 });
 

@@ -2,7 +2,7 @@ suite_id: us-or-id-records-core-conformance
 workflow_id: us-or-id-records-core
 cases:
   - id: OR-ID-01
-    description: Adult filing Oregon name or sex change with active OHP/SNAP letter unlocks $0 ORS 21.682 court fee waiver
+    description: Adult changing legal name or sex with benefit letter gets 4-step court -> fee waiver -> SSA -> DMV roadmap and judgment_bound ORS 21.682 mode
     origin: baseline
     as_of: "2026-11-30"
     inputs:
@@ -12,25 +12,109 @@ cases:
       matched_criteria_ids:
         - or_court_name_sex_petition
         - or_id_benefit_fee_waiver
-      decision_modes:
+        - or_ssa_name_update
+        - or_dmv_name_and_card_update
+      step_decision_modes:
+        - rule_bound
+        - judgment_bound
+        - rule_bound
         - rule_bound
       unlocked_bridge_ids:
         - or-court-fee-waiver
+      required_proof_ids:
+        - court_petition_packet
+        - photo_id
+        - benefit_letter
+        - certified_court_order
+      fee_amounts_usd:
+        - 124
+        - 0
+        - 0
+        - 30
       has_oververification_warning: true
       safety_sensitive: true
 
   - id: OR-ID-02
-    description: Resident updating Oregon DMV card receives self-selection M/F/X rule without doctor letter oververification
-    origin: baseline
+    description: Adult changing legal name or sex WITHOUT benefit letter gets free income-waiver request option and MUST NOT unlock letter bridge
+    origin: algedonic_report
     as_of: "2026-11-30"
     inputs:
-      id_goal: dmv_update
+      id_goal: court_order
       has_benefit_letter: "no"
     expect:
       matched_criteria_ids:
-        - or_dmv_self_select_marker
-      decision_modes:
+        - or_court_name_sex_petition
+        - or_id_income_fee_waiver
+        - or_ssa_name_update
+        - or_dmv_name_and_card_update
+      step_decision_modes:
+        - rule_bound
+        - judgment_bound
+        - rule_bound
         - rule_bound
       unlocked_bridge_ids: []
+      must_not_unlock_bridge_ids:
+        - or-court-fee-waiver
+      fee_amounts_usd:
+        - 124
+        - 124
+        - 0
+        - 30
       has_oververification_warning: true
+      safety_sensitive: true
+
+  - id: OR-ID-03
+    description: Resident updating only M, F, or X sex marker at Oregon DMV gets OAR 735-062-0013 self-selection without court order or SSA step
+    origin: algedonic_report
+    as_of: "2026-11-30"
+    inputs:
+      id_goal: dmv_update
+    expect:
+      matched_criteria_ids:
+        - or_dmv_sex_marker_only
+      step_decision_modes:
+        - rule_bound
+      unlocked_bridge_ids: []
+      required_proof_ids:
+        - current_id_card
+      any_of_proof_groups: []
+      fee_amounts_usd:
+        - 30
+      has_oververification_warning: true
+      safety_sensitive: true
+
+  - id: OR-ID-04
+    description: Pre-2026 temporal gate before 2026 OJD fee schedule effective date returns empty criteria
+    origin: baseline
+    as_of: "2025-12-31"
+    inputs:
+      id_goal: court_order
+      has_benefit_letter: "yes"
+    expect:
+      matched_criteria_ids: []
+      safety_sensitive: true
+
+  - id: OR-ID-05
+    description: 2027 forward-compatibility check preserves 4-step court -> SSA -> DMV roadmap
+    origin: baseline
+    as_of: "2027-06-01"
+    inputs:
+      id_goal: court_order
+      has_benefit_letter: "yes"
+    expect:
+      matched_criteria_ids:
+        - or_court_name_sex_petition
+        - or_id_benefit_fee_waiver
+        - or_ssa_name_update
+        - or_dmv_name_and_card_update
+      safety_sensitive: true
+
+  - id: OR-ID-06
+    description: Empty inputs negative case returns zero criteria while preserving safety_sensitive flag
+    origin: baseline
+    as_of: "2026-11-30"
+    inputs: {}
+    expect:
+      matched_criteria_ids: []
+      unlocked_bridge_ids: []
       safety_sensitive: true

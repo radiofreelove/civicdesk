@@ -1,4 +1,5 @@
 bridge_id: or-court-fee-waiver
+display_order: 2
 rung: 5
 jurisdiction: us-or
 from_proofs:
@@ -9,15 +10,22 @@ from_proofs:
   - wic
 from_label: OHP, SNAP, TANF, SSI, or WIC
 to_program: or_civil_court_fee_waiver
-to_label: Oregon $0 court fee waiver
-unlock_chip: $0 court waiver
-decision_mode: rule_bound
+to_label: Oregon court fee waiver or deferral
+unlock_chip: Ask to waive fees
+decision_mode: judgment_bound
+discretion:
+  authority_holder: Oregon Circuit Court Judge or Trial Court Administrator
+  bounds: Under ORS 21.682(1)–(4), a judge or court administrator may waive or defer all or part of civil fees on finding inability to pay; one application per fee.
+  required_record: Free OJD Fee Deferral or Waiver Application with benefit letter or income declaration
 cite: ORS 21.682
-source_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
-friction_bypassed: Waives Oregon civil filing fees for eviction answers, small claims, and name or ID orders.
-cover_slip_text: Attached is proof of current enrollment in OHP/Medicaid, SNAP, TANF, SSI, or WIC. Under ORS 21.682, please waive court filing and service fees for this civil matter.
-oververification_warning: Do not attach medical diagnoses or full bank statements when an active benefit award letter is included.
-status_note: Applies to civil filings including eviction answers, small claims, and name/sex change petitions.
-effective_from: "2007-01-01"
+source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors021.html
+also_requires: Filing or answering an Oregon civil, family, small-claims, or eviction case.
+official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
+official_label: Oregon Court Fee Forms
+friction_bypassed: Supports your request to waive or defer civil filing fees without extra bank statements.
+cover_slip_text: Attached is proof of current enrollment in OHP/Medicaid, SNAP, TANF, SSI, or WIC submitted with the Fee Deferral or Waiver Application. Under ORS 21.682, I request waiver (or deferral if waiver is not granted) of filing and service fees based on inability to pay.
+oververification_warning: Clerks should not ask for medical diagnoses or full bank statements when an active benefit letter is attached.
+status_note: The court may waive fees ($0 owed) or defer fees (paid later). People without a benefit letter can apply using income information on the same free form.
+effective_from: "2007-09-01"
 effective_to: null
 last_verified: "2026-11-30"

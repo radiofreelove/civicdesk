@@ -1,4 +1,5 @@
 bridge_id: fed-school-meals-summer-ebt
+display_order: 3
 rung: 6
 jurisdiction: us-fed
 from_proofs:
@@ -9,12 +10,16 @@ to_program: school_meals_summer_ebt
 to_label: Free school meals and SUN Bucks
 unlock_chip: Auto school meals
 decision_mode: rule_bound
+discretion: null
 cite: 42 U.S.C. §§ 1758(b)(4), 1762
-source_url: https://www.law.cornell.edu/uscode/text/42/1758
-friction_bypassed: School districts certify eligible children automatically from SNAP or TANF data without an application.
-cover_slip_text: Under 42 U.S.C. §§ 1758(b)(4) and 1762 (7 C.F.R. §§ 245.6(b), 292.12), children in active SNAP or TANF households qualify for direct certification for free school meals and streamlined Summer EBT (SUN Bucks) without a separate income application.
+source_url: https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title42-section1758&num=0&edition=prelim
+also_requires: School-age child enrolled in a participating Oregon school.
+official_url: https://www.oregon.gov/ode/students-and-family/childnutrition/pages/default.aspx
+official_label: Oregon School Meals
+friction_bypassed: Schools enroll eligible children automatically from SNAP or TANF records without a meal form.
+cover_slip_text: Under 42 U.S.C. §§ 1758(b)(4) and 1762 (7 C.F.R. §§ 245.6(b), 292.12), children in active SNAP or TANF households qualify for direct certification for free school meals and Summer EBT (SUN Bucks) without a separate income application.
 oververification_warning: Schools must not require a paper income form when a SNAP or TANF case number is provided.
-status_note: Check with the school nutrition office if your child did not receive an automatic certification letter.
-effective_from: "2023-01-01"
+status_note: Contact your school nutrition office if your child did not receive an automatic confirmation letter.
+effective_from: "2022-12-29"
 effective_to: null
 last_verified: "2026-11-30"

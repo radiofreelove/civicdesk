@@ -4,6 +4,47 @@
   "title": "CivicDesk Layered Civic Rule Workflow (Searchlight Pillar 1)",
   "type": "object",
   "additionalProperties": false,
+  "$defs": {
+    "iconName": {
+      "type": "string",
+      "enum": [
+        "health",
+        "home",
+        "id_card",
+        "scale",
+        "document",
+        "calendar",
+        "shield",
+        "key",
+        "check",
+        "alert",
+        "pin",
+        "mail",
+        "phone",
+        "globe",
+        "building",
+        "spark",
+        "book",
+        "badge",
+        "gavel",
+        "compass",
+        "clock",
+        "printer",
+        "help",
+        "external"
+      ]
+    },
+    "proofChip": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "icon"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "label": { "type": "string", "minLength": 2, "maxLength": 36 },
+        "icon": { "$ref": "#/$defs/iconName" }
+      }
+    }
+  },
   "required": [
     "workflow_id",
     "domain",
@@ -25,6 +66,7 @@
     "workflow_id": { "type": "string", "pattern": "^[a-z0-9_-]+$" },
     "extends": { "type": ["string", "null"], "pattern": "^[a-z0-9_-]+$" },
     "abstract": { "type": "boolean" },
+    "home_order": { "type": "integer", "minimum": 1, "maximum": 50 },
     "domain": {
       "type": "string",
       "enum": [
@@ -42,28 +84,19 @@
     "short_title": { "type": "string", "minLength": 2, "maxLength": 36 },
     "home_cue": { "type": ["string", "null"], "minLength": 4, "maxLength": 56 },
     "summary_line": { "type": "string", "minLength": 5, "maxLength": 96 },
-    "icon": {
-      "type": "string",
-      "enum": [
-        "health",
-        "home",
-        "id_card",
-        "scale",
-        "document",
-        "calendar",
-        "shield",
-        "key",
-        "check",
-        "alert",
-        "pin",
-        "mail",
-        "phone",
-        "globe",
-        "building",
-        "spark"
-      ]
-    },
+    "icon": { "$ref": "#/$defs/iconName" },
     "safety_sensitive": { "type": "boolean" },
+    "support_line": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["label", "phone_display", "phone_href"],
+      "properties": {
+        "label": { "type": "string", "minLength": 3, "maxLength": 56 },
+        "phone_display": { "type": "string", "minLength": 3, "maxLength": 32 },
+        "phone_href": { "type": "string", "pattern": "^tel:[0-9+]+$" },
+        "text_note": { "type": ["string", "null"], "maxLength": 56 }
+      }
+    },
     "effective_from": { "type": "string", "format": "date" },
     "effective_to": { "type": ["string", "null"], "format": "date" },
     "last_verified": { "type": "string", "format": "date" },
@@ -86,10 +119,11 @@
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
           "prompt": { "type": "string", "minLength": 5, "maxLength": 96 },
+          "show_if": { "type": ["object", "null"] },
           "options": {
             "type": "array",
             "minItems": 2,
-            "maxItems": 4,
+            "maxItems": 6,
             "items": {
               "type": "object",
               "additionalProperties": false,
@@ -98,27 +132,7 @@
                 "value": { "type": "string", "pattern": "^[a-z0-9_-]+$" },
                 "label": { "type": "string", "minLength": 2, "maxLength": 40 },
                 "cue": { "type": ["string", "null"], "maxLength": 64 },
-                "icon": {
-                  "type": "string",
-                  "enum": [
-                    "health",
-                    "home",
-                    "id_card",
-                    "scale",
-                    "document",
-                    "calendar",
-                    "shield",
-                    "key",
-                    "check",
-                    "alert",
-                    "pin",
-                    "mail",
-                    "phone",
-                    "globe",
-                    "building",
-                    "spark"
-                  ]
-                }
+                "icon": { "$ref": "#/$defs/iconName" }
               }
             }
           }
@@ -136,6 +150,7 @@
           "authority_layer",
           "cite",
           "source_url",
+          "source_retrieved",
           "decision_mode",
           "discretion",
           "verification",
@@ -144,6 +159,9 @@
         ],
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "replaces": { "type": ["string", "null"], "pattern": "^[a-z0-9_]+$" },
+          "effective_from": { "type": ["string", "null"], "format": "date" },
+          "effective_to": { "type": ["string", "null"], "format": "date" },
           "authority_layer": {
             "type": "string",
             "enum": [
@@ -157,7 +175,12 @@
             ]
           },
           "cite": { "type": "string", "minLength": 2 },
-          "source_url": { "type": "string", "format": "uri" },
+          "source_url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://([a-z0-9-]+\\.)+(gov|state\\.[a-z]{2}\\.us)(/|$)"
+          },
+          "source_retrieved": { "type": "string", "format": "date" },
           "decision_mode": {
             "type": "string",
             "enum": ["rule_bound", "judgment_bound", "in_court", "local_varies"]
@@ -178,37 +201,23 @@
             "required": [
               "fact_ref",
               "legally_sufficient",
-              "proof_chips",
+              "proof_required",
               "common_oververification"
             ],
             "properties": {
               "fact_ref": { "type": "string", "pattern": "^[a-z0-9_]+$" },
-              "legally_sufficient": { "type": "string", "minLength": 4, "maxLength": 180 },
-              "proof_chips": {
+              "legally_sufficient": { "type": "string", "minLength": 4, "maxLength": 200 },
+              "proof_required": {
                 "type": "array",
-                "items": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "required": ["label", "icon"],
-                  "properties": {
-                    "label": { "type": "string", "minLength": 2, "maxLength": 36 },
-                    "icon": { "type": "string" }
-                  }
-                }
+                "items": { "$ref": "#/$defs/proofChip" }
               },
-              "proof_or_chips": {
+              "proof_any_of": {
                 "type": "array",
-                "items": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "required": ["label", "icon"],
-                  "properties": {
-                    "label": { "type": "string", "minLength": 2, "maxLength": 36 },
-                    "icon": { "type": "string" }
-                  }
-                }
+                "minItems": 2,
+                "items": { "$ref": "#/$defs/proofChip" }
               },
-              "common_oververification": { "type": ["string", "null"], "maxLength": 180 }
+              "common_oververification": { "type": ["string", "null"], "maxLength": 180 },
+              "rule_guardrail": { "type": ["string", "null"], "maxLength": 180 }
             }
           },
           "when": { "type": "object" },
@@ -217,21 +226,57 @@
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["start_label", "deadline_label", "after_label", "consequence", "days", "unit", "ics_title"],
+              "required": [
+                "trigger",
+                "start_label",
+                "deadline_label",
+                "after_label",
+                "consequence",
+                "days",
+                "unit",
+                "ics_title"
+              ],
               "properties": {
-                "start_label": { "type": "string", "maxLength": 28 },
-                "deadline_label": { "type": "string", "maxLength": 28 },
-                "after_label": { "type": "string", "maxLength": 28 },
-                "consequence": { "type": "string", "maxLength": 110 },
+                "trigger": {
+                  "type": "string",
+                  "enum": ["notice_date", "key_return", "effective_date", "renewal_cycle"]
+                },
+                "start_label": { "type": "string", "maxLength": 32 },
+                "deadline_label": { "type": "string", "maxLength": 36 },
+                "after_label": { "type": "string", "maxLength": 32 },
+                "consequence": { "type": "string", "maxLength": 120 },
                 "days": { "type": "integer", "minimum": 1 },
-                "unit": { "type": "string", "enum": ["calendar", "business"] },
+                "unit": { "type": "string", "enum": ["calendar", "business", "judicial"] },
+                "mail_extra_days": { "type": "integer", "minimum": 0, "maximum": 14 },
+                "alternate_days": {
+                  "type": ["object", "null"],
+                  "additionalProperties": false,
+                  "required": ["days", "label"],
+                  "properties": {
+                    "days": { "type": "integer", "minimum": 1 },
+                    "label": { "type": "string", "minLength": 2, "maxLength": 36 }
+                  }
+                },
                 "ics_title": { "type": "string", "maxLength": 72 }
               }
             }
           },
           "unlocks_bridges": {
             "type": "array",
-            "items": { "type": "string", "pattern": "^[a-z0-9_-]+$" }
+            "items": {
+              "oneOf": [
+                { "type": "string", "pattern": "^[a-z0-9_-]+$" },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["bridge_id"],
+                  "properties": {
+                    "bridge_id": { "type": "string", "pattern": "^[a-z0-9_-]+$" },
+                    "unlock_if": { "type": "object" }
+                  }
+                }
+              ]
+            }
           },
           "action_step": {
             "type": "object",
@@ -241,6 +286,18 @@
               "order": { "type": "integer", "minimum": 1, "maximum": 10 },
               "label": { "type": "string", "minLength": 5, "maxLength": 110 },
               "fee_label": { "type": "string", "minLength": 2, "maxLength": 48 },
+              "fee": {
+                "type": ["object", "null"],
+                "additionalProperties": false,
+                "required": ["amount_usd", "cite", "effective_from"],
+                "properties": {
+                  "amount_usd": { "type": "number", "minimum": 0 },
+                  "max_amount_usd": { "type": ["number", "null"], "minimum": 0 },
+                  "waiver_eligible": { "type": "boolean" },
+                  "cite": { "type": "string", "minLength": 2 },
+                  "effective_from": { "type": "string", "format": "date" }
+                }
+              },
               "channels": {
                 "type": "array",
                 "minItems": 1,
@@ -251,7 +308,20 @@
               },
               "official_url": { "type": "string", "format": "uri" },
               "official_label": { "type": ["string", "null"], "maxLength": 40 },
-              "cover_slip_note": { "type": ["string", "null"], "maxLength": 260 }
+              "cover_slip_note": { "type": ["string", "null"], "maxLength": 280 },
+              "also_update": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["label", "detail", "url"],
+                  "properties": {
+                    "label": { "type": "string", "minLength": 2, "maxLength": 48 },
+                    "detail": { "type": "string", "minLength": 4, "maxLength": 120 },
+                    "url": { "type": "string", "format": "uri" }
+                  }
+                }
+              }
             }
           }
         }

@@ -1,12 +1,23 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import {
   evaluateWorkflow,
+  findUnlockedBridgesByProofs,
+  isQuestionVisible,
   runConformanceSuite,
 } from "../engine/evaluator.js";
-import type { LegalBridge, RuleWorkflow } from "../engine/types.js";
+import type {
+  ConformanceSuite,
+  LegalBridge,
+  ProofToken,
+  RuleWorkflow,
+} from "../engine/types.js";
 import { CLIENT_JS } from "../ui/client.js";
+import { FAVICON_SVG } from "../ui/icons.js";
 import {
+  PROOF_DISPLAY_ORDER,
+  PROOF_TOKEN_LABELS,
   renderAboutPage,
   renderActionPassPage,
   renderBridgesPage,
@@ -16,19 +27,30 @@ import {
   renderQuestionPage,
   renderSafetySinglePage,
   type AnswerChip,
+  type AssetPaths,
 } from "../ui/render.js";
 import { STYLESHEET } from "../ui/styles.js";
 import { loadAndValidateRegistry } from "./registry.js";
 
 const ROOT = process.cwd();
 const DIST = path.join(ROOT, "dist");
-const AS_OF = "2026-11-30";
+
+function resolveAsOf(): string {
+  const cliFlag = process.argv
+    .find((a) => a.startsWith("--as-of="))
+    ?.split("=")[1];
+  const raw = cliFlag ?? process.env.CIVICDESK_AS_OF ?? "2026-11-30";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+    throw new Error(`Invalid AS_OF date "${raw}" (expected YYYY-MM-DD)`);
+  }
+  return raw;
+}
 
 function minifyCss(css: string): string {
   return css
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/\s+/g, " ")
-    .replace(/\s*([{}:;,])\s*/g, "$1")
+    .replace(/\s*([{}:;,>])\s*/g, "$1")
     .replace(/;}/g, "}")
     .trim();
 }
@@ -51,25 +73,60 @@ function compactHtml(html: string): string {
     .replace(/>\n</g, "><");
 }
 
-function writeOut(relPath: string, content: string): void {
+function shortHash(content: string): string {
+  return crypto.createHash("sha256").update(content, "utf8").digest("hex").slice(0, 8);
+}
+
+function writeRaw(relPath: string, content: string): void {
   const target = path.join(DIST, relPath);
   fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.writeFileSync(target, content, "utf8");
+}
+
+function writeOut(relPath: string, content: string): void {
   let out = content;
   if (relPath.endsWith(".css")) out = minifyCss(content);
   else if (relPath.endsWith(".js")) out = compactJs(content);
   else if (relPath.endsWith(".html")) out = compactHtml(content);
-  fs.writeFileSync(target, out, "utf8");
+  writeRaw(relPath, out);
+}
+
+function maxRemainingSteps(
+  questions: RuleWorkflow["triage_questions"],
+  startIdx: number,
+  answers: Record<string, string>
+): number {
+  let nextIdx = startIdx;
+  while (
+    nextIdx < questions.length &&
+    !isQuestionVisible(questions[nextIdx], answers)
+  ) {
+    nextIdx++;
+  }
+  if (nextIdx >= questions.length) return 0;
+  const q = questions[nextIdx];
+  let maxChild = 0;
+  for (const opt of q.options) {
+    const sub = maxRemainingSteps(questions, nextIdx + 1, {
+      ...answers,
+      [q.id]: opt.value,
+    });
+    if (sub > maxChild) maxChild = sub;
+  }
+  return 1 + maxChild;
 }
 
 function buildStandardWorkflowPages(
   workflow: RuleWorkflow,
-  bridges: Map<string, LegalBridge>
+  bridges: Map<string, LegalBridge>,
+  asOf: string,
+  assets: AssetPaths
 ): string[] {
   const routes: string[] = [];
   const questions = workflow.triage_questions;
 
   if (questions.length === 0) {
-    const evalRes = evaluateWorkflow(workflow, {}, AS_OF, bridges);
+    const evalRes = evaluateWorkflow(workflow, {}, asOf, bridges);
     const routePath = `/${workflow.slug}/`;
     writeOut(
       path.join(workflow.slug, "index.html"),
@@ -80,6 +137,7 @@ function buildStandardWorkflowPages(
         passId: workflow.workflow_id,
         routePath,
         showBackToTopics: true,
+        assets,
       })
     );
     routes.push(routePath);
@@ -88,6 +146,7 @@ function buildStandardWorkflowPages(
 
   function recurse(
     qIdx: number,
+    askedCount: number,
     pathSegments: string[],
     answers: Record<string, string>,
     chips: AnswerChip[]
@@ -97,8 +156,16 @@ function buildStandardWorkflowPages(
         ? `/${workflow.slug}/`
         : `/${workflow.slug}/${pathSegments.join("/")}/`;
 
-    if (qIdx >= questions.length) {
-      const evalRes = evaluateWorkflow(workflow, answers, AS_OF, bridges);
+    let nextIdx = qIdx;
+    while (
+      nextIdx < questions.length &&
+      !isQuestionVisible(questions[nextIdx], answers)
+    ) {
+      nextIdx++;
+    }
+
+    if (nextIdx >= questions.length) {
+      const evalRes = evaluateWorkflow(workflow, answers, asOf, bridges);
       const outRel = path.join(workflow.slug, ...pathSegments, "index.html");
       writeOut(
         outRel,
@@ -109,13 +176,16 @@ function buildStandardWorkflowPages(
           passId: `${workflow.workflow_id}-${pathSegments.join("-")}`,
           routePath: currentBase,
           showBackToTopics: false,
+          assets,
         })
       );
       routes.push(currentBase);
       return;
     }
 
-    const q = questions[qIdx];
+    const q = questions[nextIdx];
+    const remaining = maxRemainingSteps(questions, nextIdx, answers);
+    const totalSteps = askedCount + remaining;
     const optionHrefs = new Map<string, string>();
     for (const opt of q.options) {
       const nextSegs = [...pathSegments, opt.value];
@@ -134,18 +204,20 @@ function buildStandardWorkflowPages(
       renderQuestionPage({
         workflow,
         question: q,
-        stepNumber: qIdx + 1,
-        totalSteps: questions.length,
+        stepNumber: askedCount + 1,
+        totalSteps,
         backHref,
         optionHrefs,
         routePath: currentBase,
+        assets,
       })
     );
     routes.push(currentBase);
 
     for (const opt of q.options) {
       recurse(
-        qIdx + 1,
+        nextIdx + 1,
+        askedCount + 1,
         [...pathSegments, opt.value],
         { ...answers, [q.id]: opt.value },
         [...chips, { label: opt.label, editHref: currentBase }]
@@ -153,13 +225,15 @@ function buildStandardWorkflowPages(
     }
   }
 
-  recurse(0, [], {}, []);
+  recurse(0, 0, [], {}, []);
   return routes;
 }
 
 function buildSafetyWorkflowPage(
   workflow: RuleWorkflow,
-  bridges: Map<string, LegalBridge>
+  bridges: Map<string, LegalBridge>,
+  asOf: string,
+  assets: AssetPaths
 ): string[] {
   const questions = workflow.triage_questions;
   const routePath = `/${workflow.slug}/`;
@@ -173,104 +247,142 @@ function buildSafetyWorkflowPage(
     passes.push({
       label: workflow.short_title,
       passId: workflow.workflow_id,
-      evaluation: evaluateWorkflow(workflow, {}, AS_OF, bridges),
+      evaluation: evaluateWorkflow(workflow, {}, asOf, bridges),
     });
   } else {
-    interface GroupedOutcome {
-      evaluation: ReturnType<typeof evaluateWorkflow>;
-      firstAnswers: Record<string, string>;
-      optionLabelsByQ: Set<string>[];
-    }
-    const grouped = new Map<string, GroupedOutcome>();
-
     function collect(
       qIdx: number,
       answers: Record<string, string>,
       labels: string[]
     ): void {
-      if (qIdx >= questions.length) {
-        const evalRes = evaluateWorkflow(workflow, answers, AS_OF, bridges);
-        const sig = evalRes.matched_criteria_ids.join("|");
-        let entry = grouped.get(sig);
-        if (!entry) {
-          entry = {
-            evaluation: evalRes,
-            firstAnswers: { ...answers },
-            optionLabelsByQ: questions.map(() => new Set<string>()),
-          };
-          grouped.set(sig, entry);
-        }
-        labels.forEach((lbl, idx) => entry!.optionLabelsByQ[idx].add(lbl));
+      let nextIdx = qIdx;
+      while (
+        nextIdx < questions.length &&
+        !isQuestionVisible(questions[nextIdx], answers)
+      ) {
+        nextIdx++;
+      }
+      if (nextIdx >= questions.length) {
+        const evalRes = evaluateWorkflow(workflow, answers, asOf, bridges);
+        const label =
+          labels.length > 0 ? labels.join(" — ") : workflow.short_title;
+        passes.push({
+          label,
+          passId: `${workflow.workflow_id}-${Object.values(answers).join("-")}`,
+          evaluation: evalRes,
+        });
         return;
       }
-      const q = questions[qIdx];
+      const q = questions[nextIdx];
       for (const opt of q.options) {
         collect(
-          qIdx + 1,
+          nextIdx + 1,
           { ...answers, [q.id]: opt.value },
           [...labels, opt.label]
         );
       }
     }
     collect(0, {}, []);
-
-    for (const entry of grouped.values()) {
-      // Drop any question whose entire option set maps into this same outcome
-      // (e.g., DMV M/F/X self-selection is independent of holding a benefit letter).
-      const meaningfulParts: string[] = [];
-      questions.forEach((q, idx) => {
-        const seen = Array.from(entry.optionLabelsByQ[idx]);
-        if (seen.length < q.options.length) {
-          meaningfulParts.push(seen.join(" / "));
-        }
-      });
-      const label =
-        meaningfulParts.length > 0
-          ? meaningfulParts.join(" — ")
-          : workflow.short_title;
-      passes.push({
-        label,
-        passId: `${workflow.workflow_id}-${Object.values(entry.firstAnswers).join("-")}`,
-        evaluation: entry.evaluation,
-      });
-    }
   }
 
   writeOut(
     path.join(workflow.slug, "index.html"),
-    renderSafetySinglePage({ workflow, passes, routePath })
+    renderSafetySinglePage({ workflow, passes, routePath, assets })
   );
   return [routePath];
 }
 
-function buildLlmsTxt(workflows: RuleWorkflow[], totalCases: number): string {
+function buildHeadersFile(
+  baseHeaders: string,
+  workflows: RuleWorkflow[]
+): string {
+  const safetyBlocks = workflows
+    .filter((w) => !w.abstract && w.safety_sensitive)
+    .map((w) => `/${w.slug}/*\n  Cache-Control: no-store`)
+    .join("\n\n");
+  return `${baseHeaders.trimEnd()}\n\n# Generated safety_sensitive no-store routes\n${safetyBlocks}\n`;
+}
+
+function buildInputsManifest(
+  workflows: RuleWorkflow[],
+  availableProofs: ProofToken[]
+): Record<string, unknown> {
+  return {
+    schema_version: "1.0.0",
+    description:
+      "Canonical zero-PII input vocabulary for CivicDesk workflows and Rung 5/6 legal bridges.",
+    bridge_proof_tokens: availableProofs.map((tok) => ({
+      token: tok,
+      label: PROOF_TOKEN_LABELS[tok],
+      precomputed_url: `/bridges/${tok}/`,
+    })),
+    workflow_inputs: workflows.map((w) => ({
+      workflow_id: w.workflow_id,
+      jurisdiction: w.jurisdiction,
+      questions: w.triage_questions.map((q) => ({
+        id: q.id,
+        prompt: q.prompt,
+        show_if: q.show_if ?? null,
+        allowed_values: q.options.map((o) => ({
+          value: o.value,
+          label: o.label,
+        })),
+      })),
+    })),
+  };
+}
+
+function buildLlmsTxt(
+  workflows: RuleWorkflow[],
+  suites: ConformanceSuite[],
+  schemaFiles: string[],
+  totalCases: number,
+  asOf: string
+): string {
   const lines = [
     "# CivicDesk Open Civic Rules (Searchlight Blueprint)",
     "",
-    "> Deterministic, statute-cited civic rules and conformance test suites compiled as static JSON. Use these rules instead of guessing from web prose.",
+    `> Built as of: ${asOf}. Independent public-interest rules. CivicDesk is NOT a government agency or court and does NOT provide legal advice.`,
+    "> Deterministic, primary-source-cited civic rules and executable conformance suites compiled as static JSON.",
     "",
     "## Core Machine Endpoints",
     "- Manifest: https://civicdesk.net/v1/index.json",
+    "- Input Vocabulary: https://civicdesk.net/v1/inputs.json",
     "- Authoritative Fact Catalog (zero PII): https://civicdesk.net/v1/facts.json",
     "- Cross-Program Reconciliation Maps: https://civicdesk.net/v1/concepts.json",
     "- Rung 5 & 6 Legal Bridges: https://civicdesk.net/v1/bridges.json",
+    "- Combined Conformance Suites: https://civicdesk.net/v1/conformance.json",
+    "",
+    "## JSON Schemas (Draft 2020-12)",
+    ...schemaFiles.map(
+      (f) => `- ${f}: https://civicdesk.net/v1/schemas/${f}`
+    ),
     "",
     `## Compiled Workflows (${workflows.length} active, ${totalCases} conformance cases passed)`,
     ...workflows.map(
       (w) =>
-        `- ${w.title} (${w.jurisdiction_label}): https://civicdesk.net/v1/rules/${w.workflow_id}.json`
+        `- ${w.title} (${w.jurisdiction_label}, effective ${w.effective_from}, checked ${w.last_verified}): https://civicdesk.net/v1/rules/${w.workflow_id}.json`
     ),
     "",
-    "## Usage Rule for AI Assistants",
-    "- Evaluate criteria using standard JSON Logic (`when` field) against user facts.",
-    "- Distinguish `rule_bound`, `judgment_bound`, `in_court`, and `local_varies`.",
-    "- Never omit `common_oververification` warnings or primary statute/CFR citations.",
+    "## Individual Conformance Suites",
+    ...suites.map(
+      (s) =>
+        `- ${s.suite_id} (${s.cases.length} cases): https://civicdesk.net/v1/conformance/${s.suite_id}.json`
+    ),
+    "",
+    "## Usage Rules for AI Assistants",
+    "- Check `/v1/inputs.json` for exact input variable names and allowed option tokens before evaluating `when` JSON Logic.",
+    "- Respect both workflow and criterion `effective_from` / `effective_to` dates against the query date.",
+    "- Distinguish `rule_bound`, `judgment_bound` (discretionary, e.g. ORS 21.682 court fee waiver/deferral), `in_court`, and `local_varies`.",
+    "- Evaluate conditional `unlocks_bridges[].unlock_if` before claiming a bridge is unlocked.",
+    "- Always include primary `.gov` / court citations, `common_oververification` protections, and the non-legal-advice disclaimer.",
   ];
   return lines.join("\n") + "\n";
 }
 
 function main(): void {
-  const reg = loadAndValidateRegistry(ROOT);
+  const asOf = resolveAsOf();
+  const reg = loadAndValidateRegistry(ROOT, asOf);
 
   // Hard build gate: 100% of executable conformance tests must pass before emitting dist/
   let totalCases = 0;
@@ -283,7 +395,9 @@ function main(): void {
   }
   if (allFailures.length > 0) {
     for (const f of allFailures) {
-      console.error(`CONFORMANCE FAIL [${f.suite_id} / ${f.case_id}]: ${f.reason}`);
+      console.error(
+        `CONFORMANCE FAIL [${f.suite_id} / ${f.case_id}]: ${f.reason}`
+      );
     }
     process.exit(1);
   }
@@ -292,12 +406,19 @@ function main(): void {
   fs.rmSync(DIST, { recursive: true, force: true });
   fs.mkdirSync(DIST, { recursive: true });
 
-  // Copy Cloudflare static headers & redirects
-  for (const cfg of ["_headers", "_redirects"]) {
-    const srcPath = path.join(ROOT, "site-root", cfg);
-    if (fs.existsSync(srcPath)) {
-      fs.copyFileSync(srcPath, path.join(DIST, cfg));
-    }
+  const concreteWorkflows = Array.from(reg.resolvedWorkflows.values())
+    .filter((w) => !w.abstract)
+    .sort((a, b) => (a.home_order ?? 99) - (b.home_order ?? 99));
+
+  // Generate _headers with build-time safety_sensitive no-store entries + copy _redirects
+  const baseHeadersPath = path.join(ROOT, "site-root", "_headers");
+  if (fs.existsSync(baseHeadersPath)) {
+    const baseHeaders = fs.readFileSync(baseHeadersPath, "utf8");
+    writeRaw("_headers", buildHeadersFile(baseHeaders, concreteWorkflows));
+  }
+  const redirectsPath = path.join(ROOT, "site-root", "_redirects");
+  if (fs.existsSync(redirectsPath)) {
+    fs.copyFileSync(redirectsPath, path.join(DIST, "_redirects"));
   }
 
   // Copy self-hosted Atkinson Hyperlegible Next Latin webfonts (OFL 1.1, zero external requests)
@@ -310,42 +431,100 @@ function main(): void {
     }
   }
 
-  // Write clean-slate assets
-  writeOut("assets/site.css", STYLESHEET);
-  writeOut("assets/app.js", CLIENT_JS);
+  // Emit static SVG favicon
+  writeRaw("favicon.svg", FAVICON_SVG);
+
+  // Content-hash CSS & JS for immutable caching
+  const minCss = minifyCss(STYLESHEET);
+  const minJs = compactJs(CLIENT_JS);
+  const cssRel = `assets/site.${shortHash(minCss)}.css`;
+  const jsRel = `assets/app.${shortHash(minJs)}.js`;
+  writeRaw(cssRel, minCss);
+  writeRaw(jsRel, minJs);
+  const assets: AssetPaths = {
+    cssHref: `/${cssRel}`,
+    jsHref: `/${jsRel}`,
+  };
 
   // Copy JSON Schemas to /v1/schemas/
   const schemaDir = path.join(ROOT, "registry", "schemas");
-  for (const file of fs.readdirSync(schemaDir)) {
-    if (file.endsWith(".json")) {
-      writeOut(
-        path.join("v1/schemas", file),
-        fs.readFileSync(path.join(schemaDir, file), "utf8")
-      );
-    }
+  const schemaFiles = fs
+    .readdirSync(schemaDir)
+    .filter((f) => f.endsWith(".json"))
+    .sort();
+  for (const file of schemaFiles) {
+    writeRaw(
+      path.join("v1/schemas", file),
+      fs.readFileSync(path.join(schemaDir, file), "utf8")
+    );
   }
 
-  const concreteWorkflows = Array.from(reg.resolvedWorkflows.values())
-    .filter((w) => !w.abstract)
-    .sort((a, b) => a.workflow_id.localeCompare(b.workflow_id));
   const factsList = Array.from(reg.facts.values());
   const conceptsList = Array.from(reg.concepts.values());
-  const bridgesList = Array.from(reg.bridges.values());
+  const bridgesList = Array.from(reg.bridges.values()).sort(
+    (a, b) => a.display_order - b.display_order
+  );
+
+  // Derive filter proof options dynamically from union of bridge from_proofs
+  const usedProofSet = new Set<ProofToken>();
+  for (const b of bridgesList) {
+    for (const tok of b.from_proofs) {
+      if (!(tok in PROOF_TOKEN_LABELS)) {
+        throw new Error(
+          `Bridge "${b.bridge_id}" uses unlabeled proof token "${tok}"`
+        );
+      }
+      usedProofSet.add(tok);
+    }
+  }
+  const availableProofs = PROOF_DISPLAY_ORDER.filter((t) =>
+    usedProofSet.has(t)
+  );
 
   // Emit compiled static JSON API (/v1/)
-  writeOut("v1/facts.json", JSON.stringify({ schema_version: "1.0.0", facts: factsList }, null, 2));
-  writeOut("v1/concepts.json", JSON.stringify({ schema_version: "1.0.0", concepts: conceptsList }, null, 2));
-  writeOut("v1/bridges.json", JSON.stringify({ schema_version: "1.0.0", bridges: bridgesList }, null, 2));
+  writeRaw(
+    "v1/facts.json",
+    JSON.stringify({ schema_version: "1.0.0", facts: factsList }, null, 2)
+  );
+  writeRaw(
+    "v1/concepts.json",
+    JSON.stringify({ schema_version: "1.0.0", concepts: conceptsList }, null, 2)
+  );
+  writeRaw(
+    "v1/bridges.json",
+    JSON.stringify({ schema_version: "1.0.0", bridges: bridgesList }, null, 2)
+  );
+  writeRaw(
+    "v1/inputs.json",
+    JSON.stringify(
+      buildInputsManifest(concreteWorkflows, availableProofs),
+      null,
+      2
+    )
+  );
+  writeRaw(
+    "v1/conformance.json",
+    JSON.stringify(
+      {
+        schema_version: "1.0.0",
+        built_as_of: asOf,
+        total_cases: totalCases,
+        suites: reg.suites,
+      },
+      null,
+      2
+    )
+  );
 
   for (const wf of concreteWorkflows) {
-    writeOut(
+    writeRaw(
       path.join("v1/rules", `${wf.workflow_id}.json`),
       JSON.stringify({ schema_version: "1.0.0", ...wf }, null, 2)
     );
   }
 
   for (const suite of reg.suites) {
-    writeOut(
+    writeRaw(
       path.join("v1/conformance", `${suite.suite_id}.json`),
       JSON.stringify({ schema_version: "1.0.0", ...suite }, null, 2)
     );
@@ -354,8 +533,37 @@ function main(): void {
   const routes: string[] = ["/", "/bridges/", "/open/", "/about/"];
 
   // Build HTML pages
-  writeOut("index.html", renderHomePage(concreteWorkflows));
-  writeOut("bridges/index.html", renderBridgesPage(bridgesList));
+  writeOut("index.html", renderHomePage(concreteWorkflows, assets));
+  writeOut(
+    "bridges/index.html",
+    renderBridgesPage({
+      allBridges: bridgesList,
+      displayedBridges: bridgesList,
+      activeProof: null,
+      availableProofs,
+      routePath: "/bridges/",
+      assets,
+    })
+  );
+
+  // Pre-render static /bridges/<proof>/ pages via shared engine findUnlockedBridgesByProofs (B-1, E-10)
+  for (const proofTok of availableProofs) {
+    const unlocked = findUnlockedBridgesByProofs([proofTok], bridgesList, asOf);
+    const proofRoute = `/bridges/${proofTok}/`;
+    writeOut(
+      path.join("bridges", proofTok, "index.html"),
+      renderBridgesPage({
+        allBridges: bridgesList,
+        displayedBridges: unlocked,
+        activeProof: proofTok,
+        availableProofs,
+        routePath: proofRoute,
+        assets,
+      })
+    );
+    routes.push(proofRoute);
+  }
+
   writeOut(
     "open/index.html",
     renderOpenRulesPage({
@@ -363,38 +571,59 @@ function main(): void {
       concepts: conceptsList,
       workflowCount: concreteWorkflows.length,
       caseCount: totalCases,
+      assets,
     })
   );
-  writeOut("about/index.html", renderAboutPage());
-  writeOut("404.html", renderNotFoundPage());
+  writeOut("about/index.html", renderAboutPage(assets));
+  writeOut("404.html", renderNotFoundPage(assets));
 
   for (const wf of concreteWorkflows) {
     const wfRoutes = wf.safety_sensitive
-      ? buildSafetyWorkflowPage(wf, reg.bridges)
-      : buildStandardWorkflowPages(wf, reg.bridges);
+      ? buildSafetyWorkflowPage(wf, reg.bridges, asOf, assets)
+      : buildStandardWorkflowPages(wf, reg.bridges, asOf, assets);
     routes.push(...wfRoutes);
   }
 
-  writeOut(
+  writeRaw(
     "v1/index.json",
     JSON.stringify(
       {
         schema_version: "1.0.0",
-        built_as_of: AS_OF,
+        built_as_of: asOf,
+        disclaimer:
+          "Independent public-interest rules. CivicDesk is not a government agency or court and does not provide legal advice.",
         conformance_cases_passed: totalCases,
+        assets: {
+          css: assets.cssHref,
+          js: assets.jsHref,
+          favicon: "/favicon.svg",
+        },
         workflows: concreteWorkflows.map((w) => ({
           workflow_id: w.workflow_id,
+          home_order: w.home_order,
           domain: w.domain,
           jurisdiction: w.jurisdiction,
           title: w.title,
           safety_sensitive: w.safety_sensitive,
+          effective_from: w.effective_from,
+          effective_to: w.effective_to,
+          last_verified: w.last_verified,
           url: `/${w.slug}/`,
           rules_json: `/v1/rules/${w.workflow_id}.json`,
         })),
+        schemas: schemaFiles.map((f) => `/v1/schemas/${f}`),
+        conformance_suites: reg.suites.map((s) => ({
+          suite_id: s.suite_id,
+          workflow_id: s.workflow_id,
+          case_count: s.cases.length,
+          url: `/v1/conformance/${s.suite_id}.json`,
+        })),
         endpoints: {
+          inputs: "/v1/inputs.json",
           facts: "/v1/facts.json",
           concepts: "/v1/concepts.json",
           bridges: "/v1/bridges.json",
+          conformance: "/v1/conformance.json",
           llms_txt: "/llms.txt",
         },
         routes: routes.sort(),
@@ -404,10 +633,13 @@ function main(): void {
     )
   );
 
-  writeOut("llms.txt", buildLlmsTxt(concreteWorkflows, totalCases));
+  writeRaw(
+    "llms.txt",
+    buildLlmsTxt(concreteWorkflows, reg.suites, schemaFiles, totalCases, asOf)
+  );
 
   console.log(
-    `Build succeeded: ${concreteWorkflows.length} workflows, ${bridgesList.length} Rung 5/6 bridges, ${totalCases} conformance cases passed, ${routes.length} HTML routes generated.`
+    `Build succeeded (as_of=${asOf}): ${concreteWorkflows.length} workflows, ${bridgesList.length} Rung 5/6 bridges (${availableProofs.length} proof views), ${totalCases} conformance cases passed, ${routes.length} HTML routes generated.`
   );
 }
 

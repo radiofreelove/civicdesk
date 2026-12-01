@@ -35,18 +35,40 @@ const ICON_PATHS: Record<UiIconName, string> = {
     '<rect x="4" y="4" width="16" height="17" rx="1.5"/><path d="M9 21v-4h6v4M8 8h2M14 8h2M8 12h2M14 12h2"/>',
   spark:
     '<path d="M12 3l2.2 6.2L20.5 11l-6.3 1.8L12 19l-2.2-6.2L3.5 11l6.3-1.8L12 3z"/>',
+  book:
+    '<path d="M4 5.5A2.5 2.5 0 016.5 3H20v17H6.5A2.5 2.5 0 004 22V5.5z"/><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/>',
+  badge:
+    '<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17c1-1.6 2.5-2.4 4-2.4s3 .8 4 2.4"/>',
+  gavel:
+    '<path d="M14 4l6 6-3 3-6-6 3-3z"/><path d="M12.5 8.5L5 16l3 3 7.5-7.5"/><path d="M4 21h10"/>',
+  compass:
+    '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5 5-2z"/>',
+  clock:
+    '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  printer:
+    '<path d="M7 8V4h10v4"/><rect x="4" y="8" width="16" height="8" rx="2"/><path d="M7 14h10v6H7v-6z"/>',
+  help:
+    '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114.2 1.8c-.9.8-1.7 1.3-1.7 2.5"/><path d="M12 17h.01"/>',
+  external:
+    '<path d="M14 4h6v6"/><path d="M10 14L20 4"/><path d="M20 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1h5"/>',
   chevron_down: '<path d="M6 9l6 6 6-6"/>',
   arrow_left: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
   arrow_right: '<path d="M5 12h14M13 6l6 6-6 6"/>',
 };
 
 export function renderIcon(name: string, className = "cd-icon"): string {
-  const pathMarkup =
-    ICON_PATHS[
-      (name as UiIconName) in ICON_PATHS ? (name as UiIconName) : "document"
-    ];
+  if (!((name as UiIconName) in ICON_PATHS)) {
+    throw new Error(`Unknown icon name "${name}" in renderIcon`);
+  }
+  const pathMarkup = ICON_PATHS[name as UiIconName];
   return `<svg class="${className}" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">${pathMarkup}</svg>`;
 }
+
+export const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="#1B4D3E"/>
+  <path d="M8 12.5l2.8 2.8L16.5 9" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+`;
 
 export function renderNoticeMatcherSvg(highlightLabel: string): string {
   const safeLabel = highlightLabel

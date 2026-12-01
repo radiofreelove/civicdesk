@@ -1,14 +1,15 @@
 workflow_id: us-or-renters-core
 extends: null
 abstract: false
+home_order: 2
 domain: renters_housing
 jurisdiction: us-or
 jurisdiction_label: Oregon
 slug: or/renters
 title: Oregon Renters' Rights & Housing Aid
 short_title: Renters & Housing
-home_cue: Eviction clocks, caps, deposits
-summary_line: Check eviction notices, rent caps, deposits, and benefit-based housing skips.
+home_cue: Evictions, rent caps, deposits
+summary_line: Check eviction notices, rent increase limits, deposits, and housing or utility help.
 icon: home
 safety_sensitive: false
 effective_from: "2026-01-01"
@@ -17,10 +18,10 @@ last_verified: "2026-11-30"
 notice_matcher:
   title: Check letter date
   highlight_label: Delivery Date
-  hint: Top date and delivery method (mail adds 3 days).
+  hint: Top date and delivery method (+3 days if mailed only).
 triage_questions:
   - id: renter_issue
-    prompt: What do you need help with as a renter?
+    prompt: What do you need help with?
     options:
       - value: eviction_notice
         label: Unpaid rent notice
@@ -28,80 +29,141 @@ triage_questions:
         icon: alert
       - value: rent_increase
         label: Rent increase notice
-        cue: Check 9.5% or 10% cap
+        cue: Rent increase limits & 90-day rule
         icon: calendar
       - value: deposit
         label: Security deposit
         cue: 31-day return rule
         icon: document
       - value: subsidized_aid
-        label: Lower rent or heat
-        cue: Reuse SNAP or OHP letter
+        label: Subsidized rent review
+        cue: HUD Safe Harbor income reuse
         icon: key
+      - value: rent_heat_aid
+        label: Rent or heat help
+        cue: 211 rent aid & LIHEAP bill help
+        icon: help
   - id: has_benefit_letter
-    prompt: Do you hold active OHP, SNAP, TANF, SSI, or WIC?
+    prompt: Do you have an OHP, SNAP, TANF, SSI, or WIC letter?
+    show_if:
+      in: [{ var: "renter_issue" }, ["eviction_notice", "deposit"]]
     options:
       - value: yes
         label: Yes, have letter
-        cue: Unlocks $0 court waiver & skips
+        cue: Can help you skip fees and paperwork
         icon: check
       - value: no
         label: No benefit letter
-        cue: Standard renter rules
+        cue: Standard rules & income waiver form
         icon: home
 criteria:
   - id: or_nonpayment_notice_clock
     authority_layer: statute
-    cite: ORS 90.394; ORS 90.155(2)
+    cite: ORS 90.394(2); ORS 90.155(2)
     source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors090.html
+    source_retrieved: "2026-11-30"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: landlord_written_notice
-      legally_sufficient: Written 10-day notice (day 8+) or 13-day notice (day 5+), plus 3 days if mailed first-class only.
-      proof_chips:
-        - label: Landlord notice
+      legally_sufficient: Written 10-day notice (given day 8+) or 13-day notice (day 5+), plus 3 days if sent by first-class mail alone.
+      proof_required:
+        - id: landlord_notice
+          label: Landlord notice
           icon: mail
-        - label: Envelope
+        - id: mailed_envelope
+          label: Mailed envelope
           icon: calendar
-      common_oververification: Nonpayment notices cannot include late fees—rent only.
+      common_oververification: Landlords cannot demand late fees or utility penalties inside a nonpayment-of-rent termination notice.
+      rule_guardrail: Week-to-week tenancies use a 72-hour notice on day 5 or later under ORS 90.394(1).
     when:
       "==": [{ var: "renter_issue" }, "eviction_notice"]
     clocks:
-      - start_label: Served date
-        deadline_label: 10 days (+3 mailed)
+      - trigger: notice_date
+        start_label: Notice date
+        deadline_label: "Earliest: 10 days"
         after_label: Court filing risk
-        consequence: Pay rent or apply for rent aid before the notice ends.
+        consequence: Earliest date. Add 3 days if only mailed (13-day notice if served day 5–7).
         days: 10
         unit: calendar
-        ics_title: Oregon 10-day nonpayment notice deadline
+        mail_extra_days: 3
+        alternate_days:
+          days: 13
+          label: 13-day (day 5+)
+        ics_title: Oregon nonpayment notice deadline
     unlocks_bridges: []
     action_step:
       order: 1
-      label: Verify 10 full days (+3 if mailed) and rent-only amount
-      fee_label: $0 free
+      label: Check 10- or 13-day notice rules (+3 days if mailed only)
+      fee_label: $0
+      fee:
+        amount_usd: 0
+        cite: ORS 90.394
+        effective_from: "2023-03-29"
       channels:
         - online
         - phone_711
       official_url: https://oregonlawhelp.org/
       official_label: Oregon Law Help
-      cover_slip_note: Under ORS 90.394 and ORS 90.155(2), nonpayment notices require 10 days (day 8+) or 13 days (day 5+), plus 3 days if sent by mail alone, and cannot demand late fees.
+      cover_slip_note: Under ORS 90.394(2) and ORS 90.155(2), nonpayment notices require at least 10 days (day 8+) or 13 days (day 5+), plus 3 days if served by first-class mail alone, and cannot demand late fees to cure.
+
+  - id: or_eviction_rent_aid
+    authority_layer: statute
+    cite: ORS 458.650; ORS 90.394
+    source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors458.html
+    source_retrieved: "2026-11-30"
+    decision_mode: local_varies
+    discretion:
+      authority_holder: Local Community Action Agency (via 211info / OHCS)
+      bounds: Emergency rent assistance depends on local county funding availability and intake priority.
+      required_record: Unpaid rent notice, lease or rent ledger, and household income screening
+    verification:
+      fact_ref: landlord_written_notice
+      legally_sufficient: Copy of your unpaid rent notice when calling 211 or contacting your local Community Action Agency.
+      proof_required: []
+      common_oververification: null
+      rule_guardrail: Pay rent or request emergency rent assistance before the notice deadline expires.
+    when:
+      "==": [{ var: "renter_issue" }, "eviction_notice"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 2
+      label: "Get rent help: call 211 or check OHCS rent aid"
+      fee_label: $0
+      fee:
+        amount_usd: 0
+        cite: ORS 458.650
+        effective_from: "2024-01-01"
+      channels:
+        - phone_711
+        - online
+      official_url: https://www.oregon.gov/ohcs/housing-assistance/pages/emergency-rental-assistance.aspx
+      official_label: OHCS Rent Aid
+      cover_slip_note: null
 
   - id: or_eviction_court_waiver
     authority_layer: statute
-    cite: ORS 21.682
-    source_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
-    decision_mode: rule_bound
-    discretion: null
+    cite: ORS 21.682; ORS 105.130(6)
+    source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors021.html
+    source_retrieved: "2026-11-30"
+    decision_mode: judgment_bound
+    discretion:
+      authority_holder: Oregon Circuit Court Judge or Trial Court Administrator
+      bounds: Under ORS 21.682, the court may waive or defer the $88 eviction answer fee on finding inability to pay; one application per fee.
+      required_record: Free OJD Fee Deferral or Waiver Application with active benefit letter
     verification:
       fact_ref: active_means_tested_benefit
-      legally_sufficient: Current OHP, SNAP, TANF, SSI, or WIC letter attached to the Oregon court fee waiver form.
-      proof_chips:
-        - label: Benefit letter
+      legally_sufficient: Current OHP, SNAP, TANF, SSI, or WIC letter attached to the free OJD Fee Deferral or Waiver Application.
+      proof_required:
+        - id: benefit_letter
+          label: Benefit letter
           icon: check
-        - label: Court summons
+        - id: court_summons
+          label: Court summons
           icon: scale
-      common_oververification: Do not attach bank statements when your active benefit letter is included.
+      common_oververification: Clerks should not ask for bank statements when your active benefit letter is attached.
+      rule_guardrail: null
     when:
       and:
         - "==": [{ var: "renter_issue" }, "eviction_notice"]
@@ -110,126 +172,376 @@ criteria:
     unlocks_bridges:
       - or-court-fee-waiver
     action_step:
-      order: 2
-      label: Attach your benefit letter to waive court answer fees
-      fee_label: $0 with waiver
+      order: 3
+      label: Attach your benefit letter to ask to waive the $88 answer fee
+      fee_label: $88 (ask to waive)
+      fee:
+        amount_usd: 88
+        waiver_eligible: true
+        cite: ORS 105.130(6); ORS 21.682
+        effective_from: "2026-01-01"
       channels:
         - in_person
         - online
       official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
-      official_label: Court Fee Waiver
-      cover_slip_note: Attached is active benefit proof qualifying for civil court fee waiver under ORS 21.682.
+      official_label: Court Fee Forms
+      cover_slip_note: Attached is active benefit proof requesting waiver (or deferral) of the $88 residential eviction answer fee under ORS 21.682.
 
-  - id: or_rent_increase_cap
+  - id: or_eviction_income_waiver
     authority_layer: statute
-    cite: ORS 90.323; Oregon DAS Annual Cap
-    source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors090.html
+    cite: ORS 21.682; ORS 105.130(6)
+    source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors021.html
+    source_retrieved: "2026-11-30"
+    decision_mode: judgment_bound
+    discretion:
+      authority_holder: Oregon Circuit Court Judge or Trial Court Administrator
+      bounds: Under ORS 21.682, the court may waive or defer the $88 eviction answer fee based on household income and expenses even without benefits.
+      required_record: Free OJD Fee Deferral or Waiver Application and Declaration of Income
+    verification:
+      fact_ref: landlord_written_notice
+      legally_sufficient: Completed OJD financial declaration showing inability to pay the $88 FED answer fee (application itself is $0 under ORS 21.685).
+      proof_required:
+        - id: court_summons
+          label: Court summons
+          icon: scale
+      common_oververification: You do not need a benefit letter to apply for a court fee waiver or deferral based on income.
+      rule_guardrail: null
+    when:
+      and:
+        - "==": [{ var: "renter_issue" }, "eviction_notice"]
+        - "==": [{ var: "has_benefit_letter" }, "no"]
+    clocks: []
+    unlocks_bridges:
+      - bridge_id: or-court-fee-waiver
+        unlock_if:
+          "==": [{ var: "has_benefit_letter" }, "yes"]
+    action_step:
+      order: 3
+      label: Ask the court to waive or defer the $88 answer fee by income
+      fee_label: $88 (or waiver form)
+      fee:
+        amount_usd: 88
+        waiver_eligible: true
+        cite: ORS 105.130(6); ORS 21.682
+        effective_from: "2026-01-01"
+      channels:
+        - in_person
+        - online
+      official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
+      official_label: Court Fee Forms
+      cover_slip_note: Requesting waiver or deferral of the $88 residential eviction answer fee based on inability to pay under ORS 21.682.
+
+  - id: or_rent_increase_cap_2026
+    effective_from: "2026-01-01"
+    effective_to: "2026-12-31"
+    authority_layer: statute
+    cite: ORS 90.323; ORS 90.324 (2026 DAS 9.5% Cap)
+    source_url: https://www.oregon.gov/das/oea/pages/rent-stabilization.aspx
+    source_retrieved: "2026-11-30"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: landlord_written_notice
-      legally_sufficient: Written 90-day notice, no raise in year 1, max 9.5% (2026) or 10.0% (2027) unless exempt.
-      proof_chips:
-        - label: Rent raise notice
+      legally_sufficient: Written 90-day notice (+3 days if mailed only), zero raise in year 1, max 9.5% in 2026 (10.0% starting Jan. 1, 2027) unless exempt.
+      proof_required:
+        - id: rent_raise_notice
+          label: Rent raise notice
           icon: mail
-        - label: Lease start date
+        - id: lease_start_date
+          label: Lease start date
           icon: calendar
-      common_oververification: Buildings built within 15 years or regulated affordable units follow separate exemption rules.
+      common_oververification: Landlords cannot demand a new lease form or fee to honor the 90-day written notice rule, and any exemption must be stated on the notice paper.
+      rule_guardrail: Buildings under 15 years old or regulated affordable housing follow separate exemption rules; 30+ space manufactured parks are capped at 6%.
     when:
       "==": [{ var: "renter_issue" }, "rent_increase"]
     clocks:
-      - start_label: Notice received
+      - trigger: notice_date
+        start_label: Notice delivered
         deadline_label: 90 full days
-        after_label: New rent takes effect
-        consequence: Landlords must give at least 90 written days before raising covered rent.
+        after_label: New rent starts
+        consequence: Landlords must give 90 written days (+3 days if mailed only) before raising rent.
         days: 90
         unit: calendar
+        mail_extra_days: 3
         ics_title: Check 90-day Oregon rent increase notice
     unlocks_bridges: []
     action_step:
       order: 1
-      label: Check for 90-day notice and verify the raise stays under 9.5% (2026) or 10% (2027)
+      label: Verify 90 days written notice and max 9.5% rent raise for 2026
       fee_label: $0 free
+      fee:
+        amount_usd: 0
+        cite: ORS 90.323
+        effective_from: "2026-01-01"
       channels:
         - online
         - phone_711
       official_url: https://www.oregon.gov/das/oea/pages/rent-stabilization.aspx
       official_label: Oregon Rent Cap page
-      cover_slip_note: Under ORS 90.323, covered tenancies require 90 days written notice, zero increases in year 1, and cap increases at 9.5% (2026) or 10.0% (2027).
+      cover_slip_note: Under ORS 90.323 and ORS 90.324, covered tenancies require at least 90 days written notice (+3 days if mailed alone), no rent increase in year 1, and cap 2026 increases at 9.5% (10.0% for notices taking effect in 2027).
+
+  - id: or_rent_increase_cap_2027
+    effective_from: "2027-01-01"
+    effective_to: null
+    authority_layer: statute
+    cite: ORS 90.323; ORS 90.324 (2027 DAS 10.0% Cap)
+    source_url: https://www.oregon.gov/das/oea/pages/rent-stabilization.aspx
+    source_retrieved: "2026-11-30"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: landlord_written_notice
+      legally_sufficient: Written 90-day notice (+3 days if mailed only), zero raise in year 1, max 10.0% in 2027 unless exempt.
+      proof_required:
+        - id: rent_raise_notice
+          label: Rent raise notice
+          icon: mail
+        - id: lease_start_date
+          label: Lease start date
+          icon: calendar
+      common_oververification: Landlords cannot demand a new lease form or fee to honor the 90-day written notice rule, and any exemption must be stated on the notice paper.
+      rule_guardrail: Buildings under 15 years old or regulated affordable housing follow separate exemption rules; 30+ space manufactured parks are capped at 6%.
+    when:
+      "==": [{ var: "renter_issue" }, "rent_increase"]
+    clocks:
+      - trigger: notice_date
+        start_label: Notice delivered
+        deadline_label: 90 full days
+        after_label: New rent starts
+        consequence: Landlords must give 90 written days (+3 days if mailed only) before raising rent.
+        days: 90
+        unit: calendar
+        mail_extra_days: 3
+        ics_title: Check 90-day Oregon rent increase notice
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: Verify 90 days written notice and max 10.0% rent raise for 2027
+      fee_label: $0 free
+      fee:
+        amount_usd: 0
+        cite: ORS 90.323
+        effective_from: "2027-01-01"
+      channels:
+        - online
+        - phone_711
+      official_url: https://www.oregon.gov/das/oea/pages/rent-stabilization.aspx
+      official_label: Oregon Rent Cap page
+      cover_slip_note: Under ORS 90.323 and ORS 90.324, covered tenancies require at least 90 days written notice (+3 days if mailed alone), no rent increase in year 1, and cap 2027 increases at 10.0%.
 
   - id: or_security_deposit_31_day
     authority_layer: statute
     cite: ORS 90.300
     source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors090.html
+    source_retrieved: "2026-11-30"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: landlord_written_notice
-      legally_sufficient: Move-out date and forwarding address; landlord has 31 days to refund or send itemized deductions.
-      proof_chips:
-        - label: Move-out date
+      legally_sufficient: Tenancy end, keys returned, and forwarding address; landlord has 31 days to refund or mail an itemized statement.
+      proof_required:
+        - id: move_out_record
+          label: Key return date & photos
           icon: calendar
-        - label: Deposit receipt
+        - id: deposit_receipt
+          label: Deposit receipt or lease
           icon: document
-      common_oververification: Landlords cannot charge you for normal wear and tear.
+      common_oververification: Landlords must mail a written itemized statement—never lump-sum deductions without proof.
+      rule_guardrail: Landlords cannot charge you for normal wear and tear under ORS 90.300(7).
     when:
       "==": [{ var: "renter_issue" }, "deposit"]
     clocks:
-      - start_label: Keys returned
+      - trigger: key_return
+        start_label: Keys returned
         deadline_label: 31 calendar days
-        after_label: Up to 2x statutory damages
-        consequence: If late or wrongfully withheld after 31 days, you can claim double damages.
+        after_label: Up to 2x damages
+        consequence: After 31 days without refund or itemized statement, you can claim double the amount withheld.
         days: 31
         unit: calendar
         ics_title: Oregon 31-day security deposit deadline
     unlocks_bridges:
-      - or-court-fee-waiver
+      - bridge_id: or-court-fee-waiver
+        unlock_if:
+          "==": [{ var: "has_benefit_letter" }, "yes"]
     action_step:
       order: 1
       label: Give your forwarding address and track the 31-day deposit return clock
-      fee_label: $0 free
+      fee_label: $57–$102 small claims (if sued)
+      fee:
+        amount_usd: 57
+        max_amount_usd: 102
+        waiver_eligible: true
+        cite: ORS 46.570; ORS 21.682
+        effective_from: "2026-01-01"
       channels:
         - mail
         - online
         - in_person
       official_url: https://www.courts.oregon.gov/forms/Pages/small-claims.aspx
       official_label: Oregon Small Claims
-      cover_slip_note: Under ORS 90.300, landlords must return deposits or mail an itemized written accounting within 31 days of move-out.
+      cover_slip_note: Under ORS 90.300(12)–(16), landlords must return the security deposit or mail a written itemized accounting within 31 days after tenancy termination and return of possession, and may not deduct normal wear and tear.
 
-  - id: or_hud_safe_harbor_and_wap
+  - id: or_small_claims_benefit_waiver
+    authority_layer: statute
+    cite: ORS 21.682; ORS 46.570
+    source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors021.html
+    source_retrieved: "2026-11-30"
+    decision_mode: judgment_bound
+    discretion:
+      authority_holder: Oregon Circuit Court Judge or Trial Court Administrator
+      bounds: Under ORS 21.682, the court may waive or defer the $57/$102 small-claims filing fee on finding inability to pay.
+      required_record: Free OJD Fee Deferral or Waiver Application with active benefit letter
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: Active OHP, SNAP, TANF, SSI, or WIC letter attached to the OJD fee-waiver application if filing in small claims.
+      proof_required:
+        - id: benefit_letter
+          label: Active benefit letter
+          icon: check
+      common_oververification: Clerks should not request bank statements when an active benefit award letter is attached.
+      rule_guardrail: null
+    when:
+      and:
+        - "==": [{ var: "renter_issue" }, "deposit"]
+        - "==": [{ var: "has_benefit_letter" }, "yes"]
+    clocks: []
+    unlocks_bridges:
+      - or-court-fee-waiver
+    action_step:
+      order: 2
+      label: If unpaid after 31 days, attach your benefit letter for small claims
+      fee_label: Ask to waive $57–$102 fee
+      fee:
+        amount_usd: 57
+        max_amount_usd: 102
+        waiver_eligible: true
+        cite: ORS 21.682; ORS 46.570
+        effective_from: "2026-01-01"
+      channels:
+        - online
+        - in_person
+      official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
+      official_label: Oregon Court Fee Forms
+      cover_slip_note: Attached is active benefit proof requesting waiver or deferral of small-claims filing fees under ORS 21.682.
+
+  - id: or_hud_safe_harbor_review
     authority_layer: regulation
-    cite: 24 C.F.R. § 5.609(c)(3); 10 C.F.R. § 440.22
+    cite: 24 C.F.R. § 5.609(c)(3)
     source_url: https://www.ecfr.gov/current/title-24/subtitle-A/part-5/subpart-F/section-5.609
+    source_retrieved: "2026-11-30"
     decision_mode: local_varies
     discretion:
-      authority_holder: Local Public Housing Authority (PHA) or Weatherization Agency
-      bounds: PHA chooses in its Administrative Plan whether to adopt HUD HOTMA Safe Harbor; rental weatherization requires written landlord permission.
-      required_record: Benefit income determination dated within 12 months showing household size and annual income.
+      authority_holder: Local Public Housing Authority (PHA)
+      bounds: PHA decides in its Administrative Plan whether to adopt HUD HOTMA Safe Harbor for subsidized-housing yearly income reviews.
+      required_record: Benefit income determination dated within 12 months showing household size and annual income
     verification:
       fact_ref: housing_safe_harbor_determination
-      legally_sufficient: Benefit income letter dated within 12 months (SNAP, OHP, TANF, WIC, SSI, or LIHEAP).
-      proof_chips:
-        - label: Benefit income letter
+      legally_sufficient: Means-tested benefit letter dated within 12 months (SNAP, OHP/Medicaid, TANF, WIC, or SSI).
+      proof_required:
+        - id: safe_harbor_letter
+          label: 12-month benefit income letter
           icon: check
-      proof_or_chips:
-        - label: LIHEAP or SSI letter
-          icon: document
-      common_oververification: If a PHA uses Safe Harbor, it cannot demand extra pay stubs or bank statements on top.
+      common_oververification: If a housing authority applies Safe Harbor, it cannot demand extra pay stubs or bank statements on top.
+      rule_guardrail: Applies only to HUD-subsidized housing, not private-market leases.
     when:
       "==": [{ var: "renter_issue" }, "subsidized_aid"]
     clocks: []
     unlocks_bridges:
       - fed-hud-hotma-safe-harbor
-      - fed-renter-weatherization
     action_step:
       order: 1
-      label: Ask your housing authority to reuse your benefit letter under HOTMA Safe Harbor
+      label: Ask your housing authority to reuse your 12-month benefit income letter
       fee_label: $0 free
+      fee:
+        amount_usd: 0
+        cite: 24 C.F.R. § 5.609(c)(3)
+        effective_from: "2024-01-01"
       channels:
         - phone_711
         - mail
         - in_person
         - online
-      official_url: https://www.oregon.gov/ohcs/pages/index.aspx
-      official_label: Oregon Housing (OHCS)
-      cover_slip_note: Under 24 C.F.R. § 5.609(c)(3), please confirm whether you accept this 12-month benefit income letter under HOTMA Safe Harbor without separate pay stubs.
+      official_url: https://www.oregon.gov/ohcs/housing-assistance/pages/public-housing-authorities.aspx
+      official_label: Oregon Housing Authorities
+      cover_slip_note: Under 24 C.F.R. § 5.609(c)(3) (HOTMA Safe Harbor), please confirm whether you accept this 12-month benefit income determination without separate pay stubs.
+
+  - id: or_emergency_rent_and_heat_aid
+    authority_layer: statute
+    cite: 42 U.S.C. § 8624; ORS 458.650
+    source_url: https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title42-section8624&num=0&edition=prelim
+    source_retrieved: "2026-11-30"
+    decision_mode: local_varies
+    discretion:
+      authority_holder: Local Community Action Agency (OHCS / LIHEAP / OEAP)
+      bounds: Utility and rent assistance awards depend on seasonal funding and local Community Action Agency intake slots.
+      required_record: Utility bill or lease notice, household ID, and recent income or benefit award letter
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: Recent utility bill or lease notice plus household income or active benefit proof at your local Community Action Agency.
+      proof_required:
+        - id: bill_or_lease
+          label: Utility bill or rent notice
+          icon: mail
+      proof_any_of:
+        - id: benefit_award_proof
+          label: Benefit award letter
+          icon: check
+        - id: monthly_income_proof
+          label: 30-day income proof
+          icon: document
+      common_oververification: Agencies must not demand a utility statement in your name when heat is included in your rent lease (42 U.S.C. § 8624(b)(8)).
+      rule_guardrail: Dial 211 or text your ZIP code to 898211 to find your county's open rent and utility intake.
+    when:
+      "==": [{ var: "renter_issue" }, "rent_heat_aid"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: Call 211 or apply through OHCS for emergency rent and LIHEAP heat help
+      fee_label: $0 free
+      fee:
+        amount_usd: 0
+        cite: 42 U.S.C. § 8624
+        effective_from: "2024-01-01"
+      channels:
+        - phone_711
+        - online
+        - in_person
+      official_url: https://www.oregon.gov/ohcs/energy-weatherization/pages/utility-bill-payment-assistance.aspx
+      official_label: OHCS Utility & Rent Help
+      cover_slip_note: Under 42 U.S.C. § 8624(b)(8), residential tenants must be treated equitably for LIHEAP energy assistance whether utilities are billed directly or included in rent.
+
+  - id: or_wap_renter_upgrade
+    authority_layer: regulation
+    cite: 10 C.F.R. § 440.22(a)(2)
+    source_url: https://www.ecfr.gov/current/title-10/chapter-II/subchapter-D/part-440/section-440.22
+    source_retrieved: "2026-11-30"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: SSI, TANF, or LIHEAP receipt within 12 months plus written landlord permission skips separate wage checks for weatherization.
+      proof_required: []
+      common_oververification: Agencies may ask for landlord written permission, not extra wage history when SSI, TANF, or LIHEAP proof is attached.
+      rule_guardrail: null
+    when:
+      "==": [{ var: "renter_issue" }, "rent_heat_aid"]
+    clocks: []
+    unlocks_bridges:
+      - bridge_id: fed-renter-weatherization
+        unlock_if:
+          "==": [{ var: "has_benefit_letter" }, "yes"]
+    action_step:
+      order: 2
+      label: Ask your local energy agency about free weatherization with landlord permission
+      fee_label: $0 free
+      fee:
+        amount_usd: 0
+        cite: 10 C.F.R. § 440.22
+        effective_from: "2000-12-08"
+      channels:
+        - phone_711
+        - online
+      official_url: https://www.oregon.gov/ohcs/energy-weatherization/pages/weatherization-services.aspx
+      official_label: Oregon Weatherization
+      cover_slip_note: null
