@@ -359,6 +359,54 @@ export const CLIENT_JS = `/* CivicDesk Progressive Enhancement — Zero Cookies,
     });
   });
 
+  // 3b. Local Copy-to-Clipboard for Printable Legal Cover Slips (zero network, clipboard fallback)
+  function copyTextLocal(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.className = "cd-sr-only";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand && document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (ok) resolve();
+        else reject(new Error("copy_unavailable"));
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+
+  document.querySelectorAll("[data-cd-copy-slip]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var container = btn.closest(".cd-details-body");
+      var slip = container ? container.querySelector(".cd-cover-slip") : null;
+      var statusEl = container ? container.querySelector("[data-cd-copy-status]") : null;
+      if (!slip) return;
+      var parts = Array.prototype.slice
+        .call(slip.querySelectorAll("p:not(.cd-slip-blanks):not(.cd-slip-heading)"))
+        .map(function (p) { return (p.textContent || "").trim(); })
+        .filter(Boolean);
+      var payload = parts.join("\\n\\n");
+      copyTextLocal(payload)
+        .then(function () {
+          if (statusEl) {
+            statusEl.textContent = "Copied cover slip text.";
+          }
+        })
+        .catch(function () {
+          if (statusEl) {
+            statusEl.textContent = "Select and copy the text above.";
+          }
+        });
+    });
+  });
+
   // 4. Accessible WAI-ARIA Tablist Branch Switcher for Single-URL Safety Flows (RAM only, zero URL changes)
   document.querySelectorAll("[data-cd-branch-group]").forEach(function (group, gIdx) {
     var items = Array.prototype.slice.call(

@@ -14,13 +14,16 @@ import type {
   RuleWorkflow,
 } from "../engine/types.js";
 import { CLIENT_JS } from "../ui/client.js";
-import { FAVICON_SVG } from "../ui/icons.js";
+import { buildFaviconIco, FAVICON_SVG } from "../ui/icons.js";
 import {
+  formatHumanDate,
   PROOF_DISPLAY_ORDER,
   PROOF_TOKEN_LABELS,
   renderAboutPage,
   renderActionPassPage,
   renderBridgesPage,
+  renderFlyerPage,
+  renderHelpersPage,
   renderHomePage,
   renderNotFoundPage,
   renderOpenRulesPage,
@@ -337,12 +340,13 @@ function buildLlmsTxt(
   suites: ConformanceSuite[],
   schemaFiles: string[],
   totalCases: number,
-  asOf: string
+  asOf: string,
+  buildId: string
 ): string {
   const lines = [
     "# CivicDesk Open Civic Rules (Searchlight Blueprint)",
     "",
-    `> Built as of: ${asOf}. Independent public-interest rules. CivicDesk is NOT a government agency or court and does NOT provide legal advice.`,
+    `> Built as of: ${asOf} (build ${buildId}). Steward: Theia (rocicorp@muse.ai). Independent public-interest rules. CivicDesk is NOT a government agency or court and does NOT provide legal advice.`,
     "> Deterministic, primary-source-cited civic rules and executable conformance suites compiled as static JSON.",
     "",
     "## Core Machine Endpoints",
@@ -431,8 +435,9 @@ function main(): void {
     }
   }
 
-  // Emit static SVG favicon
+  // Emit static SVG and ICO favicons so both modern and legacy requests return 200 OK
   writeRaw("favicon.svg", FAVICON_SVG);
+  fs.writeFileSync(path.join(DIST, "favicon.ico"), buildFaviconIco());
 
   // Content-hash CSS & JS for immutable caching
   const minCss = minifyCss(STYLESHEET);
@@ -441,10 +446,6 @@ function main(): void {
   const jsRel = `assets/app.${shortHash(minJs)}.js`;
   writeRaw(cssRel, minCss);
   writeRaw(jsRel, minJs);
-  const assets: AssetPaths = {
-    cssHref: `/${cssRel}`,
-    jsHref: `/${jsRel}`,
-  };
 
   // Copy JSON Schemas to /v1/schemas/
   const schemaDir = path.join(ROOT, "registry", "schemas");
@@ -464,6 +465,24 @@ function main(): void {
   const bridgesList = Array.from(reg.bridges.values()).sort(
     (a, b) => a.display_order - b.display_order
   );
+
+  // Deterministic content fingerprint so residents & navigators can confirm identical builds
+  const buildId = shortHash(
+    JSON.stringify({
+      asOf,
+      cssRel,
+      jsRel,
+      workflows: concreteWorkflows,
+      bridges: bridgesList,
+      facts: factsList,
+      concepts: conceptsList,
+    })
+  );
+  const assets: AssetPaths = {
+    cssHref: `/${cssRel}`,
+    jsHref: `/${jsRel}`,
+    buildStamp: `${formatHumanDate(asOf)} · ${buildId}`,
+  };
 
   // Derive filter proof options dynamically from union of bridge from_proofs
   const usedProofSet = new Set<ProofToken>();
@@ -508,6 +527,7 @@ function main(): void {
       {
         schema_version: "1.0.0",
         built_as_of: asOf,
+        build_id: buildId,
         total_cases: totalCases,
         suites: reg.suites,
       },
@@ -530,7 +550,14 @@ function main(): void {
     );
   }
 
-  const routes: string[] = ["/", "/bridges/", "/open/", "/about/"];
+  const routes: string[] = [
+    "/",
+    "/bridges/",
+    "/open/",
+    "/about/",
+    "/helpers/",
+    "/helpers/flyer/",
+  ];
 
   // Build HTML pages
   writeOut("index.html", renderHomePage(concreteWorkflows, assets));
@@ -575,7 +602,12 @@ function main(): void {
     })
   );
   writeOut("about/index.html", renderAboutPage(assets));
-  writeOut("404.html", renderNotFoundPage(assets));
+  writeOut("helpers/index.html", renderHelpersPage(assets));
+  writeOut(
+    "helpers/flyer/index.html",
+    renderFlyerPage(concreteWorkflows, assets)
+  );
+  writeOut("404.html", renderNotFoundPage(concreteWorkflows, assets));
 
   for (const wf of concreteWorkflows) {
     const wfRoutes = wf.safety_sensitive
@@ -590,6 +622,11 @@ function main(): void {
       {
         schema_version: "1.0.0",
         built_as_of: asOf,
+        build_id: buildId,
+        steward: {
+          name: "Theia",
+          contact_email: "rocicorp@muse.ai",
+        },
         disclaimer:
           "Independent public-interest rules. CivicDesk is not a government agency or court and does not provide legal advice.",
         conformance_cases_passed: totalCases,
@@ -597,6 +634,7 @@ function main(): void {
           css: assets.cssHref,
           js: assets.jsHref,
           favicon: "/favicon.svg",
+          favicon_ico: "/favicon.ico",
         },
         workflows: concreteWorkflows.map((w) => ({
           workflow_id: w.workflow_id,
@@ -635,11 +673,18 @@ function main(): void {
 
   writeRaw(
     "llms.txt",
-    buildLlmsTxt(concreteWorkflows, reg.suites, schemaFiles, totalCases, asOf)
+    buildLlmsTxt(
+      concreteWorkflows,
+      reg.suites,
+      schemaFiles,
+      totalCases,
+      asOf,
+      buildId
+    )
   );
 
   console.log(
-    `Build succeeded (as_of=${asOf}): ${concreteWorkflows.length} workflows, ${bridgesList.length} Rung 5/6 bridges (${availableProofs.length} proof views), ${totalCases} conformance cases passed, ${routes.length} HTML routes generated.`
+    `Build succeeded (as_of=${asOf}, build_id=${buildId}): ${concreteWorkflows.length} workflows, ${bridgesList.length} Rung 5/6 bridges (${availableProofs.length} proof views), ${totalCases} conformance cases passed, ${routes.length} HTML routes generated.`
   );
 }
 

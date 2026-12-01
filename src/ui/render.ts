@@ -10,18 +10,28 @@ import type {
   RuleWorkflow,
   TriageQuestion,
 } from "../engine/types.js";
-import { renderIcon, renderNoticeMatcherSvg } from "./icons.js";
+import {
+  renderIcon,
+  renderNoticeMatcherSvg,
+  renderQrCodeSvg,
+} from "./icons.js";
 
 const REPO_URL = "https://github.com/radiofreelove/civicdesk";
+const STEWARD_NAME = "Theia";
+const STEWARD_EMAIL = "rocicorp@muse.ai";
+const OREGON_LAW_HELP_DIR =
+  "https://oregonlawhelp.org/Search-for-lawyers-legal-help";
 
 export interface AssetPaths {
   cssHref: string;
   jsHref: string;
+  buildStamp?: string;
 }
 
 const DEFAULT_ASSETS: AssetPaths = {
   cssHref: "/assets/site.css",
   jsHref: "/assets/app.js",
+  buildStamp: "Nov 30, 2026",
 };
 
 export const PROOF_TOKEN_LABELS: Record<ProofToken, string> = {
@@ -163,7 +173,7 @@ function renderPassHeaderAuthority(modes: DecisionMode[], primary: DecisionMode)
   if (modes.length <= 1) {
     return renderAuthorityPill(primary);
   }
-  return `<span class="cd-auth-pill cd-auth-mixed">${renderIcon("scale", "cd-icon-sm")}<span>See step rules</span></span>`;
+  return `<span class="cd-auth-pill cd-auth-mixed">${renderIcon("scale", "cd-icon-sm")}<span>Varies by step</span></span>`;
 }
 
 function renderDetailsSummary(iconName: string, labelHtml: string): string {
@@ -194,13 +204,34 @@ function buildMismatchUrl(params: {
   return `${REPO_URL}/issues/new?${q.toString()}`;
 }
 
+function buildEmailMismatchUrl(params: {
+  routePath: string;
+  workflowId?: string;
+  citation?: string;
+}): string {
+  const subject = params.workflowId
+    ? `CivicDesk rule error: ${params.workflowId}`
+    : `CivicDesk rule error: ${params.routePath}`;
+  const bodyLines = [
+    `Page: https://civicdesk.net${params.routePath}`,
+    params.citation ? `Rule cited: ${params.citation}` : "",
+    "",
+    "Reminder: Never include your name, case number, address, or personal details. Verified rule fixes are logged publicly.",
+    "",
+    "What did the agency, landlord, or court ask for or say?",
+  ].filter((l, i, arr) => l !== "" || (i > 0 && arr[i - 1] !== ""));
+  return `mailto:${STEWARD_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyLines.join("\n"))}`;
+}
+
 type NavKey = "topics" | "bridges" | "open" | "about" | "none";
 
 function navKeyForRoute(routePath: string): NavKey {
   if (routePath === "/" || routePath.startsWith("/or/")) return "topics";
   if (routePath.startsWith("/bridges/")) return "bridges";
   if (routePath.startsWith("/open/")) return "open";
-  if (routePath.startsWith("/about/")) return "about";
+  if (routePath.startsWith("/about/") || routePath.startsWith("/helpers/")) {
+    return "about";
+  }
   return "none";
 }
 
@@ -243,9 +274,16 @@ export function renderLayout(opts: LayoutOptions): string {
     : "";
 
   const footerMismatchUrl = buildMismatchUrl({ routePath: opts.routePath });
+  const footerEmailUrl = buildEmailMismatchUrl({ routePath: opts.routePath });
+  const footerEmailLabel = opts.safetySensitive
+    ? `Email rule error (${STEWARD_EMAIL} — no personal details)`
+    : `Email rule error (${STEWARD_EMAIL})`;
   const footerMismatchLabel = opts.safetySensitive
-    ? "Report rule error (public GitHub — do not add personal details)"
-    : "Report mismatch (opens GitHub)";
+    ? "Report on GitHub (public — no personal details)"
+    : "Report on GitHub";
+  const buildStampHtml = assets.buildStamp
+    ? `<p class="cd-build-stamp">Build: ${esc(assets.buildStamp)}</p>`
+    : "";
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -256,6 +294,7 @@ export function renderLayout(opts: LayoutOptions): string {
   <meta name="referrer" content="no-referrer">
   <title>${esc(opts.title)} — CivicDesk</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="stylesheet" href="${esc(assets.cssHref)}">
 </head>
 <body>
@@ -279,9 +318,12 @@ export function renderLayout(opts: LayoutOptions): string {
     </main>
     <footer class="cd-footer">
       <p>Independent public-interest rules. Not a government agency or legal advice. Zero cookies or tracking.</p>
+      ${buildStampHtml}
       <div class="cd-footer-links">
+        <a href="/helpers/">Helping someone?</a>
         <a href="/v1/index.json">JSON API</a>
         <a href="/llms.txt">AI rules (llms.txt)</a>
+        <a href="${esc(footerEmailUrl)}">${esc(footerEmailLabel)}</a>
         <a href="${esc(footerMismatchUrl)}">${esc(footerMismatchLabel)}</a>
       </div>
     </footer>
@@ -329,24 +371,28 @@ export function renderHomePage(
   const body = `
     <p class="cd-context-pill">${renderIcon("pin", "cd-icon-sm")}<span>Oregon &middot; Laws checked ${esc(checkedMonth)}</span></p>
     <h1>Get clear next steps.</h1>
-    <p class="cd-lead">Pick a topic. We save nothing you enter.</p>
+    <p class="cd-lead">Pick a topic. Nothing saved.</p>
     <div class="cd-tile-grid">
       ${tiles}
       <a class="cd-tile cd-tile-wide" href="/bridges/">
         <span class="cd-tile-icon">${renderIcon("key")}</span>
         <span class="cd-tile-body">
           <span class="cd-tile-title">Reuse one benefit letter</span>
-          <span class="cd-tile-cue">Skip repeat checks and fees</span>
+          <span class="cd-tile-cue">Skip repeat checks, fees</span>
         </span>
         <span class="cd-tile-arrow">${renderIcon("arrow_right", "cd-icon-sm")}</span>
       </a>
     </div>
+    <div class="cd-helper-callout">
+      <span>Helping someone?</span>
+      <a href="/helpers/">${renderIcon("users", "cd-icon-sm")}<span>Helper guide, flyer</span></a>
+    </div>
   `;
 
   return renderLayout({
-    title: "Clear next steps for government rules",
+    title: "Clear next steps for Oregon rules",
     description:
-      "Plain-language visual guides to Oregon benefits, renters' rights, and ID records backed by open machine-readable law.",
+      "Oregon benefits, eviction notices, security deposits, and ID updates. See deadlines, required proof, and printable slips. Free. Nothing you enter is saved.",
     safetySensitive: false,
     surface: "front-door",
     routePath: "/",
@@ -377,6 +423,10 @@ export function renderQuestionPage(params: {
   } = params;
 
   const backLabel = stepNumber === 1 ? "All Oregon topics" : "Back";
+  const startOverLink =
+    stepNumber > 1
+      ? `<a class="cd-chip-reset" href="/${esc(workflow.slug)}/">Start over</a>`
+      : "";
 
   const cards = question.options
     .map((opt) => {
@@ -395,14 +445,26 @@ export function renderQuestionPage(params: {
     })
     .join("\n");
 
+  const dotsHtml =
+    totalSteps > 1
+      ? `<span class="cd-step-dots" aria-hidden="true">${Array.from(
+          { length: totalSteps },
+          (_, i) =>
+            `<span class="cd-step-dot${i < stepNumber ? " is-active" : ""}"></span>`
+        ).join("")}</span>`
+      : "";
+
   const stepBadgeHtml =
     totalSteps > 1
-      ? `<span class="cd-step-badge">Question ${stepNumber} of ${totalSteps}</span>`
-      : `<span class="cd-step-badge">1 question</span>`;
+      ? `<span class="cd-step-badge">${dotsHtml}<span>Step ${stepNumber} of ${totalSteps}</span></span>`
+      : `<span class="cd-step-badge">1 step</span>`;
 
   const body = `
     <div class="cd-step-meta">
-      <a class="cd-back-link" href="${esc(backHref)}">${renderIcon("arrow_left", "cd-icon-sm")}<span>${backLabel}</span></a>
+      <div class="cd-step-actions">
+        <a class="cd-back-link" href="${esc(backHref)}">${renderIcon("arrow_left", "cd-icon-sm")}<span>${backLabel}</span></a>
+        ${startOverLink}
+      </div>
       ${stepBadgeHtml}
     </div>
     <h1>${esc(question.prompt)}</h1>
@@ -412,8 +474,8 @@ export function renderQuestionPage(params: {
   `;
 
   return renderLayout({
-    title: `${workflow.short_title} — Question ${stepNumber}`,
-    description: question.prompt,
+    title: `${workflow.short_title} — Step ${stepNumber} of ${totalSteps}`,
+    description: `${workflow.title}: ${workflow.summary_line} Free. Nothing you enter is saved.`,
     safetySensitive: workflow.safety_sensitive,
     surface: "question",
     routePath,
@@ -460,16 +522,25 @@ export function renderActionPassBlock(params: {
   const chipsHtml =
     chips.length > 0
       ? `<nav class="cd-chip-row" aria-label="Your choices">
+          <span class="cd-chip-label">Choices:</span>
           ${chips
             .map(
               (ch) =>
                 `<a class="cd-answer-chip" href="${esc(ch.editHref)}">${renderIcon("check", "cd-icon-sm")}<span>${esc(ch.label)}</span></a>`
             )
             .join("")}
+          <a class="cd-chip-reset cd-no-print" href="/${esc(workflow.slug)}/">Start over</a>
         </nav>`
       : "";
 
-  const hasNoticeClock = evaluation.clocks.some(
+  const computableClocks = evaluation.clocks.filter(
+    (clk) => clk.trigger !== "renewal_cycle"
+  );
+  const recurringSchedules = evaluation.clocks.filter(
+    (clk) => clk.trigger === "renewal_cycle"
+  );
+
+  const hasNoticeClock = computableClocks.some(
     (clk) => clk.trigger === "notice_date"
   );
   const noticeHtml =
@@ -480,40 +551,58 @@ export function renderActionPassBlock(params: {
         </div>`
       : "";
 
-  const multiClock = evaluation.clocks.length > 1;
+  const multiClock = computableClocks.length > 1;
+  const computableClocksHtml = computableClocks
+    .map((clk, idx) => {
+      const inputId = `cd-date-${passId}-${idx}`;
+      const baseDateLabel =
+        clk.trigger === "key_return"
+          ? "Key return date"
+          : clk.trigger === "effective_date"
+            ? "Effective date"
+            : "Notice date";
+      const dateLabel = multiClock
+        ? `${baseDateLabel} (${clk.days}d)`
+        : baseDateLabel;
+      const altSelect = clk.alternate_days
+        ? `<select class="cd-inline-select" aria-label="Notice period" data-cd-days-select="${esc(inputId)}">
+            <option value="${clk.days}">${clk.days}-day</option>
+            <option value="${clk.alternate_days.days}">${esc(clk.alternate_days.label)}</option>
+          </select>`
+        : "";
+      const mailToggle = clk.mail_extra_days
+        ? `<label class="cd-inline-check"><input type="checkbox" data-cd-mail-extra-for="${esc(inputId)}" data-mail-days="${clk.mail_extra_days}"><span>Mailed (+${clk.mail_extra_days}d)</span></label>`
+        : "";
+      return `<div class="cd-clock-box">
+        <p class="cd-section-label">${multiClock ? esc(clk.deadline_label) : "Key deadline"}</p>
+        <ol class="cd-clock-track">
+          <li class="cd-clock-node"><strong>Start</strong>${esc(clk.start_label)}</li>
+          <li class="cd-clock-node"><strong>Deadline</strong>${esc(clk.deadline_label)}</li>
+          <li class="cd-clock-node"><strong>After</strong>${esc(clk.after_label)}</li>
+        </ol>
+        <div class="cd-tools-row cd-no-print">
+          <label class="cd-date-label" for="${esc(inputId)}">${esc(dateLabel)}</label>
+          <input class="cd-date-input" id="${esc(inputId)}" type="date" data-cd-date-input="true" data-ics-days="${clk.days}" data-ics-unit="${clk.unit}">
+          ${altSelect}
+          ${mailToggle}
+          <button class="cd-btn cd-btn-secondary cd-btn-compact" type="button" data-cd-use-today="${esc(inputId)}">Today</button>
+          <button class="cd-btn cd-btn-secondary cd-btn-compact" type="button" data-cd-ics-btn="true" data-date-input="${esc(inputId)}" data-ics-slug="${esc(workflow.workflow_id)}" data-ics-title="${esc(clk.ics_title)}" data-ics-days="${clk.days}" data-ics-unit="${clk.unit}" data-ics-note="${esc(clk.consequence)}">${renderIcon("calendar", "cd-icon-sm")}<span>Save .ics</span></button>
+        </div>
+        <p class="cd-deadline-preview" data-cd-deadline-preview="${esc(inputId)}" aria-live="polite"></p>
+      </div>`;
+    })
+    .join("");
+
+  const scheduleNotesHtml = recurringSchedules
+    .map(
+      (clk) =>
+        `<div class="cd-schedule-box"><p><strong>Schedule:</strong> ${esc(clk.consequence)}</p></div>`
+    )
+    .join("");
+
   const clocksHtml =
-    evaluation.clocks.length > 0
-      ? `<div class="cd-clock-stack">${evaluation.clocks
-          .map((clk, idx) => {
-            const inputId = `cd-date-${passId}-${idx}`;
-            const altSelect = clk.alternate_days
-              ? `<select class="cd-inline-select" aria-label="Notice period" data-cd-days-select="${esc(inputId)}">
-                  <option value="${clk.days}">${clk.days}-day</option>
-                  <option value="${clk.alternate_days.days}">${esc(clk.alternate_days.label)}</option>
-                </select>`
-              : "";
-            const mailToggle = clk.mail_extra_days
-              ? `<label class="cd-inline-check"><input type="checkbox" data-cd-mail-extra-for="${esc(inputId)}" data-mail-days="${clk.mail_extra_days}"><span>Mailed (+${clk.mail_extra_days}d)</span></label>`
-              : "";
-            return `<div class="cd-clock-box">
-              <p class="cd-section-label">${multiClock ? `Deadline ${idx + 1}` : "Key deadline"}</p>
-              <ol class="cd-clock-track">
-                <li class="cd-clock-node"><strong>1. Start</strong>${esc(clk.start_label)}</li>
-                <li class="cd-clock-node"><strong>2. Deadline</strong>${esc(clk.deadline_label)}</li>
-                <li class="cd-clock-node"><strong>3. After</strong>${esc(clk.after_label)}</li>
-              </ol>
-              <div class="cd-tools-row cd-no-print">
-                <label class="cd-date-label" for="${esc(inputId)}">Start date</label>
-                <input class="cd-date-input" id="${esc(inputId)}" type="date" data-cd-date-input="true" data-ics-days="${clk.days}" data-ics-unit="${clk.unit}">
-                ${altSelect}
-                ${mailToggle}
-                <button class="cd-btn cd-btn-secondary cd-btn-compact" type="button" data-cd-use-today="${esc(inputId)}">Today</button>
-                <button class="cd-btn cd-btn-secondary cd-btn-compact" type="button" data-cd-ics-btn="true" data-date-input="${esc(inputId)}" data-ics-slug="${esc(workflow.workflow_id)}" data-ics-title="${esc(clk.ics_title)}" data-ics-days="${clk.days}" data-ics-unit="${clk.unit}" data-ics-note="${esc(clk.consequence)}">${renderIcon("calendar", "cd-icon-sm")}<span>Save .ics</span></button>
-              </div>
-              <p class="cd-deadline-preview" data-cd-deadline-preview="${esc(inputId)}" aria-live="polite"></p>
-            </div>`;
-          })
-          .join("")}</div>`
+    computableClocks.length > 0 || recurringSchedules.length > 0
+      ? `<div class="cd-clock-stack">${computableClocksHtml}${scheduleNotesHtml}</div>`
       : "";
 
   const hasProofItems =
@@ -587,7 +676,7 @@ export function renderActionPassBlock(params: {
   const unlocksHtml =
     evaluation.unlocked_bridges.length > 0
       ? `<div class="cd-unlock-box">
-          <p class="cd-section-label">Unlocks with your letter</p>
+          <p class="cd-section-label">Letter unlocks</p>
           <div class="cd-unlock-list">
             ${evaluation.unlocked_bridges
               .map(
@@ -629,13 +718,15 @@ export function renderActionPassBlock(params: {
           ${renderDetailsSummary("document", "Printable legal cover slip")}
           <div class="cd-details-body">
             <div class="cd-cover-slip">
-              <p><strong>Attach this slip to your notice or form:</strong></p>
-              ${coverNotes.map((n) => `<p>${esc(n)}</p>`).join("")}
+              <p class="cd-slip-heading"><strong>Attach this slip to your notice or form:</strong></p>
+              <p>${esc(coverNotes.join(" "))}</p>
               <p class="cd-slip-blanks">Name: ________________________ &nbsp; Date: ______________ &nbsp; Case / ID #: __________________</p>
               <p>Laws checked ${esc(formatHumanDate(workflow.last_verified))} via CivicDesk (${esc(workflow.workflow_id)}).</p>
             </div>
             <div class="cd-tools-row cd-no-print">
               <button class="cd-btn" type="button" data-cd-print="true">${renderIcon("printer", "cd-icon-sm")}<span>Print this pass</span></button>
+              <button class="cd-btn cd-btn-secondary" type="button" data-cd-copy-slip="true">${renderIcon("copy", "cd-icon-sm")}<span>Copy text</span></button>
+              <span class="cd-copy-status" data-cd-copy-status="true" aria-live="polite"></span>
             </div>
           </div>
         </details>`
@@ -648,9 +739,11 @@ export function renderActionPassBlock(params: {
     lastVerified: workflow.last_verified,
     citation: primaryCite,
   });
-  const drawerMismatchText = workflow.safety_sensitive
-    ? "Agency disagreed? Report a rule error (public GitHub — never include personal details)"
-    : "Agency disagreed or asked for extra paper? Report a rule mismatch (opens GitHub)";
+  const emailReportUrl = buildEmailMismatchUrl({
+    routePath,
+    workflowId: workflow.workflow_id,
+    citation: primaryCite,
+  });
 
   const clockDetailsHtml =
     evaluation.clocks.length > 0
@@ -696,16 +789,31 @@ export function renderActionPassBlock(params: {
           .join("")}
       </ul>
       ${potentialBridgesHtml}
+      <p><strong>Talk to a person in Oregon:</strong> Call <a href="tel:211">211</a> or <a href="tel:18666986155">1&#8209;866&#8209;698&#8209;6155</a> (TTY: dial 711), text your ZIP code to 898211 (English &amp; Spanish), or search <a href="${OREGON_LAW_HELP_DIR}">Oregon Law Help</a> for free legal aid.</p>
       ${
         coverNotes.length === 0
           ? `<div class="cd-tools-row cd-no-print"><button class="cd-btn cd-btn-secondary" type="button" data-cd-print="true">${renderIcon("printer", "cd-icon-sm")}<span>Print this pass</span></button></div>`
           : ""
       }
-      <p class="cd-no-print"><a href="${esc(mismatchUrl)}">${esc(drawerMismatchText)}</a></p>
+      <p class="cd-no-print">Agency disagreed or asked for extra paper? <a href="${esc(emailReportUrl)}">Email ${STEWARD_NAME} (${STEWARD_EMAIL})</a> or <a href="${esc(mismatchUrl)}">report on GitHub</a>. Never include personal or case details — verified fixes are logged publicly.</p>
     </div>
   </details>`;
 
-  const headingMarkup = `<${headingTag}>${esc(workflow.short_title)}</${headingTag}>`;
+  const humanHelpHtml =
+    workflow.domain === "courts_and_records"
+      ? `Need legal help? <a href="${OREGON_LAW_HELP_DIR}">Oregon Law Help</a> &middot; Call <a href="tel:211">211</a> (interpreters)`
+      : workflow.safety_sensitive
+        ? `Need legal help? <a href="${OREGON_LAW_HELP_DIR}">Oregon Law Help</a> &middot; Call <a href="tel:211">211</a>`
+        : `Need a person? Call <a href="tel:211">211</a> (interpreters) &middot; <a href="${OREGON_LAW_HELP_DIR}">Oregon Law Help</a>`;
+
+  const passFooterHtml = `<div class="cd-pass-footer">
+    <p class="cd-pass-help">${humanHelpHtml}</p>
+    <p class="cd-pass-disclaimer">Checked ${esc(formatHumanDate(workflow.last_verified))} &middot; Not government or legal advice.</p>
+  </div>`;
+
+  const displayHeading =
+    !standalone && sectionLabel ? sectionLabel : workflow.short_title;
+  const headingMarkup = `<${headingTag}>${esc(displayHeading)}</${headingTag}>`;
   const ariaSection = sectionLabel ?? `${workflow.short_title} action pass`;
 
   return `${backBarHtml}${standalone ? chipsHtml : ""}
@@ -723,6 +831,7 @@ export function renderActionPassBlock(params: {
       ${alsoUpdateDetails}
       ${coverSlipDetails}
       ${proofDrawer}
+      ${passFooterHtml}
     </section>`;
 }
 
@@ -735,9 +844,15 @@ export function renderActionPassPage(params: {
   showBackToTopics?: boolean;
   assets?: AssetPaths;
 }): string {
+  const chipSummary =
+    params.chips.length > 0
+      ? ` (${params.chips.map((c) => c.label).join(", ")})`
+      : "";
+  const description = `${params.workflow.title}${chipSummary}: see your deadlines, required proof, and printable cover slip. Free. Nothing you enter is saved.`;
+
   return renderLayout({
     title: `${params.workflow.short_title} — Your Action Pass`,
-    description: params.workflow.summary_line,
+    description,
     safetySensitive: params.workflow.safety_sensitive,
     surface: "action-pass",
     routePath: params.routePath,
@@ -770,10 +885,12 @@ export function renderSafetySinglePage(params: {
       </div>`
     : "";
 
+  const description = `${workflow.title}: ${workflow.summary_line} Free. Nothing you enter is saved.`;
+
   if (passes.length === 1) {
     return renderLayout({
       title: workflow.short_title,
-      description: workflow.summary_line,
+      description,
       safetySensitive: true,
       surface: "action-pass",
       routePath,
@@ -827,7 +944,7 @@ export function renderSafetySinglePage(params: {
 
   return renderLayout({
     title: workflow.short_title,
-    description: workflow.summary_line,
+    description,
     safetySensitive: true,
     surface: "reference",
     routePath,
@@ -866,7 +983,7 @@ export function renderBridgesPage(params: {
   const statusText =
     activeProof === null
       ? `Showing all ${displayedBridges.length} legal bridges.`
-      : `${PROOF_TOKEN_LABELS[activeProof]} unlocks ${displayedBridges.length} legal bridge${displayedBridges.length === 1 ? "." : "s."}`;
+      : `${PROOF_TOKEN_LABELS[activeProof]} unlocks ${displayedBridges.length} of ${allBridges.length} legal bridges.`;
 
   const resetLink =
     activeProof !== null
@@ -909,6 +1026,8 @@ export function renderBridgesPage(params: {
             ${b.status_note ? `<p><strong>Note:</strong> ${esc(b.status_note)}</p>` : ""}
             <div class="cd-tools-row cd-no-print">
               <button class="cd-btn cd-btn-secondary" type="button" data-cd-print="true">${renderIcon("printer", "cd-icon-sm")}<span>Print slip</span></button>
+              <button class="cd-btn cd-btn-secondary" type="button" data-cd-copy-slip="true">${renderIcon("copy", "cd-icon-sm")}<span>Copy text</span></button>
+              <span class="cd-copy-status" data-cd-copy-status="true" aria-live="polite"></span>
             </div>
           </div>
         </details>
@@ -920,6 +1039,11 @@ export function renderBridgesPage(params: {
     activeProof === null
       ? "Reuse One Benefit Letter — Automatic Proof Skips"
       : `${PROOF_TOKEN_LABELS[activeProof]} — Reuse One Benefit Letter`;
+
+  const description =
+    activeProof === null
+      ? "Already have an OHP, SNAP, TANF, SSI, WIC, or LIHEAP letter? See which repeat income checks and court fees it can help skip in Oregon. Free. Nothing saved."
+      : `See which ${displayedBridges.length} Oregon programs and court fee waivers accept your ${PROOF_TOKEN_LABELS[activeProof]} letter. Printable slips included. Free. Nothing saved.`;
 
   const body = `
     <h1>Reuse one benefit letter.</h1>
@@ -941,8 +1065,7 @@ export function renderBridgesPage(params: {
 
   return renderLayout({
     title: activeTitle,
-    description:
-      "Pre-computed legal proof bridges across Oregon Health Plan, SNAP, WIC, HUD housing, school meals, Medicare Extra Help, weatherization, and Oregon courts.",
+    description,
     safetySensitive: false,
     surface: "reference",
     routePath,
@@ -962,7 +1085,7 @@ export function renderOpenRulesPage(params: {
 
   const conceptBlocks = concepts
     .map(
-      (c) => `<article class="cd-card">
+      (c) => `<article class="cd-card" id="concept-${esc(c.concept_id)}">
         <h2>${esc(c.label)} across programs</h2>
         <p class="cd-clock-note">${esc(c.summary)}</p>
         <ul class="cd-compare-list">
@@ -990,10 +1113,26 @@ export function renderOpenRulesPage(params: {
     )
     .join("\n");
 
+  const conceptTocItems = concepts
+    .map(
+      (c) =>
+        `<li><a href="#concept-${esc(c.concept_id)}">${esc(c.label)} map</a></li>`
+    )
+    .join("\n        ");
+
   const body = `
     <h1>Open rules, tests &amp; reconciliation</h1>
     <p class="cd-lead">${workflowCount} compiled workflows verified by ${caseCount} automated conformance scenarios. Free for agencies, legal aid, and AI assistants.</p>
-    <div class="cd-tile-grid">
+    <nav class="cd-toc cd-no-print" aria-label="On this page">
+      <p class="cd-toc-title">On this page</p>
+      <ul class="cd-toc-list">
+        <li><a href="#api">JSON API &amp; schemas</a></li>
+        ${conceptTocItems}
+        <li><a href="#facts">Fact catalog</a></li>
+        <li><a href="#guarantees">Technical guarantees</a></li>
+      </ul>
+    </nav>
+    <div id="api" class="cd-tile-grid cd-toc-target">
       <a class="cd-tile" href="/v1/index.json">
         <span class="cd-tile-icon">${renderIcon("document")}</span>
         <span class="cd-tile-body">
@@ -1014,18 +1153,22 @@ export function renderOpenRulesPage(params: {
     <section class="cd-card-stack" aria-label="Cross-program reconciliation maps">
       ${conceptBlocks}
     </section>
-    <section class="cd-card" aria-label="Zero-PII authoritative fact catalog">
+    <section id="facts" class="cd-card cd-toc-target" aria-label="Zero-PII authoritative fact catalog">
       <h2>Authoritative fact catalog (zero PII)</h2>
       <ul class="cd-compare-list">
         ${factBlocks}
       </ul>
+    </section>
+    <section id="guarantees" class="cd-card cd-toc-target" aria-label="Technical security and caching guarantees">
+      <h2>Technical security &amp; caching guarantees</h2>
+      <p class="cd-clock-note">Compiled 100% as static files on Cloudflare Workers Static Assets with content-hashed CSS/JS, atomic deploys, strict <code>Content-Security-Policy: default-src 'self'</code>, <code>Referrer-Policy: no-referrer</code>, and <code>Cache-Control: no-store</code> on safety-sensitive routes.</p>
     </section>
   `;
 
   return renderLayout({
     title: "Open Rules, Reconciliation & Conformance API",
     description:
-      "Searchlight Pillars 1-4 compiled into open static JSON: layered rules, zero-PII fact catalog, reconciliation maps, input vocabulary, and executable conformance suites.",
+      "Open machine-readable Oregon civic rules, JSON Schemas, cross-program reconciliation maps, zero-PII fact catalog, and automated conformance tests.",
     safetySensitive: false,
     surface: "reference",
     routePath: "/open/",
@@ -1035,9 +1178,10 @@ export function renderOpenRulesPage(params: {
 }
 
 export function renderAboutPage(assets?: AssetPaths): string {
+  const emailUrl = buildEmailMismatchUrl({ routePath: "/about/" });
   const body = `
     <h1>About CivicDesk</h1>
-    <p class="cd-lead">CivicDesk shows the next step and the proof you need, with the law behind it.</p>
+    <p class="cd-lead">CivicDesk shows the next step and the proof you need, with the law behind it. It is an independent public-interest project — not a government agency or legal advice.</p>
     <div class="cd-card-stack">
       <article class="cd-card">
         <h2>How we help you reuse one benefit letter</h2>
@@ -1049,7 +1193,12 @@ export function renderAboutPage(assets?: AssetPaths): string {
       </article>
       <article class="cd-card">
         <h2>Privacy &amp; transparency</h2>
-        <p class="cd-clock-note">We save nothing you enter: zero cookies, zero analytics, zero third-party scripts, and strict <code>no-referrer</code> headers. Code is MIT-licensed and rules are CC BY 4.0 on <a href="${REPO_URL}">GitHub</a>.</p>
+        <p class="cd-clock-note">We save nothing you enter: zero cookies, zero analytics, zero third-party scripts, and outgoing links never tell other sites you came from here. Code is MIT-licensed and rules are CC BY 4.0 on <a href="${REPO_URL}">GitHub</a>.</p>
+      </article>
+      <article class="cd-card">
+        <h2>Steward &amp; rule corrections</h2>
+        <p class="cd-clock-note">CivicDesk is maintained by <strong>${STEWARD_NAME}</strong> (<a href="${esc(emailUrl)}">${STEWARD_EMAIL}</a>). Spot an outdated deadline, fee, or agency mismatch? Email <a href="${esc(emailUrl)}">${STEWARD_EMAIL}</a> or open an issue on <a href="${REPO_URL}/issues">GitHub</a> — never include personal, medical, or case details. Every verified error is checked against primary <code>.gov</code> or court sources, logged publicly, and added as an automated test so it stays fixed.</p>
+        <p class="cd-clock-note">Helping residents as a 211 navigator, librarian, legal aid worker, or community partner? See the <a href="/helpers/">Helper guide &amp; printable flyer</a>.</p>
       </article>
     </div>
   `;
@@ -1057,7 +1206,7 @@ export function renderAboutPage(assets?: AssetPaths): string {
   return renderLayout({
     title: "About CivicDesk",
     description:
-      "How CivicDesk turns open, tested government rules into plain-language next steps with zero data tracking.",
+      "About CivicDesk: an independent Oregon public-interest rules guide maintained by Theia with zero tracking, open citations, and tested accuracy.",
     safetySensitive: false,
     surface: "reference",
     routePath: "/about/",
@@ -1066,18 +1215,163 @@ export function renderAboutPage(assets?: AssetPaths): string {
   });
 }
 
-export function renderNotFoundPage(assets?: AssetPaths): string {
+export function renderHelpersPage(assets?: AssetPaths): string {
+  const emailUrl = buildEmailMismatchUrl({ routePath: "/helpers/" });
+  const body = `
+    <div class="cd-step-meta cd-no-print">
+      <a class="cd-back-link" href="/">${renderIcon("arrow_left", "cd-icon-sm")}<span>All Oregon topics</span></a>
+    </div>
+    <h1>Helping someone use CivicDesk</h1>
+    <p class="cd-lead">A quick guide for 211 navigators, librarians, legal aid intake staff, community health workers, and family members.</p>
+    <div class="cd-tools-row cd-no-print">
+      <a class="cd-btn" href="/helpers/flyer/">${renderIcon("printer", "cd-icon-sm")}<span>Open printable 1-page flyer</span></a>
+    </div>
+    <div class="cd-card-stack">
+      <article class="cd-card">
+        <h2>What to tell the person you are helping</h2>
+        <p class="cd-clock-note">CivicDesk is free, independent, and not a government agency or legal advice. Nothing typed or tapped is ever saved — there are no accounts, no cookies, and no tracking. Every pass cites the primary law and the date it was checked.</p>
+      </article>
+      <article class="cd-card">
+        <h2>How to walk through a pass together</h2>
+        <ul class="cd-proof-list">
+          <li><strong>Fix a wrong tap anytime:</strong> Tap any chip in <em>Your choices</em> at the top of a pass to jump straight back to that step.</li>
+          <li><strong>Print or copy the cover slip:</strong> Open <em>Printable legal cover slip</em> to print a clerk-facing citation sheet or tap <em>Copy text</em> to paste into an online portal message or email.</li>
+          <li><strong>Save a local deadline alarm:</strong> Enter the notice date and tap <em>Save .ics</em> to download a reminder file directly to the device — nothing is sent to a server.</li>
+          <li><strong>Verify the exact law:</strong> Open <em>Law, dates &amp; official links</em> to see every statute, regulation, discretion boundary, and proof protection.</li>
+        </ul>
+      </article>
+      <article class="cd-card">
+        <h2>Shared-computer &amp; history privacy note</h2>
+        <p class="cd-clock-note"><strong>Important for sharing links:</strong> On <a href="/or/lease-options/">Lease Options</a> and <a href="/or/id-records/">Name &amp; ID Records</a>, choices intentionally stay on one neutral URL so specific tabs never enter browser history. When sending either page to a resident, let them know which option tab to tap once it opens. Both routes also include a sticky <em>Exit this page</em> button and triple-<strong>Shift</strong> quick exit.</p>
+      </article>
+      <article class="cd-card">
+        <h2>Report a real-world agency mismatch</h2>
+        <p class="cd-clock-note">If a local office, landlord, or court asks for extra paperwork not required by law — or if a rule changes — email <strong>${STEWARD_NAME}</strong> at <a href="${esc(emailUrl)}">${STEWARD_EMAIL}</a> (no GitHub account needed) or file on <a href="${REPO_URL}/issues">GitHub</a>. Never send personal or case details; verified updates are logged publicly with new automated tests.</p>
+      </article>
+    </div>
+  `;
+
+  return renderLayout({
+    title: "Helping Someone Use CivicDesk",
+    description:
+      "Guide and printable 1-page QR flyer for 211 navigators, librarians, legal aid intake staff, and helpers sharing CivicDesk in Oregon.",
+    safetySensitive: false,
+    surface: "reference",
+    routePath: "/helpers/",
+    bodyHtml: body,
+    assets,
+  });
+}
+
+export function renderFlyerPage(
+  workflows: RuleWorkflow[],
+  assets?: AssetPaths
+): string {
+  const concrete = workflows
+    .filter((w) => !w.abstract)
+    .sort((a, b) => (a.home_order ?? 99) - (b.home_order ?? 99));
+
+  const qrSvg = renderQrCodeSvg(
+    "https://civicdesk.net",
+    "QR code linking to https://civicdesk.net"
+  );
+
+  const items = concrete
+    .map(
+      (w) => `<li class="cd-flyer-item">
+        <h2>${esc(w.short_title)}</h2>
+        <p>${esc(w.summary_line)}</p>
+      </li>`
+    )
+    .join("\n");
+
+  const body = `
+    <div class="cd-step-meta cd-no-print">
+      <a class="cd-back-link" href="/helpers/">${renderIcon("arrow_left", "cd-icon-sm")}<span>Helper guide</span></a>
+      <button class="cd-btn" type="button" data-cd-print="true">${renderIcon("printer", "cd-icon-sm")}<span>Print this flyer</span></button>
+    </div>
+    <article class="cd-flyer" aria-label="Printable CivicDesk one-page flyer">
+      <div class="cd-flyer-head">
+        <div class="cd-flyer-title-wrap">
+          <h1>CivicDesk — Clear next steps for Oregon rules</h1>
+          <p class="cd-clock-note">Deadlines, required proof, and printable cover slips — backed by open law. Free. No account. Nothing you enter is saved.</p>
+          <p class="cd-flyer-url">civicdesk.net</p>
+        </div>
+        <div class="cd-qr-box">
+          ${qrSvg}
+          <p class="cd-qr-caption">Scan for civicdesk.net</p>
+        </div>
+      </div>
+      <ul class="cd-flyer-grid">
+        ${items}
+        <li class="cd-flyer-item">
+          <h2>Reuse one benefit letter</h2>
+          <p>Use an active OHP, SNAP, TANF, SSI, or LIHEAP letter to skip repeat income checks or ask to waive court fees.</p>
+        </li>
+      </ul>
+      <div class="cd-pass-footer">
+        <p class="cd-pass-help"><strong>Need to talk to a person?</strong> Call <strong>211</strong> or <strong>1&#8209;866&#8209;698&#8209;6155</strong> (TTY 711), or text your ZIP code to <strong>898211</strong> — free, confidential, language interpreters available. Free Oregon legal aid directory: <strong>oregonlawhelp.org</strong>.</p>
+        <p class="cd-pass-disclaimer">CivicDesk is an independent public-interest project maintained by ${STEWARD_NAME} (${STEWARD_EMAIL}). It is not a government agency and does not provide legal advice.</p>
+      </div>
+    </article>
+  `;
+
+  return renderLayout({
+    title: "Printable One-Page Flyer",
+    description:
+      "Print a one-page Oregon CivicDesk flyer with a scannable QR code for clinics, libraries, community centers, and court self-help desks.",
+    safetySensitive: false,
+    surface: "reference",
+    routePath: "/helpers/flyer/",
+    bodyHtml: body,
+    assets,
+  });
+}
+
+export function renderNotFoundPage(
+  workflows: RuleWorkflow[],
+  assets?: AssetPaths
+): string {
+  const concrete = workflows
+    .filter((w) => !w.abstract)
+    .sort((a, b) => (a.home_order ?? 99) - (b.home_order ?? 99));
+
+  const tiles = concrete
+    .map(
+      (w) => `<a class="cd-tile" href="/${esc(w.slug)}/">
+        <span class="cd-tile-icon">${renderIcon(w.icon)}</span>
+        <span class="cd-tile-body">
+          <span class="cd-tile-title">${esc(w.short_title)}</span>
+          <span class="cd-tile-cue">${esc(w.home_cue ?? w.jurisdiction_label)}</span>
+        </span>
+        <span class="cd-tile-arrow">${renderIcon("arrow_right", "cd-icon-sm")}</span>
+      </a>`
+    )
+    .join("\n");
+
   const body = `
     <h1>Page not found.</h1>
-    <p class="cd-lead">This page moved or doesn't exist. Start again from the home page.</p>
+    <p class="cd-lead">That link may have been shortened or moved. Pick an Oregon topic below to get where you need to go.</p>
+    <div class="cd-tile-grid">
+      ${tiles}
+      <a class="cd-tile cd-tile-wide" href="/bridges/">
+        <span class="cd-tile-icon">${renderIcon("key")}</span>
+        <span class="cd-tile-body">
+          <span class="cd-tile-title">Reuse one benefit letter</span>
+          <span class="cd-tile-cue">Skip repeat checks and fees</span>
+        </span>
+        <span class="cd-tile-arrow">${renderIcon("arrow_right", "cd-icon-sm")}</span>
+      </a>
+    </div>
     <div class="cd-tools-row">
-      <a class="cd-btn" href="/">${renderIcon("home", "cd-icon-sm")}<span>Go to home page</span></a>
+      <a class="cd-btn cd-btn-secondary" href="/">${renderIcon("home", "cd-icon-sm")}<span>Go to home page</span></a>
     </div>
   `;
 
   return renderLayout({
     title: "Page Not Found",
-    description: "Start again from the CivicDesk home page.",
+    description:
+      "Page not found. Choose an Oregon topic on CivicDesk for benefits, renters' rights, ID records, lease options, or benefit-letter proof skips.",
     safetySensitive: false,
     surface: "reference",
     routePath: "/404.html",

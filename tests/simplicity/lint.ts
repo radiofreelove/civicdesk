@@ -10,6 +10,7 @@ interface IndexManifest {
     css: string;
     js: string;
     favicon: string;
+    favicon_ico?: string;
   };
   workflows: Array<{
     workflow_id: string;
@@ -94,6 +95,12 @@ function main(): void {
 
   if (!fs.existsSync(path.join(DIST, faviconRel))) {
     throw new Error(`Missing static favicon at dist/${faviconRel}`);
+  }
+  if (manifest.assets.favicon_ico) {
+    const icoRel = manifest.assets.favicon_ico.replace(/^\//, "");
+    if (!fs.existsSync(path.join(DIST, icoRel))) {
+      throw new Error(`Missing static ICO favicon at dist/${icoRel}`);
+    }
   }
 
   const cssBuf = fs.readFileSync(path.join(DIST, cssRel));

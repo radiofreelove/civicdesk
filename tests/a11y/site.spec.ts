@@ -4,10 +4,12 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 interface IndexManifest {
+  build_id?: string;
   assets: {
     css: string;
     js: string;
     favicon: string;
+    favicon_ico?: string;
   };
   workflows: Array<{
     workflow_id: string;
@@ -145,6 +147,16 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       "public, max-age=31536000, immutable"
     );
 
+    const favSvg = await request.get("/favicon.svg");
+    expect(favSvg.status()).toBe(200);
+    const favIco = await request.get("/favicon.ico");
+    expect(favIco.status()).toBe(200);
+    expect(favIco.headers()["content-type"]).toContain("image/x-icon");
+
+    const orIndex = await request.get("/or/", { maxRedirects: 0 });
+    expect(orIndex.status()).toBe(301);
+    expect(orIndex.headers()["location"]).toBe("/");
+
     const legacySafety = await request.get("/or/safety-lease/", {
       maxRedirects: 0,
     });
@@ -245,7 +257,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await page.getByRole("link", { name: /LIHEAP \(heat\)/i }).click();
     await expect(page).toHaveURL(/\/bridges\/liheap\/$/);
     await expect(page.locator("#cd-bridge-status")).toContainText(
-      "LIHEAP (heat) unlocks 1 legal bridge."
+      "LIHEAP (heat) unlocks 1 of 7 legal bridges."
     );
     await expect(page.locator("#fed-renter-weatherization")).toBeVisible();
     await expect(page.locator("#fed-wic-adjunct")).toHaveCount(0);
@@ -467,5 +479,145 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(
       page.getByText(/Ask your landlord in writing for a prompt lock change/i)
     ).toBeVisible();
+    // Q7: branch panel uses branch heading instead of repeating "Lease Options"
+    await expect(
+      page.locator('[data-cd-branch-item="1"] .cd-pass-head h2')
+    ).toHaveText("Stay and change locks");
+    await expect(page.locator('.cd-nav a[aria-current="page"]')).toHaveText(
+      "Topics"
+    );
+  });
+
+  test("UI & marketability audit fixes: build stamp, pass disclaimer, human fallback, steward email, single-paragraph cover slip + copy, unique date labels, schedule box, TOC, helpers & flyer QR", async ({
+    page,
+  }) => {
+    // Benefits renewal pass: build stamp, unique date label, recurring schedule box (no fake Deadline 2 input), single-paragraph cover slip + Copy button, pass disclaimer + 211 fallback, active nav
+    await page.goto("/or/benefits/renewal/expansion_19_64/", {
+      waitUntil: "networkidle",
+    });
+    await expect(page.locator('.cd-nav a[aria-current="page"]')).toHaveText("Topics");
+    await expect(page.locator(".cd-build-stamp")).toContainText(
+      manifest.build_id ?? ""
+    );
+    await expect(page.locator(".cd-auth-mixed")).toHaveText("Varies by step");
+    await expect(page.locator("[data-cd-date-input]")).toHaveCount(1);
+    await expect(page.locator(".cd-date-label")).toHaveText("Notice date");
+    await expect(page.locator(".cd-schedule-box")).toContainText(
+      /every 6 months starting 2027/i
+    );
+    await expect(page.locator(".cd-pass-help")).toContainText("211");
+    await expect(page.locator(".cd-pass-disclaimer")).toContainText(
+      /Not government or legal advice/i
+    );
+
+    // Cover slip has a single clerk-facing request paragraph (not 3 duplicated asks) + working Copy text button
+    await page.getByText(/Printable legal cover slip/i).click();
+    const slipParagraphs = page.locator(
+      ".cd-cover-slip p:not(.cd-slip-heading):not(.cd-slip-blanks)"
+    );
+    // 1 request paragraph + 1 "Laws checked" attribution line = 2
+    await expect(slipParagraphs).toHaveCount(2);
+    await page.locator("[data-cd-copy-slip]").click();
+    await expect(page.locator("[data-cd-copy-status]")).toContainText(
+      /Copied cover slip text|Select and copy/i
+    );
+
+    // Benefits denial pass: two computable clocks carry distinct labels (never duplicate "Start date")
+    await page.goto("/or/benefits/denial/", { waitUntil: "networkidle" });
+    const denialLabels = await page.locator(".cd-date-label").allTextContents();
+    expect(denialLabels).toEqual(["Notice date (10d)", "Notice date (90d)"]);
+
+    // Question step 2: visible progress badge + Back + Start over
+    await page.goto("/or/benefits/renewal/", { waitUntil: "networkidle" });
+    await expect(page.locator(".cd-step-badge")).toContainText("Step 2 of 2");
+    await expect(page.locator(".cd-back-link")).toContainText("Back");
+    await expect(page.locator(".cd-chip-reset")).toContainText("Start over");
+
+    // ID records steps 3 & 4 show $0 free, $30 card fee, and 1-2 business day SSA wait
+    await page.goto("/or/id-records/", { waitUntil: "networkidle" });
+    await expect(page.locator(".cd-pass").first()).toContainText("$0 free");
+    await expect(page.locator(".cd-pass").first()).toContainText("$30 card fee");
+    await expect(page.locator(".cd-pass").first()).toContainText(
+      /1–2 business days after SSA/i
+    );
+
+    // About page: steward Theia, email contact rocicorp@muse.ai, plain-language privacy (no "no-referrer" jargon)
+    await page.goto("/about/", { waitUntil: "networkidle" });
+    await expect(page.locator("main")).toContainText("Theia");
+    await expect(page.locator("main")).toContainText("rocicorp@muse.ai");
+    await expect(page.locator("main")).not.toContainText("no-referrer");
+
+    // Open rules page: TOC anchors resolve to real DOM elements
+    await page.goto("/open/", { waitUntil: "networkidle" });
+    const tocHrefs = await page
+      .locator(".cd-toc-list a")
+      .evaluateAll((els) => els.map((e) => e.getAttribute("href") ?? ""));
+    expect(tocHrefs.length).toBeGreaterThanOrEqual(4);
+    for (const href of tocHrefs) {
+      expect(href.startsWith("#")).toBe(true);
+      await expect(page.locator(href)).toHaveCount(1);
+    }
+
+    // 404 recovery page offers all Oregon topics + bridges
+    await page.goto("/404.html", { waitUntil: "networkidle" });
+    await expect(page.locator("main .cd-tile")).toHaveCount(5);
+
+    // Helpers guide & printable 1-page QR flyer
+    await page.goto("/helpers/", { waitUntil: "networkidle" });
+    await expect(page.locator("main")).toContainText("Theia");
+    await expect(page.locator("main")).toContainText("rocicorp@muse.ai");
+    await page.getByRole("link", { name: /Open printable 1-page flyer/i }).click();
+    await expect(page).toHaveURL(/\/helpers\/flyer\/$/);
+    await expect(page.locator('svg.cd-qr-svg[role="img"]')).toBeVisible();
+    await expect(page.locator(".cd-flyer")).toContainText("civicdesk.net");
+  });
+
+  test("low-end mobile (360px) at 100% and 200% text zoom has zero overflow and keeps Quick Exit visible above the fold", async ({
+    page,
+  }) => {
+    const mobileRoutes = [
+      "/",
+      "/bridges/",
+      "/bridges/snap/",
+      "/or/benefits/",
+      "/or/benefits/renewal/expansion_19_64/",
+      "/or/renters/",
+      "/or/renters/eviction_notice/yes/",
+      "/or/id-records/",
+      "/or/lease-options/",
+      "/helpers/",
+      "/helpers/flyer/",
+      "/about/",
+      "/open/",
+    ];
+
+    await page.setViewportSize({ width: 360, height: 800 });
+
+    for (const route of mobileRoutes) {
+      await page.goto(route, { waitUntil: "networkidle" });
+
+      const overflow100 = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth
+      );
+      expect(overflow100, `${route} at 360px 100%`).toBeLessThanOrEqual(0);
+
+      if (SAFETY_ROUTES.has(route)) {
+        const exitBox = await page.locator(".cd-exit-btn").boundingBox();
+        expect(exitBox, `${route} Quick Exit visible`).not.toBeNull();
+        expect(exitBox!.y).toBeGreaterThanOrEqual(0);
+        expect(exitBox!.y + exitBox!.height).toBeLessThanOrEqual(800);
+        expect(exitBox!.height).toBeGreaterThanOrEqual(43.5);
+      }
+
+      // Simulate 200% user text scaling via CSSOM (respecting strict style-src 'self')
+      await page.evaluate(() => {
+        const sheet = document.styleSheets[0];
+        sheet.insertRule("html { font-size: 200% !important; }", sheet.cssRules.length);
+      });
+      const overflow200 = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth
+      );
+      expect(overflow200, `${route} at 360px 200% zoom`).toBeLessThanOrEqual(0);
+    }
   });
 });

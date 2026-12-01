@@ -1,4 +1,6 @@
-# Clean permanent redirects from retired paths
+# Clean permanent redirects from retired paths & index aliases
+/or / 301
+/or/ / 301
 /start / 301
 /start/ / 301
 /medicaid /or/benefits/ 301

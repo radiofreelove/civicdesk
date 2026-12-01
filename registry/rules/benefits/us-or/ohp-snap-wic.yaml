@@ -8,7 +8,7 @@ jurisdiction_label: Oregon
 slug: or/benefits
 title: Oregon Health Plan, SNAP & WIC
 short_title: Benefits (OHP & Food)
-home_cue: Renewals, appeals, food income skips
+home_cue: Renewals, appeals, food skips
 summary_line: Keep health coverage and reuse one benefit letter for WIC, subsidized housing, and court fees.
 icon: health
 safety_sensitive: false
@@ -16,9 +16,9 @@ effective_from: "2024-07-01"
 effective_to: null
 last_verified: "2026-11-30"
 notice_matcher:
-  title: Check ONE letter date
+  title: Notice date
   highlight_label: Notice Date
-  hint: Top right of your Oregon ONE notice.
+  hint: Top right of ONE letter.
 triage_questions:
   - id: situation
     prompt: What do you need help with?
@@ -95,7 +95,7 @@ criteria:
           "==": [{ var: "has_benefit_letter" }, "yes"]
     action_step:
       order: 3
-      label: Confirm your mailing address in Oregon ONE for 6-month checks
+      label: Confirm your address in Oregon ONE for 6-month checks
       fee_label: $0 free
       fee:
         amount_usd: 0
@@ -106,7 +106,7 @@ criteria:
         - phone_711
       official_url: https://one.oregon.gov/
       official_label: Oregon ONE
-      cover_slip_note: Please check electronic records first under 42 C.F.R. § 435.916 and OAR 410-200-0110 before closing Oregon Health Plan coverage.
+      cover_slip_note: null
 
   - id: or_one_exempt_renewal
     authority_layer: regulation
@@ -227,7 +227,7 @@ criteria:
       - fed-school-meals-summer-ebt
     action_step:
       order: 1
-      label: Show your OHP, SNAP, or TANF letter at WIC to skip income math
+      label: Show OHP, SNAP, or TANF letter at WIC to skip income math
       fee_label: $0 free
       fee:
         amount_usd: 0
@@ -268,7 +268,7 @@ criteria:
       - fed-hud-hotma-safe-harbor
     action_step:
       order: 2
-      label: Ask your subsidized housing authority if it accepts your 12-month benefit letter
+      label: Ask housing authority to accept 12-month benefit letter
       fee_label: $0 free
       fee:
         amount_usd: 0
@@ -310,7 +310,7 @@ criteria:
       - or-court-fee-waiver
     action_step:
       order: 3
-      label: Attach your benefit letter to ask the court to waive filing fees
+      label: Attach benefit letter to ask court to waive filing fees
       fee_label: $0 application
       fee:
         amount_usd: 0
