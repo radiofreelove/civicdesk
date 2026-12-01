@@ -6,6 +6,8 @@ const useSystemChrome = !process.env.CI && fs.existsSync(systemChrome);
 
 export default defineConfig({
   testDir: "./tests/a11y",
+  fullyParallel: true,
+  workers: process.env.CI ? 2 : 4,
   timeout: 30_000,
   retries: 0,
   use: {

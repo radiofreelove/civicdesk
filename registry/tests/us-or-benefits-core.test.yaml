@@ -2,12 +2,12 @@ suite_id: us-or-benefits-core-conformance
 workflow_id: us-or-benefits-core
 cases:
   - id: OR-BEN-01
-    description: OHP renewal without other benefit letter surfaces federal ex parte floor, active Mass. v. Oz court status, and Oregon ONE 6-month check
+    description: OHP renewal for non-exempt expansion adult 19–64 surfaces ex parte check, active Mass. v. Oz court rule, and 6-month ONE check without false fee-waiver unlock
     origin: baseline
     as_of: "2026-11-30"
     inputs:
       situation: renewal
-      has_other_benefits: "no"
+      renewal_group: expansion_19_64
     expect:
       matched_criteria_ids:
         - fed_ex_parte_data_first
@@ -16,63 +16,184 @@ cases:
       decision_modes:
         - rule_bound
         - in_court
+      step_decision_modes:
+        - rule_bound
+        - in_court
+        - rule_bound
       unlocked_bridge_ids:
         - fed-medicaid-ex-parte
+      must_not_unlock_bridge_ids:
         - or-court-fee-waiver
+      clock_days:
+        - 30
+        - 180
       has_oververification_warning: true
       safety_sensitive: false
 
   - id: OR-BEN-02
-    description: OHP denial letter triggers federal 10-day aid-paid-pending fair hearing and OHA Form MSC 0443 route
+    description: Temporal gate before July 31, 2026 CMS community-engagement IFR effective date omits 2027 work-rule criterion
     origin: baseline
-    as_of: "2026-11-30"
+    as_of: "2026-07-01"
     inputs:
-      situation: denial
-      has_other_benefits: "no"
+      situation: renewal
+      renewal_group: expansion_19_64
     expect:
       matched_criteria_ids:
-        - fed_fair_hearing_aid_pending
-        - or_oha_hearing_route
-      decision_modes:
+        - fed_ex_parte_data_first
+        - or_one_renewal_channel
+      step_decision_modes:
         - rule_bound
-      unlocked_bridge_ids: []
-      has_oververification_warning: true
+        - rule_bound
+      clock_days:
+        - 30
+        - 180
       safety_sensitive: false
 
   - id: OR-BEN-03
-    description: Active OHP or SNAP letter unlocks WIC adjunct income skip, HUD Safe Harbor, Oregon court fee waiver, and school meals/SUN Bucks
+    description: Exempt, pregnant, parent, disabled, or 65+ renewal omits 2027 community-engagement rule and 6-month expansion clock
+    origin: algedonic_report
+    as_of: "2026-11-30"
+    inputs:
+      situation: renewal
+      renewal_group: exempt_or_other
+    expect:
+      matched_criteria_ids:
+        - fed_ex_parte_data_first
+        - or_one_exempt_renewal
+      step_decision_modes:
+        - rule_bound
+        - rule_bound
+      unlocked_bridge_ids:
+        - fed-medicaid-ex-parte
+      clock_days:
+        - 30
+      has_oververification_warning: true
+      safety_sensitive: false
+
+  - id: OR-BEN-04
+    description: OHP denial replaces generic federal portal step with Oregon MSC 0443 appeals route and renders BOTH 10-day continuation and 90-day hearing clocks
+    origin: algedonic_report
+    as_of: "2026-11-30"
+    inputs:
+      situation: denial
+    expect:
+      matched_criteria_ids:
+        - or_oha_hearing_route
+      step_decision_modes:
+        - rule_bound
+      unlocked_bridge_ids: []
+      clock_days:
+        - 10
+        - 90
+      required_proof_ids: []
+      any_of_proof_groups:
+        - [denial_letter, case_number]
+      fee_amounts_usd:
+        - 0
+      has_oververification_warning: true
+      safety_sensitive: false
+
+  - id: OR-BEN-05
+    description: Active OHP, SNAP, or TANF letter unlocks WIC income skip (rule_bound), HUD Safe Harbor (local_varies), and ORS 21.682 court fee waiver review (judgment_bound)
     origin: baseline
     as_of: "2026-11-30"
     inputs:
       situation: unlock
-      has_other_benefits: "yes"
+      has_benefit_letter: "yes"
     expect:
       matched_criteria_ids:
-        - or_keystone_reuse_unlock
+        - or_wic_adjunct_unlock
+        - or_hud_safe_harbor_unlock
+        - or_court_fee_waiver_unlock
       decision_modes:
         - rule_bound
+        - local_varies
+        - judgment_bound
+      step_decision_modes:
+        - rule_bound
+        - local_varies
+        - judgment_bound
       unlocked_bridge_ids:
         - fed-wic-adjunct
         - fed-hud-hotma-safe-harbor
         - or-court-fee-waiver
         - fed-school-meals-summer-ebt
+      required_proof_ids:
+        - benefit_letter
       has_oververification_warning: true
       safety_sensitive: false
 
-  - id: OR-BEN-04
-    description: Resident without active benefit letter is routed to apply for Oregon ONE keystone first
-    origin: baseline
+  - id: OR-BEN-06
+    description: Resident without benefit letter is routed to Oregon ONE first and MUST NOT show active unlocked bridges
+    origin: algedonic_report
     as_of: "2026-11-30"
     inputs:
       situation: unlock
-      has_other_benefits: "no"
+      has_benefit_letter: "no"
     expect:
       matched_criteria_ids:
         - or_start_one_keystone
-      decision_modes:
+      step_decision_modes:
         - rule_bound
-      unlocked_bridge_ids:
+      unlocked_bridge_ids: []
+      must_not_unlock_bridge_ids:
         - fed-wic-adjunct
         - or-court-fee-waiver
+        - fed-hud-hotma-safe-harbor
+      any_of_proof_groups:
+        - [photo_id, self_attestation]
       has_oververification_warning: true
       safety_sensitive: false
+
+  - id: OR-BEN-07
+    description: Temporal gate prior to workflow effective_from (2024-07-01) returns empty match set
+    origin: baseline
+    as_of: "2024-01-01"
+    inputs:
+      situation: denial
+    expect:
+      matched_criteria_ids: []
+      unlocked_bridge_ids: []
+
+  - id: OR-BEN-08
+    description: Negative test with unmatched situation returns zero criteria and zero unlocked bridges
+    origin: baseline
+    as_of: "2026-11-30"
+    inputs:
+      situation: unknown_topic
+    expect:
+      matched_criteria_ids: []
+      unlocked_bridge_ids: []
+
+  - id: OR-BEN-09
+    description: Renewal member who also confirms holding a benefit letter unlocks court fee-waiver review alongside ex parte renewal
+    origin: baseline
+    as_of: "2026-11-30"
+    inputs:
+      situation: renewal
+      renewal_group: expansion_19_64
+      has_benefit_letter: "yes"
+    expect:
+      matched_criteria_ids:
+        - fed_ex_parte_data_first
+        - fed_2027_community_engagement_litigation
+        - or_one_renewal_channel
+      unlocked_bridge_ids:
+        - fed-medicaid-ex-parte
+        - or-court-fee-waiver
+
+  - id: OR-BEN-10
+    description: Forward-compatibility check in 2027 keeps 6-month renewal and community-engagement exemptions active
+    origin: baseline
+    as_of: "2027-03-15"
+    inputs:
+      situation: renewal
+      renewal_group: expansion_19_64
+    expect:
+      matched_criteria_ids:
+        - fed_ex_parte_data_first
+        - fed_2027_community_engagement_litigation
+        - or_one_renewal_channel
+      clock_days:
+        - 30
+        - 180

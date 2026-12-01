@@ -8,6 +8,8 @@ import type {
   RuleClock,
   RuleCriterion,
   RuleWorkflow,
+  StructuredFee,
+  TriageQuestion,
 } from "./types.js";
 
 const MODE_PRIORITY: DecisionMode[] = [
@@ -27,11 +29,29 @@ export function isEffectiveOn(
   return true;
 }
 
+export function isQuestionVisible(
+  question: TriageQuestion,
+  answers: Record<string, unknown>
+): boolean {
+  if (!question.show_if) return true;
+  return Boolean(jsonLogic.apply(question.show_if, answers));
+}
+
 export function resolveWorkflowInheritance(
   workflow: RuleWorkflow,
   allWorkflows: Map<string, RuleWorkflow>,
   visited = new Set<string>()
 ): RuleWorkflow {
+  const localSeen = new Set<string>();
+  for (const c of workflow.criteria) {
+    if (localSeen.has(c.id)) {
+      throw new Error(
+        `Duplicate criterion id "${c.id}" in workflow "${workflow.workflow_id}"`
+      );
+    }
+    localSeen.add(c.id);
+  }
+
   if (!workflow.extends) {
     return workflow;
   }
@@ -47,10 +67,23 @@ export function resolveWorkflowInheritance(
     );
   }
   const parent = resolveWorkflowInheritance(parentRaw, allWorkflows, visited);
+  const parentIds = new Set(parent.criteria.map((c) => c.id));
 
-  const childIds = new Set(workflow.criteria.map((c) => c.id));
+  const replacedIds = new Set<string>();
+  for (const c of workflow.criteria) {
+    replacedIds.add(c.id);
+    if (c.replaces) {
+      if (!parentIds.has(c.replaces)) {
+        throw new Error(
+          `Workflow "${workflow.workflow_id}" criterion "${c.id}" replaces unknown parent criterion "${c.replaces}"`
+        );
+      }
+      replacedIds.add(c.replaces);
+    }
+  }
+
   const mergedCriteria: RuleCriterion[] = [
-    ...parent.criteria.filter((c) => !childIds.has(c.id)),
+    ...parent.criteria.filter((c) => !replacedIds.has(c.id)),
     ...workflow.criteria,
   ];
 
@@ -75,94 +108,135 @@ export function evaluateWorkflow(
       matched_criteria: [],
       matched_criteria_ids: [],
       decision_modes: [],
+      step_decision_modes: [],
       primary_decision_mode: "rule_bound",
       clocks: [],
-      proof_chips: [],
-      proof_or_chips: [],
       proof_required: [],
       proof_choice_groups: [],
       oververification_warnings: [],
+      rule_guardrails: [],
+      fees: [],
       unlocked_bridges: [],
       unlocked_bridge_ids: [],
+      potential_bridges: [],
+      potential_bridge_ids: [],
     };
   }
 
   const matched = workflow.criteria
-    .filter((criterion) => Boolean(jsonLogic.apply(criterion.when, inputs)))
+    .filter(
+      (criterion) =>
+        isEffectiveOn(
+          criterion.effective_from ?? workflow.effective_from,
+          criterion.effective_to !== undefined
+            ? criterion.effective_to
+            : workflow.effective_to,
+          asOf
+        ) && Boolean(jsonLogic.apply(criterion.when, inputs))
+    )
     .sort((a, b) => a.action_step.order - b.action_step.order);
 
   const modesSet = new Set<DecisionMode>();
+  const stepDecisionModes: DecisionMode[] = [];
   const clocks: RuleClock[] = [];
-  const proofMap = new Map<string, ProofChip>();
-  const proofOrMap = new Map<string, ProofChip>();
-  const proofRequiredMap = new Map<string, ProofChip>();
   const proofChoiceGroupKeys = new Set<string>();
   const proofChoiceGroups: ProofChip[][] = [];
+  const choiceMemberIds = new Set<string>();
+  const proofRequiredMap = new Map<string, ProofChip>();
   const overWarnings: string[] = [];
-  const bridgeIdsSet = new Set<string>();
+  const ruleGuardrails: string[] = [];
+  const fees: StructuredFee[] = [];
+  const unlockedIdsSet = new Set<string>();
+  const potentialIdsSet = new Set<string>();
 
   for (const c of matched) {
     modesSet.add(c.decision_mode);
+    stepDecisionModes.push(c.decision_mode);
+
     if (c.clocks) {
       for (const clk of c.clocks) clocks.push(clk);
     }
-    for (const chip of c.verification.proof_chips) {
-      proofMap.set(chip.label.toLowerCase(), chip);
-    }
-    const orChips = c.verification.proof_or_chips ?? [];
-    if (orChips.length > 0) {
-      for (const chip of orChips) {
-        proofOrMap.set(chip.label.toLowerCase(), chip);
+
+    const anyOf = c.verification.proof_any_of ?? [];
+    if (anyOf.length > 0) {
+      const key = [...anyOf]
+        .map((p) => p.id)
+        .sort()
+        .join("|");
+      if (!proofChoiceGroupKeys.has(key)) {
+        proofChoiceGroupKeys.add(key);
+        proofChoiceGroups.push(anyOf);
       }
-      if (c.verification.proof_chips.length > 1) {
-        for (const reqChip of c.verification.proof_chips.slice(0, -1)) {
-          proofRequiredMap.set(reqChip.label.toLowerCase(), reqChip);
-        }
-        const paired = [
-          c.verification.proof_chips[c.verification.proof_chips.length - 1],
-          ...orChips,
-        ];
-        const key = paired.map((p) => p.label.toLowerCase()).join("|");
-        if (!proofChoiceGroupKeys.has(key)) {
-          proofChoiceGroupKeys.add(key);
-          proofChoiceGroups.push(paired);
-        }
-      } else {
-        const paired = [...c.verification.proof_chips, ...orChips];
-        const key = paired.map((p) => p.label.toLowerCase()).join("|");
-        if (!proofChoiceGroupKeys.has(key)) {
-          proofChoiceGroupKeys.add(key);
-          proofChoiceGroups.push(paired);
-        }
-      }
-    } else {
-      for (const reqChip of c.verification.proof_chips) {
-        proofRequiredMap.set(reqChip.label.toLowerCase(), reqChip);
+      for (const chip of anyOf) {
+        choiceMemberIds.add(chip.id);
       }
     }
+
+    for (const reqChip of c.verification.proof_required) {
+      if (!proofRequiredMap.has(reqChip.id)) {
+        proofRequiredMap.set(reqChip.id, reqChip);
+      }
+    }
+
     if (
       c.verification.common_oververification &&
       !overWarnings.includes(c.verification.common_oververification)
     ) {
       overWarnings.push(c.verification.common_oververification);
     }
+
+    if (
+      c.verification.rule_guardrail &&
+      !ruleGuardrails.includes(c.verification.rule_guardrail)
+    ) {
+      ruleGuardrails.push(c.verification.rule_guardrail);
+    }
+
+    if (c.action_step.fee) {
+      fees.push(c.action_step.fee);
+    }
+
     if (c.unlocks_bridges) {
-      for (const bId of c.unlocks_bridges) {
+      for (const entry of c.unlocks_bridges) {
+        const bId = typeof entry === "string" ? entry : entry.bridge_id;
+        const condOk =
+          typeof entry === "string" || !entry.unlock_if
+            ? true
+            : Boolean(jsonLogic.apply(entry.unlock_if, inputs));
         const b = bridges.get(bId);
         if (b && isEffectiveOn(b.effective_from, b.effective_to, asOf)) {
-          bridgeIdsSet.add(bId);
+          if (condOk) {
+            unlockedIdsSet.add(bId);
+            potentialIdsSet.delete(bId);
+          } else if (!unlockedIdsSet.has(bId)) {
+            potentialIdsSet.add(bId);
+          }
         }
       }
     }
   }
 
+  // Remove any standalone required chip whose id is already part of an any-of group
+  const dedupedRequired = Array.from(proofRequiredMap.values()).filter(
+    (chip) => !choiceMemberIds.has(chip.id)
+  );
+
+  // Sort clocks by days ascending so earliest statutory deadlines always appear first
+  const sortedClocks = [...clocks].sort((a, b) => a.days - b.days);
+
   const decisionModes = Array.from(modesSet);
   const primaryMode =
     MODE_PRIORITY.find((m) => modesSet.has(m)) ?? "rule_bound";
-  const unlockedBridgeIds = Array.from(bridgeIdsSet);
-  const unlockedBridges = unlockedBridgeIds
+
+  const unlockedBridges = Array.from(unlockedIdsSet)
     .map((id) => bridges.get(id))
-    .filter((b): b is LegalBridge => Boolean(b));
+    .filter((b): b is LegalBridge => Boolean(b))
+    .sort((a, b) => a.display_order - b.display_order);
+
+  const potentialBridges = Array.from(potentialIdsSet)
+    .map((id) => bridges.get(id))
+    .filter((b): b is LegalBridge => Boolean(b))
+    .sort((a, b) => a.display_order - b.display_order);
 
   return {
     workflow_id: workflow.workflow_id,
@@ -171,16 +245,71 @@ export function evaluateWorkflow(
     matched_criteria: matched,
     matched_criteria_ids: matched.map((c) => c.id),
     decision_modes: decisionModes,
+    step_decision_modes: stepDecisionModes,
     primary_decision_mode: primaryMode,
-    clocks,
-    proof_chips: Array.from(proofMap.values()),
-    proof_or_chips: Array.from(proofOrMap.values()),
-    proof_required: Array.from(proofRequiredMap.values()),
+    clocks: sortedClocks,
+    proof_required: dedupedRequired,
     proof_choice_groups: proofChoiceGroups,
     oververification_warnings: overWarnings,
+    rule_guardrails: ruleGuardrails,
+    fees,
     unlocked_bridges: unlockedBridges,
-    unlocked_bridge_ids: unlockedBridgeIds,
+    unlocked_bridge_ids: unlockedBridges.map((b) => b.bridge_id),
+    potential_bridges: potentialBridges,
+    potential_bridge_ids: potentialBridges.map((b) => b.bridge_id),
   };
+}
+
+export interface ReachableLeaf {
+  pathSegments: string[];
+  answers: Record<string, string>;
+  optionLabels: string[];
+  evaluation: EvaluationResult;
+}
+
+export function enumerateReachableLeaves(
+  workflow: RuleWorkflow,
+  asOf: string,
+  bridges: Map<string, LegalBridge>
+): ReachableLeaf[] {
+  const questions = workflow.triage_questions;
+  const leaves: ReachableLeaf[] = [];
+
+  function walk(
+    qIdx: number,
+    pathSegments: string[],
+    answers: Record<string, string>,
+    optionLabels: string[]
+  ): void {
+    let nextIdx = qIdx;
+    while (
+      nextIdx < questions.length &&
+      !isQuestionVisible(questions[nextIdx], answers)
+    ) {
+      nextIdx++;
+    }
+    if (nextIdx >= questions.length) {
+      leaves.push({
+        pathSegments,
+        answers,
+        optionLabels,
+        evaluation: evaluateWorkflow(workflow, answers, asOf, bridges),
+      });
+      return;
+    }
+    const q = questions[nextIdx];
+    for (const opt of q.options) {
+      walk(
+        nextIdx + 1,
+        [...pathSegments, opt.value],
+        { ...answers, [q.id]: opt.value },
+        [...optionLabels, opt.label]
+      );
+    }
+  }
+
+  walk(0, [], {}, []);
+  return leaves;
 }
 
 export function findUnlockedBridgesByProofs(
@@ -189,11 +318,13 @@ export function findUnlockedBridgesByProofs(
   asOf: string
 ): LegalBridge[] {
   const heldSet = new Set(heldProofs.map((p) => p.toLowerCase()));
-  return bridges.filter(
-    (b) =>
-      isEffectiveOn(b.effective_from, b.effective_to, asOf) &&
-      b.from_proofs.some((p) => heldSet.has(p.toLowerCase()))
-  );
+  return bridges
+    .filter(
+      (b) =>
+        isEffectiveOn(b.effective_from, b.effective_to, asOf) &&
+        b.from_proofs.some((p) => heldSet.has(p.toLowerCase()))
+    )
+    .sort((a, b) => a.display_order - b.display_order);
 }
 
 export interface ConformanceFailure {
@@ -244,6 +375,19 @@ export function runConformanceSuite(
       }
     }
 
+    if (tc.expect.step_decision_modes) {
+      if (
+        JSON.stringify(res.step_decision_modes) !==
+        JSON.stringify(tc.expect.step_decision_modes)
+      ) {
+        failures.push({
+          suite_id: suite.suite_id,
+          case_id: tc.id,
+          reason: `step_decision_modes mismatch: expected ${JSON.stringify(tc.expect.step_decision_modes)}, got ${JSON.stringify(res.step_decision_modes)}`,
+        });
+      }
+    }
+
     if (tc.expect.unlocked_bridge_ids) {
       const actualBridges = [...res.unlocked_bridge_ids].sort();
       const expectedBridges = [...tc.expect.unlocked_bridge_ids].sort();
@@ -252,6 +396,72 @@ export function runConformanceSuite(
           suite_id: suite.suite_id,
           case_id: tc.id,
           reason: `unlocked_bridge_ids mismatch: expected ${JSON.stringify(expectedBridges)}, got ${JSON.stringify(actualBridges)}`,
+        });
+      }
+    }
+
+    if (tc.expect.must_not_unlock_bridge_ids) {
+      for (const forbiddenId of tc.expect.must_not_unlock_bridge_ids) {
+        if (res.unlocked_bridge_ids.includes(forbiddenId)) {
+          failures.push({
+            suite_id: suite.suite_id,
+            case_id: tc.id,
+            reason: `must_not_unlock_bridge_ids violated: "${forbiddenId}" was unlocked`,
+          });
+        }
+      }
+    }
+
+    if (tc.expect.clock_days) {
+      const actualClockDays = res.clocks.map((c) => c.days);
+      if (
+        JSON.stringify(actualClockDays) !== JSON.stringify(tc.expect.clock_days)
+      ) {
+        failures.push({
+          suite_id: suite.suite_id,
+          case_id: tc.id,
+          reason: `clock_days mismatch: expected ${JSON.stringify(tc.expect.clock_days)}, got ${JSON.stringify(actualClockDays)}`,
+        });
+      }
+    }
+
+    if (tc.expect.required_proof_ids) {
+      const actualReq = res.proof_required.map((p) => p.id).sort();
+      const expectedReq = [...tc.expect.required_proof_ids].sort();
+      if (JSON.stringify(actualReq) !== JSON.stringify(expectedReq)) {
+        failures.push({
+          suite_id: suite.suite_id,
+          case_id: tc.id,
+          reason: `required_proof_ids mismatch: expected ${JSON.stringify(expectedReq)}, got ${JSON.stringify(actualReq)}`,
+        });
+      }
+    }
+
+    if (tc.expect.any_of_proof_groups) {
+      const actualGroups = res.proof_choice_groups
+        .map((g) => g.map((p) => p.id).sort())
+        .sort((a, b) => a.join("|").localeCompare(b.join("|")));
+      const expectedGroups = tc.expect.any_of_proof_groups
+        .map((g) => [...g].sort())
+        .sort((a, b) => a.join("|").localeCompare(b.join("|")));
+      if (JSON.stringify(actualGroups) !== JSON.stringify(expectedGroups)) {
+        failures.push({
+          suite_id: suite.suite_id,
+          case_id: tc.id,
+          reason: `any_of_proof_groups mismatch: expected ${JSON.stringify(expectedGroups)}, got ${JSON.stringify(actualGroups)}`,
+        });
+      }
+    }
+
+    if (tc.expect.fee_amounts_usd) {
+      const actualFees = res.fees.map((f) => f.amount_usd);
+      if (
+        JSON.stringify(actualFees) !== JSON.stringify(tc.expect.fee_amounts_usd)
+      ) {
+        failures.push({
+          suite_id: suite.suite_id,
+          case_id: tc.id,
+          reason: `fee_amounts_usd mismatch: expected ${JSON.stringify(tc.expect.fee_amounts_usd)}, got ${JSON.stringify(actualFees)}`,
         });
       }
     }

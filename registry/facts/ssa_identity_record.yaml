@@ -1,0 +1,14 @@
+fact_id: ssa_identity_record
+label: Social Security name record
+plain_description: Federal Social Security Administration legal name record verified electronically by state DMVs before issuing REAL ID or driver credentials.
+authoritative_source:
+  agency: Social Security Administration (SSA)
+  system: Enumeration / NUMIDENT Record (20 C.F.R. 422.110)
+  url: https://www.ecfr.gov/current/title-20/chapter-III/part-422/subpart-B/section-422.110
+verification_mechanism: electronic_data_match
+volatility: permanent
+typical_validity_days: null
+correction_process:
+  summary: File free Form SS-5 online or at a local Social Security office with your certified court name-change judgment before visiting DMV.
+  url: https://www.ssa.gov/personal-record/change-name
+last_verified: "2026-11-30"

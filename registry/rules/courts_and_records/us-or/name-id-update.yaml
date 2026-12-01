@@ -1,88 +1,107 @@
 workflow_id: us-or-id-records-core
 extends: null
 abstract: false
+home_order: 3
 domain: courts_and_records
 jurisdiction: us-or
 jurisdiction_label: Oregon
 slug: or/id-records
-title: Oregon Name, ID & Court Fee Waiver
+title: Oregon Name, Sex Marker & ID Roadmap
 short_title: Name & ID Records
-home_cue: Court orders, $0 waivers, DMV
-summary_line: Update legal name or ID markers and waive court fees with an active benefit letter.
+home_cue: Court orders, fee waivers, IDs
+summary_line: Update legal name or sex markers in the right order—court, Social Security, then Oregon DMV.
 icon: id_card
 safety_sensitive: true
+support_line: null
 effective_from: "2026-01-01"
 effective_to: null
 last_verified: "2026-11-30"
 notice_matcher: null
 triage_questions:
   - id: id_goal
-    prompt: Which step are you on?
+    prompt: What do you want to update?
     options:
       - value: court_order
-        label: Court name or sex order
-        cue: Circuit court petition
+        label: Change name or sex
+        cue: Court order, Social Security & DMV
         icon: scale
       - value: dmv_update
-        label: Update Oregon DMV ID
-        cue: M, F, or X marker or name
+        label: DMV sex marker only
+        cue: Self-select M, F, or X without court
         icon: id_card
   - id: has_benefit_letter
-    prompt: Do you have a current OHP, SNAP, SSI, or TANF letter?
+    prompt: Do you have an OHP, SNAP, TANF, SSI, or WIC letter?
+    show_if:
+      "==": [{ var: "id_goal" }, "court_order"]
     options:
       - value: yes
-        label: With benefit letter ($0 fee)
-        cue: Waives $124 court filing fee
+        label: Have benefit letter
+        cue: Benefit letter helps waive the $124 fee
         icon: check
       - value: no
-        label: Without benefit letter ($124)
-        cue: Standard fee or income form
+        label: No benefit letter
+        cue: Pay $124 or ask for an income waiver
         icon: document
 criteria:
   - id: or_court_name_sex_petition
     authority_layer: statute
     cite: ORS 33.410; ORS 33.460
-    source_url: https://www.courts.oregon.gov/forms/Pages/name-sex-change.aspx
+    source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors033.html
+    source_retrieved: "2026-11-30"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: legal_identity_and_name_order
-      legally_sufficient: Oregon circuit court petition for adult name or sex change (no medical letter required).
-      proof_chips:
-        - label: Court petition packet
+      legally_sufficient: Oregon circuit court petition for adult name or sex change (no medical letter or newspaper notice required).
+      proof_required:
+        - id: court_petition_packet
+          label: Court petition packet
           icon: scale
-        - label: Photo ID
+        - id: photo_id
+          label: Photo ID
           icon: id_card
-      common_oververification: Oregon does not require a doctor letter or newspaper publication for adult sex-change orders.
+      common_oververification: Oregon courts do not require a doctor letter or newspaper publication for adult name or sex-change petitions.
+      rule_guardrail: Request at least 2 certified copies of your judgment for Social Security, DMV, passport, and birth records.
     when:
       "==": [{ var: "id_goal" }, "court_order"]
     clocks: []
     unlocks_bridges: []
     action_step:
       order: 1
-      label: File the Oregon circuit court name or sex-change petition
-      fee_label: $124 (or $0 with waiver)
+      label: File the Oregon circuit court petition to change your name or sex
+      fee_label: $124 (or waiver)
+      fee:
+        amount_usd: 124
+        waiver_eligible: true
+        cite: ORS 21.135; ORS 33.410
+        effective_from: "2026-01-01"
       channels:
         - online
         - mail
         - in_person
       official_url: https://www.courts.oregon.gov/forms/Pages/name-sex-change.aspx
-      official_label: Oregon Court Forms
-      cover_slip_note: Adult name and sex-change petitions under ORS 33.410 and ORS 33.460 do not require medical documentation.
+      official_label: Court Forms
+      cover_slip_note: Adult name and sex-change petitions under ORS 33.410 and ORS 33.460 do not require medical documentation or public newspaper notice.
 
   - id: or_id_benefit_fee_waiver
     authority_layer: statute
-    cite: ORS 21.682
-    source_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
-    decision_mode: rule_bound
-    discretion: null
+    cite: ORS 21.682; ORS 21.685
+    source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors021.html
+    source_retrieved: "2026-11-30"
+    decision_mode: judgment_bound
+    discretion:
+      authority_holder: Oregon Circuit Court Judge or Trial Court Administrator
+      bounds: Under ORS 21.682, the court may waive ($0) or defer (pay later) the $124 filing fee on finding inability to pay; one application per fee.
+      required_record: Free OJD Fee Deferral or Waiver Application with active benefit letter
     verification:
       fact_ref: active_means_tested_benefit
-      legally_sufficient: Active OHP, SNAP, TANF, SSI, or WIC letter attached to the Oregon court fee waiver form.
-      proof_chips:
-        - label: Active benefit letter
+      legally_sufficient: Active OHP, SNAP, TANF, SSI, or WIC letter attached to the free OJD Fee Deferral or Waiver Application.
+      proof_required:
+        - id: benefit_letter
+          label: Benefit letter
           icon: check
-      common_oververification: Do not submit medical records or bank statements when attaching an active benefit letter.
+      common_oververification: Clerks should not request medical records or bank statements when an active benefit letter is attached.
+      rule_guardrail: null
     when:
       and:
         - "==": [{ var: "id_goal" }, "court_order"]
@@ -92,42 +111,173 @@ criteria:
       - or-court-fee-waiver
     action_step:
       order: 2
-      label: Attach your benefit letter to waive the $124 court filing fee
-      fee_label: $0 with benefit letter
+      label: Attach your benefit letter to ask the court to waive the $124 fee
+      fee_label: $0 form
+      fee:
+        amount_usd: 0
+        waiver_eligible: true
+        cite: ORS 21.682; ORS 21.685
+        effective_from: "2007-09-01"
       channels:
         - online
         - mail
         - in_person
       official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
-      official_label: Oregon Fee Waiver Form
-      cover_slip_note: Attached is active benefit enrollment proof requesting full waiver of civil filing fees under ORS 21.682.
+      official_label: Fee Waiver Form
+      cover_slip_note: Attached is active benefit enrollment proof requesting waiver (or deferral) of the $124 filing fee under ORS 21.682.
 
-  - id: or_dmv_self_select_marker
+  - id: or_id_income_fee_waiver
+    authority_layer: statute
+    cite: ORS 21.682; ORS 21.685
+    source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors021.html
+    source_retrieved: "2026-11-30"
+    decision_mode: judgment_bound
+    discretion:
+      authority_holder: Oregon Circuit Court Judge or Trial Court Administrator
+      bounds: Under ORS 21.682, anyone unable to pay the $124 fee may request a fee waiver or deferral using the free financial declaration—no benefit letter required.
+      required_record: Free OJD Fee Deferral or Waiver Application and Declaration of Income
+    verification:
+      fact_ref: legal_identity_and_name_order
+      legally_sufficient: Free OJD Fee Deferral or Waiver Application showing household income and expenses if you cannot afford $124.
+      proof_required: []
+      common_oververification: Clerks cannot refuse a fee-waiver application solely because you do not receive SNAP or OHP.
+      rule_guardrail: null
+    when:
+      and:
+        - "==": [{ var: "id_goal" }, "court_order"]
+        - "==": [{ var: "has_benefit_letter" }, "no"]
+    clocks: []
+    unlocks_bridges:
+      - bridge_id: or-court-fee-waiver
+        unlock_if:
+          "==": [{ var: "has_benefit_letter" }, "yes"]
+    action_step:
+      order: 2
+      label: Ask the court to waive or defer the $124 fee if you cannot pay
+      fee_label: $0 form (or $124)
+      fee:
+        amount_usd: 124
+        waiver_eligible: true
+        cite: ORS 21.682; ORS 21.685
+        effective_from: "2026-01-01"
+      channels:
+        - online
+        - mail
+        - in_person
+      official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
+      official_label: Fee Waiver Form
+      cover_slip_note: Requesting waiver or deferral of the $124 civil filing fee based on inability to pay under ORS 21.682 (no fee may be charged to file this application under ORS 21.685).
+
+  - id: or_ssa_name_update
     authority_layer: regulation
-    cite: OAR 735-062-0014
-    source_url: https://www.oregon.gov/odot/dmv/pages/driverid/chgname.aspx
+    cite: 20 C.F.R. § 422.110
+    source_url: https://www.ecfr.gov/current/title-20/chapter-III/part-422/subpart-B/section-422.110
+    source_retrieved: "2026-11-30"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: ssa_identity_record
+      legally_sufficient: Certified court name-change judgment plus photo ID submitted with free Form SS-5 (update SSA before visiting DMV).
+      proof_required:
+        - id: certified_court_order
+          label: Certified judgment
+          icon: document
+      common_oververification: Social Security requires a certified copy—not a plain photocopy—and charges $0 to update your card.
+      rule_guardrail: Oregon DMV checks legal names against Social Security (required for REAL ID), so wait 1–2 business days after SSA updates.
+    when:
+      "==": [{ var: "id_goal" }, "court_order"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 3
+      label: Update your name with Social Security (Form SS-5) before visiting DMV
+      fee_label: $0
+      fee:
+        amount_usd: 0
+        cite: 20 C.F.R. § 422.110
+        effective_from: "2024-01-01"
+      channels:
+        - online
+        - in_person
+      official_url: https://www.ssa.gov/personal-record/change-name
+      official_label: SSA Name Update
+      cover_slip_note: null
+
+  - id: or_dmv_name_and_card_update
+    authority_layer: regulation
+    cite: OAR 735-062-0014; OAR 735-062-0013
+    source_url: https://secure.sos.state.or.us/oard/displayDivisionRules.action?selectedDivision=3363
+    source_retrieved: "2026-11-30"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: legal_identity_and_name_order
-      legally_sufficient: Certified court judgment or marriage/divorce record for name; self-attestation for M, F, or X marker.
-      proof_chips:
-        - label: Court order or marriage record
-          icon: scale
-      proof_or_chips:
-        - label: Self-selection (M/F/X)
+      legally_sufficient: Certified court judgment (or marriage/divorce record) for legal name under OAR 735-062-0014; self-selected M, F, or X marker under OAR 735-062-0013.
+      proof_required:
+        - id: certified_court_order
+          label: Certified judgment
+          icon: document
+      common_oververification: Oregon DMV does not require a court order or doctor note for the M, F, or X sex marker.
+      rule_guardrail: null
+    when:
+      "==": [{ var: "id_goal" }, "court_order"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 4
+      label: Update your Oregon DMV card; bring your court order for name changes
+      fee_label: Card fee
+      fee:
+        amount_usd: 30
+        cite: ORS 807.370
+        effective_from: "2026-01-01"
+      channels:
+        - in_person
+      official_url: https://www.oregon.gov/odot/dmv/pages/dv/chgname.aspx
+      official_label: Oregon DMV
+      cover_slip_note: Presenting certified name-change judgment under OAR 735-062-0014 (and self-selected sex designation M, F, or X if requested under OAR 735-062-0013).
+      also_update:
+        - label: Oregon birth certificate (if born in Oregon)
+          detail: Amend name or sex with Oregon Vital Records under ORS 432.235 (no medical note required for adult sex amendment).
+          url: https://www.oregon.gov/oha/ph/birthdeathcertificates/changevitalrecords/pages/index.aspx
+        - label: U.S. Passport
+          detail: Submit Form DS-82 or DS-11 with your certified court name-change judgment and updated photo ID.
+          url: https://travel.state.gov/content/travel/en/passports/have-passport/change-correct.html
+
+  - id: or_dmv_sex_marker_only
+    authority_layer: regulation
+    cite: OAR 735-062-0013
+    source_url: https://secure.sos.state.or.us/oard/view.action?ruleNumber=735-062-0013
+    source_retrieved: "2026-11-30"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: legal_identity_and_name_order
+      legally_sufficient: Completed DMV renewal or replacement application selecting M, F, or X—zero court order or medical proof required.
+      proof_required:
+        - id: current_id_card
+          label: Current Oregon ID or license
           icon: id_card
-      common_oververification: Oregon DMV does not require a court order or doctor note to update only the M, F, or X marker.
+      common_oververification: Oregon DMV does not require a court order, SSA change, or doctor letter to update only the M, F, or X sex marker.
+      rule_guardrail: null
     when:
       "==": [{ var: "id_goal" }, "dmv_update"]
     clocks: []
     unlocks_bridges: []
     action_step:
       order: 1
-      label: Visit Oregon DMV with your name order (no court order needed for M/F/X marker)
-      fee_label: Standard DMV card fee
+      label: Update your Oregon DMV card; self-select M, F, or X with no court order
+      fee_label: Replacement DMV card fee
+      fee:
+        amount_usd: 30
+        cite: ORS 807.370; OAR 735-062-0013
+        effective_from: "2026-01-01"
       channels:
         - in_person
-      official_url: https://www.oregon.gov/odot/dmv/pages/driverid/chgname.aspx
-      official_label: Oregon DMV Name/ID
-      cover_slip_note: Under OAR 735-062-0014, sex designation (M, F, or X) on an Oregon driver license or ID card is self-selected without medical proof.
+      official_url: https://www.oregon.gov/odot/dmv/pages/dv/chgname.aspx
+      official_label: Oregon DMV ID Update
+      cover_slip_note: Under OAR 735-062-0013(3)(c) and (4), sex designation (M, F, or X) on an Oregon driver license, permit, or ID card is updated by applicant selection without a court order or medical documentation.
+      also_update:
+        - label: Oregon birth certificate (optional)
+          detail: Adults born in Oregon can update birth-record sex by notarized form under ORS 432.235 without a court order.
+          url: https://www.oregon.gov/oha/ph/birthdeathcertificates/changevitalrecords/pages/index.aspx

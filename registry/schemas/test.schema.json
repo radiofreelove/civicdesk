@@ -40,9 +40,39 @@
                   "enum": ["rule_bound", "judgment_bound", "in_court", "local_varies"]
                 }
               },
+              "step_decision_modes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": ["rule_bound", "judgment_bound", "in_court", "local_varies"]
+                }
+              },
               "unlocked_bridge_ids": {
                 "type": "array",
                 "items": { "type": "string" }
+              },
+              "must_not_unlock_bridge_ids": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "clock_days": {
+                "type": "array",
+                "items": { "type": "integer", "minimum": 1 }
+              },
+              "required_proof_ids": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "any_of_proof_groups": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": { "type": "string" }
+                }
+              },
+              "fee_amounts_usd": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0 }
               },
               "has_oververification_warning": { "type": "boolean" },
               "safety_sensitive": { "type": "boolean" }

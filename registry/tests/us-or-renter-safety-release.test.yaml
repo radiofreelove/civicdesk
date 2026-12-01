@@ -2,17 +2,94 @@ suite_id: us-or-renter-safety-release-conformance
 workflow_id: us-or-renter-safety-release
 cases:
   - id: OR-SAFE-01
-    description: Survivor of abuse, assault, bias crime, or stalking gets 14-day fee-free ORS 90.453 lease release, ORS 90.459 lock change, and contextual safety_sensitive flag
+    description: Leaving lease early (ORS 90.453) renders 14-day clock and all 4 any-of proofs without mixing lock-change proof or false letter unlock
+    origin: algedonic_report
+    as_of: "2026-11-30"
+    inputs:
+      safety_goal: leave_lease
+    expect:
+      matched_criteria_ids:
+        - or_ors_90_453_release
+      step_decision_modes:
+        - rule_bound
+      unlocked_bridge_ids: []
+      must_not_unlock_bridge_ids:
+        - or-court-fee-waiver
+      clock_days:
+        - 14
+      required_proof_ids:
+        - written_14d_notice
+      any_of_proof_groups:
+        - [protective_order, police_report, conviction_record, advocate_statement]
+      fee_amounts_usd:
+        - 0
+      has_oververification_warning: true
+      safety_sensitive: true
+
+  - id: OR-SAFE-02
+    description: Staying in unit (ORS 90.459) renders prompt lock-change step ONLY with zero termination clock
+    origin: algedonic_report
+    as_of: "2026-11-30"
+    inputs:
+      safety_goal: change_locks
+    expect:
+      matched_criteria_ids:
+        - or_ors_90_459_locks
+      step_decision_modes:
+        - rule_bound
+      unlocked_bridge_ids: []
+      clock_days: []
+      required_proof_ids:
+        - lock_change_request
+      any_of_proof_groups: []
+      fee_amounts_usd:
+        - 0
+      has_oververification_warning: true
+      safety_sensitive: true
+
+  - id: OR-SAFE-03
+    description: Survivor leaving lease who holds an active benefit letter unlocks court fee-waiver review if court action is needed
+    origin: baseline
+    as_of: "2026-11-30"
+    inputs:
+      safety_goal: leave_lease
+      has_benefit_letter: "yes"
+    expect:
+      matched_criteria_ids:
+        - or_ors_90_453_release
+      unlocked_bridge_ids:
+        - or-court-fee-waiver
+      safety_sensitive: true
+
+  - id: OR-SAFE-04
+    description: Temporal boundary on Jan 1, 2024 (HB 3443 bias-crime protection effective date) activates ORS 90.453 release
+    origin: baseline
+    as_of: "2024-01-01"
+    inputs:
+      safety_goal: leave_lease
+    expect:
+      matched_criteria_ids:
+        - or_ors_90_453_release
+      clock_days:
+        - 14
+      safety_sensitive: true
+
+  - id: OR-SAFE-05
+    description: Pre-2024 temporal boundary returns empty criteria while keeping safety_sensitive true
+    origin: baseline
+    as_of: "2023-12-31"
+    inputs:
+      safety_goal: leave_lease
+    expect:
+      matched_criteria_ids: []
+      safety_sensitive: true
+
+  - id: OR-SAFE-06
+    description: Empty inputs negative case returns zero criteria
     origin: baseline
     as_of: "2026-11-30"
     inputs: {}
     expect:
-      matched_criteria_ids:
-        - or_ors_90_453_release
-        - or_ors_90_459_locks
-      decision_modes:
-        - rule_bound
-      unlocked_bridge_ids:
-        - or-court-fee-waiver
-      has_oververification_warning: true
+      matched_criteria_ids: []
+      unlocked_bridge_ids: []
       safety_sensitive: true

@@ -26,7 +26,11 @@
       "properties": {
         "agency": { "type": "string", "minLength": 2 },
         "system": { "type": "string", "minLength": 2 },
-        "url": { "type": "string", "format": "uri" }
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://([a-z0-9-]+\\.)+(gov|state\\.[a-z]{2}\\.us)(/|$)"
+        }
       }
     },
     "verification_mechanism": {

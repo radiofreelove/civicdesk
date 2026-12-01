@@ -10,7 +10,7 @@ short_title: Federal Medicaid Floor
 summary_line: Baseline federal renewal, electronic-data-first, and fair hearing protections.
 icon: health
 safety_sensitive: false
-effective_from: "2026-06-03"
+effective_from: "2024-06-03"
 effective_to: null
 last_verified: "2026-11-30"
 notice_matcher:
@@ -22,26 +22,31 @@ criteria:
   - id: fed_ex_parte_data_first
     authority_layer: regulation
     cite: 42 C.F.R. §§ 435.916, 435.948, 435.952
-    source_url: https://www.law.cornell.edu/cfr/text/42/435.916
+    source_url: https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-J/section-435.916
+    source_retrieved: "2026-11-30"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: medicaid_electronic_income
       legally_sufficient: State electronic wage and tax data must be checked first before requesting paper forms.
-      proof_chips:
-        - label: Agency letter
+      proof_required: []
+      proof_any_of:
+        - id: renewal_notice
+          label: Renewal notice
           icon: mail
-      proof_or_chips:
-        - label: Pay stub
+        - id: case_number
+          label: Case number
           icon: document
-      common_oververification: State must check electronic wage data before asking for pay stubs.
+      common_oververification: State must check electronic wage records before asking you for pay stubs.
+      rule_guardrail: null
     when:
       "==": [{ var: "situation" }, "renewal"]
     clocks:
-      - start_label: Notice date
-        deadline_label: Reply due date
-        after_label: Coverage ends
-        consequence: Reply by the due date to keep coverage active.
+      - trigger: notice_date
+        start_label: Notice date
+        deadline_label: Reply due (30+ days)
+        after_label: Coverage risk
+        consequence: Reply by the printed due date to keep coverage active.
         days: 30
         unit: calendar
         ics_title: Check Medicaid renewal status
@@ -49,76 +54,106 @@ criteria:
       - fed-medicaid-ex-parte
     action_step:
       order: 1
-      label: Ask if state records already renewed you
+      label: Ask if state electronic records already renewed your coverage
       fee_label: $0 free
+      fee:
+        amount_usd: 0
+        cite: 42 C.F.R. § 435.916
+        effective_from: "2024-06-03"
       channels:
         - online
         - phone_711
       official_url: https://www.medicaid.gov/
       official_label: Medicaid.gov
-      cover_slip_note: Under 42 C.F.R. §§ 435.916 and 435.952, please confirm electronic ex parte renewal before requesting extra paper proof.
+      cover_slip_note: Under 42 C.F.R. §§ 435.916 and 435.952, please confirm electronic automatic (ex parte) renewal before requesting extra paper proof.
 
   - id: fed_fair_hearing_aid_pending
     authority_layer: regulation
-    cite: 42 C.F.R. § 431.231
-    source_url: https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-431/subpart-E/section-431.231
+    cite: 42 C.F.R. §§ 431.221(d), 431.230(a), 431.231(a)
+    source_url: https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-431/subpart-E/section-431.230
+    source_retrieved: "2026-11-30"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: active_means_tested_benefit
-      legally_sufficient: Written or phone request for a fair hearing before the effective termination date.
-      proof_chips:
-        - label: Denial letter
+      legally_sufficient: Written or phone fair-hearing request within 90 days (within 10 days or before action date to continue benefits).
+      proof_required: []
+      proof_any_of:
+        - id: denial_letter
+          label: Denial letter
           icon: mail
-      common_oververification: No lawyer or new pay stubs needed to ask for a hearing.
+        - id: case_number
+          label: Case number
+          icon: document
+      common_oververification: No lawyer or new pay stubs are required to ask for a fair hearing.
+      rule_guardrail: null
     when:
       "==": [{ var: "situation" }, "denial"]
     clocks:
-      - start_label: Notice date
-        deadline_label: 10 days
-        after_label: Care pauses
-        consequence: Ask within 10 days to keep care during review.
+      - trigger: notice_date
+        start_label: Notice date
+        deadline_label: "Keep coverage: 10 days"
+        after_label: Coverage may pause
+        consequence: Ask within 10 days (or before end date) to keep care during appeal.
         days: 10
         unit: calendar
-        ics_title: Medicaid 10-day fair hearing deadline
+        ics_title: Medicaid 10-day continued coverage deadline
+      - trigger: notice_date
+        start_label: Notice date
+        deadline_label: "Ask for hearing: 90 days"
+        after_label: Appeal window closes
+        consequence: You still have 90 days to appeal an eligibility denial.
+        days: 90
+        unit: calendar
+        ics_title: Medicaid 90-day fair hearing deadline
     unlocks_bridges: []
     action_step:
       order: 1
-      label: Request a fair hearing (judge review) within 10 days
+      label: Ask for a fair hearing; ask within 10 days to keep care
       fee_label: $0 free
+      fee:
+        amount_usd: 0
+        cite: 42 C.F.R. § 431.221
+        effective_from: "2024-06-03"
       channels:
         - online
         - phone_711
       official_url: https://www.medicaid.gov/
       official_label: Medicaid.gov
-      cover_slip_note: I request a fair hearing and continued benefits (aid paid pending) under 42 C.F.R. § 431.231.
+      cover_slip_note: I request a fair hearing under 42 C.F.R. § 431.221 and continued or reinstated benefits pending decision under 42 C.F.R. §§ 431.230–431.231.
 
   - id: fed_2027_community_engagement_litigation
+    effective_from: "2026-07-31"
+    effective_to: null
     authority_layer: court_order
-    cite: 42 C.F.R. §§ 435.550–435.559; Mass. v. Oz (D. Mass. Oct. 29, 2026)
+    cite: P.L. 119-21 § 71119; 42 C.F.R. §§ 435.550–435.563; Mass. v. Oz (D. Mass. Oct. 29, 2026)
     source_url: https://www.federalregister.gov/documents/2026/06/03/2026-11094/medicaid-program-community-engagement-requirement-for-certain-individuals
+    source_retrieved: "2026-11-30"
     decision_mode: in_court
     discretion: null
     verification:
       fact_ref: medicaid_electronic_income
-      legally_sufficient: State must check electronic exemption data before requesting work or activity proof.
-      proof_chips:
-        - label: Agency letter
-          icon: mail
-      common_oververification: Medically frail rules partially vacated Oct. 29, 2026; check state notice.
+      legally_sufficient: State must check electronic exemption and wage data first for expansion adults 19–64 before requesting activity forms.
+      proof_required: []
+      common_oververification: Agencies must not require extra impairment proof vacated by Mass. v. Oz (Oct. 29, 2026) for medical frailty.
+      rule_guardrail: Work rules start Jan. 1, 2027 only for non-exempt expansion adults ages 19–64.
     when:
       and:
         - "==": [{ var: "situation" }, "renewal"]
-        - "==": [{ var: "has_other_benefits" }, "no"]
+        - "==": [{ var: "renewal_group" }, "expansion_19_64"]
     clocks: []
     unlocks_bridges: []
     action_step:
       order: 2
-      label: Check 2027 work-rule exemptions before sending forms
+      label: Check 2027 work-rule exemptions before mailing activity forms
       fee_label: $0 free
+      fee:
+        amount_usd: 0
+        cite: 42 C.F.R. § 435.557
+        effective_from: "2026-07-31"
       channels:
         - online
         - phone_711
       official_url: https://www.federalregister.gov/documents/2026/06/03/2026-11094/medicaid-program-community-engagement-requirement-for-certain-individuals
       official_label: Federal rule
-      cover_slip_note: Note active court order in Commonwealth of Massachusetts v. Oz (Oct. 29, 2026) affecting medically frail criteria.
+      cover_slip_note: Please verify electronic wage and exemption records first under 42 C.F.R. § 435.557 and apply the medical-frailty standard following Massachusetts v. Oz (D. Mass. Oct. 29, 2026).
