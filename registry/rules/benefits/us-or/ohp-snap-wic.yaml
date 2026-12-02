@@ -14,7 +14,7 @@ icon: health
 safety_sensitive: false
 effective_from: "2024-07-01"
 effective_to: null
-last_verified: "2026-11-30"
+last_verified: "2026-12-01"
 notice_matcher:
   title: Notice date
   highlight_label: Notice Date
@@ -278,8 +278,8 @@ criteria:
         - phone_711
         - mail
         - in_person
-      official_url: https://www.oregon.gov/ohcs/housing-assistance/pages/public-housing-authorities.aspx
-      official_label: Oregon Housing Authorities
+      official_url: https://www.hud.gov/contactus/public-housing-contacts
+      official_label: Find Your Local Housing Authority (HUD)
       cover_slip_note: Under 24 C.F.R. § 5.609(c)(3) (HOTMA Safe Harbor), please confirm whether you accept this 12-month benefit determination for subsidized-housing income review.
 
   - id: or_court_fee_waiver_unlock

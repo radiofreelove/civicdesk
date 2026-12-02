@@ -15,7 +15,7 @@ safety_sensitive: true
 support_line: null
 effective_from: "2026-01-01"
 effective_to: null
-last_verified: "2026-11-30"
+last_verified: "2026-12-01"
 notice_matcher: null
 triage_questions:
   - id: id_goal
@@ -79,7 +79,7 @@ criteria:
         - online
         - mail
         - in_person
-      official_url: https://www.courts.oregon.gov/forms/Pages/name-sex-change.aspx
+      official_url: https://www.courts.oregon.gov/programs/family/forms/pages/name-sex-change.aspx
       official_label: Court Forms
       cover_slip_note: Adult name and sex-change petitions under ORS 33.410 and ORS 33.460 do not require medical documentation or public newspaper notice.
 
