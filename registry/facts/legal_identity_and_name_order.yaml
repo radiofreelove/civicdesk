@@ -4,11 +4,11 @@ plain_description: Certified Oregon circuit court general judgment changing a le
 authoritative_source:
   agency: Oregon Judicial Department (Circuit Court)
   system: General Judgment of Name or Sex Change (ORS 33.410)
-  url: https://www.courts.oregon.gov/forms/Pages/name-sex-change.aspx
+  url: https://www.courts.oregon.gov/programs/family/forms/pages/name-sex-change.aspx
 verification_mechanism: court_order
 volatility: permanent
 typical_validity_days: null
 correction_process:
   summary: File a motion to correct a clerical error with the circuit court clerk that issued the judgment.
-  url: https://www.courts.oregon.gov/forms/Pages/name-sex-change.aspx
-last_verified: "2026-11-30"
+  url: https://www.courts.oregon.gov/programs/family/forms/pages/name-sex-change.aspx
+last_verified: "2026-12-01"
