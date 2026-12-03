@@ -90,19 +90,36 @@ void main() {
         await tester.enterText(dateInput, '2026-11-17');
         await tester.pump();
         expect(
-          find.textContaining('Friday, November 27, 2026'),
+          find.text('Notice date → Fri, Nov 27, 2026'),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('clock-preview-0')),
+            matching: find.textContaining('Fri, Nov 27, 2026'),
+          ),
           findsOneWidget,
         );
         expect(find.textContaining('ORS 174.120'), findsOneWidget);
 
-        // USPS Columbus Day advisory when Mailed (+3d) is checked (2026-09-29 + 13d = Mon Oct 12, 2026)
+        // USPS Columbus Day advisory when Mailed (+3d) is checked (2026-09-29 + 13d = Mon, Oct 12, 2026)
         await tester.enterText(dateInput, '2026-09-29');
         await tester.pump();
         final mailToggle = find.byKey(const Key('clock-mail-toggle-0'));
         await tester.ensureVisible(mailToggle);
         await tester.tap(mailToggle);
         await tester.pump();
-        expect(find.textContaining('Monday, October 12, 2026'), findsOneWidget);
+        expect(
+          find.text('Notice date → Mon, Oct 12, 2026'),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('clock-preview-0')),
+            matching: find.textContaining('Mon, Oct 12, 2026'),
+          ),
+          findsOneWidget,
+        );
         expect(find.textContaining('USPS'), findsOneWidget);
 
         // Expand Layer 2 Legal Proof Drawer and verify ORS 90.394(2) citation
@@ -174,6 +191,13 @@ void main() {
           ),
           findsOneWidget,
         );
+        expect(
+          find.text(
+            'Request given → Promptly (the law sets no fixed day count)',
+          ),
+          findsOneWidget,
+        );
+        expect(find.byKey(const Key('clock-date-input-0')), findsNothing);
 
         // Triple-Shift immediately wipes back to neutral front door & opens weather.gov
         for (var i = 0; i < 3; i++) {
@@ -290,6 +314,7 @@ void main() {
           '2026-12-01',
         );
         await tester.pump();
+        expect(find.text('Notice date → Fri, Dec 11, 2026'), findsOneWidget);
         expect(
           find.descendant(
             of: find.byKey(const Key('clock-preview-0')),
@@ -334,6 +359,10 @@ void main() {
         expect(
           find.byKey(const Key('safety-segment-has_benefit_letter')),
           findsNothing,
+        );
+        expect(
+          find.byKey(const Key('safety-hidden-note-has_benefit_letter')),
+          findsOneWidget,
         );
         expect(
           find.textContaining('self-select M, F, or X'),

@@ -343,12 +343,28 @@ else{chunk+=ch;chunkBytes+=bLen;}
 if(chunk.length>0)out+=(out.length===0?"":"\r\n ")+chunk;
 return out;
 }
+var _cdShortDays=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+var _cdShortMonths=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function formatReadableUtc(d){
-try{return new Intl.DateTimeFormat("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric",timeZone:"UTC"}).format(d);}
-catch(_e){return d.toISOString().slice(0,10);}
+return _cdShortDays[d.getUTCDay()]+", "+_cdShortMonths[d.getUTCMonth()]+" "+d.getUTCDate()+", "+d.getUTCFullYear();
 }
 function getDeadlinePreviews(id){
 return id?Array.prototype.slice.call(document.querySelectorAll('[data-cd-deadline-preview="'+id+'"]')):[];
+}
+function getDeadlineCells(id){
+return id?Array.prototype.slice.call(document.querySelectorAll('[data-cd-deadline-cell="'+id+'"]')):[];
+}
+function resetDeadlineCells(id){
+getDeadlineCells(id).forEach(function(cell){
+var def=cell.getAttribute("data-default-label");
+if(def!==null)cell.textContent=def;
+});
+}
+function updateDeadlineCell(id,pDays,txt){
+getDeadlineCells(id).forEach(function(cell){
+var cDays=cell.getAttribute("data-ics-days");
+if(!pDays||!cDays||pDays===cDays)cell.textContent=txt;
+});
 }
 function updateDeadlinePreview(inputEl){
 if(!inputEl)return null;
@@ -356,6 +372,7 @@ var id=inputEl.id;
 var previews=getDeadlinePreviews(id);
 if(!inputEl.value){
 previews.forEach(function(previewEl){previewEl.textContent="";previewEl.classList.remove("is-warning","is-saved");});
+resetDeadlineCells(id);
 return null;
 }
 var firstTarget=null;
@@ -367,11 +384,14 @@ if(calc.error==="bounds"||!calc.target){
 previewEl.classList.remove("is-saved");
 previewEl.classList.add("is-warning");
 previewEl.textContent=calc.error==="bounds"?"Check the year: enter a start date within the past year or next 5 years.":"Enter a valid start date to calculate your deadline.";
+resetDeadlineCells(id);
 return;
 }
 if(!firstTarget)firstTarget=calc.target;
+var formatted=formatReadableUtc(calc.target);
+updateDeadlineCell(id,pDays,formatted);
 previewEl.classList.remove("is-warning","is-saved");
-previewEl.textContent="Calculated deadline: "+formatReadableUtc(calc.target)+" (+"+calc.totalDays+" days; reminder alerts 2 days early)."+(calc.advisory||"");
+previewEl.textContent="Calculated deadline: "+formatted+" (+"+calc.totalDays+" days; .ics alert appears 2 days early in your calendar app)."+(calc.advisory||"");
 });
 return firstTarget;
 }
@@ -427,7 +447,7 @@ var a=document.createElement("a");
 a.href=url;a.download=fileName;
 document.body.appendChild(a);a.click();document.body.removeChild(a);
 setTimeout(function(){URL.revokeObjectURL(url);},1000);
-if(previewEl){previewEl.classList.remove("is-warning");previewEl.classList.add("is-saved");previewEl.textContent="Saved "+fileName+" for "+formatReadableUtc(target)+". Open it to add to your calendar.";}
+if(previewEl){previewEl.classList.remove("is-warning");previewEl.classList.add("is-saved");previewEl.textContent="Saved "+fileName+" for "+formatReadableUtc(target)+". Open it to add a 2-day-early alert to your calendar app.";}
 });
 });
 function openDrawersForPrint(){
@@ -482,11 +502,20 @@ stack.className="cd-seg-stack cd-no-print";
 var groupWidgets=questions.map(function(q,qIdx){
 var qWrap=document.createElement("div");
 qWrap.className="cd-seg-group";
+var controlWrap=document.createElement("div");
+controlWrap.className="cd-seg-controls";
+controlWrap.setAttribute("data-seg-controls",q.id);
 var lbl=document.createElement("p");
 lbl.className="cd-seg-prompt";
 lbl.id="cd-seg-lbl-"+gIdx+"-"+qIdx;
 lbl.textContent=q.prompt;
-qWrap.appendChild(lbl);
+controlWrap.appendChild(lbl);
+if(q.scopeNote){
+var scopeEl=document.createElement("p");
+scopeEl.className="cd-seg-note";
+scopeEl.textContent=q.scopeNote;
+controlWrap.appendChild(scopeEl);
+}
 var track=document.createElement("div");
 track.className="cd-seg-track";
 track.setAttribute("role","radiogroup");
@@ -520,9 +549,19 @@ syncQuestionBranches(radios[next]);
 track.appendChild(btn);
 return btn;
 });
-qWrap.appendChild(track);
+controlWrap.appendChild(track);
+qWrap.appendChild(controlWrap);
+var hiddenEl=null;
+if(q.hiddenNote){
+hiddenEl=document.createElement("p");
+hiddenEl.className="cd-seg-note";
+hiddenEl.setAttribute("data-seg-hidden-note",q.id);
+hiddenEl.textContent=q.hiddenNote;
+hiddenEl.hidden=true;
+qWrap.appendChild(hiddenEl);
+}
 stack.appendChild(qWrap);
-return {q:q,wrap:qWrap,radios:radios};
+return {q:q,wrap:qWrap,controls:controlWrap,hiddenEl:hiddenEl,radios:radios};
 });
 function isQVisible(q){
 if(!q.visibleWhen)return true;
@@ -532,7 +571,17 @@ function syncQuestionBranches(focusBtn){
 syncing=true;
 groupWidgets.forEach(function(w){
 var vis=isQVisible(w.q);
-w.wrap.hidden=!vis;
+if(vis){
+w.wrap.hidden=false;
+w.controls.hidden=false;
+if(w.hiddenEl)w.hiddenEl.hidden=true;
+}else if(w.hiddenEl){
+w.wrap.hidden=false;
+w.controls.hidden=true;
+w.hiddenEl.hidden=false;
+}else{
+w.wrap.hidden=true;
+}
 w.radios.forEach(function(r){
 var isSel=r.getAttribute("data-seg-val")===state[w.q.id];
 r.setAttribute("aria-checked",isSel?"true":"false");

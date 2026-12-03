@@ -24,8 +24,8 @@ class AuthorityPill extends StatelessComponent {
   }
 }
 
-/// Header authority summary for an Action Pass: shows the shared mode when all
-/// steps agree, or a quiet "Varies by step" note when steps mix modes.
+/// Header authority summary for an Action Pass: shows the shared mode +
+/// plain-language summary when all steps agree, or "Varies by step" when steps mix modes.
 class PassHeaderAuthority extends StatelessComponent {
   const PassHeaderAuthority({
     required this.modes,
@@ -39,10 +39,16 @@ class PassHeaderAuthority extends StatelessComponent {
   @override
   Component build(BuildContext context) {
     if (modes.length <= 1) {
-      return AuthorityPill(primary);
+      return div(classes: 'cd-auth-head', [
+        AuthorityPill(primary),
+        span(classes: 'cd-auth-sub', [Component.text(primary.shortMeaning)]),
+      ]);
     }
-    return const span(classes: 'cd-auth-inline cd-auth-mixed', [
-      span([Component.text('Varies by step')]),
+    return const div(classes: 'cd-auth-head', [
+      span(classes: 'cd-auth-inline cd-auth-mixed', [
+        span([Component.text('Varies by step')]),
+      ]),
+      span(classes: 'cd-auth-sub', [Component.text('See each step below.')]),
     ]);
   }
 }

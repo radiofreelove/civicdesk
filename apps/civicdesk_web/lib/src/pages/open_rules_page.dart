@@ -28,7 +28,7 @@ class OpenRulesPage extends StatelessComponent {
   @override
   Component build(BuildContext context) {
     return CivicLayout(
-      title: 'Open Rules, Reconciliation & Conformance API',
+      title: 'Open rules, tests & reconciliation',
       description:
           'Open machine-readable ${jurisdiction.name} civic rules, JSON Schemas, cross-program reconciliation maps, zero-PII fact catalog, and automated conformance tests.',
       safetySensitive: false,
@@ -74,7 +74,7 @@ class OpenRulesPage extends StatelessComponent {
             span(classes: 'cd-tile-icon', [IconSvg('document')]),
             span(classes: 'cd-tile-body', [
               span(classes: 'cd-tile-title', [
-                Component.text('JSON API index'),
+                Component.text('JSON API'),
               ]),
               span(classes: 'cd-tile-cue', [
                 Component.text('/v1/index.json, /v1/inputs.json & schemas'),

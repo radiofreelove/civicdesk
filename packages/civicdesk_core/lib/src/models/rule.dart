@@ -40,6 +40,7 @@ class const RuleClock({
   required final int days,
   required final ClockUnit unit,
   final int? mailExtraDays,
+  final String? baseOptionLabel,
   final AlternateClockDays? alternateDays,
   required final String icsTitle,
 }) {
@@ -52,6 +53,7 @@ class const RuleClock({
     days: (json['days'] as num).toInt(),
     unit: ClockUnit.fromWire(json['unit'] as String),
     mailExtraDays: (json['mail_extra_days'] as num?)?.toInt(),
+    baseOptionLabel: json['base_option_label'] as String?,
     alternateDays: json['alternate_days'] == null
         ? null
         : AlternateClockDays.fromJson(
@@ -69,6 +71,7 @@ class const RuleClock({
     'days': days,
     'unit': unit.wireValue,
     if (mailExtraDays != null) 'mail_extra_days': mailExtraDays,
+    if (baseOptionLabel != null) 'base_option_label': baseOptionLabel,
     if (alternateDays != null) 'alternate_days': alternateDays!.toJson(),
     'ics_title': icsTitle,
   };
@@ -400,6 +403,7 @@ class const TriageQuestion({
   required final String prompt,
   final Map<String, Object?>? showIf,
   final QuestionScopeNote? scopeNote,
+  final String? hiddenNote,
   required final List<TriageOption> options,
 }) {
   factory fromJson(Map<String, Object?> json) => TriageQuestion(
@@ -411,6 +415,7 @@ class const TriageQuestion({
         : QuestionScopeNote.fromJson(
             json['scope_note'] as Map<String, Object?>,
           ),
+    hiddenNote: json['hidden_note'] as String?,
     options: [
       for (final opt in json['options'] as List<Object?>)
         TriageOption.fromJson(opt as Map<String, Object?>),
@@ -422,6 +427,7 @@ class const TriageQuestion({
     'prompt': prompt,
     if (showIf != null) 'show_if': showIf,
     if (scopeNote != null) 'scope_note': scopeNote!.toJson(),
+    if (hiddenNote != null) 'hidden_note': hiddenNote,
     'options': [for (final opt in options) opt.toJson()],
   };
 }

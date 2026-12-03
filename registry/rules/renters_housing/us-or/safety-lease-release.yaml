@@ -112,7 +112,15 @@ criteria:
       rule_guardrail: If the person is a co-tenant on the lease, ORS 90.459(3) requires a copy of a court order excluding them.
     when:
       "==": [{ var: "safety_goal" }, "change_locks"]
-    clocks: []
+    clocks:
+      - trigger: notice_date
+        start_label: Request given
+        deadline_label: Promptly (the law sets no fixed day count)
+        after_label: You may change locks & give key
+        consequence: ORS 90.459 sets no fixed day count; if the landlord delays, you may change locks and give them a key.
+        days: 0
+        unit: calendar
+        ics_title: Follow up on ORS 90.459 lock change request
     unlocks_bridges: []
     action_step:
       order: 1

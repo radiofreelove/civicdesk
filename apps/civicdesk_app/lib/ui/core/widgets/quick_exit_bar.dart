@@ -84,7 +84,7 @@ class _QuickExitBarState extends State<QuickExitBar> {
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 420),
                 child: Text(
-                  'Need to leave fast? Tap Exit or press Shift 3 times.',
+                  'Need to leave fast? Tap Exit this page or press Shift 3 times.',
                   style: TextStyle(fontSize: 14, color: palette.inkSecondary),
                 ),
               ),

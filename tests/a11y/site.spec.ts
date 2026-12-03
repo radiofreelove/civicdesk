@@ -74,7 +74,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       const undersized = await page.evaluate(() => {
         const els = Array.from(
           document.querySelectorAll(
-            "a.cd-tile, a.cd-scenario-change, a.cd-official-link, a.cd-unlock-chip, a.cd-exit-btn, a.cd-back-link, a.cd-filter-pill, a.cd-support-link, button.cd-btn, button.cd-seg-btn, summary, .cd-nav a"
+            "a.cd-tile, a.cd-scenario-change, a.cd-official-link, a.cd-unlock-chip, a.cd-exit-btn, a.cd-back-link, a.cd-seg-btn, a.cd-support-link, button.cd-btn, button.cd-seg-btn, summary, .cd-nav a"
           )
         );
         const bad: string[] = [];
@@ -177,6 +177,14 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     expect(legacyRenewal.headers()["location"]).toBe(
       "/or/benefits/renewal/expansion_19_64/"
     );
+
+    const v1Bare = await request.get("/v1", { maxRedirects: 0 });
+    expect(v1Bare.status()).toBe(301);
+    expect(v1Bare.headers()["location"]).toBe("/v1/index.json");
+
+    const v1Slash = await request.get("/v1/", { maxRedirects: 0 });
+    expect(v1Slash.status()).toBe(301);
+    expect(v1Slash.headers()["location"]).toBe("/v1/index.json");
   });
 
   test("forced-colors & reduced-motion preserve distinct solid/dashed/double/dotted authority borders", async ({
@@ -234,7 +242,10 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(page).toHaveURL(/\/or\/renters\/$/);
 
     await page.getByRole("link", { name: /Unpaid rent notice/i }).click();
-    await page.getByRole("link", { name: /Yes, have letter/i }).click();
+    await expect(page.locator(".cd-scope-note")).toContainText(
+      /waive court filing fees/i
+    );
+    await page.getByRole("link", { name: /Have benefit letter/i }).click();
 
     await expect(page).toHaveURL(/\/or\/renters\/eviction_notice\/yes\/$/);
     await expect(page.locator(".cd-scenario-line")).toContainText(
@@ -243,8 +254,9 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(
       page.locator(".cd-scenario-line .cd-scenario-change")
     ).toHaveText(/Change/i);
-    await expect(page.getByText(/Written rule/i).first()).toBeVisible();
-    await expect(page.getByText(/Court\/agency decides/i).first()).toBeVisible();
+    await expect(page.getByText(/Set by law/i).first()).toBeVisible();
+    await expect(page.getByText(/Case-by-case/i).first()).toBeVisible();
+    await expect(page.locator(".cd-auth-sub").first()).toBeVisible();
     await expect(page.getByText(/\$88 \(ask to waive\)/i)).toBeVisible();
     await expect(page.locator(".cd-unlock-box .cd-section-label")).toHaveText(
       "With your benefit letter, you can also:"
@@ -388,8 +400,24 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     });
 
     const preview = page.locator("[data-cd-deadline-preview]").first();
+    const deadlineCell = page.locator("[data-cd-deadline-cell]").first();
     const input = page.locator("[data-cd-date-input]").first();
     const icsBtn = page.locator("[data-cd-ics-btn]").first();
+
+    // Desktop control bar keeps all controls including Save .ics on a single row
+    const controlRowSpread = await page.evaluate(() => {
+      const row = document.querySelector(".cd-clock-box .cd-tools-row");
+      if (!row) return 999;
+      const tops = Array.from(row.children).map((el) =>
+        Math.round(el.getBoundingClientRect().top)
+      );
+      return Math.max(...tops) - Math.min(...tops);
+    });
+    expect(controlRowSpread).toBeLessThan(8);
+    await expect(page.locator(".cd-clock-hint").first()).toContainText(
+      /2-day-early calendar reminder/i
+    );
+    await expect(deadlineCell).toHaveText("Earliest: 10 days");
 
     // Blank date warns instead of silently downloading
     await icsBtn.click();
@@ -398,15 +426,18 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     // Out-of-bounds year warns
     await input.fill("1999-01-01");
     await expect(preview).toContainText(/Check the year/i);
+    await expect(deadlineCell).toHaveText("Earliest: 10 days");
 
-    // Default 10-day calculation (Dec 1 + 10 days = Dec 11, 2026)
+    // Default 10-day calculation (Dec 1 + 10 days = Fri, Dec 11, 2026)
     await input.fill("2026-12-01");
-    await expect(preview).toContainText("Friday, December 11, 2026 (+10 days");
+    await expect(preview).toContainText("Fri, Dec 11, 2026 (+10 days");
+    await expect(deadlineCell).toHaveText("Fri, Dec 11, 2026");
 
-    // Switch to 13-day (day 5+) and check Mailed (+3d) => +16 days = Dec 17, 2026
+    // Switch to 13-day (day 5-7) and check Mailed (+3d) => +16 days = Thu, Dec 17, 2026
     await page.locator("[data-cd-days-select]").first().selectOption("13");
     await page.locator("[data-cd-mail-extra-for]").first().check();
-    await expect(preview).toContainText("Thursday, December 17, 2026 (+16 days");
+    await expect(preview).toContainText("Thu, Dec 17, 2026 (+16 days");
+    await expect(deadlineCell).toHaveText("Thu, Dec 17, 2026");
 
     // Download .ics and inspect RFC 5545 output
     const downloadPromise = page.waitForEvent("download");
@@ -465,20 +496,25 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(primaryRadios.nth(0)).toHaveText("Court name or sex change");
     await expect(primaryRadios.nth(1)).toHaveText("DMV sex marker only");
 
-    const letterGroup = page.locator(".cd-seg-group", {
-      has: page.locator('[data-seg-q="has_benefit_letter"]'),
-    });
-    await expect(letterGroup).toBeVisible();
+    const letterControls = page.locator('[data-seg-controls="has_benefit_letter"]');
+    const letterHiddenNote = page.locator('[data-seg-hidden-note="has_benefit_letter"]');
+    await expect(letterControls).toBeVisible();
+    await expect(letterControls).toContainText(/waive the \$124 court filing fee/i);
+    await expect(letterHiddenNote).toBeHidden();
     await expect(
       page.getByText(/Also update: passport & birth record/i).first()
     ).toBeVisible();
     await expect(page.getByText(/Form SS-5/i).first()).toBeVisible();
 
-    // Keyboard ArrowRight switches primary selection in RAM and hides letter toggle on DMV option
+    // Keyboard ArrowRight switches primary selection in RAM and replaces letter toggle with explanation note on DMV option
     await primaryRadios.nth(0).focus();
     await page.keyboard.press("ArrowRight");
     await expect(primaryRadios.nth(1)).toHaveAttribute("aria-checked", "true");
-    await expect(letterGroup).toBeHidden();
+    await expect(letterControls).toBeHidden();
+    await expect(letterHiddenNote).toBeVisible();
+    await expect(letterHiddenNote).toContainText(
+      /No court petition needed for DMV sex markers/i
+    );
     expect(page.url()).toBe(idStartUrl);
     expect(await page.evaluate(() => window.history.length)).toBe(
       idStartHistory
@@ -489,8 +525,9 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
 
     // Switch back to Court name or sex change and select No benefit letter
     await primaryRadios.nth(0).click();
-    await expect(letterGroup).toBeVisible();
-    const noLetterRadio = letterGroup
+    await expect(letterControls).toBeVisible();
+    await expect(letterHiddenNote).toBeHidden();
+    const noLetterRadio = letterControls
       .locator('button.cd-seg-btn[role="radio"]')
       .filter({ hasText: "No benefit letter" });
     await noLetterRadio.click();
@@ -529,6 +566,24 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(
       page.locator('[data-cd-branch-item="1"] .cd-pass-head h2')
     ).toHaveText("Stay and change locks");
+    const lockStepMeta = await page
+      .locator('[data-cd-branch-item="1"] .cd-step-meta-line')
+      .first()
+      .innerText();
+    expect(lockStepMeta.trim()).not.toMatch(/·$/);
+    expect(lockStepMeta).not.toContain("Set by law");
+    const lockTrack = page.locator('[data-cd-branch-item="1"] .cd-clock-track');
+    await expect(lockTrack).toContainText("Request given");
+    await expect(lockTrack).toContainText(
+      "Promptly (the law sets no fixed day count)"
+    );
+    await expect(lockTrack).toContainText("You may change locks & give key");
+    await expect(
+      page.locator('[data-cd-branch-item="1"] [data-cd-date-input]')
+    ).toHaveCount(0);
+    await expect(
+      page.locator('[data-cd-branch-item="1"] [data-cd-ics-btn]')
+    ).toHaveCount(0);
     await expect(page.locator('.cd-nav a[aria-current="page"]')).toHaveText(
       "Topics"
     );
@@ -549,7 +604,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(page.locator("[data-cd-date-input]")).toHaveCount(1);
     await expect(page.locator(".cd-date-label")).toHaveText("Notice date");
     await expect(page.locator(".cd-schedule-box")).toContainText(
-      /every 6 months starting 2027/i
+      /6-month renewals start in 2027/i
     );
     await expect(page.locator(".cd-pass-help")).toContainText("211");
     await expect(page.locator(".cd-pass-disclaimer")).toContainText(
@@ -598,6 +653,17 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(renewalLaw).toContainText(/Medicaid\.gov/i);
     await expect(renewalLaw).toContainText(/2027 exemption check/i);
 
+    await page.goto("/or/benefits/renewal/exempt_or_other/", {
+      waitUntil: "networkidle",
+    });
+    const exemptDeadlineCell = page.locator("[data-cd-deadline-cell]");
+    await expect(exemptDeadlineCell).toHaveText("Reply due: 30+ days");
+    await page.locator("[data-cd-date-input]").fill("2026-12-01");
+    await expect(exemptDeadlineCell).toHaveText("Thu, Dec 31, 2026");
+    await expect(page.locator("[data-cd-deadline-preview]")).toContainText(
+      "Calculated deadline: Thu, Dec 31, 2026 (+30 days"
+    );
+
     // Benefits denial pass: single Notice date input drives both 10-day and 90-day previews + Form MSC 0443
     await page.goto("/or/benefits/denial/", { waitUntil: "networkidle" });
     await expect(page.locator("[data-cd-date-input]")).toHaveCount(1);
@@ -611,6 +677,9 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(
       page.getByRole("button", { name: /Save 90-day \.ics/i })
     ).toBeVisible();
+    await expect(
+      page.locator('[data-cd-deadline-cell][data-ics-days="10"]')
+    ).toHaveText("Keep coverage: 10 days");
     await page.locator("[data-cd-use-today]").click();
     await expect(
       page.locator('[data-cd-deadline-preview][data-ics-days="10"]')
@@ -618,6 +687,9 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(
       page.locator('[data-cd-deadline-preview][data-ics-days="90"]')
     ).toContainText(/\S+/);
+    await expect(
+      page.locator('[data-cd-deadline-cell][data-ics-days="10"]')
+    ).toHaveText(/^[A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}, \d{4}$/);
 
     // Deposit recovery without benefit letter includes income-based $57–$102 fee waiver guidance
     await page.goto("/or/renters/deposit/no/", { waitUntil: "networkidle" });
@@ -640,10 +712,20 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       /1–2 business days after SSA/i
     );
 
-    // About page: steward Theia, email contact rocicorp@muse.ai, plain-language privacy (no "no-referrer" jargon)
+    // Home page: single "Helping someone?" link (footer only)
+    await page.goto("/", { waitUntil: "networkidle" });
+    const homeBodyText = await page.locator("body").innerText();
+    const homeHelpingCount = (homeBodyText.match(/Helping someone\?/g) ?? []).length;
+    expect(homeHelpingCount).toBe(1);
+
+    // About page: steward Theia, email contact rocicorp@muse.ai, deduplicated links, plain-language privacy
     await page.goto("/about/", { waitUntil: "networkidle" });
     await expect(page.locator("main")).toContainText("Theia");
     await expect(page.locator("main")).toContainText("rocicorp@muse.ai");
+    await expect(
+      page.locator('main a[href*="github.com/radiofreelove/civicdesk"]')
+    ).toHaveCount(1);
+    await expect(page.locator('main a[href^="mailto:"]')).toHaveCount(1);
     await expect(page.locator("main")).not.toContainText("no-referrer");
 
     // Open rules page: TOC anchors resolve to real DOM elements
@@ -671,6 +753,16 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(page.locator('.cd-nav a[aria-current="page"]')).toHaveCount(0);
     await expect(page.locator("main")).toContainText("Theia");
     await expect(page.locator("main")).toContainText("rocicorp@muse.ai");
+    const helpersButtonGap = await page.evaluate(() => {
+      const toolsRow = document.querySelector("main .cd-tools-row");
+      const firstCard = document.querySelector("main .cd-card-stack .cd-card");
+      if (!toolsRow || !firstCard) return -1;
+      return (
+        firstCard.getBoundingClientRect().top -
+        toolsRow.getBoundingClientRect().bottom
+      );
+    });
+    expect(helpersButtonGap).toBeGreaterThanOrEqual(12);
     await page.getByRole("link", { name: /Open printable 1-page flyer/i }).click();
     await expect(page).toHaveURL(/\/helpers\/flyer\/$/);
     await expect(page.locator('.cd-nav a[aria-current="page"]')).toHaveCount(0);
@@ -946,15 +1038,15 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     const preview = page.locator("[data-cd-deadline-preview]").first();
     const mailCheckbox = page.locator("[data-cd-mail-extra-for]").first();
 
-    // 2026-11-17 + 10 calendar days = Friday, November 27, 2026 (Friday after Thanksgiving)
+    // 2026-11-17 + 10 calendar days = Fri, Nov 27, 2026 (Friday after Thanksgiving)
     await input.fill("2026-11-17");
-    await expect(preview).toContainText("Friday, November 27, 2026");
+    await expect(preview).toContainText("Fri, Nov 27, 2026");
     await expect(preview).toContainText(/ORS 174\.120/i);
 
-    // 2026-09-29 + 10 days + 3 mailed days = Monday, October 12, 2026 (USPS Columbus Day)
+    // 2026-09-29 + 10 days + 3 mailed days = Mon, Oct 12, 2026 (USPS Columbus Day)
     await input.fill("2026-09-29");
     await mailCheckbox.check();
-    await expect(preview).toContainText("Monday, October 12, 2026");
+    await expect(preview).toContainText("Mon, Oct 12, 2026");
     await expect(preview).toContainText(/USPS postal holiday/i);
   });
 

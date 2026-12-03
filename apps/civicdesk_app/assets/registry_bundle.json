@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "build_id": "97778d92",
+  "build_id": "89855785",
   "conformance_cases_passed": 34,
   "workflows": [
     {
@@ -24,7 +24,7 @@
       "notice_matcher": {
         "title": "Notice date",
         "highlight_label": "Notice Date",
-        "hint": "Top right of ONE letter."
+        "hint": "Top right of letter."
       },
       "triage_questions": [
         {
@@ -98,6 +98,9 @@
               "unlock"
             ]
           },
+          "scope_note": {
+            "text": "An active benefit letter skips WIC income math and helps waive court filing fees."
+          },
           "options": [
             {
               "value": "yes",
@@ -139,7 +142,7 @@
                 "icon": "document"
               }
             ],
-            "common_oververification": "State must check electronic records before asking for pay stubs."
+            "common_oververification": "State checks electronic data before asking for pay stubs."
           },
           "when": {
             "==": [
@@ -153,7 +156,7 @@
             {
               "trigger": "notice_date",
               "start_label": "Notice date",
-              "deadline_label": "Reply due (30+ days)",
+              "deadline_label": "Reply due: 30+ days",
               "after_label": "Coverage risk",
               "consequence": "Reply by the printed due date to keep coverage active.",
               "days": 30,
@@ -166,7 +169,7 @@
           ],
           "action_step": {
             "order": 1,
-            "label": "Confirm if state records already renewed your coverage",
+            "label": "Check if state data already renewed coverage",
             "fee_label": "$0 free",
             "fee": {
               "amount_usd": 0,
@@ -227,7 +230,7 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 2,
-            "label": "Check 2027 work-rule exemptions before mailing activity forms",
+            "label": "Check 2027 exemptions before mailing activity forms",
             "fee_label": "$0 free",
             "fee": {
               "amount_usd": 0,
@@ -288,7 +291,7 @@
               "start_label": "Renewal starts",
               "deadline_label": "Every 6 months",
               "after_label": "Next review",
-              "consequence": "Expansion adults 19–64 renew every 6 months starting 2027.",
+              "consequence": "6-month renewals start in 2027 for adults 19–64.",
               "days": 180,
               "unit": "calendar",
               "ics_title": "Oregon Health Plan 6-month renewal check"
@@ -310,7 +313,7 @@
           ],
           "action_step": {
             "order": 3,
-            "label": "Confirm your address in Oregon ONE for 6-month checks",
+            "label": "Confirm your address in Oregon ONE",
             "fee_label": "$0 free",
             "fee": {
               "amount_usd": 0,
@@ -775,7 +778,7 @@
       "notice_matcher": {
         "title": "Notice date",
         "highlight_label": "Delivery Date",
-        "hint": "Top of your notice."
+        "hint": "Top of notice."
       },
       "triage_questions": [
         {
@@ -828,11 +831,14 @@
               ]
             ]
           },
+          "scope_note": {
+            "text": "An active benefit letter can help waive court filing fees."
+          },
           "options": [
             {
               "value": "yes",
-              "label": "Yes, have letter",
-              "cue": "Can help you skip fees and paperwork",
+              "label": "Have benefit letter",
+              "cue": "Can help waive court filing fees",
               "icon": "check"
             },
             {
@@ -885,13 +891,14 @@
               "start_label": "Notice date",
               "deadline_label": "Earliest: 10 days",
               "after_label": "Court filing risk",
-              "consequence": "Earliest date. Add 3 days if only mailed (13-day notice if served day 5–7).",
+              "consequence": "Earliest date. Add 3 days if only mailed (13-day notice if rent is paid on day 5–7 of billing period).",
               "days": 10,
               "unit": "calendar",
               "mail_extra_days": 3,
+              "base_option_label": "10-day (day 8+)",
               "alternate_days": {
                 "days": 13,
-                "label": "13-day (day 5+)"
+                "label": "13-day (day 5–7)"
               },
               "ics_title": "Oregon nonpayment notice deadline"
             }
@@ -899,7 +906,7 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "Check 10- or 13-day notice window",
+            "label": "Check 10-day (day 8+) or 13-day (day 5–7) notice",
             "fee_label": "$0",
             "fee": {
               "amount_usd": 0,
@@ -911,7 +918,7 @@
               "phone_711"
             ],
             "official_url": "https://oregonlawhelp.org/",
-            "official_label": "Check eviction notice rules & help",
+            "official_label": "Read eviction notice rules",
             "cover_slip_note": "Under ORS 90.394(2) and ORS 90.155(2), nonpayment notices require at least 10 days (day 8+) or 13 days (day 5+), plus 3 days if served by first-class mail alone, and cannot demand late fees to cure."
           }
         },
@@ -958,7 +965,7 @@
               "online"
             ],
             "official_url": "https://www.oregon.gov/ohcs/housing-assistance/pages/index.aspx",
-            "official_label": "Find 211 & OHCS rent aid"
+            "official_label": "Find 211 rent aid"
           }
         },
         {
@@ -1016,7 +1023,7 @@
           ],
           "action_step": {
             "order": 3,
-            "label": "Ask court to waive $88 fee",
+            "label": "Request $88 fee waiver",
             "fee_label": "$88 (ask to waive)",
             "fee": {
               "amount_usd": 88,
@@ -1029,7 +1036,7 @@
               "online"
             ],
             "official_url": "https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx",
-            "official_label": "Get $88 court fee waiver form",
+            "official_label": "Get $88 fee waiver form",
             "cover_slip_note": "Attached is active benefit proof requesting waiver (or deferral) of the $88 residential eviction answer fee under ORS 21.682."
           }
         },
@@ -1093,7 +1100,7 @@
           ],
           "action_step": {
             "order": 3,
-            "label": "Ask court to waive or defer $88 fee by income",
+            "label": "Ask court for income-based $88 waiver",
             "fee_label": "$88 (or waiver form)",
             "fee": {
               "amount_usd": 88,
@@ -1122,7 +1129,7 @@
           "discretion": null,
           "verification": {
             "fact_ref": "landlord_written_notice",
-            "legally_sufficient": "Written 90-day notice (+3 days if mailed only), zero raise in year 1, max 9.5% in 2026 (10.0% starting Jan. 1, 2027) unless exempt.",
+            "legally_sufficient": "Written 90-day notice (+3 days if mailed only), zero raise in year 1, max 9.5% in 2026 (7% + inflation for most buildings 15+ years old; 10.0% starting Jan. 1, 2027) unless exempt.",
             "proof_required": [
               {
                 "id": "rent_raise_notice",
@@ -1135,7 +1142,7 @@
                 "icon": "calendar"
               }
             ],
-            "common_oververification": "Landlords cannot demand a new lease form or fee to honor the 90-day written notice rule, and any exemption must be stated on the notice paper.",
+            "common_oververification": "Landlords cannot require hikes above Oregon's 9.5% 2026 cap (7% + inflation for most buildings 15+ years old) without stating proof of an exemption on the notice.",
             "rule_guardrail": "Buildings under 15 years old or regulated affordable housing follow separate exemption rules; 30+ space manufactured parks are capped at 6%."
           },
           "when": {
@@ -1162,7 +1169,7 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "Verify 90 days written notice and max 9.5% rent raise for 2026",
+            "label": "Check 90-day notice and Oregon's 9.5% max 2026 rent cap",
             "fee_label": "$0 free",
             "fee": {
               "amount_usd": 0,
@@ -1203,7 +1210,7 @@
                 "icon": "calendar"
               }
             ],
-            "common_oververification": "Landlords cannot demand a new lease form or fee to honor the 90-day written notice rule, and any exemption must be stated on the notice paper.",
+            "common_oververification": "Landlords cannot require hikes above Oregon's 10.0% 2027 cap (for most buildings 15+ years old) without stating proof of an exemption on the notice.",
             "rule_guardrail": "Buildings under 15 years old or regulated affordable housing follow separate exemption rules; 30+ space manufactured parks are capped at 6%."
           },
           "when": {
@@ -1230,7 +1237,7 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "Verify 90 days written notice and max 10.0% rent raise for 2027",
+            "label": "Check 90-day notice and Oregon's 10.0% max 2027 rent cap",
             "fee_label": "$0 free",
             "fee": {
               "amount_usd": 0,
@@ -1285,7 +1292,7 @@
               "trigger": "key_return",
               "start_label": "Keys returned",
               "deadline_label": "31 calendar days",
-              "after_label": "Up to 2x damages",
+              "after_label": "Claim 2x unpaid deposit",
               "consequence": "After 31 days without refund or itemized statement, you can claim double the amount withheld.",
               "days": 31,
               "unit": "calendar",
@@ -1307,7 +1314,7 @@
           ],
           "action_step": {
             "order": 1,
-            "label": "Give your forwarding address and track the 31-day deposit return clock",
+            "label": "Give forwarding address and track the 31-day clock",
             "fee_label": "$57–$102 small claims (if sued)",
             "fee": {
               "amount_usd": 57,
@@ -1376,7 +1383,7 @@
           ],
           "action_step": {
             "order": 2,
-            "label": "If unpaid after 31 days, attach your benefit letter for small claims",
+            "label": "After 31 days unpaid, attach benefit letter for fee waiver",
             "fee_label": "Ask to waive $57–$102 fee",
             "fee": {
               "amount_usd": 57,
@@ -1488,7 +1495,7 @@
                 "icon": "check"
               }
             ],
-            "common_oververification": "If a housing authority applies Safe Harbor, it cannot demand extra pay stubs or bank statements on top.",
+            "common_oververification": "Under HUD Safe Harbor (reusing your 12-month benefit income letter), participating housing authorities cannot demand extra pay stubs or bank statements.",
             "rule_guardrail": "Applies only to HUD-subsidized housing, not private-market leases."
           },
           "when": {
@@ -1693,6 +1700,10 @@
               "court_order"
             ]
           },
+          "scope_note": {
+            "text": "An active benefit letter can help waive the $124 court filing fee."
+          },
+          "hidden_note": "No court petition needed for DMV sex markers; Oregon DMV charges a standard $30 card fee with no benefit-letter waiver.",
           "options": [
             {
               "value": "yes",
@@ -2239,7 +2250,18 @@
               "change_locks"
             ]
           },
-          "clocks": [],
+          "clocks": [
+            {
+              "trigger": "notice_date",
+              "start_label": "Request given",
+              "deadline_label": "Promptly (the law sets no fixed day count)",
+              "after_label": "You may change locks & give key",
+              "consequence": "ORS 90.459 sets no fixed day count; if the landlord delays, you may change locks and give them a key.",
+              "days": 0,
+              "unit": "calendar",
+              "ics_title": "Follow up on ORS 90.459 lock change request"
+            }
+          ],
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,

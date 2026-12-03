@@ -27,7 +27,7 @@ String formatChannelsPhrase(List<ChannelId> channels) {
     return capitalizedFirst;
   }
   if (lowered.length == 2) {
-    return '$capitalizedFirst or ${lowered[1]}';
+    return '$capitalizedFirst, ${lowered[1]}';
   }
   return [capitalizedFirst, ...lowered.skip(1)].join(', ');
 }

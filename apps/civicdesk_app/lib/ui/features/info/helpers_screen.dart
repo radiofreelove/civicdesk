@@ -44,8 +44,9 @@ class HelpersScreen extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           'Use ${steward.siteName} alongside patrons, tenants, or clients. '
-          'Nothing is saved on the device, and every Action Pass cites the '
-          'exact statute or rule.',
+          'Nothing is saved on the device, every Action Pass cites the '
+          'exact statute or rule, and safety-sensitive pages keep a sticky '
+          'Exit this page bar (plus Shift × 3 quick exit).',
           style: Theme.of(context).textTheme.bodyMedium
               ?.copyWith(color: palette.inkSecondary),
         ),
@@ -162,9 +163,6 @@ class _FlyerPreviewCard extends StatelessWidget {
     final paperSubtle = palette.isHighContrast
         ? palette.bgSubtle
         : Color(CivicDesignTokens.argbInt(light.bgPage));
-    final paperSoft = palette.isHighContrast
-        ? palette.accentSoft
-        : Color(CivicDesignTokens.argbInt(light.accentSoft));
     final inkPrimary = palette.isHighContrast
         ? palette.inkPrimary
         : Color(CivicDesignTokens.argbInt(light.inkPrimary));
@@ -183,11 +181,11 @@ class _FlyerPreviewCard extends StatelessWidget {
     Widget buildItem(String iconName, String title, String summary, {bool wide = false}) {
       return DecoratedBox(
         decoration: BoxDecoration(
-          color: wide ? paperSoft : paperSubtle,
+          color: paperSubtle,
           borderRadius: BorderRadius.circular(CivicDesignTokens.radiusMd),
           border: Border.all(
-            color: wide ? accentPrimary : borderSubtle,
-            width: wide ? 1.5 : 1.0,
+            color: borderSubtle,
+            width: 1.0,
           ),
         ),
         child: Padding(

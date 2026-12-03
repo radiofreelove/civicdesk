@@ -25,3 +25,5 @@
 /or/renters/subsidized_aid/yes/ /or/renters/subsidized_aid/ 301
 /or/renters/subsidized_aid/no /or/renters/subsidized_aid/ 301
 /or/renters/subsidized_aid/no/ /or/renters/subsidized_aid/ 301
+/v1 /v1/index.json 301
+/v1/ /v1/index.json 301

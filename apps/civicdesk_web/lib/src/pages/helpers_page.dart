@@ -119,7 +119,9 @@ class HelpersPage extends StatelessComponent {
               em([Component.text('Exit this page')]),
               Component.text(' button and triple-'),
               strong([Component.text('Shift')]),
-              Component.text(' quick exit.'),
+              Component.text(
+                ' quick exit (pressing Shift three times clears the page and opens weather.gov; kept only on those two sensitive pages so general pages stay calm).',
+              ),
             ]),
           ]),
           article(classes: 'cd-card', [

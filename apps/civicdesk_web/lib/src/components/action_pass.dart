@@ -45,7 +45,7 @@ class ActionPassBlock extends StatelessComponent {
   Component build(BuildContext context) {
     final jurisdiction = JurisdictionRegistry.resolve(workflow.jurisdiction);
     final hasNoticeClock = evaluation.clocks.any(
-      (clk) => clk.trigger == ClockTrigger.noticeDate,
+      (clk) => clk.days > 0 && clk.trigger == ClockTrigger.noticeDate,
     );
     final followUps = [
       for (final c in evaluation.matchedCriteria) ...?c.actionStep.alsoUpdate,
@@ -264,15 +264,24 @@ class ActionPassBlock extends StatelessComponent {
   }
 
   Component _buildStepsSection() {
+    final showStepAuthority = evaluation.decisionModes.length > 1;
     return div(classes: 'cd-pass-section', [
       ol(classes: 'cd-steps', [
         for (var idx = 0; idx < evaluation.matchedCriteria.length; idx++)
-          _buildStepItem(evaluation.matchedCriteria[idx], idx + 1),
+          _buildStepItem(
+            evaluation.matchedCriteria[idx],
+            idx + 1,
+            showStepAuthority: showStepAuthority,
+          ),
       ]),
     ]);
   }
 
-  Component _buildStepItem(RuleCriterion c, int num) {
+  Component _buildStepItem(
+    RuleCriterion c,
+    int num, {
+    required bool showStepAuthority,
+  }) {
     final feeText = normalizeFeeLabel(c.actionStep.feeLabel);
     final channelText = formatChannelsPhrase(c.actionStep.channels);
     final officialUrl = c.actionStep.officialUrl;
@@ -292,8 +301,10 @@ class ActionPassBlock extends StatelessComponent {
             const RawText(' &middot; '),
             Component.text(channelText),
           ],
-          const RawText(' &middot; '),
-          AuthorityPill(c.decisionMode, compact: true),
+          if (showStepAuthority) ...[
+            const RawText(' &middot; '),
+            AuthorityPill(c.decisionMode, compact: true),
+          ],
         ]),
         if (officialUrl != null)
           div(classes: 'cd-meta-row', [
@@ -312,6 +323,7 @@ class ActionPassBlock extends StatelessComponent {
     required String emailReportUrl,
     required String mismatchUrl,
   }) {
+    final modes = evaluation.decisionModes;
     return details(
       classes: 'cd-details',
       attributes: {'data-cd-print-open': 'true'},
@@ -321,6 +333,14 @@ class ActionPassBlock extends StatelessComponent {
           label: 'Law, dates & official links',
         ),
         div(classes: 'cd-details-body', [
+          if (modes.isNotEmpty)
+            p([
+              for (var i = 0; i < modes.length; i++) ...[
+                if (i > 0) const Component.text(' '),
+                strong([Component.text('${modes[i].label}:')]),
+                Component.text(' ${modes[i].meaning}'),
+              ],
+            ]),
           p([
             Component.text(
               'Effective from ${formatHumanDate(workflow.effectiveFrom)}. Laws checked ${formatHumanDate(workflow.lastVerified)}.',
@@ -436,19 +456,8 @@ class ActionPassBlock extends StatelessComponent {
       workflow.domain == DomainId.courtsAndRecords,
       workflow.safetySensitive,
     )) {
-      (true, _) => <Component>[
-        const Component.text('Need legal help? '),
-        a(href: jurisdiction.legalAidDirectoryUrl, [
-          Component.text(jurisdiction.legalAidName),
-        ]),
-        const RawText(' &middot; Call '),
-        a(href: 'tel:${jurisdiction.helplineShortPhone}', [
-          Component.text(jurisdiction.helplineShortPhone),
-        ]),
-        const Component.text(' (interpreters)'),
-      ],
-      (false, true) => <Component>[
-        const Component.text('Need legal help? '),
+      (true, _) || (false, true) => <Component>[
+        const Component.text('Help: '),
         a(href: jurisdiction.legalAidDirectoryUrl, [
           Component.text(jurisdiction.legalAidName),
         ]),
@@ -458,11 +467,11 @@ class ActionPassBlock extends StatelessComponent {
         ]),
       ],
       (false, false) => <Component>[
-        const Component.text('Need help? Call '),
+        const Component.text('Help: Call '),
         a(href: 'tel:${jurisdiction.helplineShortPhone}', [
           Component.text(jurisdiction.helplineShortPhone),
         ]),
-        const RawText(' (interpreters) &middot; '),
+        const RawText(' &middot; '),
         a(href: jurisdiction.legalAidDirectoryUrl, [
           Component.text(jurisdiction.legalAidName),
         ]),

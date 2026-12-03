@@ -24,7 +24,7 @@ class _NavTarget {
 const List<_NavTarget> _navTargets = [
   _NavTarget(label: 'Topics', iconName: 'home', route: '/'),
   _NavTarget(label: 'Bridges', iconName: 'spark', route: '/bridges'),
-  _NavTarget(label: 'Rules', iconName: 'book', route: '/open'),
+  _NavTarget(label: 'Open rules', iconName: 'book', route: '/open'),
   _NavTarget(label: 'Helpers', iconName: 'users', route: '/helpers'),
   _NavTarget(label: 'About', iconName: 'help', route: '/about'),
 ];

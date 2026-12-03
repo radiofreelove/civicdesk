@@ -97,7 +97,7 @@ class CivicLayout extends StatelessComponent {
                 'data-cd-exit': 'true',
                 'rel': 'nofollow noreferrer',
               },
-              [const Component.text('Exit this page now')],
+              [const Component.text('Exit this page')],
             ),
         ]),
         div(classes: 'cd-shell', [
@@ -166,7 +166,8 @@ class CivicLayout extends StatelessComponent {
             if (assets.buildStamp case final stamp?)
               p(classes: 'cd-build-stamp', [Component.text('Build: $stamp')]),
             div(classes: 'cd-footer-links', [
-              const a(href: '/helpers/', [Component.text('Helping someone?')]),
+              if (routePath != '/')
+                const a(href: '/helpers/', [Component.text('Helping someone?')]),
               const a(href: '/v1/index.json', [Component.text('JSON API')]),
               const a(href: '/llms.txt', [
                 Component.text('AI rules (llms.txt)'),

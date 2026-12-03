@@ -37,14 +37,14 @@ criteria:
         - id: case_number
           label: Case number
           icon: document
-      common_oververification: State must check electronic records before asking for pay stubs.
+      common_oververification: State checks electronic data before asking for pay stubs.
       rule_guardrail: null
     when:
       "==": [{ var: "situation" }, "renewal"]
     clocks:
       - trigger: notice_date
         start_label: Notice date
-        deadline_label: Reply due (30+ days)
+        deadline_label: "Reply due: 30+ days"
         after_label: Coverage risk
         consequence: Reply by the printed due date to keep coverage active.
         days: 30
@@ -54,7 +54,7 @@ criteria:
       - fed-medicaid-ex-parte
     action_step:
       order: 1
-      label: Confirm if state records already renewed your coverage
+      label: Check if state data already renewed coverage
       fee_label: $0 free
       fee:
         amount_usd: 0
@@ -149,7 +149,7 @@ criteria:
     unlocks_bridges: []
     action_step:
       order: 2
-      label: Check 2027 work-rule exemptions before mailing activity forms
+      label: Check 2027 exemptions before mailing activity forms
       fee_label: $0 free
       fee:
         amount_usd: 0
