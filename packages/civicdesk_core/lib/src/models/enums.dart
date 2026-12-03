@@ -1,0 +1,259 @@
+/// Core domain enumerations for CivicDesk rules, UI affordances, and theming.
+library;
+
+enum DecisionMode {
+  ruleBound('rule_bound', 'Written rule', 'book'),
+  judgmentBound('judgment_bound', 'Court/agency decides', 'badge'),
+  inCourt('in_court', 'Rule in court', 'gavel'),
+  localVaries('local_varies', 'Local varies', 'compass');
+
+  const DecisionMode(this.wireValue, this.label, this.iconName);
+
+  final String wireValue;
+  final String label;
+  final String iconName;
+
+  static const List<DecisionMode> priorityOrder = [
+    DecisionMode.inCourt,
+    DecisionMode.judgmentBound,
+    DecisionMode.localVaries,
+    DecisionMode.ruleBound,
+  ];
+
+  static DecisionMode fromWire(String value) => switch (value) {
+    'rule_bound' => DecisionMode.ruleBound,
+    'judgment_bound' => DecisionMode.judgmentBound,
+    'in_court' => DecisionMode.inCourt,
+    'local_varies' => DecisionMode.localVaries,
+    _ => throw FormatException('Unknown decision_mode: "$value"'),
+  };
+}
+
+enum AuthorityLayer {
+  statute('statute', 'Statute'),
+  regulation('regulation', 'Agency regulation'),
+  guidance('guidance', 'Agency guidance'),
+  stateOption('state_option', 'State choice'),
+  localMemo('local_memo', 'Local policy'),
+  courtOrder('court_order', 'Court order'),
+  practiceObserved('practice_observed', 'Observed practice');
+
+  const AuthorityLayer(this.wireValue, this.label);
+
+  final String wireValue;
+  final String label;
+
+  static AuthorityLayer fromWire(String value) => switch (value) {
+    'statute' => AuthorityLayer.statute,
+    'regulation' => AuthorityLayer.regulation,
+    'guidance' => AuthorityLayer.guidance,
+    'state_option' => AuthorityLayer.stateOption,
+    'local_memo' => AuthorityLayer.localMemo,
+    'court_order' => AuthorityLayer.courtOrder,
+    'practice_observed' => AuthorityLayer.practiceObserved,
+    _ => throw FormatException('Unknown authority_layer: "$value"'),
+  };
+}
+
+enum DomainId {
+  benefits('benefits'),
+  rentersHousing('renters_housing'),
+  courtsAndRecords('courts_and_records'),
+  publicRecords('public_records'),
+  disaster('disaster');
+
+  const DomainId(this.wireValue);
+
+  final String wireValue;
+
+  static DomainId fromWire(String value) => switch (value) {
+    'benefits' => DomainId.benefits,
+    'renters_housing' => DomainId.rentersHousing,
+    'courts_and_records' => DomainId.courtsAndRecords,
+    'public_records' => DomainId.publicRecords,
+    'disaster' => DomainId.disaster,
+    _ => throw FormatException('Unknown domain: "$value"'),
+  };
+}
+
+enum IconName {
+  health('health'),
+  home('home'),
+  idCard('id_card'),
+  scale('scale'),
+  document('document'),
+  calendar('calendar'),
+  shield('shield'),
+  key('key'),
+  check('check'),
+  alert('alert'),
+  pin('pin'),
+  mail('mail'),
+  phone('phone'),
+  globe('globe'),
+  building('building'),
+  spark('spark'),
+  book('book'),
+  badge('badge'),
+  gavel('gavel'),
+  compass('compass'),
+  clock('clock'),
+  printer('printer'),
+  help('help'),
+  externalLink('external');
+
+  const IconName(this.wireValue);
+
+  final String wireValue;
+
+  static IconName fromWire(String value) => switch (value) {
+    'health' => IconName.health,
+    'home' => IconName.home,
+    'id_card' => IconName.idCard,
+    'scale' => IconName.scale,
+    'document' => IconName.document,
+    'calendar' => IconName.calendar,
+    'shield' => IconName.shield,
+    'key' => IconName.key,
+    'check' => IconName.check,
+    'alert' => IconName.alert,
+    'pin' => IconName.pin,
+    'mail' => IconName.mail,
+    'phone' => IconName.phone,
+    'globe' => IconName.globe,
+    'building' => IconName.building,
+    'spark' => IconName.spark,
+    'book' => IconName.book,
+    'badge' => IconName.badge,
+    'gavel' => IconName.gavel,
+    'compass' => IconName.compass,
+    'clock' => IconName.clock,
+    'printer' => IconName.printer,
+    'help' => IconName.help,
+    'external' => IconName.externalLink,
+    _ => throw FormatException('Unknown icon: "$value"'),
+  };
+}
+
+enum ChannelId {
+  online('online', 'Online', 'globe'),
+  phone711('phone_711', 'Phone/711', 'phone'),
+  mail('mail', 'Mail', 'mail'),
+  inPerson('in_person', 'In person', 'building');
+
+  const ChannelId(this.wireValue, this.label, this.iconName);
+
+  final String wireValue;
+  final String label;
+  final String iconName;
+
+  static ChannelId fromWire(String value) => switch (value) {
+    'online' => ChannelId.online,
+    'phone_711' => ChannelId.phone711,
+    'mail' => ChannelId.mail,
+    'in_person' => ChannelId.inPerson,
+    _ => throw FormatException('Unknown channel: "$value"'),
+  };
+}
+
+enum ProofToken {
+  medicaid('medicaid', 'OHP / Medicaid'),
+  snap('snap', 'SNAP (food)'),
+  tanf('tanf', 'TANF'),
+  ssi('ssi', 'SSI'),
+  wic('wic', 'WIC'),
+  liheap('liheap', 'LIHEAP (heat)'),
+  msp('msp', 'Medicare Savings (MSP)');
+
+  const ProofToken(this.wireValue, this.label);
+
+  final String wireValue;
+  final String label;
+
+  static const List<ProofToken> displayOrder = [
+    ProofToken.medicaid,
+    ProofToken.snap,
+    ProofToken.tanf,
+    ProofToken.ssi,
+    ProofToken.wic,
+    ProofToken.liheap,
+    ProofToken.msp,
+  ];
+
+  static ProofToken fromWire(String value) => switch (value) {
+    'medicaid' => ProofToken.medicaid,
+    'snap' => ProofToken.snap,
+    'tanf' => ProofToken.tanf,
+    'ssi' => ProofToken.ssi,
+    'wic' => ProofToken.wic,
+    'liheap' => ProofToken.liheap,
+    'msp' => ProofToken.msp,
+    _ => throw FormatException('Unknown proof token: "$value"'),
+  };
+}
+
+enum ClockTrigger {
+  noticeDate('notice_date', 'Notice date'),
+  keyReturn('key_return', 'Key return date'),
+  effectiveDate('effective_date', 'Effective date'),
+  renewalCycle('renewal_cycle', 'Renewal cycle');
+
+  const ClockTrigger(this.wireValue, this.baseDateLabel);
+
+  final String wireValue;
+  final String baseDateLabel;
+
+  static ClockTrigger fromWire(String value) => switch (value) {
+    'notice_date' => ClockTrigger.noticeDate,
+    'key_return' => ClockTrigger.keyReturn,
+    'effective_date' => ClockTrigger.effectiveDate,
+    'renewal_cycle' => ClockTrigger.renewalCycle,
+    _ => throw FormatException('Unknown clock trigger: "$value"'),
+  };
+}
+
+enum ClockUnit {
+  calendar('calendar'),
+  business('business'),
+  judicial('judicial');
+
+  const ClockUnit(this.wireValue);
+
+  final String wireValue;
+
+  static ClockUnit fromWire(String value) => switch (value) {
+    'calendar' => ClockUnit.calendar,
+    'business' => ClockUnit.business,
+    'judicial' => ClockUnit.judicial,
+    _ => throw FormatException('Unknown clock unit: "$value"'),
+  };
+}
+
+enum FactVolatility {
+  permanent('permanent'),
+  pointInTime('point_in_time');
+
+  const FactVolatility(this.wireValue);
+
+  final String wireValue;
+
+  String get displayLabel => wireValue.replaceAll('_', ' ');
+
+  static FactVolatility fromWire(String value) => switch (value) {
+    'permanent' => FactVolatility.permanent,
+    'point_in_time' => FactVolatility.pointInTime,
+    _ => throw FormatException('Unknown fact volatility: "$value"'),
+  };
+}
+
+enum ThemePreference {
+  system('system', 'System'),
+  solarAuto('solar', 'Solar Auto'),
+  light('light', 'Light'),
+  dark('dark', 'Dark');
+
+  const ThemePreference(this.wireValue, this.label);
+
+  final String wireValue;
+  final String label;
+}

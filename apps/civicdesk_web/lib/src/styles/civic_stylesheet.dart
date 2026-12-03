@@ -1,0 +1,1661 @@
+import 'package:civicdesk_core/civicdesk_core.dart';
+
+/// Typed structural CSS builder emitting clean, compact, syntactically safe
+/// stylesheets directly from [CivicDesignTokens] — replacing fragile regex
+/// CSS minification.
+class _CssBlock {
+  const _CssBlock(this.selector, this.declarations);
+
+  final String selector;
+  final List<(String, String)> declarations;
+
+  String render() {
+    final buf = StringBuffer(selector)..write('{');
+    for (var i = 0; i < declarations.length; i++) {
+      final (prop, val) = declarations[i];
+      if (i > 0) buf.write(';');
+      buf
+        ..write(prop)
+        ..write(':')
+        ..write(val);
+    }
+    buf.write('}');
+    return buf.toString();
+  }
+}
+
+class _CssAtRule {
+  const _CssAtRule(this.prelude, this.blocks);
+
+  final String prelude;
+  final List<_CssBlock> blocks;
+
+  String render() {
+    final buf = StringBuffer(prelude)..write('{');
+    for (final block in blocks) {
+      buf.write(block.render());
+    }
+    buf.write('}');
+    return buf.toString();
+  }
+}
+
+abstract final class CivicStylesheet {
+  static List<(String, String)> _paletteVars(CivicColorPalette p) => [
+    ('--bg-page', p.bgPage),
+    ('--bg-surface', p.bgSurface),
+    ('--bg-subtle', p.bgSubtle),
+    ('--bg-tile-hover', p.bgTileHover),
+    ('--ink-primary', p.inkPrimary),
+    ('--ink-secondary', p.inkSecondary),
+    ('--accent-primary', p.accentPrimary),
+    ('--accent-hover', p.accentHover),
+    ('--accent-soft', p.accentSoft),
+    ('--accent-soft-hover', p.accentSoftHover),
+    ('--accent-on-primary', p.accentOnPrimary),
+    ('--border-subtle', p.borderSubtle),
+    ('--border-default', p.borderDefault),
+    ('--border-strong', p.borderStrong),
+    ('--focus-ring', p.focusRing),
+    ('--rule-bg', p.ruleBg),
+    ('--rule-ink', p.ruleInk),
+    ('--rule-border', p.ruleBorder),
+    ('--judge-bg', p.judgeBg),
+    ('--judge-ink', p.judgeInk),
+    ('--judge-border', p.judgeBorder),
+    ('--court-bg', p.courtBg),
+    ('--court-ink', p.courtInk),
+    ('--court-border', p.courtBorder),
+    ('--local-bg', p.localBg),
+    ('--local-ink', p.localInk),
+    ('--local-border', p.localBorder),
+    ('--shadow-card', p.shadowCard),
+    ('--shadow-hover', p.shadowHover),
+  ];
+
+  /// Compiles the complete CivicDesk WCAG 2.2 AA + AAA Light & Dark stylesheet.
+  static String compile() {
+    final parts = <String>[
+      // Self-hosted Atkinson Hyperlegible Next Latin webfonts (OFL 1.1)
+      const _CssBlock('@font-face', [
+        ('font-family', '"Atkinson Hyperlegible Next"'),
+        ('font-style', 'normal'),
+        ('font-weight', '400'),
+        ('font-display', 'swap'),
+        (
+          'src',
+          'url("/assets/fonts/atkinson-hyperlegible-next-latin-400-normal.woff2") format("woff2")',
+        ),
+      ]).render(),
+      const _CssBlock('@font-face', [
+        ('font-family', '"Atkinson Hyperlegible Next"'),
+        ('font-style', 'normal'),
+        ('font-weight', '700'),
+        ('font-display', 'swap'),
+        (
+          'src',
+          'url("/assets/fonts/atkinson-hyperlegible-next-latin-700-normal.woff2") format("woff2")',
+        ),
+      ]).render(),
+
+      // Root tokens: default Light palette + system color-scheme support (zero FOUC)
+      _CssBlock(':root', [
+        ('color-scheme', 'light dark'),
+        ..._paletteVars(CivicDesignTokens.light),
+        ('--radius-sm', '0.375rem'),
+        ('--radius-md', '0.625rem'),
+        ('--radius-lg', '0.875rem'),
+      ]).render(),
+
+      // OS dark preference default on screen (overridable in session RAM via data-theme)
+      _CssAtRule('@media screen and (prefers-color-scheme:dark)', [
+        _CssBlock(':root:not([data-theme="light"])', [
+          ..._paletteVars(CivicDesignTokens.dark),
+        ]),
+      ]).render(),
+
+      // Explicit session-RAM overrides (Dark / Solar night / Light / Solar day)
+      _CssBlock(':root[data-theme="dark"]', [
+        ('color-scheme', 'dark'),
+        ..._paletteVars(CivicDesignTokens.dark),
+      ]).render(),
+      _CssBlock(':root[data-theme="light"]', [
+        ('color-scheme', 'light'),
+        ..._paletteVars(CivicDesignTokens.light),
+      ]).render(),
+
+      // Base resets & typography
+      const _CssBlock('*,*::before,*::after', [
+        ('box-sizing', 'border-box'),
+      ]).render(),
+      const _CssBlock('html', [
+        ('font-size', '100%'),
+        ('scroll-padding-top', '1.5rem'),
+        ('accent-color', 'var(--accent-primary)'),
+      ]).render(),
+      const _CssBlock('html:has(.cd-exit-bar)', [
+        ('scroll-padding-top', '6.5rem'),
+      ]).render(),
+      const _CssBlock('body', [
+        ('margin', '0'),
+        ('background-color', 'var(--bg-page)'),
+        ('color', 'var(--ink-primary)'),
+        (
+          'font-family',
+          '"Atkinson Hyperlegible Next","Atkinson Hyperlegible",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif',
+        ),
+        ('font-size', '1.125rem'),
+        ('line-height', '1.55'),
+        ('text-align', 'start'),
+      ]).render(),
+      const _CssBlock('a', [
+        ('color', 'var(--accent-primary)'),
+        ('text-decoration-thickness', '2px'),
+        ('text-underline-offset', '0.18em'),
+      ]).render(),
+      const _CssBlock('a:hover', [('color', 'var(--accent-hover)')]).render(),
+      const _CssBlock(':focus-visible', [
+        ('outline', '3px solid var(--focus-ring)'),
+        ('outline-offset', '2px'),
+      ]).render(),
+
+      // Skip links
+      const _CssBlock('.cd-skip-links', [('position', 'relative')]).render(),
+      const _CssBlock('.cd-skip', [
+        ('position', 'absolute'),
+        ('inset-block-start', '0.5rem'),
+        ('inset-inline-start', '0.5rem'),
+        ('z-index', '120'),
+        ('width', '1px'),
+        ('height', '1px'),
+        ('margin', '0'),
+        ('padding', '0'),
+        ('overflow', 'hidden'),
+        ('clip-path', 'inset(50%)'),
+        ('white-space', 'nowrap'),
+        ('background', 'var(--ink-primary)'),
+        ('color', 'var(--bg-surface)'),
+        ('border', '2px solid var(--bg-surface)'),
+        ('border-radius', 'var(--radius-sm)'),
+        ('font-weight', '700'),
+        ('text-decoration', 'none'),
+      ]).render(),
+      const _CssBlock('.cd-skip:focus', [
+        ('width', 'auto'),
+        ('height', 'auto'),
+        ('min-height', '44px'),
+        ('padding', '0.5rem 1rem'),
+        ('overflow', 'visible'),
+        ('clip-path', 'none'),
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('inset-inline-start', '0.75rem'),
+      ]).render(),
+
+      // Page shell & header
+      const _CssBlock('.cd-shell', [
+        ('max-width', '46rem'),
+        ('margin-inline', 'auto'),
+        ('padding-inline', 'clamp(0.65rem,3.5vw,1rem)'),
+        ('padding-block', '0.5rem 2.5rem'),
+      ]).render(),
+      const _CssBlock('.cd-header', [
+        ('display', 'flex'),
+        ('flex-wrap', 'wrap'),
+        ('align-items', 'center'),
+        ('justify-content', 'space-between'),
+        ('gap', '0.65rem 0.75rem'),
+        ('padding-block', '0.875rem 1rem'),
+        ('margin-block-end', '1.25rem'),
+        ('border-block-end', '1px solid var(--border-subtle)'),
+      ]).render(),
+      const _CssBlock('.cd-brand', [
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('gap', '0.55rem'),
+        ('min-height', '44px'),
+        ('color', 'var(--ink-primary)'),
+        ('font-size', '1.25rem'),
+        ('font-weight', '700'),
+        ('text-decoration', 'none'),
+      ]).render(),
+      const _CssBlock('.cd-brand-mark', [
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('justify-content', 'center'),
+        ('width', '2rem'),
+        ('height', '2rem'),
+        ('border-radius', 'var(--radius-sm)'),
+        ('background', 'var(--accent-primary)'),
+        ('color', 'var(--accent-on-primary)'),
+      ]).render(),
+      const _CssBlock('.cd-header-end', [
+        ('display', 'flex'),
+        ('flex-wrap', 'wrap'),
+        ('align-items', 'center'),
+        ('gap', '0.4rem 0.55rem'),
+        ('max-width', '100%'),
+      ]).render(),
+      const _CssBlock('.cd-nav', [
+        ('display', 'flex'),
+        ('flex-wrap', 'wrap'),
+        ('align-items', 'center'),
+        ('gap', '0.35rem'),
+      ]).render(),
+      const _CssBlock('.cd-nav a', [
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('min-height', '44px'),
+        ('padding', '0.35rem 0.75rem'),
+        ('border', '1.5px solid transparent'),
+        ('border-radius', '999px'),
+        ('color', 'var(--ink-primary)'),
+        ('font-size', '0.96rem'),
+        ('font-weight', '700'),
+        ('text-decoration', 'none'),
+        (
+          'transition',
+          'background-color 140ms ease,border-color 140ms ease,color 140ms ease',
+        ),
+      ]).render(),
+      const _CssBlock('.cd-nav a:hover', [
+        ('background', 'var(--bg-subtle)'),
+        ('text-decoration', 'underline'),
+      ]).render(),
+      const _CssBlock('.cd-nav a[aria-current="page"]', [
+        ('background', 'var(--accent-soft)'),
+        ('color', 'var(--rule-ink)'),
+        ('border-color', 'var(--accent-primary)'),
+      ]).render(),
+
+      // Accessible RAM-only Theme Switcher (System / Solar Auto / Light / Dark)
+      const _CssBlock('.cd-theme-menu', [
+        ('position', 'relative'),
+        ('max-width', '100%'),
+      ]).render(),
+      const _CssBlock('.cd-theme-trigger', [
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('gap', '0.4rem'),
+        ('min-height', '44px'),
+        ('max-width', '100%'),
+        ('padding', '0.35rem 0.78rem'),
+        ('background', 'var(--bg-surface)'),
+        ('color', 'var(--ink-primary)'),
+        ('border', '1.5px solid var(--border-default)'),
+        ('border-radius', '999px'),
+        ('font-size', '0.9rem'),
+        ('font-weight', '700'),
+        ('cursor', 'pointer'),
+        ('list-style', 'none'),
+        ('transition', 'background-color 140ms ease,border-color 140ms ease'),
+      ]).render(),
+      const _CssBlock('.cd-theme-trigger::-webkit-details-marker', [
+        ('display', 'none'),
+      ]).render(),
+      const _CssBlock('.cd-theme-trigger:hover', [
+        ('background', 'var(--bg-subtle)'),
+        ('border-color', 'var(--accent-primary)'),
+      ]).render(),
+      const _CssBlock('.cd-theme-menu[open] > .cd-theme-trigger', [
+        ('background', 'var(--accent-soft)'),
+        ('color', 'var(--rule-ink)'),
+        ('border-color', 'var(--accent-primary)'),
+      ]).render(),
+      const _CssBlock('.cd-theme-panel', [
+        ('margin-block-start', '0.45rem'),
+        ('padding', '0.6rem'),
+        ('background', 'var(--bg-surface)'),
+        ('border', '1.5px solid var(--border-default)'),
+        ('border-radius', 'var(--radius-md)'),
+        ('box-shadow', 'var(--shadow-hover)'),
+        ('display', 'flex'),
+        ('flex-direction', 'column'),
+        ('gap', '0.35rem'),
+        ('max-width', '100%'),
+      ]).render(),
+      const _CssAtRule('@media (min-width:34rem)', [
+        _CssBlock('.cd-theme-panel', [
+          ('position', 'absolute'),
+          ('inset-inline-end', '0'),
+          ('top', 'calc(100% + 0.35rem)'),
+          ('margin-block-start', '0'),
+          ('min-width', '14.5rem'),
+          ('z-index', '80'),
+        ]),
+      ]).render(),
+      const _CssBlock('.cd-theme-option', [
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('gap', '0.5rem'),
+        ('width', '100%'),
+        ('min-height', '44px'),
+        ('padding', '0.4rem 0.72rem'),
+        ('background', 'var(--bg-surface)'),
+        ('color', 'var(--ink-primary)'),
+        ('border', '1.5px solid var(--border-subtle)'),
+        ('border-radius', 'var(--radius-sm)'),
+        ('font-family', 'inherit'),
+        ('font-size', '0.92rem'),
+        ('font-weight', '700'),
+        ('text-align', 'start'),
+        ('cursor', 'pointer'),
+      ]).render(),
+      const _CssBlock('.cd-theme-option:hover', [
+        ('background', 'var(--bg-subtle)'),
+        ('border-color', 'var(--accent-primary)'),
+      ]).render(),
+      const _CssBlock('.cd-theme-option[aria-pressed="true"]', [
+        ('background', 'var(--accent-soft)'),
+        ('color', 'var(--rule-ink)'),
+        ('border', '2px solid var(--accent-primary)'),
+      ]).render(),
+      const _CssBlock('.cd-theme-status', [
+        ('margin', '0.2rem 0 0 0'),
+        ('padding-inline', '0.25rem'),
+        ('font-size', '0.84rem'),
+        ('color', 'var(--ink-secondary)'),
+        ('overflow-wrap', 'anywhere'),
+      ]).render(),
+
+      // Strictly scoped sticky Quick Exit (safety_sensitive: true routes only)
+      const _CssBlock('.cd-exit-bar', [
+        ('position', 'sticky'),
+        ('top', '0.35rem'),
+        ('z-index', '50'),
+        ('display', 'flex'),
+        ('flex-wrap', 'wrap'),
+        ('align-items', 'center'),
+        ('justify-content', 'space-between'),
+        ('gap', '0.75rem'),
+        ('padding', '0.65rem 0.95rem'),
+        ('margin-block-end', '1.1rem'),
+        ('background', 'var(--bg-surface)'),
+        ('border', '2px solid var(--border-strong)'),
+        ('border-radius', 'var(--radius-md)'),
+        ('box-shadow', 'var(--shadow-card)'),
+      ]).render(),
+      const _CssBlock('.cd-exit-hint', [
+        ('margin', '0'),
+        ('font-size', '0.94rem'),
+        ('color', 'var(--ink-secondary)'),
+      ]).render(),
+      const _CssBlock('.cd-exit-btn', [
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('justify-content', 'center'),
+        ('gap', '0.45rem'),
+        ('min-height', '44px'),
+        ('padding', '0.5rem 0.95rem'),
+        ('background', 'var(--ink-primary)'),
+        ('color', 'var(--bg-surface)'),
+        ('border', '2px solid var(--ink-primary)'),
+        ('border-radius', 'var(--radius-md)'),
+        ('font-size', '0.98rem'),
+        ('font-weight', '700'),
+        ('text-decoration', 'none'),
+      ]).render(),
+      const _CssBlock('.cd-exit-btn:hover', [
+        ('background', 'var(--accent-hover)'),
+        ('border-color', 'var(--accent-hover)'),
+        ('color', 'var(--accent-on-primary)'),
+      ]).render(),
+      const _CssAtRule('@media (max-width:30rem)', [
+        _CssBlock('.cd-exit-btn', [('width', '100%')]),
+      ]).render(),
+
+      // Support line & context badges
+      const _CssBlock('.cd-support-bar', [
+        ('display', 'flex'),
+        ('flex-wrap', 'wrap'),
+        ('align-items', 'center'),
+        ('gap', '0.5rem'),
+        ('padding', '0.65rem 0.85rem'),
+        ('margin-block-end', '1.1rem'),
+        ('background', 'var(--bg-surface)'),
+        ('border', '1.5px solid var(--border-default)'),
+        ('border-radius', 'var(--radius-md)'),
+        ('font-size', '0.95rem'),
+        ('overflow-wrap', 'anywhere'),
+      ]).render(),
+      const _CssBlock('.cd-support-link', [
+        ('display', 'inline-flex'),
+        ('flex-wrap', 'wrap'),
+        ('align-items', 'center'),
+        ('gap', '0.35rem'),
+        ('min-height', '44px'),
+        ('max-width', '100%'),
+        ('padding', '0.3rem 0.6rem'),
+        ('border', '1.5px solid var(--accent-primary)'),
+        ('border-radius', 'var(--radius-sm)'),
+        ('font-weight', '700'),
+        ('text-decoration', 'none'),
+        ('overflow-wrap', 'anywhere'),
+      ]).render(),
+      const _CssBlock('.cd-context-pill', [
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('gap', '0.4rem'),
+        ('margin', '0 0 0.75rem 0'),
+        ('padding', '0.3rem 0.75rem'),
+        ('background', 'var(--accent-soft)'),
+        ('color', 'var(--rule-ink)'),
+        ('border', '1px solid var(--border-subtle)'),
+        ('border-radius', '999px'),
+        ('font-size', '0.9rem'),
+        ('font-weight', '700'),
+        ('font-variant-numeric', 'tabular-nums'),
+      ]).render(),
+
+      // Step meta & progress dots
+      const _CssBlock('.cd-step-meta', [
+        ('display', 'flex'),
+        ('flex-wrap', 'wrap'),
+        ('align-items', 'center'),
+        ('justify-content', 'space-between'),
+        ('gap', '0.5rem'),
+        ('margin-block-end', '0.9rem'),
+      ]).render(),
+      const _CssBlock('.cd-step-actions', [
+        ('display', 'flex'),
+        ('flex-wrap', 'wrap'),
+        ('align-items', 'center'),
+        ('gap', '0.5rem'),
+      ]).render(),
+      const _CssBlock('.cd-step-badge', [
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('gap', '0.45rem'),
+        ('padding', '0.28rem 0.72rem'),
+        ('background', 'var(--accent-soft)'),
+        ('border', '1px solid var(--accent-primary)'),
+        ('border-radius', '999px'),
+        ('font-size', '0.92rem'),
+        ('font-weight', '700'),
+        ('color', 'var(--rule-ink)'),
+        ('font-variant-numeric', 'tabular-nums'),
+      ]).render(),
+      const _CssBlock('.cd-step-dots', [
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('gap', '0.24rem'),
+      ]).render(),
+      const _CssBlock('.cd-step-dot', [
+        ('width', '0.48rem'),
+        ('height', '0.48rem'),
+        ('border-radius', '999px'),
+        ('border', '1.5px solid var(--accent-primary)'),
+        ('background', 'var(--bg-surface)'),
+      ]).render(),
+      const _CssBlock('.cd-step-dot.is-active', [
+        ('background', 'var(--accent-primary)'),
+      ]).render(),
+      const _CssBlock('.cd-back-link', [
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('gap', '0.4rem'),
+        ('min-height', '44px'),
+        ('padding', '0.35rem 0.8rem'),
+        ('border', '1.5px solid var(--border-default)'),
+        ('border-radius', 'var(--radius-md)'),
+        ('background', 'var(--bg-surface)'),
+        ('color', 'var(--ink-primary)'),
+        ('font-size', '0.95rem'),
+        ('font-weight', '700'),
+        ('text-decoration', 'none'),
+        ('transition', 'background-color 140ms ease,border-color 140ms ease'),
+      ]).render(),
+      const _CssBlock('.cd-back-link:hover', [
+        ('border-color', 'var(--accent-primary)'),
+        ('background', 'var(--bg-subtle)'),
+      ]).render(),
+
+      // Headings & lead copy
+      const _CssBlock('h1', [
+        ('margin', '0 0 0.5rem 0'),
+        ('font-size', 'clamp(1.5rem,4vw,2rem)'),
+        ('line-height', '1.2'),
+        ('color', 'var(--ink-primary)'),
+      ]).render(),
+      const _CssBlock('h2', [
+        ('margin', '0 0 0.5rem 0'),
+        ('font-size', '1.25rem'),
+        ('line-height', '1.3'),
+        ('color', 'var(--ink-primary)'),
+      ]).render(),
+      const _CssBlock('h3', [
+        ('margin', '0 0 0.35rem 0'),
+        ('font-size', '1.08rem'),
+        ('line-height', '1.35'),
+      ]).render(),
+      const _CssBlock('.cd-lead', [
+        ('margin', '0 0 1.25rem 0'),
+        ('color', 'var(--ink-secondary)'),
+        ('font-size', '1.05rem'),
+      ]).render(),
+
+      // Visual choice & topic grids
+      const _CssBlock('.cd-tile-grid', [
+        ('display', 'grid'),
+        ('grid-template-columns', 'minmax(0,1fr)'),
+        ('gap', '0.85rem'),
+        ('margin-block-end', '1.35rem'),
+      ]).render(),
+      const _CssAtRule('@media (min-width:34rem)', [
+        _CssBlock('.cd-tile-grid', [
+          ('grid-template-columns', 'repeat(2,minmax(0,1fr))'),
+        ]),
+        _CssBlock('.cd-tile-grid > .cd-tile:last-child:nth-child(odd)', [
+          ('grid-column', '1 / -1'),
+          ('background', 'var(--accent-soft)'),
+          ('border-color', 'var(--accent-primary)'),
+        ]),
+        _CssBlock(
+          '.cd-tile-grid > .cd-tile:last-child:nth-child(odd) .cd-tile-icon',
+          [('background', 'var(--bg-surface)')],
+        ),
+        _CssBlock(
+          '.cd-tile-grid > .cd-tile:last-child:nth-child(odd) .cd-tile-cue',
+          [('color', 'var(--rule-ink)')],
+        ),
+        _CssBlock('.cd-tile-grid > .cd-tile:last-child:nth-child(odd):hover', [
+          ('background-color', 'var(--accent-soft-hover)'),
+          ('border-color', 'var(--accent-hover)'),
+        ]),
+      ]).render(),
+      const _CssBlock('.cd-tile', [
+        ('display', 'flex'),
+        ('align-items', 'center'),
+        ('gap', '0.75rem'),
+        ('min-height', '68px'),
+        ('min-width', '0'),
+        ('max-width', '100%'),
+        ('padding', '0.85rem 0.9rem'),
+        ('background', 'var(--bg-surface)'),
+        ('border', '1.5px solid var(--border-default)'),
+        ('border-radius', 'var(--radius-lg)'),
+        ('box-shadow', 'var(--shadow-card)'),
+        ('color', 'var(--ink-primary)'),
+        ('text-decoration', 'none'),
+        ('overflow-wrap', 'anywhere'),
+        (
+          'transition',
+          'border-color 140ms ease,box-shadow 140ms ease,background-color 140ms ease',
+        ),
+      ]).render(),
+      const _CssBlock('.cd-tile:hover', [
+        ('border-color', 'var(--accent-primary)'),
+        ('background-color', 'var(--bg-tile-hover)'),
+        ('box-shadow', 'var(--shadow-hover)'),
+      ]).render(),
+      const _CssBlock('.cd-tile-icon', [
+        ('flex', '0 0 auto'),
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('justify-content', 'center'),
+        ('width', '2.25rem'),
+        ('height', '2.25rem'),
+        ('border-radius', '0.5rem'),
+        ('background', 'var(--accent-soft)'),
+        ('color', 'var(--accent-primary)'),
+      ]).render(),
+      const _CssBlock('.cd-tile-body', [
+        ('flex', '1 1 auto'),
+        ('display', 'flex'),
+        ('flex-direction', 'column'),
+        ('gap', '0.15rem'),
+        ('min-width', '0'),
+      ]).render(),
+      const _CssBlock('.cd-tile-title', [
+        ('font-size', '1.06rem'),
+        ('font-weight', '700'),
+        ('color', 'var(--ink-primary)'),
+      ]).render(),
+      const _CssBlock('.cd-tile-cue', [
+        ('font-size', '0.93rem'),
+        ('color', 'var(--ink-secondary)'),
+      ]).render(),
+      const _CssBlock('.cd-tile-arrow', [
+        ('flex', '0 0 auto'),
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('color', 'var(--ink-secondary)'),
+        ('transition', 'transform 140ms ease,color 140ms ease'),
+      ]).render(),
+      const _CssBlock('.cd-tile:hover .cd-tile-arrow', [
+        ('transform', 'translateX(2px)'),
+        ('color', 'var(--accent-primary)'),
+      ]).render(),
+      const _CssBlock('.cd-tile-wide', [
+        ('grid-column', '1 / -1'),
+        ('background', 'var(--accent-soft)'),
+        ('border-color', 'var(--accent-primary)'),
+      ]).render(),
+      const _CssBlock('.cd-tile-wide .cd-tile-icon', [
+        ('background', 'var(--bg-surface)'),
+      ]).render(),
+      const _CssBlock('.cd-tile-wide .cd-tile-cue', [
+        ('color', 'var(--rule-ink)'),
+      ]).render(),
+      const _CssBlock('.cd-tile-wide:hover', [
+        ('background-color', 'var(--accent-soft-hover)'),
+        ('border-color', 'var(--accent-hover)'),
+      ]).render(),
+      const _CssBlock('.cd-helper-callout', [
+        ('display', 'flex'),
+        ('flex-wrap', 'wrap'),
+        ('align-items', 'center'),
+        ('justify-content', 'space-between'),
+        ('gap', '0.65rem'),
+        ('padding', '0.7rem 1rem'),
+        ('background', 'var(--bg-surface)'),
+        ('border', '1px solid var(--border-subtle)'),
+        ('border-radius', 'var(--radius-md)'),
+        ('font-size', '0.96rem'),
+      ]).render(),
+      const _CssBlock('.cd-helper-callout a', [
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('gap', '0.4rem'),
+        ('min-height', '44px'),
+        ('font-weight', '700'),
+        ('color', 'var(--accent-primary)'),
+      ]).render(),
+
+      // Uniform 24x24, 2px stroke currentColor icons
+      const _CssBlock('.cd-icon,.cd-icon-sm', [
+        ('flex', '0 0 auto'),
+        ('fill', 'none'),
+        ('stroke', 'currentColor'),
+        ('stroke-width', '2'),
+        ('stroke-linecap', 'round'),
+        ('stroke-linejoin', 'round'),
+      ]).render(),
+      const _CssBlock('.cd-icon', [
+        ('width', '1.25rem'),
+        ('height', '1.25rem'),
+      ]).render(),
+      const _CssBlock('.cd-icon-sm', [
+        ('width', '1.05rem'),
+        ('height', '1.05rem'),
+      ]).render(),
+
+      // Layer 1: 1-Card Action Pass
+      const _CssBlock('.cd-pass', [
+        ('background', 'var(--bg-surface)'),
+        ('border', '1px solid var(--border-subtle)'),
+        ('border-radius', 'var(--radius-lg)'),
+        ('box-shadow', 'var(--shadow-card)'),
+        ('padding', '1.2rem 1.25rem'),
+        ('display', 'flex'),
+        ('flex-direction', 'column'),
+        ('gap', '1.05rem'),
+      ]).render(),
+      const _CssBlock('.cd-pass-head', [
+        ('display', 'flex'),
+        ('flex-wrap', 'wrap'),
+        ('align-items', 'flex-start'),
+        ('justify-content', 'space-between'),
+        ('gap', '0.75rem'),
+        ('padding-block-end', '0.8rem'),
+        ('border-block-end', '1px solid var(--border-subtle)'),
+      ]).render(),
+      const _CssBlock('.cd-pass-section', [
+        ('padding-block-start', '0.95rem'),
+        ('border-block-start', '1px solid var(--border-subtle)'),
+      ]).render(),
+      const _CssBlock('.cd-pass-head + .cd-pass-section', [
+        ('padding-block-start', '0'),
+        ('border-block-start', '0'),
+      ]).render(),
+
+      // Editable Answer-Chip Strip (WCAG 3.3.7)
+      const _CssBlock('.cd-chip-row', [
+        ('display', 'flex'),
+        ('flex-wrap', 'wrap'),
+        ('align-items', 'center'),
+        ('gap', '0.5rem'),
+        ('margin-block-end', '0.95rem'),
+      ]).render(),
+      const _CssBlock('.cd-answer-chip', [
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('gap', '0.35rem'),
+        ('min-height', '44px'),
+        ('padding', '0.4rem 0.8rem'),
+        ('background', 'var(--bg-surface)'),
+        ('border', '1.5px solid var(--border-default)'),
+        ('border-radius', '999px'),
+        ('color', 'var(--ink-primary)'),
+        ('font-size', '0.95rem'),
+        ('font-weight', '700'),
+        ('text-decoration', 'none'),
+        ('transition', 'background-color 140ms ease,border-color 140ms ease'),
+      ]).render(),
+      const _CssBlock('.cd-answer-chip:hover', [
+        ('background', 'var(--bg-subtle)'),
+        ('border-color', 'var(--accent-primary)'),
+      ]).render(),
+
+      // Triple-Encoded Authority Pills (WCAG 1.4.1 + forced-colors + B&W print)
+      const _CssBlock('.cd-auth-pill', [
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('gap', '0.38rem'),
+        ('padding', '0.32rem 0.7rem'),
+        ('border-radius', 'var(--radius-sm)'),
+        ('font-size', '0.9rem'),
+        ('font-weight', '700'),
+      ]).render(),
+      const _CssBlock('.cd-auth-pill-sm', [
+        ('padding', '0.22rem 0.55rem'),
+        ('font-size', '0.86rem'),
+      ]).render(),
+      const _CssBlock('.cd-auth-rule_bound', [
+        ('background', 'var(--rule-bg)'),
+        ('color', 'var(--rule-ink)'),
+        ('border', '2px solid var(--rule-border)'),
+      ]).render(),
+      const _CssBlock('.cd-auth-judgment_bound', [
+        ('background', 'var(--judge-bg)'),
+        ('color', 'var(--judge-ink)'),
+        ('border', '2px dashed var(--judge-border)'),
+      ]).render(),
+      const _CssBlock('.cd-auth-in_court', [
+        ('background', 'var(--court-bg)'),
+        ('color', 'var(--court-ink)'),
+        ('border', '4px double var(--court-border)'),
+      ]).render(),
+      const _CssBlock('.cd-auth-local_varies', [
+        ('background', 'var(--local-bg)'),
+        ('color', 'var(--local-ink)'),
+        ('border', '2px dotted var(--local-border)'),
+      ]).render(),
+      const _CssBlock('.cd-auth-mixed', [
+        ('background', 'var(--bg-subtle)'),
+        ('color', 'var(--ink-primary)'),
+        ('border', '2px solid var(--border-default)'),
+      ]).render(),
+
+      // Visual Deadline / Clock Strip
+      const _CssBlock('.cd-clock-stack', [
+        ('display', 'flex'),
+        ('flex-direction', 'column'),
+        ('gap', '0.75rem'),
+      ]).render(),
+      const _CssBlock('.cd-clock-box', [
+        ('background', 'var(--bg-subtle)'),
+        ('border', '1px solid var(--border-subtle)'),
+        ('border-radius', 'var(--radius-md)'),
+        ('padding', '0.9rem'),
+        ('display', 'flex'),
+        ('flex-direction', 'column'),
+        ('gap', '0.65rem'),
+      ]).render(),
+      const _CssBlock('.cd-clock-track', [
+        ('display', 'grid'),
+        ('grid-template-columns', '1fr'),
+        ('gap', '0.5rem'),
+        ('list-style', 'none'),
+        ('margin', '0'),
+        ('padding', '0'),
+      ]).render(),
+      const _CssAtRule('@media (max-width:33.99rem)', [
+        _CssBlock('.cd-clock-track', [
+          ('border-inline-start', '3px solid var(--accent-primary)'),
+          ('padding-inline-start', '0.75rem'),
+        ]),
+      ]).render(),
+      const _CssAtRule('@media (min-width:34rem)', [
+        _CssBlock('.cd-clock-track', [
+          ('grid-template-columns', 'repeat(3,minmax(0,1fr))'),
+        ]),
+      ]).render(),
+      const _CssBlock('.cd-clock-node', [
+        ('background', 'var(--bg-surface)'),
+        ('border', '1px solid var(--border-subtle)'),
+        ('border-radius', 'var(--radius-sm)'),
+        ('padding', '0.55rem 0.7rem'),
+        ('font-size', '0.94rem'),
+        ('font-variant-numeric', 'tabular-nums'),
+      ]).render(),
+      const _CssBlock('.cd-clock-node strong', [
+        ('display', 'block'),
+        ('color', 'var(--ink-primary)'),
+      ]).render(),
+      const _CssBlock('.cd-clock-note', [
+        ('margin', '0'),
+        ('font-size', '0.96rem'),
+        ('color', 'var(--ink-primary)'),
+      ]).render(),
+      const _CssBlock('.cd-date-label', [
+        ('font-size', '0.94rem'),
+        ('font-weight', '700'),
+        ('color', 'var(--ink-primary)'),
+      ]).render(),
+      const _CssBlock('.cd-deadline-preview', [
+        ('margin', '0'),
+        ('padding', '0.5rem 0.75rem'),
+        ('border-radius', 'var(--radius-sm)'),
+        ('background', 'var(--bg-surface)'),
+        ('border', '1px solid var(--border-subtle)'),
+        ('color', 'var(--ink-primary)'),
+        ('font-size', '0.94rem'),
+        ('font-variant-numeric', 'tabular-nums'),
+      ]).render(),
+      const _CssBlock('.cd-deadline-preview:empty', [
+        ('display', 'none'),
+      ]).render(),
+      const _CssBlock('.cd-deadline-preview.is-warning', [
+        ('background', 'var(--judge-bg)'),
+        ('color', 'var(--judge-ink)'),
+        ('border', '1.5px solid var(--judge-border)'),
+        ('font-weight', '700'),
+      ]).render(),
+      const _CssBlock('.cd-deadline-preview.is-saved', [
+        ('background', 'var(--rule-bg)'),
+        ('color', 'var(--rule-ink)'),
+        ('border', '1.5px solid var(--rule-border)'),
+        ('font-weight', '700'),
+      ]).render(),
+
+      // Proof chips & oververification shield
+      const _CssBlock('.cd-section-label', [
+        ('font-size', '0.94rem'),
+        ('font-weight', '700'),
+        ('color', 'var(--ink-secondary)'),
+        ('margin', '0 0 0.45rem 0'),
+      ]).render(),
+      const _CssBlock('.cd-proof-row', [
+        ('display', 'flex'),
+        ('flex-wrap', 'wrap'),
+        ('align-items', 'center'),
+        ('gap', '0.5rem'),
+      ]).render(),
+      const _CssBlock('.cd-proof-chip', [
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('gap', '0.38rem'),
+        ('padding', '0.4rem 0.72rem'),
+        ('background', 'var(--bg-subtle)'),
+        ('border', '1px solid var(--border-subtle)'),
+        ('border-radius', 'var(--radius-sm)'),
+        ('font-size', '0.94rem'),
+        ('font-weight', '700'),
+        ('color', 'var(--ink-primary)'),
+      ]).render(),
+      const _CssBlock('.cd-proof-choice-group', [
+        ('display', 'inline-flex'),
+        ('flex-wrap', 'wrap'),
+        ('align-items', 'center'),
+        ('gap', '0.38rem'),
+        ('background', 'var(--bg-subtle)'),
+        ('border', '1px solid var(--border-subtle)'),
+        ('border-radius', 'var(--radius-md)'),
+        ('padding', '0.35rem 0.55rem'),
+      ]).render(),
+      const _CssBlock('.cd-proof-choice-group .cd-proof-chip', [
+        ('background', 'var(--bg-surface)'),
+      ]).render(),
+      const _CssBlock('.cd-or-pill', [
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('justify-content', 'center'),
+        ('padding-inline', '0.2rem'),
+        ('color', 'var(--ink-secondary)'),
+        ('font-size', '0.875rem'),
+        ('font-weight', '700'),
+      ]).render(),
+      const _CssBlock('.cd-shield-box', [
+        ('background', 'var(--judge-bg)'),
+        ('border', '1.5px solid var(--judge-border)'),
+        ('border-radius', 'var(--radius-md)'),
+        ('padding', '0.75rem 0.95rem'),
+        ('color', 'var(--judge-ink)'),
+        ('font-size', '0.96rem'),
+      ]).render(),
+
+      // Notice matcher diagram
+      const _CssBlock('.cd-notice-box', [
+        ('display', 'flex'),
+        ('flex-wrap', 'wrap'),
+        ('align-items', 'center'),
+        ('gap', '0.85rem'),
+        ('padding', '0.85rem 0.95rem'),
+        ('background', 'var(--bg-subtle)'),
+        ('border', '1px solid var(--border-subtle)'),
+        ('border-radius', 'var(--radius-md)'),
+      ]).render(),
+      const _CssBlock('.cd-notice-svg', [
+        ('max-width', '100%'),
+        ('height', 'auto'),
+        ('color', 'var(--ink-primary)'),
+      ]).render(),
+      const _CssBlock('.cd-notice-text', [
+        ('flex', '1 1 13rem'),
+        ('margin', '0'),
+        ('font-size', '0.96rem'),
+      ]).render(),
+
+      // Action steps
+      const _CssBlock('.cd-steps', [
+        ('list-style', 'none'),
+        ('margin', '0'),
+        ('padding', '0'),
+        ('display', 'flex'),
+        ('flex-direction', 'column'),
+        ('gap', '0.8rem'),
+      ]).render(),
+      const _CssBlock('.cd-step-item', [
+        ('display', 'flex'),
+        ('align-items', 'flex-start'),
+        ('gap', '0.8rem'),
+        ('padding', '0.8rem 0.9rem'),
+        ('background', 'var(--bg-page)'),
+        ('border', '1px solid var(--border-subtle)'),
+        ('border-radius', 'var(--radius-md)'),
+      ]).render(),
+      const _CssBlock('.cd-step-num', [
+        ('flex', '0 0 auto'),
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('justify-content', 'center'),
+        ('width', '2rem'),
+        ('height', '2rem'),
+        ('border-radius', '999px'),
+        ('background', 'var(--accent-primary)'),
+        ('color', 'var(--accent-on-primary)'),
+        ('font-weight', '700'),
+        ('font-size', '1rem'),
+        ('font-variant-numeric', 'tabular-nums'),
+      ]).render(),
+      const _CssBlock('.cd-step-body', [
+        ('flex', '1 1 auto'),
+        ('min-width', '0'),
+        ('display', 'flex'),
+        ('flex-direction', 'column'),
+        ('gap', '0.45rem'),
+      ]).render(),
+      const _CssBlock('.cd-step-title', [
+        ('margin', '0'),
+        ('font-size', '1.03rem'),
+        ('font-weight', '700'),
+        ('color', 'var(--ink-primary)'),
+      ]).render(),
+      const _CssBlock('.cd-meta-row', [
+        ('display', 'flex'),
+        ('flex-wrap', 'wrap'),
+        ('align-items', 'center'),
+        ('gap', '0.45rem'),
+      ]).render(),
+      const _CssBlock('.cd-tag', [
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('gap', '0.3rem'),
+        ('padding', '0.22rem 0.58rem'),
+        ('background', 'var(--bg-surface)'),
+        ('border', '1px solid var(--border-subtle)'),
+        ('border-radius', 'var(--radius-sm)'),
+        ('font-size', '0.88rem'),
+        ('font-weight', '700'),
+        ('color', 'var(--ink-primary)'),
+      ]).render(),
+      const _CssBlock('.cd-fee-tag', [
+        ('background', 'var(--bg-subtle)'),
+        ('border-color', 'var(--border-subtle)'),
+        ('color', 'var(--ink-primary)'),
+        ('font-variant-numeric', 'tabular-nums'),
+      ]).render(),
+      const _CssBlock('.cd-official-link', [
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('gap', '0.35rem'),
+        ('min-height', '44px'),
+        ('padding', '0.32rem 0.78rem'),
+        ('background', 'var(--bg-surface)'),
+        ('border', '1.5px solid var(--accent-primary)'),
+        ('border-radius', 'var(--radius-md)'),
+        ('color', 'var(--accent-primary)'),
+        ('font-size', '0.94rem'),
+        ('font-weight', '700'),
+        ('text-decoration', 'none'),
+        ('transition', 'background-color 140ms ease,color 140ms ease'),
+      ]).render(),
+      const _CssBlock('.cd-official-link:hover', [
+        ('background', 'var(--accent-primary)'),
+        ('color', 'var(--accent-on-primary)'),
+      ]).render(),
+
+      // Unlock box
+      const _CssBlock('.cd-unlock-box', [
+        ('background', 'var(--accent-soft)'),
+        ('border', '1.5px solid var(--accent-primary)'),
+        ('border-radius', 'var(--radius-md)'),
+        ('padding', '0.85rem 0.95rem'),
+        ('display', 'flex'),
+        ('flex-direction', 'column'),
+        ('gap', '0.5rem'),
+      ]).render(),
+      const _CssBlock('.cd-unlock-box .cd-section-label', [
+        ('color', 'var(--rule-ink)'),
+        ('margin-bottom', '0'),
+      ]).render(),
+      const _CssBlock('.cd-unlock-list', [
+        ('display', 'flex'),
+        ('flex-wrap', 'wrap'),
+        ('gap', '0.5rem'),
+      ]).render(),
+      const _CssBlock('.cd-unlock-chip', [
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('gap', '0.35rem'),
+        ('min-height', '44px'),
+        ('padding', '0.4rem 0.78rem'),
+        ('background', 'var(--bg-surface)'),
+        ('border', '1.5px solid var(--accent-primary)'),
+        ('border-radius', 'var(--radius-md)'),
+        ('color', 'var(--ink-primary)'),
+        ('font-size', '0.94rem'),
+        ('font-weight', '700'),
+        ('text-decoration', 'none'),
+        ('transition', 'background-color 140ms ease,color 140ms ease'),
+      ]).render(),
+      const _CssBlock('.cd-unlock-chip:hover', [
+        ('background', 'var(--accent-primary)'),
+        ('color', 'var(--accent-on-primary)'),
+      ]).render(),
+
+      // Tools, buttons, inputs
+      const _CssBlock('.cd-tools-row', [
+        ('display', 'flex'),
+        ('flex-wrap', 'wrap'),
+        ('align-items', 'center'),
+        ('gap', '0.5rem'),
+      ]).render(),
+      const _CssBlock('.cd-btn', [
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('justify-content', 'center'),
+        ('gap', '0.42rem'),
+        ('min-height', '44px'),
+        ('padding', '0.45rem 0.9rem'),
+        ('background', 'var(--accent-primary)'),
+        ('color', 'var(--accent-on-primary)'),
+        ('border', '1.5px solid var(--accent-primary)'),
+        ('border-radius', 'var(--radius-md)'),
+        ('font-family', 'inherit'),
+        ('font-size', '0.95rem'),
+        ('font-weight', '700'),
+        ('cursor', 'pointer'),
+        ('text-decoration', 'none'),
+        ('transition', 'background-color 140ms ease,border-color 140ms ease'),
+      ]).render(),
+      const _CssBlock('.cd-btn:hover', [
+        ('background', 'var(--accent-hover)'),
+        ('border-color', 'var(--accent-hover)'),
+        ('color', 'var(--accent-on-primary)'),
+      ]).render(),
+      const _CssBlock('.cd-btn-secondary', [
+        ('background', 'var(--bg-surface)'),
+        ('color', 'var(--ink-primary)'),
+        ('border-color', 'var(--border-default)'),
+      ]).render(),
+      const _CssBlock('.cd-btn-secondary:hover', [
+        ('background', 'var(--bg-subtle)'),
+        ('border-color', 'var(--accent-primary)'),
+        ('color', 'var(--ink-primary)'),
+      ]).render(),
+      const _CssBlock('.cd-btn-compact', [
+        ('padding', '0.35rem 0.78rem'),
+        ('font-size', '0.92rem'),
+      ]).render(),
+      const _CssBlock('.cd-date-input,.cd-inline-select', [
+        ('min-height', '44px'),
+        ('max-width', '100%'),
+        ('padding', '0.38rem 0.6rem'),
+        ('border', '1.5px solid var(--border-default)'),
+        ('border-radius', 'var(--radius-md)'),
+        ('background', 'var(--bg-surface)'),
+        ('color', 'var(--ink-primary)'),
+        ('font-family', 'inherit'),
+        ('font-size', '0.95rem'),
+        ('font-variant-numeric', 'tabular-nums'),
+      ]).render(),
+      const _CssBlock('.cd-inline-check', [
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('gap', '0.4rem'),
+        ('min-height', '44px'),
+        ('padding', '0.35rem 0.7rem'),
+        ('background', 'var(--bg-surface)'),
+        ('border', '1.5px solid var(--border-default)'),
+        ('border-radius', 'var(--radius-md)'),
+        ('font-size', '0.92rem'),
+        ('font-weight', '700'),
+        ('cursor', 'pointer'),
+      ]).render(),
+      const _CssBlock('.cd-inline-check input', [
+        ('width', '1.15rem'),
+        ('height', '1.15rem'),
+        ('accent-color', 'var(--accent-primary)'),
+      ]).render(),
+
+      // Layer 2: Details drawers
+      const _CssBlock('.cd-details', [('margin', '0')]).render(),
+      const _CssBlock('.cd-details > summary', [
+        ('display', 'flex'),
+        ('align-items', 'center'),
+        ('justify-content', 'space-between'),
+        ('gap', '0.75rem'),
+        ('min-height', '48px'),
+        ('padding', '0.6rem 0.9rem'),
+        ('background', 'var(--bg-surface)'),
+        ('border', '1.5px solid var(--border-default)'),
+        ('border-radius', 'var(--radius-md)'),
+        ('cursor', 'pointer'),
+        ('font-weight', '700'),
+        ('color', 'var(--ink-primary)'),
+        ('list-style', 'none'),
+        ('transition', 'background-color 140ms ease,border-color 140ms ease'),
+      ]).render(),
+      const _CssBlock('.cd-details > summary::-webkit-details-marker', [
+        ('display', 'none'),
+      ]).render(),
+      const _CssBlock('.cd-details > summary:hover', [
+        ('background', 'var(--bg-subtle)'),
+        ('border-color', 'var(--accent-primary)'),
+      ]).render(),
+      const _CssBlock('.cd-details[open] > summary', [
+        ('background', 'var(--bg-subtle)'),
+        ('border-color', 'var(--accent-primary)'),
+        ('border-radius', 'var(--radius-md) var(--radius-md) 0 0'),
+      ]).render(),
+      const _CssBlock('.cd-summary-label', [
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('gap', '0.55rem'),
+        ('min-width', '0'),
+      ]).render(),
+      const _CssBlock('.cd-chevron', [
+        ('flex', '0 0 auto'),
+        ('color', 'var(--ink-secondary)'),
+        ('transition', 'transform 160ms ease,color 160ms ease'),
+      ]).render(),
+      const _CssBlock('.cd-details[open] > summary .cd-chevron', [
+        ('transform', 'rotate(180deg)'),
+        ('color', 'var(--accent-primary)'),
+      ]).render(),
+      const _CssBlock('.cd-details-body', [
+        ('padding', '0.9rem 1rem'),
+        ('background', 'var(--bg-surface)'),
+        ('border', '1px solid var(--border-subtle)'),
+        ('border-top', '0'),
+        ('border-radius', '0 0 var(--radius-md) var(--radius-md)'),
+        ('display', 'flex'),
+        ('flex-direction', 'column'),
+        ('gap', '0.7rem'),
+        ('font-size', '0.97rem'),
+      ]).render(),
+      const _CssBlock('.cd-proof-list', [
+        ('margin', '0'),
+        ('padding-inline-start', '1.25rem'),
+        ('display', 'flex'),
+        ('flex-direction', 'column'),
+        ('gap', '0.55rem'),
+      ]).render(),
+
+      // Safety branch WAI-ARIA tabs
+      const _CssBlock('.cd-branch-tabs', [
+        ('display', 'flex'),
+        ('flex-wrap', 'wrap'),
+        ('gap', '0.55rem'),
+        ('margin-block-end', '1.05rem'),
+      ]).render(),
+      const _CssBlock('.cd-branch-pill', [
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('min-height', '44px'),
+        ('padding', '0.48rem 0.9rem'),
+        ('background', 'var(--bg-surface)'),
+        ('border', '1.5px solid var(--border-default)'),
+        ('border-radius', 'var(--radius-md)'),
+        ('color', 'var(--ink-primary)'),
+        ('font-family', 'inherit'),
+        ('font-size', '0.95rem'),
+        ('font-weight', '700'),
+        ('text-align', 'start'),
+        ('cursor', 'pointer'),
+        (
+          'transition',
+          'background-color 140ms ease,border-color 140ms ease,box-shadow 140ms ease',
+        ),
+      ]).render(),
+      const _CssBlock('.cd-branch-pill:hover', [
+        ('background', 'var(--bg-subtle)'),
+        ('border-color', 'var(--accent-primary)'),
+      ]).render(),
+      const _CssBlock('.cd-branch-pill[aria-selected="true"]', [
+        ('background', 'var(--accent-soft)'),
+        ('border', '2px solid var(--accent-primary)'),
+        ('color', 'var(--rule-ink)'),
+        ('box-shadow', 'var(--shadow-card)'),
+      ]).render(),
+      const _CssBlock(
+        '.cd-branch-group[data-cd-branch-enhanced="true"] > .cd-branch-details:not([open])',
+        [('display', 'none')],
+      ).render(),
+      const _CssBlock(
+        '.cd-branch-group[data-cd-branch-enhanced="true"] > .cd-branch-details > summary',
+        [('display', 'none')],
+      ).render(),
+      const _CssBlock(
+        '.cd-branch-group[data-cd-branch-enhanced="true"] > .cd-branch-details > .cd-details-body',
+        [('padding', '0'), ('border', '0'), ('background', 'transparent')],
+      ).render(),
+
+      // Cover slip
+      const _CssBlock('.cd-cover-slip', [
+        ('background', 'var(--bg-page)'),
+        ('border', '1.5px dashed var(--accent-primary)'),
+        ('border-radius', 'var(--radius-md)'),
+        ('padding', '0.95rem 1.05rem'),
+      ]).render(),
+      const _CssBlock('.cd-cover-slip p:first-child', [
+        ('margin-top', '0'),
+      ]).render(),
+      const _CssBlock('.cd-cover-slip p:last-child', [
+        ('margin-bottom', '0'),
+      ]).render(),
+      const _CssBlock('.cd-slip-blanks', [
+        ('padding-top', '0.5rem'),
+        ('border-top', '1px solid var(--border-subtle)'),
+        ('font-size', '0.92rem'),
+      ]).render(),
+
+      // Bridges static filter nav
+      const _CssBlock('.cd-filter-nav', [
+        ('border', '1px solid var(--border-subtle)'),
+        ('border-radius', 'var(--radius-lg)'),
+        ('padding', '0.95rem 1.05rem'),
+        ('margin', '0 0 1.1rem 0'),
+        ('background', 'var(--bg-surface)'),
+        ('box-shadow', 'var(--shadow-card)'),
+      ]).render(),
+      const _CssBlock('.cd-filter-title', [
+        ('margin', '0 0 0.55rem 0'),
+        ('font-size', '0.96rem'),
+        ('font-weight', '700'),
+        ('color', 'var(--ink-primary)'),
+      ]).render(),
+      const _CssBlock('.cd-check-grid', [
+        ('display', 'flex'),
+        ('flex-wrap', 'wrap'),
+        ('gap', '0.5rem'),
+      ]).render(),
+      const _CssBlock('.cd-filter-pill', [
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('justify-content', 'center'),
+        ('gap', '0.4rem'),
+        ('min-height', '44px'),
+        ('min-width', '44px'),
+        ('padding', '0.4rem 0.82rem'),
+        ('background', 'var(--bg-surface)'),
+        ('border', '1.5px solid var(--border-default)'),
+        ('border-radius', 'var(--radius-md)'),
+        ('color', 'var(--ink-primary)'),
+        ('font-size', '0.95rem'),
+        ('font-weight', '700'),
+        ('text-decoration', 'none'),
+        ('transition', 'background-color 140ms ease,border-color 140ms ease'),
+      ]).render(),
+      const _CssBlock('.cd-filter-pill:hover', [
+        ('background', 'var(--bg-subtle)'),
+        ('border-color', 'var(--accent-primary)'),
+      ]).render(),
+      const _CssBlock('.cd-filter-pill[aria-current="page"]', [
+        ('background', 'var(--accent-soft)'),
+        ('border', '2px solid var(--accent-primary)'),
+        ('color', 'var(--rule-ink)'),
+      ]).render(),
+      const _CssBlock('.cd-status-row', [
+        ('display', 'flex'),
+        ('flex-wrap', 'wrap'),
+        ('align-items', 'center'),
+        ('justify-content', 'space-between'),
+        ('gap', '0.6rem'),
+        ('margin-block-end', '0.85rem'),
+      ]).render(),
+      const _CssBlock('.cd-status-row .cd-section-label', [
+        ('margin', '0'),
+      ]).render(),
+
+      // Cards & deep links
+      const _CssBlock('.cd-card-stack', [
+        ('display', 'flex'),
+        ('flex-direction', 'column'),
+        ('gap', '1.1rem'),
+      ]).render(),
+      const _CssBlock('.cd-card', [
+        ('background', 'var(--bg-surface)'),
+        ('border', '1px solid var(--border-subtle)'),
+        ('border-radius', 'var(--radius-lg)'),
+        ('box-shadow', 'var(--shadow-card)'),
+        ('padding', '1.05rem 1.15rem'),
+        ('display', 'flex'),
+        ('flex-direction', 'column'),
+        ('gap', '0.65rem'),
+      ]).render(),
+      const _CssBlock('.cd-card + .cd-card,.cd-card-stack + .cd-card', [
+        ('margin-block-start', '1.1rem'),
+      ]).render(),
+      const _CssBlock('.cd-card-stack > .cd-card', [
+        ('margin-block-start', '0'),
+      ]).render(),
+      const _CssBlock('.cd-card[id],.cd-toc-target[id]', [
+        ('scroll-margin-top', '1.5rem'),
+      ]).render(),
+      const _CssBlock('.cd-card[id]:target', [
+        ('border', '2px solid var(--accent-primary)'),
+        ('box-shadow', '0 0 0 4px var(--accent-soft)'),
+      ]).render(),
+      const _CssBlock('.cd-hidden', [('display', 'none')]).render(),
+      const _CssBlock('.cd-sr-only', [
+        ('position', 'fixed'),
+        ('width', '1px'),
+        ('height', '1px'),
+        ('padding', '0'),
+        ('margin', '-1px'),
+        ('overflow', 'hidden'),
+        ('clip-path', 'inset(50%)'),
+        ('white-space', 'nowrap'),
+        ('border', '0'),
+      ]).render(),
+
+      // Chips, schedule box, pass footer
+      const _CssBlock('.cd-chip-label', [
+        ('font-size', '0.92rem'),
+        ('font-weight', '700'),
+        ('color', 'var(--ink-secondary)'),
+      ]).render(),
+      const _CssBlock('.cd-chip-reset', [
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('min-height', '44px'),
+        ('padding', '0.25rem 0.5rem'),
+        ('font-size', '0.92rem'),
+        ('font-weight', '700'),
+        ('color', 'var(--accent-primary)'),
+      ]).render(),
+      const _CssBlock('.cd-schedule-box', [
+        ('background', 'var(--bg-subtle)'),
+        ('border', '1px solid var(--border-subtle)'),
+        ('border-inline-start', '4px solid var(--accent-primary)'),
+        ('border-radius', 'var(--radius-md)'),
+        ('padding', '0.65rem 0.9rem'),
+        ('font-size', '0.95rem'),
+        ('color', 'var(--ink-primary)'),
+      ]).render(),
+      const _CssBlock('.cd-schedule-box p', [('margin', '0')]).render(),
+      const _CssBlock('.cd-pass-footer', [
+        ('padding-block-start', '0.85rem'),
+        ('border-block-start', '1px solid var(--border-subtle)'),
+        ('display', 'flex'),
+        ('flex-direction', 'column'),
+        ('gap', '0.4rem'),
+        ('font-size', '0.92rem'),
+        ('color', 'var(--ink-secondary)'),
+      ]).render(),
+      const _CssBlock('.cd-pass-help', [
+        ('margin', '0'),
+        ('color', 'var(--ink-primary)'),
+      ]).render(),
+      const _CssBlock('.cd-pass-help a', [('font-weight', '700')]).render(),
+      const _CssBlock('.cd-pass-disclaimer', [
+        ('margin', '0'),
+        ('font-size', '0.88rem'),
+        ('color', 'var(--ink-secondary)'),
+      ]).render(),
+      const _CssBlock('.cd-copy-status', [
+        ('font-size', '0.92rem'),
+        ('font-weight', '700'),
+        ('color', 'var(--rule-ink)'),
+      ]).render(),
+      const _CssBlock('.cd-copy-status:empty', [('display', 'none')]).render(),
+
+      // Open rules TOC
+      const _CssBlock('.cd-toc', [
+        ('background', 'var(--bg-surface)'),
+        ('border', '1px solid var(--border-subtle)'),
+        ('border-radius', 'var(--radius-md)'),
+        ('padding', '0.8rem 1rem'),
+        ('margin-block-end', '1.15rem'),
+      ]).render(),
+      const _CssBlock('.cd-toc-title', [
+        ('margin', '0 0 0.45rem 0'),
+        ('font-size', '0.92rem'),
+        ('font-weight', '700'),
+        ('color', 'var(--ink-secondary)'),
+      ]).render(),
+      const _CssBlock('.cd-toc-list', [
+        ('list-style', 'none'),
+        ('margin', '0'),
+        ('padding', '0'),
+        ('display', 'flex'),
+        ('flex-wrap', 'wrap'),
+        ('gap', '0.45rem 0.85rem'),
+      ]).render(),
+      const _CssBlock('.cd-toc-list a', [
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('min-height', '44px'),
+        ('font-size', '0.94rem'),
+        ('font-weight', '700'),
+      ]).render(),
+
+      // Printable 1-page Helper Flyer & QR box (keeps #FFFFFF quiet zone in Dark Mode!)
+      const _CssBlock('.cd-flyer', [
+        ('background', 'var(--bg-surface)'),
+        ('border', '2px solid var(--accent-primary)'),
+        ('border-radius', 'var(--radius-lg)'),
+        ('padding', 'clamp(0.75rem,3.5vw,1.35rem)'),
+        ('display', 'flex'),
+        ('flex-direction', 'column'),
+        ('gap', '1rem'),
+      ]).render(),
+      const _CssBlock('.cd-flyer-head', [
+        ('display', 'flex'),
+        ('flex-wrap', 'wrap'),
+        ('align-items', 'center'),
+        ('justify-content', 'space-between'),
+        ('gap', '1rem'),
+        ('padding-block-end', '0.9rem'),
+        ('border-block-end', '2px solid var(--border-subtle)'),
+      ]).render(),
+      const _CssBlock('.cd-flyer-title-wrap', [
+        ('flex', '1 1 14rem'),
+        ('min-width', '0'),
+      ]).render(),
+      const _CssBlock('.cd-flyer-url', [
+        ('margin', '0.35rem 0 0 0'),
+        ('font-size', '1.2rem'),
+        ('font-weight', '700'),
+        ('color', 'var(--accent-primary)'),
+      ]).render(),
+      const _CssBlock('.cd-qr-box', [
+        ('flex', '0 1 auto'),
+        ('max-width', '100%'),
+        ('display', 'flex'),
+        ('flex-direction', 'column'),
+        ('align-items', 'center'),
+        ('gap', '0.25rem'),
+        ('padding', '0.45rem'),
+        ('background', '#FFFFFF'),
+        ('color', '#141B24'),
+        ('border', '1.5px solid var(--border-strong)'),
+        ('border-radius', 'var(--radius-md)'),
+      ]).render(),
+      const _CssBlock('.cd-qr-svg', [
+        ('display', 'block'),
+        ('width', '132px'),
+        ('height', '132px'),
+        ('max-width', '100%'),
+      ]).render(),
+      const _CssBlock('.cd-qr-caption', [
+        ('margin', '0'),
+        ('font-size', '0.84rem'),
+        ('font-weight', '700'),
+        ('color', '#141B24'),
+        ('text-align', 'center'),
+        ('overflow-wrap', 'anywhere'),
+      ]).render(),
+      const _CssBlock('.cd-flyer-grid', [
+        ('list-style', 'none'),
+        ('margin', '0'),
+        ('padding', '0'),
+        ('display', 'grid'),
+        ('grid-template-columns', 'minmax(0,1fr)'),
+        ('gap', '0.65rem'),
+      ]).render(),
+      const _CssAtRule('@media (min-width:34rem)', [
+        _CssBlock('.cd-flyer-grid', [
+          ('grid-template-columns', 'repeat(2,minmax(0,1fr))'),
+        ]),
+      ]).render(),
+      const _CssBlock('.cd-flyer-item', [
+        ('background', 'var(--bg-page)'),
+        ('border', '1px solid var(--border-subtle)'),
+        ('border-radius', 'var(--radius-md)'),
+        ('padding', '0.7rem 0.85rem'),
+      ]).render(),
+      const _CssBlock('.cd-flyer-item h2', [
+        ('font-size', '1.05rem'),
+        ('margin', '0 0 0.2rem 0'),
+      ]).render(),
+      const _CssBlock('.cd-flyer-item p', [
+        ('margin', '0'),
+        ('font-size', '0.92rem'),
+        ('color', 'var(--ink-secondary)'),
+      ]).render(),
+
+      // Overflow hardening & comparison lists
+      const _CssBlock(
+        '.cd-pass,.cd-card,.cd-details-body,.cd-footer,.cd-helper-callout,.cd-flyer',
+        [('overflow-wrap', 'anywhere')],
+      ).render(),
+      const _CssBlock('.cd-compare-list', [
+        ('list-style', 'none'),
+        ('margin', '0'),
+        ('padding', '0'),
+        ('display', 'grid'),
+        ('grid-template-columns', '1fr'),
+        ('gap', '0.75rem'),
+      ]).render(),
+      const _CssBlock('.cd-compare-item', [
+        ('background', 'var(--bg-page)'),
+        ('border', '1px solid var(--border-subtle)'),
+        ('border-radius', 'var(--radius-md)'),
+        ('padding', '0.8rem 0.95rem'),
+      ]).render(),
+
+      // Footer
+      const _CssBlock('.cd-footer', [
+        ('margin-block-start', '2.2rem'),
+        ('padding-block-start', '1rem'),
+        ('border-block-start', '1px solid var(--border-subtle)'),
+        ('font-size', '0.92rem'),
+        ('color', 'var(--ink-secondary)'),
+        ('display', 'flex'),
+        ('flex-direction', 'column'),
+        ('gap', '0.45rem'),
+      ]).render(),
+      const _CssBlock('.cd-footer p', [('margin', '0')]).render(),
+      const _CssBlock('.cd-footer-links', [
+        ('display', 'flex'),
+        ('flex-wrap', 'wrap'),
+        ('gap', '0.5rem 0.85rem'),
+      ]).render(),
+      const _CssBlock('.cd-footer-links a', [
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('min-height', '44px'),
+        ('font-weight', '700'),
+      ]).render(),
+      const _CssBlock('.cd-build-stamp', [
+        ('font-size', '0.84rem'),
+        ('color', 'var(--ink-secondary)'),
+        ('font-variant-numeric', 'tabular-nums'),
+      ]).render(),
+
+      // Layer 1 Precedence: Forced Colors / OS High Contrast always wins
+      const _CssAtRule('@media (forced-colors:active)', [
+        _CssBlock(
+          '.cd-tile,.cd-pass,.cd-card,.cd-btn,.cd-exit-btn,.cd-details > summary,.cd-theme-trigger,.cd-theme-panel,.cd-theme-option,.cd-branch-pill,.cd-filter-pill,.cd-schedule-box,.cd-helper-callout,.cd-toc,.cd-flyer',
+          [('border', '2px solid ButtonText')],
+        ),
+        _CssBlock('.cd-auth-pill', [('border-color', 'ButtonText')]),
+        _CssBlock(
+          '.cd-nav a[aria-current="page"],.cd-branch-pill[aria-selected="true"],.cd-filter-pill[aria-current="page"],.cd-theme-option[aria-pressed="true"],.cd-card[id]:target',
+          [('border', '2px solid Highlight')],
+        ),
+        _CssBlock(':focus-visible', [('outline', '3px solid Highlight')]),
+      ]).render(),
+
+      // Reduced motion
+      const _CssAtRule('@media (prefers-reduced-motion:reduce)', [
+        _CssBlock('*,*::before,*::after', [
+          ('scroll-behavior', 'auto'),
+          ('transition', 'none'),
+          ('animation', 'none'),
+        ]),
+      ]).render(),
+
+      // Layer 2 Precedence: Print always locks to crisp black-on-white paper output
+      _CssAtRule('@media print', [
+        _CssBlock(
+          ':root,:root:not([data-theme="light"]),:root[data-theme="dark"],:root[data-theme="light"]',
+          [('color-scheme', 'light'), ..._paletteVars(CivicDesignTokens.light)],
+        ),
+        const _CssBlock('body', [
+          ('background', '#FFFFFF'),
+          ('color', '#000000'),
+          ('font-size', '11pt'),
+        ]),
+        const _CssBlock(
+          '.cd-header,.cd-nav,.cd-theme-menu,.cd-exit-bar,.cd-back-link,.cd-tools-row,.cd-branch-tabs,.cd-filter-nav,.cd-footer,.cd-no-print',
+          [('display', 'none !important')],
+        ),
+        const _CssBlock('.cd-official-link', [
+          ('border', '0'),
+          ('padding', '0'),
+          ('min-height', '0'),
+          ('color', '#000000'),
+          ('text-decoration', 'underline'),
+        ]),
+        const _CssBlock('.cd-official-link::after', [
+          ('content', '" (" attr(href) ")"'),
+          ('font-weight', '400'),
+          ('font-size', '9.5pt'),
+          ('word-break', 'break-all'),
+        ]),
+        const _CssBlock('.cd-answer-chip', [
+          ('border', '1px solid #000000'),
+          ('min-height', '0'),
+          ('padding', '0.15rem 0.5rem'),
+          ('color', '#000000'),
+          ('text-decoration', 'none'),
+        ]),
+        const _CssBlock('.cd-pass,.cd-cover-slip,.cd-flyer', [
+          ('border', '2px solid #000000'),
+          ('box-shadow', 'none'),
+          ('break-inside', 'avoid'),
+        ]),
+        const _CssBlock('.cd-flyer-grid', [
+          ('grid-template-columns', 'repeat(2,minmax(0,1fr))'),
+        ]),
+      ]).render(),
+    ];
+
+    return parts.join('');
+  }
+}

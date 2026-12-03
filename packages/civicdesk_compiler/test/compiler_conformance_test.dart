@@ -1,0 +1,291 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:civicdesk_compiler/civicdesk_compiler.dart';
+import 'package:civicdesk_core/civicdesk_core.dart';
+import 'package:path/path.dart' as p;
+import 'package:test/test.dart';
+
+String _resolveRepoRoot() {
+  var dir = Directory.current;
+  while (true) {
+    if (Directory(p.join(dir.path, 'registry')).existsSync()) {
+      return dir.path;
+    }
+    final parent = dir.parent;
+    if (parent.path == dir.path) {
+      throw StateError(
+        'Could not locate CivicDesk repo root containing registry/',
+      );
+    }
+    dir = parent;
+  }
+}
+
+void main() {
+  final root = _resolveRepoRoot();
+  final reg = loadAndValidateRegistry(root, asOf: '2026-11-30');
+
+  group(
+    'Searchlight 4-Pillar Registry & Executable Conformance Suites (Dart 3.14)',
+    () {
+      test('loads valid facts, concepts, bridges, workflows, and >=30 conformance cases', () {
+        expect(reg.facts.length, greaterThanOrEqualTo(6));
+        expect(reg.concepts.length, greaterThanOrEqualTo(2));
+        expect(
+          reg.concepts['income']?.programs.length,
+          greaterThanOrEqualTo(5),
+        );
+        expect(reg.bridges.length, equals(7));
+        expect(reg.resolvedWorkflows.length, equals(5));
+        expect(reg.suites.length, equals(4));
+        final totalCases = reg.suites.fold<int>(
+          0,
+          (sum, s) => sum + s.cases.length,
+        );
+        expect(totalCases, greaterThanOrEqualTo(30));
+      });
+
+      test(
+        'resolves layer-cake extends: and replaces: inheritance cleanly',
+        () {
+          final orBenefits = reg.resolvedWorkflows['us-or-benefits-core'];
+          expect(orBenefits, isNotNull);
+          final ids = [for (final c in orBenefits!.criteria) c.id];
+          expect(ids, contains('fed_ex_parte_data_first'));
+          expect(ids, contains('or_oha_hearing_route'));
+          expect(ids, isNot(contains('fed_fair_hearing_aid_pending')));
+          expect(ids, contains('or_one_renewal_channel'));
+
+          final badChild = reg.rawWorkflows['us-or-benefits-core']!.copyWith(
+            workflowId: 'bad-child',
+            criteria: [
+              orBenefits.criteria.first.copyWith(
+                id: 'bad_override',
+                replaces: 'non_existent_parent_criterion',
+              ),
+            ],
+          );
+          final tempMap = {...reg.rawWorkflows, 'bad-child': badChild};
+          expect(
+            () => resolveWorkflowInheritance(badChild, tempMap),
+            throwsA(
+              isA<StateError>().having(
+                (e) => e.message,
+                'message',
+                contains('replaces unknown parent criterion'),
+              ),
+            ),
+          );
+        },
+      );
+
+      test('passes 100% of executable conformance scenarios', () {
+        for (final suite in reg.suites) {
+          final failures = runConformanceSuite(
+            suite,
+            reg.resolvedWorkflows,
+            reg.bridges,
+          );
+          expect(failures, isEmpty, reason: failures.join('\n'));
+        }
+      });
+
+      test('enforces workflow and criterion-level temporal effective_from / effective_to bounds', () {
+        expect(isEffectiveOn('2026-01-01', null, '2026-11-30'), isTrue);
+        expect(
+          isEffectiveOn('2026-01-01', '2026-06-01', '2026-11-30'),
+          isFalse,
+        );
+        expect(isEffectiveOn('2027-01-01', null, '2026-11-30'), isFalse);
+
+        final renters = reg.resolvedWorkflows['us-or-renters-core']!;
+        final beforeEffective = evaluateWorkflow(
+          renters,
+          const {
+            'renter_issue': 'eviction_notice',
+            'has_benefit_letter': 'yes',
+          },
+          '2025-01-01',
+          reg.bridges,
+        );
+        expect(beforeEffective.matchedCriteriaIds, isEmpty);
+
+        final cap2026 = evaluateWorkflow(
+          renters,
+          const {'renter_issue': 'rent_increase'},
+          '2026-12-31',
+          reg.bridges,
+        );
+        expect(
+          cap2026.matchedCriteriaIds,
+          equals(['or_rent_increase_cap_2026']),
+        );
+
+        final cap2027 = evaluateWorkflow(
+          renters,
+          const {'renter_issue': 'rent_increase'},
+          '2027-01-01',
+          reg.bridges,
+        );
+        expect(
+          cap2027.matchedCriteriaIds,
+          equals(['or_rent_increase_cap_2027']),
+        );
+
+        final benefits = reg.resolvedWorkflows['us-or-benefits-core']!;
+        final preRule = evaluateWorkflow(
+          benefits,
+          const {'situation': 'renewal', 'renewal_group': 'expansion_19_64'},
+          '2026-07-01',
+          reg.bridges,
+        );
+        expect(
+          preRule.matchedCriteriaIds,
+          isNot(contains('fed_2027_community_engagement_litigation')),
+        );
+      });
+
+      test('gates conditional bridge unlocks on unlock_if and preserves potential bridges', () {
+        final renters = reg.resolvedWorkflows['us-or-renters-core']!;
+        final withoutLetter = evaluateWorkflow(
+          renters,
+          const {'renter_issue': 'eviction_notice', 'has_benefit_letter': 'no'},
+          '2026-11-30',
+          reg.bridges,
+        );
+        expect(withoutLetter.unlockedBridgeIds, isEmpty);
+        expect(
+          withoutLetter.potentialBridgeIds,
+          equals(['or-court-fee-waiver']),
+        );
+
+        final withLetter = evaluateWorkflow(
+          renters,
+          const {
+            'renter_issue': 'eviction_notice',
+            'has_benefit_letter': 'yes',
+          },
+          '2026-11-30',
+          reg.bridges,
+        );
+        expect(withLetter.unlockedBridgeIds, equals(['or-court-fee-waiver']));
+        expect(withLetter.potentialBridgeIds, isEmpty);
+      });
+
+      test(
+        'computes Rung 5 & 6 Keystone bridges in deterministic display_order',
+        () {
+          final snapUnlocked = findUnlockedBridgesByProofs(
+            const [ProofToken.snap],
+            reg.bridges.values,
+            '2026-11-30',
+          );
+          expect(
+            [for (final b in snapUnlocked) b.bridgeId],
+            equals([
+              'fed-wic-adjunct',
+              'or-court-fee-waiver',
+              'fed-school-meals-summer-ebt',
+              'fed-hud-hotma-safe-harbor',
+            ]),
+          );
+
+          final mspUnlocked = findUnlockedBridgesByProofs(
+            const [ProofToken.msp],
+            reg.bridges.values,
+            '2026-11-30',
+          );
+          expect([
+            for (final b in mspUnlocked) b.bridgeId,
+          ], equals(['fed-msp-part-d-lis']));
+
+          final liheapUnlocked = findUnlockedBridgesByProofs(
+            const [ProofToken.liheap],
+            reg.bridges.values,
+            '2026-11-30',
+          );
+          expect([
+            for (final b in liheapUnlocked) b.bridgeId,
+          ], equals(['fed-renter-weatherization']));
+        },
+      );
+
+      test('enforces Question Protocol and oververification demand lint', () {
+        final renters = reg.resolvedWorkflows['us-or-renters-core']!;
+        final redundantWorkflow = renters.copyWith(
+          workflowId: 'redundant-test',
+          triageQuestions: const [
+            TriageQuestion(
+              id: 'dummy_q',
+              prompt: 'Does this question change anything?',
+              options: [
+                TriageOption(
+                  value: 'a',
+                  label: 'Option A',
+                  icon: IconName.check,
+                ),
+                TriageOption(
+                  value: 'b',
+                  label: 'Option B',
+                  icon: IconName.shield,
+                ),
+              ],
+            ),
+          ],
+          criteria: [
+            renters.criteria.first.copyWith(
+              when: {
+                'in': [
+                  {'var': 'dummy_q'},
+                  ['a', 'b'],
+                ],
+              },
+            ),
+          ],
+        );
+        expect(
+          () => assertQuestionProtocol(
+            redundantWorkflow,
+            reg.bridges,
+            '2026-11-30',
+          ),
+          throwsA(
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              contains('Question Protocol violation'),
+            ),
+          ),
+        );
+
+        expect(
+          oververificationDemandRegex.hasMatch(
+            'Buildings built less than 15 years ago are exempt from the cap.',
+          ),
+          isFalse,
+        );
+        expect(
+          oververificationDemandRegex.hasMatch(
+            'Agencies cannot demand extra pay stubs when electronic data already matches.',
+          ),
+          isTrue,
+        );
+      });
+
+      test('generates a valid 32x32 PNG-in-ICO favicon', () {
+        final ico = buildFaviconIco();
+        final bd = ByteData.sublistView(ico);
+        expect(bd.getUint16(0, Endian.little), equals(0));
+        expect(bd.getUint16(2, Endian.little), equals(1));
+        expect(bd.getUint16(4, Endian.little), equals(1));
+        expect(ico[6], equals(32));
+        expect(ico[7], equals(32));
+        expect(
+          ico.sublist(22, 30),
+          equals([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+        );
+      });
+    },
+  );
+}

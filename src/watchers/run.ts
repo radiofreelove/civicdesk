@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { loadAndValidateRegistry } from "../compiler/registry.js";
+import { parse as parseYaml } from "yaml";
 
 interface WatcherCheckResult {
   branch: "compiled_law" | "state_law" | "bills" | "litigation" | "staleness";
@@ -19,6 +19,20 @@ interface BaselineFile {
 }
 
 const STALE_DAYS_THRESHOLD = 90;
+
+function walkYamlFiles(dir: string): string[] {
+  if (!fs.existsSync(dir)) return [];
+  const results: string[] = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...walkYamlFiles(full));
+    } else if (entry.name.endsWith(".yaml") || entry.name.endsWith(".yml")) {
+      results.push(full);
+    }
+  }
+  return results.sort();
+}
 
 async function fetchJson(
   url: string,
@@ -65,7 +79,7 @@ function collectRegistryCitations(rootDir: string): {
   urlToCites: Map<string, Set<string>>;
   staleEntries: Array<{ id: string; retrieved: string; ageDays: number }>;
 } {
-  const reg = loadAndValidateRegistry(rootDir);
+  const regDir = path.join(rootDir, "registry");
   const urlToCites = new Map<string, Set<string>>();
   const staleEntries: Array<{ id: string; retrieved: string; ageDays: number }> =
     [];
@@ -80,8 +94,17 @@ function collectRegistryCitations(rootDir: string): {
     set.add(cite);
   };
 
-  for (const wf of reg.rawWorkflows.values()) {
-    for (const c of wf.criteria) {
+  for (const file of walkYamlFiles(path.join(regDir, "rules"))) {
+    const wf = parseYaml(fs.readFileSync(file, "utf8")) as {
+      workflow_id: string;
+      criteria?: Array<{
+        id: string;
+        source_url: string;
+        cite: string;
+        source_retrieved: string;
+      }>;
+    };
+    for (const c of wf.criteria ?? []) {
       addCite(c.source_url, c.cite);
       const parsed = Date.parse(`${c.source_retrieved}T00:00:00Z`);
       if (!Number.isNaN(parsed)) {
@@ -97,12 +120,19 @@ function collectRegistryCitations(rootDir: string): {
     }
   }
 
-  for (const b of reg.bridges.values()) {
+  for (const file of walkYamlFiles(path.join(regDir, "bridges"))) {
+    const b = parseYaml(fs.readFileSync(file, "utf8")) as {
+      source_url: string;
+      cite: string;
+    };
     addCite(b.source_url, b.cite);
   }
 
-  for (const cm of reg.concepts.values()) {
-    for (const p of cm.programs) {
+  for (const file of walkYamlFiles(path.join(regDir, "concepts"))) {
+    const cm = parseYaml(fs.readFileSync(file, "utf8")) as {
+      programs?: Array<{ source_url: string; cite: string }>;
+    };
+    for (const p of cm.programs ?? []) {
       addCite(p.source_url, p.cite);
     }
   }

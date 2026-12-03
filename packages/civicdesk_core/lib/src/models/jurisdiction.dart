@@ -1,0 +1,82 @@
+/// Typed jurisdiction and project configuration to eliminate hardcoded
+/// state-specific UI chrome ahead of Phase 2 multi-state expansion.
+library;
+
+class const SolarCoordinates({
+  required final double latitude,
+  required final double longitude,
+  required final String label,
+});
+
+class const JurisdictionConfig({
+  required final String code,
+  required final String name,
+  required final String allTopicsLabel,
+  required final String contextPrefix,
+  required final String helplineHeading,
+  required final String helplineShortPhone,
+  required final String helplineTollFreeDisplay,
+  required final String helplineTollFreeHref,
+  required final String helplineSmsCode,
+  required final String helplineSmsNote,
+  required final String legalAidName,
+  required final String legalAidDirectoryUrl,
+  required final String legalAidDisplayHost,
+  required final String defaultTimeZone,
+  required final SolarCoordinates solarCentroid,
+  required final String statutoryCalendarId,
+});
+
+class const SiteStewardConfig({
+  required final String siteName,
+  required final String siteOrigin,
+  required final String siteHost,
+  required final String repoUrl,
+  required final String stewardName,
+  required final String stewardEmail,
+  required final String quickExitUrl,
+});
+
+abstract final class JurisdictionRegistry {
+  static const SiteStewardConfig steward = SiteStewardConfig(
+    siteName: 'CivicDesk',
+    siteOrigin: 'https://civicdesk.net',
+    siteHost: 'civicdesk.net',
+    repoUrl: 'https://github.com/radiofreelove/civicdesk',
+    stewardName: 'Theia',
+    stewardEmail: 'rocicorp@muse.ai',
+    quickExitUrl: 'https://www.weather.gov',
+  );
+
+  /// Phase 1 Oregon pilot configuration (Salem / Willamette Valley centroid).
+  static const JurisdictionConfig oregon = JurisdictionConfig(
+    code: 'us-or',
+    name: 'Oregon',
+    allTopicsLabel: 'All Oregon topics',
+    contextPrefix: 'Oregon',
+    helplineHeading: 'Talk to a person in Oregon:',
+    helplineShortPhone: '211',
+    helplineTollFreeDisplay: '1-866-698-6155',
+    helplineTollFreeHref: 'tel:18666986155',
+    helplineSmsCode: '898211',
+    helplineSmsNote: 'text your ZIP code to 898211 (English & Spanish)',
+    legalAidName: 'Oregon Law Help',
+    legalAidDirectoryUrl:
+        'https://oregonlawhelp.org/Search-for-lawyers-legal-help',
+    legalAidDisplayHost: 'oregonlawhelp.org',
+    defaultTimeZone: 'America/Los_Angeles',
+    solarCentroid: SolarCoordinates(
+      latitude: 44.9429,
+      longitude: -123.0351,
+      label: 'Oregon',
+    ),
+    statutoryCalendarId: 'us-or-ors-187-010',
+  );
+
+  static const JurisdictionConfig defaultJurisdiction = oregon;
+
+  static const Map<String, JurisdictionConfig> byCode = {'us-or': oregon};
+
+  static JurisdictionConfig resolve(String? jurisdictionCode) =>
+      byCode[jurisdictionCode] ?? defaultJurisdiction;
+}

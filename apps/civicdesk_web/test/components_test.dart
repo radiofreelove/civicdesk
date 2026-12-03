@@ -1,0 +1,81 @@
+import 'package:civicdesk_core/civicdesk_core.dart';
+import 'package:civicdesk_web/civicdesk_web.dart';
+import 'package:test/test.dart';
+
+void main() {
+  const assets = AssetPaths(
+    cssHref: '/assets/site.test.css',
+    jsHref: '/assets/app.test.js',
+    buildStamp: 'Dec 2, 2026 · deadbeef',
+  );
+
+  group('JasprStaticRenderer & Core Web Components', () {
+    test('renders AboutPage with strict CSP, color-scheme meta, ThemeSwitcher, and zero inline styles', () async {
+      final html = await JasprStaticRenderer.renderDocument(
+        const AboutPage(assets: assets),
+      );
+      expect(html, contains('<!DOCTYPE html>'));
+      expect(html, contains('<meta name="color-scheme" content="light dark"'));
+      expect(html, contains('<meta name="referrer" content="no-referrer"'));
+      expect(html, isNot(contains('<base ')));
+      expect(html, isNot(contains('<style')));
+      expect(html, contains('data-cd-theme-menu="true"'));
+      expect(html, contains('Theme: System'));
+      expect(html, contains('Solar Auto'));
+      expect(html, contains('data-cd-solar-lat="44.9429"'));
+      expect(html, contains('href="/assets/site.test.css"'));
+      expect(html, contains('src="/assets/app.test.js"'));
+      expect(html, isNot(contains('data-cd-exit="true"')));
+    });
+
+    test('renders compiled structural CSS with light, dark, forced-colors, and print locks', () {
+      final css = CivicStylesheet.compile();
+      expect(css, contains('color-scheme:light dark'));
+      expect(css, contains('@media screen and (prefers-color-scheme:dark)'));
+      expect(css, contains(':root[data-theme="dark"]'));
+      expect(css, contains(':root[data-theme="light"]'));
+      expect(css, contains('@media (forced-colors:active)'));
+      expect(css, contains('@media print'));
+      expect(css, contains(CivicDesignTokens.dark.bgPage));
+      expect(css, contains(CivicDesignTokens.light.bgPage));
+      // QR quiet zone stays white even in Dark Mode
+      expect(css, contains('.cd-qr-box{'));
+      expect(css, contains('background:#FFFFFF'));
+    });
+
+    test(
+      'TopicTileGrid deduplicates HomePage and NotFoundPage tiles',
+      () async {
+        const sampleWorkflow = RuleWorkflow(
+          workflowId: 'us-or-sample',
+          homeOrder: 1,
+          domain: DomainId.benefits,
+          jurisdiction: 'us-or',
+          jurisdictionLabel: 'Oregon',
+          slug: 'or/sample',
+          title: 'Sample Workflow',
+          shortTitle: 'Sample Topic',
+          homeCue: 'Short cue',
+          summaryLine: 'Sample summary line for testing.',
+          icon: IconName.health,
+          safetySensitive: false,
+          effectiveFrom: '2026-01-01',
+          effectiveTo: null,
+          lastVerified: '2026-12-01',
+          triageQuestions: [],
+          criteria: [],
+        );
+        final homeHtml = await JasprStaticRenderer.renderDocument(
+          const HomePage(workflows: [sampleWorkflow], assets: assets),
+        );
+        final notFoundHtml = await JasprStaticRenderer.renderDocument(
+          const NotFoundPage(workflows: [sampleWorkflow], assets: assets),
+        );
+        expect(homeHtml, contains('href="/or/sample/"'));
+        expect(notFoundHtml, contains('href="/or/sample/"'));
+        expect(homeHtml, contains('Reuse one benefit letter'));
+        expect(notFoundHtml, contains('Reuse one benefit letter'));
+      },
+    );
+  });
+}

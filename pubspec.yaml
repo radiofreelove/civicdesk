@@ -1,0 +1,10 @@
+name: _civicdesk_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+workspace:
+  - packages/civicdesk_core
+  - packages/civicdesk_compiler
+  - apps/civicdesk_web

@@ -1,0 +1,94 @@
+import 'package:civicdesk_core/civicdesk_core.dart';
+
+class const AssetPaths({
+  required final String cssHref,
+  required final String jsHref,
+  final String? buildStamp,
+});
+
+class const AnswerChip({
+  required final String label,
+  required final String editHref,
+});
+
+class const SafetyPassBranch({
+  required final String label,
+  required final String passId,
+  required final EvaluationResult evaluation,
+});
+
+enum NavKey { topics, bridges, open, about, none }
+
+NavKey navKeyForRoute(String routePath) {
+  if (routePath == '/' || routePath.startsWith('/or/')) return NavKey.topics;
+  if (routePath.startsWith('/bridges/')) return NavKey.bridges;
+  if (routePath.startsWith('/open/')) return NavKey.open;
+  if (routePath.startsWith('/about/') || routePath.startsWith('/helpers/')) {
+    return NavKey.about;
+  }
+  return NavKey.none;
+}
+
+String sourceHostLabel(String urlStr) {
+  try {
+    final host = Uri.parse(urlStr).host.toLowerCase();
+    if (host.contains('oregonlegislature.gov')) return 'Oregon Legislature';
+    if (host.contains('sos.state.or.us')) return 'Oregon Admin. Rules';
+    if (host.contains('courts.oregon.gov')) return 'Oregon Courts';
+    if (host.contains('oregon.gov')) return 'Oregon.gov';
+    if (host.contains('ecfr.gov')) return 'eCFR';
+    if (host.contains('uscode.house.gov')) return 'U.S. Code';
+    if (host.contains('federalregister.gov')) return 'Federal Register';
+    if (host.contains('ssa.gov')) return 'Social Security';
+    if (host.contains('hud.gov')) return 'HUD.gov';
+    return host.replaceFirst(RegExp(r'^www\.'), '');
+  } catch (_) {
+    return 'Official source';
+  }
+}
+
+String buildMismatchUrl({
+  required String routePath,
+  String? workflowId,
+  String? lastVerified,
+  String? citation,
+  SiteStewardConfig steward = JurisdictionRegistry.steward,
+}) {
+  final params = <String, String>{
+    'template': 'rule-mismatch.yml',
+    'title': workflowId != null
+        ? 'Rule mismatch: $workflowId'
+        : 'Rule mismatch: $routePath',
+    'workflow': workflowId != null
+        ? '$workflowId ($routePath${lastVerified != null ? ', verified $lastVerified' : ''})'
+        : routePath,
+    'citation': ?citation,
+  };
+  return Uri.parse('${steward.repoUrl}/issues/new')
+      .replace(queryParameters: params)
+      .toString();
+}
+
+String buildEmailMismatchUrl({
+  required String routePath,
+  String? workflowId,
+  String? citation,
+  SiteStewardConfig steward = JurisdictionRegistry.steward,
+}) {
+  final subject = workflowId != null
+      ? 'CivicDesk rule error: $workflowId'
+      : 'CivicDesk rule error: $routePath';
+  final bodyLines = <String>[
+    'Page: ${steward.siteOrigin}$routePath',
+    if (citation != null) 'Rule cited: $citation',
+    '',
+    'Reminder: Never include your name, case number, address, or personal details. Verified rule fixes are logged publicly.',
+    '',
+    'What did the agency, landlord, or court ask for or say?',
+  ];
+  final body = bodyLines.join('\n');
+  return 'mailto:${steward.stewardEmail}?subject=${Uri.encodeComponent(subject)}&body=${Uri.encodeComponent(body)}';
+}
+
+/// Replaces ASCII hyphens with non-breaking hyphens (`U+2011`) for phone numbers.
+String nonBreakingHyphens(String input) => input.replaceAll('-', '\u2011');

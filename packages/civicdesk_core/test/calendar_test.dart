@@ -1,0 +1,96 @@
+import 'package:civicdesk_core/civicdesk_core.dart';
+import 'package:test/test.dart';
+
+void main() {
+  group('OregonStatutoryCalendar (ORS 187.010) vs FederalPostalCalendar', () {
+    const oregon = OregonStatutoryCalendar();
+    const postal = FederalPostalCalendar();
+
+    test('excludes Columbus Day in Oregon but includes it in USPS FederalPostalCalendar', () {
+      // 2026-10-12 is 2nd Monday in October (Columbus Day / Indigenous Peoples' Day)
+      final columbus2026 = DateTime.utc(2026, 10, 12);
+      expect(oregon.isHoliday(columbus2026), isFalse);
+      expect(postal.isHoliday(columbus2026), isTrue);
+    });
+
+    test('applies Saturday->Friday and Sunday->Monday observed shifts', () {
+      // Independence Day 2026 is Saturday July 4 -> observed Friday July 3
+      expect(oregon.isHoliday(DateTime.utc(2026, 7, 3)), isTrue);
+      expect(postal.isHoliday(DateTime.utc(2026, 7, 3)), isTrue);
+      expect(oregon.isHoliday(DateTime.utc(2026, 7, 4)), isFalse);
+
+      // Independence Day 2027 is Sunday July 4 -> observed Monday July 5
+      expect(oregon.isHoliday(DateTime.utc(2027, 7, 5)), isTrue);
+      expect(postal.isHoliday(DateTime.utc(2027, 7, 5)), isTrue);
+
+      // New Year's Day 2028 is Saturday Jan 1 -> observed Friday Dec 31, 2027
+      expect(oregon.isHoliday(DateTime.utc(2027, 12, 31)), isTrue);
+      expect(postal.isHoliday(DateTime.utc(2027, 12, 31)), isTrue);
+    });
+
+    test('flags Friday after Thanksgiving under ORS 174.120 without treating it as statutory ORS 187.010 holiday', () {
+      // Thanksgiving 2026 is Thursday Nov 26; Friday after is Nov 27
+      final thanksgiving = DateTime.utc(2026, 11, 26);
+      final fridayAfter = DateTime.utc(2026, 11, 27);
+
+      expect(oregon.isHoliday(thanksgiving), isTrue);
+      expect(oregon.isHoliday(fridayAfter), isFalse);
+      expect(oregon.isFridayAfterThanksgiving(fridayAfter), isTrue);
+      expect(
+        oregon.closureVarianceAdvisory(fridayAfter),
+        contains('ORS 174.120'),
+      );
+
+      final calc = DeadlineCalculator.compute(
+        startDateUtc: DateTime.utc(2026, 11, 25),
+        baseDays: 1,
+        unit: ClockUnit.judicial,
+      );
+      expect(calc.targetDateUtc, equals(fridayAfter));
+      expect(calc.advisoryNote, contains('ORS 174.120'));
+    });
+
+    test(
+      'computes 10/13-day nonpayment notice + 3-day mailed rule cleanly',
+      () {
+        final calc10 = DeadlineCalculator.compute(
+          startDateUtc: DateTime.utc(2026, 12, 1),
+          baseDays: 10,
+          unit: ClockUnit.calendar,
+        );
+        expect(calc10.targetDateUtc, equals(DateTime.utc(2026, 12, 11)));
+        expect(calc10.totalDays, equals(10));
+
+        final calc16 = DeadlineCalculator.compute(
+          startDateUtc: DateTime.utc(2026, 12, 1),
+          baseDays: 13,
+          mailExtraDays: 3,
+          unit: ClockUnit.calendar,
+        );
+        expect(calc16.targetDateUtc, equals(DateTime.utc(2026, 12, 17)));
+        expect(calc16.totalDays, equals(16));
+      },
+    );
+  });
+
+  group('IcsGenerator (RFC 5545)', () {
+    test(
+      'generates valid all-day VEVENT with -P2D alarm and 75-octet folding',
+      () {
+        final ics = IcsGenerator.generateEvent(
+          targetDateUtc: DateTime.utc(2026, 12, 17),
+          title: 'Oregon nonpayment notice deadline, check mail; keep copy',
+          note: 'Earliest date. Add 3 days if only mailed (13-day notice if served day 5–7) and call 211 immediately for rental assistance.',
+          nowUtc: DateTime.utc(2026, 12, 2, 12, 0, 0),
+        );
+        expect(ics, contains('DTSTART;VALUE=DATE:20261217\r\n'));
+        expect(ics, contains('DTEND;VALUE=DATE:20261218\r\n'));
+        expect(ics, contains('TRIGGER:-P2D\r\n'));
+        expect(ics, contains(r'deadline\, check mail\; keep copy'));
+        for (final line in ics.split('\r\n')) {
+          expect(line.codeUnits.length, lessThanOrEqualTo(75));
+        }
+      },
+    );
+  });
+}
