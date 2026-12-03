@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Clean-slate machine-readable civic rules, executable conformance tests, and accessible visual action passes built on the Searchlight Institute framework.",
   "scripts": {
-    "build": "dart run packages/civicdesk_compiler/bin/build.dart",
+    "build": "node scripts/build.mjs",
     "test:rules": "dart analyze --fatal-infos packages/civicdesk_core packages/civicdesk_compiler apps/civicdesk_web && dart test packages/civicdesk_core packages/civicdesk_compiler apps/civicdesk_web",
     "test:html": "html-validate \"dist/**/*.html\"",
     "test:simplicity": "tsx tests/simplicity/lint.ts",
