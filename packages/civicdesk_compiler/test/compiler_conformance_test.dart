@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -284,6 +285,46 @@ void main() {
         expect(
           ico.sublist(22, 30),
           equals([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+        );
+      });
+
+      test('keeps apps/civicdesk_app/assets/registry_bundle.json in sync with registry/', () {
+        final bundleFile = File(
+          p.join(
+            root,
+            'apps',
+            'civicdesk_app',
+            'assets',
+            'registry_bundle.json',
+          ),
+        );
+        expect(bundleFile.existsSync(), isTrue);
+        final bundle = CivicRegistryBundle.fromJson(
+          jsonDecode(bundleFile.readAsStringSync()) as Map<String, Object?>,
+        );
+        final concreteWorkflows =
+            reg.resolvedWorkflows.values.where((w) => !w.isAbstract).toList()
+              ..sort(
+                (a, b) => (a.homeOrder ?? 99).compareTo(b.homeOrder ?? 99),
+              );
+        final bridgesList = reg.bridges.values.toList()
+          ..sort((a, b) => a.displayOrder.compareTo(b.displayOrder));
+
+        expect(
+          jsonEncode([for (final w in bundle.workflows) w.toJson()]),
+          equals(jsonEncode([for (final w in concreteWorkflows) w.toJson()])),
+        );
+        expect(
+          jsonEncode([for (final b in bundle.bridges) b.toJson()]),
+          equals(jsonEncode([for (final b in bridgesList) b.toJson()])),
+        );
+        expect(
+          jsonEncode([for (final f in bundle.facts) f.toJson()]),
+          equals(jsonEncode([for (final f in reg.facts.values) f.toJson()])),
+        );
+        expect(
+          jsonEncode([for (final c in bundle.concepts) c.toJson()]),
+          equals(jsonEncode([for (final c in reg.concepts.values) c.toJson()])),
         );
       });
     },

@@ -334,6 +334,7 @@ abstract final class CivicSiteBuilder {
     String? cliAsOf,
     String? envAsOf,
     DateTime? nowUtc,
+    bool syncAppBundle = false,
   }) async {
     final asOf = resolveAsOfDate(
       cliAsOf: cliAsOf,
@@ -460,6 +461,39 @@ abstract final class CivicSiteBuilder {
     ];
 
     // Emit compiled static JSON API (/v1/)
+    final registryContentHash = _shortHash(
+      jsonEncode({
+        'workflows': [for (final w in concreteWorkflows) w.toJson()],
+        'bridges': [for (final b in bridgesList) b.toJson()],
+        'facts': [for (final f in factsList) f.toJson()],
+        'concepts': [for (final c in conceptsList) c.toJson()],
+      }),
+    );
+    final bundle = CivicRegistryBundle(
+      schemaVersion: '1.0.0',
+      buildId: registryContentHash,
+      conformanceCasesPassed: totalCases,
+      workflows: concreteWorkflows,
+      bridges: bridgesList,
+      facts: factsList,
+      concepts: conceptsList,
+    );
+    final bundleJson = '${_prettyJson.convert(bundle.toJson())}\n';
+    _writeText(distDir, 'v1/bundle.json', bundleJson);
+    if (syncAppBundle) {
+      final appBundleFile = File(
+        p.join(
+          rootDir,
+          'apps',
+          'civicdesk_app',
+          'assets',
+          'registry_bundle.json',
+        ),
+      );
+      appBundleFile.parent.createSync(recursive: true);
+      appBundleFile.writeAsStringSync(bundleJson);
+    }
+
     _writeText(
       distDir,
       'v1/facts.json',
@@ -681,6 +715,7 @@ abstract final class CivicSiteBuilder {
             },
         ],
         'endpoints': {
+          'bundle': '/v1/bundle.json',
           'inputs': '/v1/inputs.json',
           'facts': '/v1/facts.json',
           'concepts': '/v1/concepts.json',

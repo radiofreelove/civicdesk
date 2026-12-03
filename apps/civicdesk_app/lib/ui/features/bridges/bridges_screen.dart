@@ -1,0 +1,341 @@
+import 'package:civicdesk_core/civicdesk_core.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme/civic_theme.dart';
+import '../../core/widgets/authority_pill.dart';
+import '../../core/widgets/civic_icon.dart';
+import '../../core/widgets/external_link_launcher.dart';
+
+/// Filterable Rung 5 (proof reuse) and Rung 6 (automatic data match) Legal
+/// Bridges screen powered directly by [findUnlockedBridgesByProofs].
+class BridgesScreen extends StatefulWidget {
+  const BridgesScreen({
+    required this.bundle,
+    required this.launcher,
+    this.highlightedBridgeId,
+    this.asOfOverride,
+    super.key,
+  });
+
+  final CivicRegistryBundle bundle;
+  final CivicExternalLauncher launcher;
+  final String? highlightedBridgeId;
+  final String? asOfOverride;
+
+  @override
+  State<BridgesScreen> createState() => _BridgesScreenState();
+}
+
+class _BridgesScreenState extends State<BridgesScreen> {
+  ProofToken? _selectedProof;
+  final Map<String, GlobalKey> _cardKeys = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollToHighlightedIfNeeded();
+  }
+
+  @override
+  void didUpdateWidget(covariant BridgesScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.highlightedBridgeId != widget.highlightedBridgeId) {
+      _scrollToHighlightedIfNeeded();
+    }
+  }
+
+  void _scrollToHighlightedIfNeeded() {
+    final targetId = widget.highlightedBridgeId;
+    if (targetId == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final key = _cardKeys[targetId];
+      final ctx = key?.currentContext;
+      if (ctx != null) {
+        Scrollable.ensureVisible(
+          ctx,
+          duration: const Duration(milliseconds: 250),
+          alignment: 0.15,
+        );
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = CivicPaletteExtension.of(context);
+    final asOf = widget.asOfOverride ?? resolveAsOfDate();
+    final availableProofs = widget.bundle.availableProofTokens;
+    final allBridges = widget.bundle.bridges;
+    final displayed = _selectedProof == null
+        ? allBridges
+        : findUnlockedBridgesByProofs([_selectedProof!], allBridges, asOf);
+
+    final statusLine = _selectedProof == null
+        ? 'Showing all ${allBridges.length} legal bridges.'
+        : '${_selectedProof!.label} unlocks ${displayed.length} of ${allBridges.length} legal bridges.';
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+      children: [
+        Semantics(
+          header: true,
+          headingLevel: 1,
+          child: Text(
+            'Reuse one benefit letter',
+            style: Theme.of(context).textTheme.headlineMedium,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'Pick a benefit letter you already have to see which other programs '
+          'must accept it under federal or state law.',
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: palette.inkSecondary),
+        ),
+        const SizedBox(height: 14),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _proofFilterButton(
+              palette: palette,
+              key: const Key('bridge-filter-all'),
+              label: 'All (${allBridges.length})',
+              selected: _selectedProof == null,
+              onTap: () => setState(() => _selectedProof = null),
+            ),
+            for (final token in availableProofs)
+              _proofFilterButton(
+                palette: palette,
+                key: Key('bridge-filter-${token.wireValue}'),
+                label: token.label,
+                selected: _selectedProof == token,
+                onTap: () => setState(() => _selectedProof = token),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Semantics(
+          container: true,
+          liveRegion: true,
+          child: Text(
+            statusLine,
+            key: const Key('bridge-status-text'),
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: palette.inkPrimary,
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        for (final bridge in displayed) ...[
+          KeyedSubtree(
+            key: _cardKeys.putIfAbsent(bridge.bridgeId, GlobalKey.new),
+            child: _bridgeCard(
+              context: context,
+              palette: palette,
+              bridge: bridge,
+              highlighted: bridge.bridgeId == widget.highlightedBridgeId,
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
+      ],
+    );
+  }
+
+  Widget _proofFilterButton({
+    required CivicPaletteExtension palette,
+    required Key key,
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    final fg = selected ? palette.ruleInk : palette.inkPrimary;
+    return MergeSemantics(
+      child: Semantics(
+        selected: selected,
+        child: OutlinedButton(
+          key: key,
+          onPressed: onTap,
+          style:
+              OutlinedButton.styleFrom(
+                minimumSize: const Size(48, 48),
+                backgroundColor: selected
+                    ? palette.accentSoft
+                    : palette.bgSurface,
+                foregroundColor: fg,
+                shape: const StadiumBorder(),
+              ).copyWith(
+                side: WidgetStateProperty.resolveWith((states) {
+                  if (states.contains(WidgetState.focused)) {
+                    return BorderSide(color: palette.focusRing, width: 2.5);
+                  }
+                  return BorderSide(
+                    color: selected
+                        ? palette.selectedBorder
+                        : palette.interactiveBorder,
+                    width: selected ? 2.0 : palette.interactiveBorderWidth,
+                  );
+                }),
+              ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (selected) ...[
+                CivicIcon('check', size: 16, color: fg),
+                const SizedBox(width: 6),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  style: TextStyle(fontWeight: FontWeight.w700, color: fg),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _bridgeCard({
+    required BuildContext context,
+    required CivicPaletteExtension palette,
+    required LegalBridge bridge,
+    required bool highlighted,
+  }) {
+    return Card(
+      key: Key('bridge-card-${bridge.bridgeId}'),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(
+          color: highlighted
+              ? palette.selectedBorder
+              : palette.interactiveBorder,
+          width: highlighted ? 2.5 : palette.interactiveBorderWidth,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (highlighted) ...[
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: palette.accentSoft,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: palette.selectedBorder),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CivicIcon('spark', size: 14, color: palette.ruleInk),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          'Highlighted from your steps',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: palette.ruleInk,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 440),
+                  child: Semantics(
+                    header: true,
+                    headingLevel: 2,
+                    child: Text(
+                      '${bridge.fromLabel} → ${bridge.toLabel}',
+                      semanticsLabel:
+                          '${bridge.fromLabel} unlocks ${bridge.toLabel}',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                ),
+                AuthorityPill(mode: bridge.decisionMode, compact: true),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Rung ${bridge.rung} · ${bridge.cite}',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              bridge.frictionBypassed,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            if (bridge.alsoRequires.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Also requires: ${bridge.alsoRequires}',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+            if (bridge.oververificationWarning != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                'Protection: ${bridge.oververificationWarning}',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: () =>
+                      widget.launcher.openUrl(context, bridge.officialUrl),
+                  icon: CivicIcon(
+                    'external',
+                    size: 17,
+                    color: palette.accentPrimary,
+                  ),
+                  label: Text(bridge.officialLabel),
+                ),
+                TextButton.icon(
+                  onPressed: () =>
+                      widget.launcher.openUrl(context, bridge.sourceUrl),
+                  icon: CivicIcon(
+                    'book',
+                    size: 17,
+                    color: palette.accentPrimary,
+                  ),
+                  label: Text(
+                    'Read legal citation',
+                    semanticsLabel:
+                        'Read legal citation for ${bridge.toLabel}, ${bridge.cite}',
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

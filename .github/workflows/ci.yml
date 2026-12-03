@@ -29,3 +29,23 @@ jobs:
         run: npx tsc --noEmit
       - name: Full CivicDesk Dart/Jaspr build, conformance, HTML, simplicity & WCAG 2.2 AA/AAA gates
         run: npm run check
+
+  flutter-app:
+    name: Flutter 3.50 App
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.0"
+          channel: "stable"
+          cache: true
+      - name: Resolve Flutter app dependencies
+        working-directory: apps/civicdesk_app
+        run: flutter pub get
+      - name: Static analysis (fatal infos)
+        working-directory: apps/civicdesk_app
+        run: flutter analyze --fatal-infos
+      - name: Flutter widget, Solar Auto & WCAG accessibility tests
+        working-directory: apps/civicdesk_app
+        run: flutter test

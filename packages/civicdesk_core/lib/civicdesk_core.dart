@@ -17,6 +17,7 @@ export 'src/models/enums.dart';
 export 'src/models/evaluation.dart';
 export 'src/models/fact.dart';
 export 'src/models/jurisdiction.dart';
+export 'src/models/registry_bundle.dart';
 export 'src/models/rule.dart';
 export 'src/registry/registry_validation.dart';
 export 'src/theme/design_tokens.dart';

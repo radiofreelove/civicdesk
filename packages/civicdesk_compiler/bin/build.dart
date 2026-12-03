@@ -5,12 +5,15 @@ import 'package:civicdesk_compiler/civicdesk_compiler.dart';
 Future<void> main(List<String> args) async {
   String? cliAsOf;
   var rootDir = Directory.current.path;
+  var syncAppBundle = false;
 
   for (final arg in args) {
     if (arg.startsWith('--as-of=')) {
       cliAsOf = arg.substring('--as-of='.length);
     } else if (arg.startsWith('--root=')) {
       rootDir = arg.substring('--root='.length);
+    } else if (arg == '--sync-app-bundle') {
+      syncAppBundle = true;
     }
   }
 
@@ -18,6 +21,7 @@ Future<void> main(List<String> args) async {
     rootDir: rootDir,
     cliAsOf: cliAsOf,
     envAsOf: Platform.environment['CIVICDESK_AS_OF'],
+    syncAppBundle: syncAppBundle,
   );
 
   stdout.writeln(

@@ -1,0 +1,128 @@
+import 'package:civicdesk_core/civicdesk_core.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../features/bridges/bridges_screen.dart';
+import '../../features/home/home_screen.dart';
+import '../../features/info/about_screen.dart';
+import '../../features/info/helpers_screen.dart';
+import '../../features/open_rules/open_rules_screen.dart';
+import '../../features/triage/safety_workflow_screen.dart';
+import '../../features/triage/triage_screen.dart';
+import '../theme/theme_controller.dart';
+import '../widgets/civic_shell.dart';
+import '../widgets/external_link_launcher.dart';
+import '../widgets/quick_exit_bar.dart';
+
+/// Creates CivicDesk's declarative [GoRouter] using [ShellRoute] for persistent
+/// adaptive navigation and strict single-route RAM-only isolation for
+/// `safety_sensitive: true` workflows.
+GoRouter buildCivicRouter({
+  required CivicRegistryBundle bundle,
+  required CivicThemeController themeController,
+  required CivicExternalLauncher launcher,
+  String? asOfOverride,
+  String initialLocation = '/',
+}) {
+  return GoRouter(
+    initialLocation: initialLocation,
+    routes: [
+      ShellRoute(
+        builder: (context, state, child) {
+          return CivicShell(
+            location: state.uri.path,
+            themeController: themeController,
+            child: child,
+          );
+        },
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (context, state) => HomeScreen(
+              bundle: bundle,
+              onSelectWorkflow: (wf) =>
+                  context.go('/workflow/${wf.workflowId}'),
+              onOpenBridges: () => context.go('/bridges'),
+              onOpenHelpers: () => context.go('/helpers'),
+            ),
+          ),
+          GoRoute(
+            path: '/workflow/:workflowId',
+            builder: (context, state) {
+              final id = state.pathParameters['workflowId'] ?? '';
+              final wf = bundle.workflowById(id);
+              if (wf == null) {
+                return HomeScreen(
+                  bundle: bundle,
+                  onSelectWorkflow: (w) =>
+                      context.go('/workflow/${w.workflowId}'),
+                  onOpenBridges: () => context.go('/bridges'),
+                  onOpenHelpers: () => context.go('/helpers'),
+                );
+              }
+              if (wf.safetySensitive) {
+                return SafetyWorkflowScreen(
+                  workflow: wf,
+                  bridgesById: bundle.bridgesById,
+                  launcher: launcher,
+                  asOfOverride: asOfOverride,
+                  onBackToTopics: () => context.go('/'),
+                  onOpenBridge: (bridgeId) =>
+                      context.go('/bridges?highlight=$bridgeId'),
+                  onQuickExit: () {
+                    // Wipe RAM navigation back to neutral front door and open weather.gov
+                    context.go('/');
+                    // Fire-and-forget external launch so UI exits immediately.
+                    launcher.openUrl(context, defaultQuickExitUri.toString());
+                  },
+                );
+              }
+              return TriageScreen(
+                workflow: wf,
+                bridgesById: bundle.bridgesById,
+                launcher: launcher,
+                asOfOverride: asOfOverride,
+                onBackToTopics: () => context.go('/'),
+                onOpenBridge: (bridgeId) =>
+                    context.go('/bridges?highlight=$bridgeId'),
+              );
+            },
+          ),
+          GoRoute(
+            path: '/bridges',
+            builder: (context, state) => BridgesScreen(
+              bundle: bundle,
+              launcher: launcher,
+              highlightedBridgeId: state.uri.queryParameters['highlight'],
+              asOfOverride: asOfOverride,
+            ),
+          ),
+          GoRoute(
+            path: '/open',
+            builder: (context, state) =>
+                OpenRulesScreen(bundle: bundle, launcher: launcher),
+          ),
+          GoRoute(
+            path: '/helpers',
+            builder: (context, state) =>
+                HelpersScreen(bundle: bundle, launcher: launcher),
+          ),
+          GoRoute(
+            path: '/about',
+            builder: (context, state) =>
+                AboutScreen(launcher: launcher, buildId: bundle.buildId),
+          ),
+        ],
+      ),
+    ],
+    errorBuilder: (context, state) => CivicShell(
+      location: '/',
+      themeController: themeController,
+      child: HomeScreen(
+        bundle: bundle,
+        onSelectWorkflow: (wf) => context.go('/workflow/${wf.workflowId}'),
+        onOpenBridges: () => context.go('/bridges'),
+        onOpenHelpers: () => context.go('/helpers'),
+      ),
+    ),
+  );
+}
