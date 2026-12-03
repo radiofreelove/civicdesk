@@ -10,6 +10,22 @@
 /// 6. WAI-ARIA Tablist Branch Switcher on single-URL safety routes
 library;
 
+/// Tiny (~270B raw) synchronous `<head>` init script loaded via strict CSP
+/// (`script-src 'self'`, zero inline `<script>`). Restores the current tab's
+/// ephemeral `window.name` theme token before first paint (zero FOUC, zero
+/// `localStorage`/`sessionStorage`/cookies).
+const String themeInitClientJs = r'''(function(){
+"use strict";
+try{
+var n=window.name||"",t=n==="cd-theme:dark"||n==="cd-theme:solar:dark"?"dark":n==="cd-theme:light"||n==="cd-theme:solar:light"?"light":"";
+if(!t)return;
+document.documentElement.setAttribute("data-theme",t);
+var m=document.querySelector('meta[name="color-scheme"]');
+if(m)m.setAttribute("content",t);
+}catch(_e){}
+})();
+''';
+
 const String progressiveClientJs = r'''(function(){
 "use strict";
 var exitLinks=Array.prototype.slice.call(document.querySelectorAll("[data-cd-exit]"));
@@ -17,6 +33,7 @@ if(exitLinks.length>0){
 var dest=exitLinks[0].getAttribute("href")||"https://www.weather.gov";
 var triggerExit=function(ev){
 if(ev)ev.preventDefault();
+try{window.name="";}catch(_e){}
 document.title="Weather";
 if(document.body)document.body.textContent="";
 window.location.replace(dest);
@@ -103,6 +120,26 @@ return new Intl.DateTimeFormat("en-US",{hour:"numeric",minute:"2-digit"}).format
 return new Date(ms).toTimeString().slice(0,5);
 }
 }
+function readTabThemeMode(){
+try{
+var n=window.name||"";
+if(n==="cd-theme:light")return "light";
+if(n==="cd-theme:dark")return "dark";
+if(n==="cd-theme:solar:light"||n==="cd-theme:solar:dark")return "solar";
+}catch(_e){}
+return "system";
+}
+function writeTabThemeState(mode,applied){
+try{
+if(mode==="system"){
+if((window.name||"").indexOf("cd-theme:")===0)window.name="";
+}else if(mode==="light"||mode==="dark"){
+window.name="cd-theme:"+mode;
+}else if(mode==="solar"){
+window.name="cd-theme:solar:"+(applied==="dark"?"dark":"light");
+}
+}catch(_e){}
+}
 var themeMenu=document.querySelector("[data-cd-theme-menu]");
 if(themeMenu){
 var themeLabelEl=themeMenu.querySelector("[data-cd-theme-label]");
@@ -122,16 +159,19 @@ var root=document.documentElement;
 if(mode==="system"){
 root.removeAttribute("data-theme");
 setSchemeMeta("light dark");
+writeTabThemeState("system","");
 if(themeLabelEl)themeLabelEl.textContent="Theme: System";
 if(themeStatusEl)themeStatusEl.textContent="Following device setting (not saved).";
 }else if(mode==="light"){
 root.setAttribute("data-theme","light");
 setSchemeMeta("light");
+writeTabThemeState("light","light");
 if(themeLabelEl)themeLabelEl.textContent="Theme: Light";
 if(themeStatusEl)themeStatusEl.textContent="Light mode for this tab only (not saved).";
 }else if(mode==="dark"){
 root.setAttribute("data-theme","dark");
 setSchemeMeta("dark");
+writeTabThemeState("dark","dark");
 if(themeLabelEl)themeLabelEl.textContent="Theme: Dark";
 if(themeStatusEl)themeStatusEl.textContent="Dark mode for this tab only (not saved).";
 }else if(mode==="solar"){
@@ -141,6 +181,7 @@ var snap=evaluateSolarNow(nowMs,coords[0],coords[1]);
 var applied=snap.isNight?"dark":"light";
 root.setAttribute("data-theme",applied);
 setSchemeMeta(applied);
+writeTabThemeState("solar",applied);
 if(themeLabelEl)themeLabelEl.textContent="Theme: Solar";
 if(themeStatusEl){
 var nextLabel=snap.isNight?"Sunrise":"Sunset";
@@ -153,6 +194,8 @@ themeButtons.forEach(function(b){
 b.setAttribute("aria-pressed",b.getAttribute("data-cd-theme-choice")===mode?"true":"false");
 });
 }
+var initialMode=readTabThemeMode();
+if(initialMode!=="system")applyThemeMode(initialMode);
 themeButtons.forEach(function(btn){
 btn.addEventListener("click",function(){
 applyThemeMode(btn.getAttribute("data-cd-theme-choice")||"system");
@@ -173,6 +216,10 @@ if(themeMenu.open&&!themeMenu.contains(ev.target))themeMenu.open=false;
 });
 document.addEventListener("visibilitychange",function(){
 if(!document.hidden&&activeMode==="solar")applyThemeMode("solar");
+});
+window.addEventListener("pageshow",function(){
+var tabMode=readTabThemeMode();
+if(tabMode!==activeMode||tabMode==="solar")applyThemeMode(tabMode);
 });
 themeMenu.setAttribute("data-cd-theme-enhanced","true");
 }

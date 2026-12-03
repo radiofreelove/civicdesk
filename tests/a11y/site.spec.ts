@@ -7,6 +7,7 @@ interface IndexManifest {
   build_id?: string;
   assets: {
     css: string;
+    theme_init_js: string;
     js: string;
     favicon: string;
     favicon_ico?: string;
@@ -144,6 +145,12 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     const cssRes = await request.get(manifest.assets.css);
     expect(cssRes.status()).toBe(200);
     expect(cssRes.headers()["cache-control"]).toBe(
+      "public, max-age=31536000, immutable"
+    );
+
+    const themeInitRes = await request.get(manifest.assets.theme_init_js);
+    expect(themeInitRes.status()).toBe(200);
+    expect(themeInitRes.headers()["cache-control"]).toBe(
       "public, max-age=31536000, immutable"
     );
 
@@ -844,6 +851,116 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await mailCheckbox.check();
     await expect(preview).toContainText("Monday, October 12, 2026");
     await expect(preview).toContainText(/USPS postal holiday/i);
+  });
+
+  test("tab-RAM theme selection (Dark, Light, Solar Auto) persists across multi-page prompt clicks with zero storage and wipes on Quick Exit", async ({
+    page,
+    context,
+  }) => {
+    // 1. Start on Home with OS Light and verify unrelated window.name is safely ignored
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.evaluate(() => {
+      window.name = "unrelated-external-tab";
+    });
+    await page.reload({ waitUntil: "networkidle" });
+    expect(await page.locator("html").getAttribute("data-theme")).toBeNull();
+    await expect(page.locator("[data-cd-theme-label]")).toHaveText("Theme: System");
+
+    // 2. Select Dark mode on Home, then tap through Renters triage prompts -> Action Pass
+    await page.locator(".cd-theme-trigger").click();
+    await page.locator('[data-cd-theme-choice="dark"]').click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+
+    await page.locator('a[href="/or/renters/"]').first().click();
+    await page.waitForURL("**/or/renters/");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(page.locator("[data-cd-theme-label]")).toHaveText("Theme: Dark");
+    expect(
+      await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+    ).toBe("rgb(16, 22, 29)");
+
+    await page.locator('a[href="/or/renters/eviction_notice/"]').first().click();
+    await page.waitForURL("**/or/renters/eviction_notice/");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(page.locator("[data-cd-theme-label]")).toHaveText("Theme: Dark");
+
+    await page.locator('a[href="/or/renters/eviction_notice/yes/"]').first().click();
+    await page.waitForURL("**/or/renters/eviction_notice/yes/");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(page.locator("[data-cd-theme-label]")).toHaveText("Theme: Dark");
+    await expect(page.locator('[data-cd-theme-choice="dark"]')).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+
+    // 3. Switch to Light mode under OS Dark and click to Bridges -> Light must stick
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.locator(".cd-theme-trigger").click();
+    await page.locator('[data-cd-theme-choice="light"]').click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+
+    await page.locator('nav.cd-nav a[href="/bridges/"]').click();
+    await page.waitForURL("**/bridges/");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expect(page.locator("[data-cd-theme-label]")).toHaveText("Theme: Light");
+    expect(
+      await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+    ).toBe("rgb(250, 249, 246)");
+
+    // Browser Back should sync to the latest tab theme (Light)
+    await page.goBack({ waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expect(page.locator("[data-cd-theme-label]")).toHaveText("Theme: Light");
+
+    // 4. Switch to Solar Auto and click to About -> Solar Auto must stick with live NOAA status
+    await page.locator(".cd-theme-trigger").click();
+    await page.locator('[data-cd-theme-choice="solar"]').click();
+    await expect(page.locator("[data-cd-theme-label]")).toHaveText("Theme: Solar");
+
+    await page.locator('nav.cd-nav a[href="/about/"]').click();
+    await page.waitForURL("**/about/");
+    await expect(page.locator("[data-cd-theme-label]")).toHaveText("Theme: Solar");
+    const solarApplied = await page.locator("html").getAttribute("data-theme");
+    expect(["light", "dark"]).toContain(solarApplied);
+    await page.locator(".cd-theme-trigger").click();
+    await expect(page.locator("[data-cd-theme-status]")).toContainText(
+      /Solar Auto \((Dark|Light)/
+    );
+    await expect(page.locator('[data-cd-theme-choice="solar"]')).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+
+    // 5. Switch back to System -> clears window.name and follows OS across clicks
+    await page.locator('[data-cd-theme-choice="system"]').click();
+    expect(await page.evaluate(() => window.name)).toBe("");
+    await page.locator('nav.cd-nav a[href="/"]').click();
+    await page.waitForURL(/\/$/);
+    expect(await page.locator("html").getAttribute("data-theme")).toBeNull();
+    await expect(page.locator("[data-cd-theme-label]")).toHaveText("Theme: System");
+
+    // 6. Select Dark mode, enter safety route, trigger Quick Exit -> window.name wiped immediately
+    await page.locator(".cd-theme-trigger").click();
+    await page.locator('[data-cd-theme-choice="dark"]').click();
+    await page.locator('a[href="/or/lease-options/"]').first().click();
+    await page.waitForURL("**/or/lease-options/");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+
+    await page.route("https://www.weather.gov/**", (route) =>
+      route.fulfill({ status: 200, contentType: "text/html", body: "<html><body>Weather</body></html>" })
+    );
+    await page.locator(".cd-exit-btn").click();
+    await page.waitForURL("https://www.weather.gov/**");
+    expect(await page.evaluate(() => window.name)).toBe("");
+
+    // 7. Zero cookies, zero localStorage, zero sessionStorage across entire multi-page flow
+    expect(await context.cookies()).toEqual([]);
+    await page.goto("/", { waitUntil: "networkidle" });
+    const storageCount = await page.evaluate(
+      () => window.localStorage.length + window.sessionStorage.length
+    );
+    expect(storageCount).toBe(0);
   });
 });
 

@@ -80,6 +80,7 @@ class CivicLayout extends StatelessComponent {
           href: '/favicon.ico',
           attributes: {'sizes': '32x32'},
         ),
+        script(src: assets.themeInitJsHref),
         link(rel: 'stylesheet', href: assets.cssHref),
         script(src: assets.jsHref, defer: true),
       ],
