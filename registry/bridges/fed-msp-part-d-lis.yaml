@@ -16,7 +16,7 @@ cite: 42 C.F.R. § 423.773(c)(1)
 source_url: https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-P/section-423.773
 also_requires: Enrolled in or eligible for Medicare Part A or Part B.
 official_url: https://www.ssa.gov/medicare/part-d-extra-help
-official_label: Social Security Extra Help
+official_label: See Medicare Extra Help details
 friction_bypassed: Counts automatically for full prescription drug Extra Help without a separate application.
 cover_slip_text: Under 42 C.F.R. § 423.773(c)(1), full-benefit Medicaid, Medicare Savings Program (QMB, SLMB, or QI), and SSI recipients automatically qualify for full Medicare Part D Low-Income Subsidy (Extra Help) without filing a separate application.
 oververification_warning: Social Security must not require a separate Extra Help income form when Medicaid, MSP, or SSI is active.

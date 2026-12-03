@@ -31,11 +31,21 @@ class ClockStack extends StatelessComponent {
       return const Component.empty();
     }
 
-    final multiClock = computable.length > 1;
+    final canUnify =
+        computable.length > 1 &&
+        computable.every(
+          (c) =>
+              c.trigger == computable.first.trigger &&
+              c.alternateDays == null &&
+              (c.mailExtraDays ?? 0) == 0,
+        );
 
     return div(classes: 'cd-clock-stack', [
-      for (var idx = 0; idx < computable.length; idx++)
-        _buildComputableClock(computable[idx], idx, multiClock),
+      if (canUnify)
+        _buildUnifiedClocks(computable)
+      else
+        for (var idx = 0; idx < computable.length; idx++)
+          _buildComputableClock(computable[idx], idx, computable.length > 1),
       for (final sched in recurring)
         div(classes: 'cd-schedule-box', [
           p([
@@ -46,29 +56,89 @@ class ClockStack extends StatelessComponent {
     ]);
   }
 
+  Component _buildUnifiedClocks(List<RuleClock> clocks) {
+    final inputId = 'cd-date-$passId-shared';
+    final baseLabel = clocks.first.trigger.baseDateLabel;
+
+    return div(classes: 'cd-clock-box cd-clock-box-unified', [
+      div(classes: 'cd-tools-row cd-no-print', [
+        label(htmlFor: inputId, classes: 'cd-date-label', [
+          Component.text(baseLabel),
+        ]),
+        input(
+          id: inputId,
+          type: InputType.date,
+          classes: 'cd-date-input',
+          attributes: {'data-cd-date-input': 'true'},
+        ),
+        button(
+          type: ButtonType.button,
+          classes: 'cd-btn cd-btn-secondary cd-btn-compact',
+          attributes: {'data-cd-use-today': inputId},
+          const [Component.text('Today')],
+        ),
+      ]),
+      for (final clk in clocks)
+        div(classes: 'cd-clock-subtrack', [
+          p(classes: 'cd-section-label', [Component.text(clk.deadlineLabel)]),
+          _buildTrack(clk),
+          div(classes: 'cd-clock-subactions cd-no-print', [
+            button(
+              type: ButtonType.button,
+              classes: 'cd-btn cd-btn-secondary cd-btn-compact',
+              attributes: {
+                'data-cd-ics-btn': 'true',
+                'data-date-input': inputId,
+                'data-ics-slug': workflowId,
+                'data-ics-title': clk.icsTitle,
+                'data-ics-days': '${clk.days}',
+                'data-ics-unit': clk.unit.wireValue,
+                'data-ics-note': clk.consequence,
+              },
+              [
+                const IconSvg('calendar', small: true),
+                span([Component.text('Save ${clk.days}-day .ics')]),
+              ],
+            ),
+          ]),
+          p(
+            classes: 'cd-deadline-preview',
+            attributes: {
+              'data-cd-deadline-preview': inputId,
+              'data-ics-days': '${clk.days}',
+              'data-ics-unit': clk.unit.wireValue,
+              'aria-live': 'polite',
+            },
+            const [],
+          ),
+        ]),
+    ]);
+  }
+
+  Component _buildTrack(RuleClock clk) => ol(classes: 'cd-clock-track', [
+    li(classes: 'cd-clock-node', [
+      const strong([Component.text('Start')]),
+      Component.text(clk.startLabel),
+    ]),
+    li(classes: 'cd-clock-node', [
+      const strong([Component.text('Deadline')]),
+      Component.text(clk.deadlineLabel),
+    ]),
+    li(classes: 'cd-clock-node', [
+      const strong([Component.text('After')]),
+      Component.text(clk.afterLabel),
+    ]),
+  ]);
+
   Component _buildComputableClock(RuleClock clk, int idx, bool multiClock) {
     final inputId = 'cd-date-$passId-$idx';
     final baseLabel = clk.trigger.baseDateLabel;
     final dateLabel = multiClock ? '$baseLabel (${clk.days}d)' : baseLabel;
 
     return div(classes: 'cd-clock-box', [
-      p(classes: 'cd-section-label', [
-        Component.text(multiClock ? clk.deadlineLabel : 'Key deadline'),
-      ]),
-      ol(classes: 'cd-clock-track', [
-        li(classes: 'cd-clock-node', [
-          const strong([Component.text('Start')]),
-          Component.text(clk.startLabel),
-        ]),
-        li(classes: 'cd-clock-node', [
-          const strong([Component.text('Deadline')]),
-          Component.text(clk.deadlineLabel),
-        ]),
-        li(classes: 'cd-clock-node', [
-          const strong([Component.text('After')]),
-          Component.text(clk.afterLabel),
-        ]),
-      ]),
+      if (multiClock)
+        p(classes: 'cd-section-label', [Component.text(clk.deadlineLabel)]),
+      _buildTrack(clk),
       div(classes: 'cd-tools-row cd-no-print', [
         label(htmlFor: inputId, classes: 'cd-date-label', [
           Component.text(dateLabel),

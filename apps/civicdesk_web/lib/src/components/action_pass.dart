@@ -22,6 +22,8 @@ class ActionPassBlock extends StatelessComponent {
     this.headingLevel = 1,
     this.showBackToTopics = false,
     this.sectionLabel,
+    this.ariaLabel,
+    this.scenarioChips = const [],
     this.steward = JurisdictionRegistry.steward,
     super.key,
   });
@@ -35,6 +37,8 @@ class ActionPassBlock extends StatelessComponent {
   final int headingLevel;
   final bool showBackToTopics;
   final String? sectionLabel;
+  final String? ariaLabel;
+  final List<String> scenarioChips;
   final SiteStewardConfig steward;
 
   @override
@@ -70,7 +74,8 @@ class ActionPassBlock extends StatelessComponent {
     final displayHeading = !standalone && sectionLabel != null
         ? sectionLabel!
         : workflow.shortTitle;
-    final ariaSection = sectionLabel ?? '${workflow.shortTitle} action pass';
+    final ariaSection =
+        ariaLabel ?? sectionLabel ?? '${workflow.shortTitle} action pass';
 
     return Component.fragment([
       if (standalone && showBackToTopics)
@@ -80,32 +85,34 @@ class ActionPassBlock extends StatelessComponent {
             span([Component.text(jurisdiction.allTopicsLabel)]),
           ]),
         ]),
-      if (standalone && chips.isNotEmpty)
-        nav(
-          classes: 'cd-chip-row',
-          attributes: {'aria-label': 'Your choices'},
-          [
-            const span(classes: 'cd-chip-label', [Component.text('Choices:')]),
-            for (final ch in chips)
-              a(href: ch.editHref, classes: 'cd-answer-chip', [
-                const IconSvg('check', small: true),
-                span([Component.text(ch.label)]),
-              ]),
-            a(
-              href: '/${workflow.slug}/',
-              classes: 'cd-chip-reset cd-no-print',
-              const [Component.text('Start over')],
-            ),
-          ],
-        ),
       section(
         classes: 'cd-pass',
         attributes: {'aria-label': ariaSection},
         [
           div(classes: 'cd-pass-head', [
-            headingLevel == 1
-                ? h1([Component.text(displayHeading)])
-                : h2([Component.text(displayHeading)]),
+            div(classes: 'cd-pass-title-group', [
+              headingLevel == 1
+                  ? h1([Component.text(displayHeading)])
+                  : h2([Component.text(displayHeading)]),
+              if (standalone && chips.isNotEmpty)
+                p(classes: 'cd-scenario-line', [
+                  for (var i = 0; i < chips.length; i++) ...[
+                    if (i > 0) const RawText(' &middot; '),
+                    Component.text(chips[i].label),
+                  ],
+                  const RawText(' &middot; '),
+                  a(href: chips.first.editHref, classes: 'cd-scenario-change', [
+                    const Component.text('Change'),
+                  ]),
+                ])
+              else if (!standalone && scenarioChips.isNotEmpty)
+                p(classes: 'cd-scenario-line', [
+                  for (var i = 0; i < scenarioChips.length; i++) ...[
+                    if (i > 0) const RawText(' &middot; '),
+                    Component.text(scenarioChips[i]),
+                  ],
+                ]),
+            ]),
             PassHeaderAuthority(
               modes: evaluation.decisionModes,
               primary: evaluation.primaryDecisionMode,
@@ -136,8 +143,12 @@ class ActionPassBlock extends StatelessComponent {
           _buildStepsSection(),
           if (evaluation.unlockedBridges.isNotEmpty)
             div(classes: 'cd-unlock-box', [
-              const p(classes: 'cd-section-label', [
-                Component.text('Letter unlocks'),
+              p(classes: 'cd-section-label', [
+                Component.text(
+                  evaluation.hasConfirmedBenefitLetter
+                      ? 'With your benefit letter, you can also:'
+                      : 'Related rule & cover slip:',
+                ),
               ]),
               div(classes: 'cd-unlock-list', [
                 for (final b in evaluation.unlockedBridges)
@@ -262,7 +273,11 @@ class ActionPassBlock extends StatelessComponent {
   }
 
   Component _buildStepItem(RuleCriterion c, int num) {
-    final officialLabel = c.actionStep.officialLabel ?? 'Official site';
+    final feeText = normalizeFeeLabel(c.actionStep.feeLabel);
+    final channelText = formatChannelsPhrase(c.actionStep.channels);
+    final officialUrl = c.actionStep.officialUrl;
+    final officialLabel = c.actionStep.officialLabel ?? 'Open official page';
+
     return li(classes: 'cd-step-item', [
       span(
         classes: 'cd-step-num',
@@ -271,21 +286,22 @@ class ActionPassBlock extends StatelessComponent {
       ),
       div(classes: 'cd-step-body', [
         p(classes: 'cd-step-title', [Component.text(c.actionStep.label)]),
-        div(classes: 'cd-meta-row', [
+        p(classes: 'cd-step-meta-line', [
+          Component.text(feeText),
+          if (channelText.isNotEmpty) ...[
+            const RawText(' &middot; '),
+            Component.text(channelText),
+          ],
+          const RawText(' &middot; '),
           AuthorityPill(c.decisionMode, compact: true),
-          span(classes: 'cd-tag cd-fee-tag', [
-            Component.text(c.actionStep.feeLabel),
-          ]),
-          for (final ch in c.actionStep.channels)
-            span(classes: 'cd-tag', [
-              IconSvg(ch.iconName, small: true),
-              span([Component.text(ch.label)]),
-            ]),
-          a(href: c.actionStep.officialUrl, classes: 'cd-official-link', [
-            const IconSvg('external', small: true),
-            span([Component.text(officialLabel)]),
-          ]),
         ]),
+        if (officialUrl != null)
+          div(classes: 'cd-meta-row', [
+            a(href: officialUrl, classes: 'cd-official-link', [
+              const IconSvg('external', small: true),
+              span([Component.text(officialLabel)]),
+            ]),
+          ]),
       ]),
     ]);
   }
@@ -337,6 +353,17 @@ class ActionPassBlock extends StatelessComponent {
                 a(href: c.sourceUrl, [
                   Component.text('${c.cite} (${sourceHostLabel(c.sourceUrl)})'),
                 ]),
+                if (c.backgroundReference case final bg?) ...[
+                  Component.text('. Background note: ${bg.note}'),
+                  if (bg.url != c.sourceUrl) ...[
+                    const Component.text(' '),
+                    a(href: bg.url, [
+                      Component.text(
+                        '${bg.label} (${sourceHostLabel(bg.url)})',
+                      ),
+                    ]),
+                  ],
+                ],
               ]),
           ]),
           if (evaluation.potentialBridges.isNotEmpty)
@@ -396,7 +423,7 @@ class ActionPassBlock extends StatelessComponent {
             const Component.text(' or '),
             a(href: mismatchUrl, const [Component.text('report on GitHub')]),
             const Component.text(
-              '. Never include personal or case details — verified fixes are logged publicly.',
+              '. Never include personal or case details. Verified fixes are logged publicly.',
             ),
           ]),
         ]),
@@ -431,7 +458,7 @@ class ActionPassBlock extends StatelessComponent {
         ]),
       ],
       (false, false) => <Component>[
-        const Component.text('Need a person? Call '),
+        const Component.text('Need help? Call '),
         a(href: 'tel:${jurisdiction.helplineShortPhone}', [
           Component.text(jurisdiction.helplineShortPhone),
         ]),

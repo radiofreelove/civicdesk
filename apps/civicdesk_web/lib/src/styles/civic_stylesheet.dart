@@ -223,7 +223,7 @@ abstract final class CivicStylesheet {
         ('gap', '0.55rem'),
         ('min-height', '44px'),
         ('color', 'var(--ink-primary)'),
-        ('font-size', '1.35rem'),
+        ('font-size', 'var(--text-heading)'),
         ('letter-spacing', '-0.025em'),
         ('font-weight', '700'),
         ('text-decoration', 'none'),
@@ -451,24 +451,8 @@ abstract final class CivicStylesheet {
         ('text-decoration', 'none'),
         ('overflow-wrap', 'anywhere'),
       ]).render(),
-      const _CssBlock('.cd-lead-row', [
-        ('display', 'flex'),
-        ('flex-wrap', 'wrap'),
-        ('align-items', 'baseline'),
-        ('justify-content', 'space-between'),
-        ('gap', '0.35rem 1rem'),
-        ('margin-block-end', '1.5rem'),
-      ]).render(),
-      const _CssBlock('.cd-lead-row .cd-lead', [('margin', '0')]).render(),
-      const _CssBlock('.cd-dateline', [
-        ('margin', '0'),
-        ('font-size', 'var(--text-sm)'),
-        ('font-weight', '700'),
-        ('color', 'var(--ink-secondary)'),
-        ('font-variant-numeric', 'tabular-nums'),
-      ]).render(),
-
-      // Step meta & progress dots
+      // Step meta, plain progress text, and scope notes (zero eyebrow pill chrome)
+      const _CssBlock('[hidden]', [('display', 'none !important')]).render(),
       const _CssBlock('.cd-step-meta', [
         ('display', 'flex'),
         ('flex-wrap', 'wrap'),
@@ -483,33 +467,18 @@ abstract final class CivicStylesheet {
         ('align-items', 'center'),
         ('gap', '0.5rem'),
       ]).render(),
-      const _CssBlock('.cd-step-badge', [
-        ('display', 'inline-flex'),
-        ('align-items', 'center'),
-        ('gap', '0.5rem'),
-        ('padding', '0.28rem 0.72rem'),
-        ('background', 'var(--accent-soft)'),
-        ('border', '1.5px solid var(--accent-primary)'),
-        ('border-radius', 'var(--radius-sm)'),
+      const _CssBlock('.cd-step-progress', [
+        ('margin', '0 0 0.9rem 0'),
         ('font-size', 'var(--text-sm)'),
         ('font-weight', '700'),
-        ('color', 'var(--rule-ink)'),
+        ('color', 'var(--ink-secondary)'),
         ('font-variant-numeric', 'tabular-nums'),
       ]).render(),
-      const _CssBlock('.cd-step-dots', [
-        ('display', 'inline-flex'),
-        ('align-items', 'center'),
-        ('gap', '0.25rem'),
-      ]).render(),
-      const _CssBlock('.cd-step-dot', [
-        ('width', '0.45rem'),
-        ('height', '0.45rem'),
-        ('border-radius', '2px'),
-        ('border', '1.5px solid var(--accent-primary)'),
-        ('background', 'var(--bg-surface)'),
-      ]).render(),
-      const _CssBlock('.cd-step-dot.is-active', [
-        ('background', 'var(--accent-primary)'),
+      const _CssBlock('.cd-scope-note', [
+        ('margin', '0 0 1.15rem 0'),
+        ('font-size', 'var(--text-sm)'),
+        ('color', 'var(--ink-secondary)'),
+        ('max-width', '62ch'),
       ]).render(),
       const _CssBlock('.cd-back-link', [
         ('display', 'inline-flex'),
@@ -736,7 +705,14 @@ abstract final class CivicStylesheet {
         ('padding-block-end', '0.95rem'),
         ('border-block-end', '1px solid var(--border-subtle)'),
       ]).render(),
-      const _CssBlock('.cd-pass-head h1,.cd-pass-head h2', [
+      const _CssBlock('.cd-pass-title-group', [
+        ('display', 'flex'),
+        ('flex-direction', 'column'),
+        ('gap', '0.25rem'),
+        ('min-width', '0'),
+        ('flex', '1 1 14rem'),
+      ]).render(),
+      const _CssBlock('.cd-pass-head h1', [
         ('margin', '0'),
         ('min-width', '0'),
         ('max-width', '100%'),
@@ -744,6 +720,36 @@ abstract final class CivicStylesheet {
         ('font-size', 'clamp(1.5rem,3.6vw,1.95rem)'),
         ('line-height', '1.15'),
         ('letter-spacing', '-0.025em'),
+      ]).render(),
+      const _CssBlock('.cd-pass-head h2', [
+        ('margin', '0'),
+        ('min-width', '0'),
+        ('max-width', '100%'),
+        ('overflow-wrap', 'anywhere'),
+        ('font-size', 'var(--text-heading)'),
+        ('line-height', '1.25'),
+        ('letter-spacing', '-0.015em'),
+      ]).render(),
+      const _CssBlock('.cd-scenario-line', [
+        ('margin', '0'),
+        ('font-size', 'var(--text-sm)'),
+        ('color', 'var(--ink-secondary)'),
+        ('display', 'flex'),
+        ('flex-wrap', 'wrap'),
+        ('align-items', 'center'),
+        ('gap', '0.25rem 0.35rem'),
+      ]).render(),
+      const _CssBlock('.cd-scenario-change', [
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('justify-content', 'center'),
+        ('min-height', '44px'),
+        ('min-width', '44px'),
+        ('padding', '0.2rem 0.45rem'),
+        ('margin-block', '-0.45rem'),
+        ('font-weight', '700'),
+        ('color', 'var(--accent-primary)'),
+        ('border-radius', 'var(--radius-sm)'),
       ]).render(),
       const _CssBlock('.cd-pass-section', [
         ('padding-block-start', '1rem'),
@@ -754,75 +760,35 @@ abstract final class CivicStylesheet {
         ('border-block-start', '0'),
       ]).render(),
 
-      // Editable Answer-Chip Strip (WCAG 3.3.7, crisp 4px architectural controls)
-      const _CssBlock('.cd-chip-row', [
-        ('display', 'flex'),
-        ('flex-wrap', 'wrap'),
-        ('align-items', 'center'),
-        ('gap', '0.5rem'),
-        ('margin-block-end', '1rem'),
-      ]).render(),
-      const _CssBlock('.cd-answer-chip', [
+      // Flattened inline typographic authority indicators (forced-colors borders preserved below)
+      const _CssBlock('.cd-auth-inline', [
         ('display', 'inline-flex'),
         ('align-items', 'center'),
-        ('gap', '0.35rem'),
-        ('min-height', '44px'),
-        ('padding', '0.35rem 0.75rem'),
-        ('background', 'var(--bg-surface)'),
-        ('border', '1.5px solid var(--border-default)'),
-        ('border-radius', 'var(--radius-md)'),
-        ('color', 'var(--ink-primary)'),
+        ('gap', '0.3rem'),
         ('font-size', 'var(--text-sm)'),
-        ('font-weight', '700'),
-        ('text-decoration', 'none'),
-        (
-          'transition',
-          'background-color 160ms cubic-bezier(0.22,1,0.36,1),border-color 160ms cubic-bezier(0.22,1,0.36,1)',
-        ),
+        ('font-weight', '400'),
+        ('color', 'var(--ink-secondary)'),
+        ('font-variant-numeric', 'tabular-nums'),
       ]).render(),
-      const _CssBlock('.cd-answer-chip:hover', [
-        ('background', 'var(--bg-subtle)'),
-        ('border-color', 'var(--accent-primary)'),
-      ]).render(),
-
-      // Triple-Encoded Authority Pills (WCAG 1.4.1 + forced-colors + B&W print)
-      const _CssBlock('.cd-auth-pill', [
-        ('display', 'inline-flex'),
-        ('align-items', 'center'),
-        ('gap', '0.38rem'),
-        ('padding', '0.3rem 0.68rem'),
-        ('border-radius', 'var(--radius-sm)'),
-        ('font-size', 'var(--text-sm)'),
-        ('font-weight', '700'),
-      ]).render(),
-      const _CssBlock('.cd-auth-pill-sm', [
-        ('padding', '0.2rem 0.55rem'),
+      const _CssBlock('.cd-auth-inline-sm', [
         ('font-size', 'var(--text-sm)'),
       ]).render(),
       const _CssBlock('.cd-auth-rule_bound', [
-        ('background', 'var(--rule-bg)'),
-        ('color', 'var(--rule-ink)'),
-        ('border', '2px solid var(--rule-border)'),
+        ('color', 'var(--ink-secondary)'),
       ]).render(),
       const _CssBlock('.cd-auth-judgment_bound', [
-        ('background', 'var(--judge-bg)'),
         ('color', 'var(--judge-ink)'),
-        ('border', '2px dashed var(--judge-border)'),
+        ('font-weight', '700'),
       ]).render(),
       const _CssBlock('.cd-auth-in_court', [
-        ('background', 'var(--court-bg)'),
         ('color', 'var(--court-ink)'),
-        ('border', '4px double var(--court-border)'),
+        ('font-weight', '700'),
       ]).render(),
       const _CssBlock('.cd-auth-local_varies', [
-        ('background', 'var(--local-bg)'),
-        ('color', 'var(--local-ink)'),
-        ('border', '2px dotted var(--local-border)'),
+        ('color', 'var(--ink-secondary)'),
       ]).render(),
       const _CssBlock('.cd-auth-mixed', [
-        ('background', 'var(--bg-subtle)'),
-        ('color', 'var(--ink-primary)'),
-        ('border', '2px solid var(--border-default)'),
+        ('color', 'var(--ink-secondary)'),
       ]).render(),
 
       // Visual Deadline / Clock Strip (tonal left-ruled band, zero outer box cage)
@@ -842,6 +808,19 @@ abstract final class CivicStylesheet {
         ('display', 'flex'),
         ('flex-direction', 'column'),
         ('gap', '0.65rem'),
+      ]).render(),
+      const _CssBlock('.cd-clock-subtrack', [
+        ('display', 'flex'),
+        ('flex-direction', 'column'),
+        ('gap', '0.5rem'),
+        ('padding-block-start', '0.65rem'),
+        ('border-block-start', '1px solid var(--border-subtle)'),
+      ]).render(),
+      const _CssBlock('.cd-clock-subactions', [
+        ('display', 'flex'),
+        ('flex-wrap', 'wrap'),
+        ('align-items', 'center'),
+        ('gap', '0.5rem'),
       ]).render(),
       const _CssBlock('.cd-clock-track', [
         ('display', 'grid'),
@@ -877,6 +856,7 @@ abstract final class CivicStylesheet {
         ('margin', '0'),
         ('font-size', 'var(--text-sm)'),
         ('color', 'var(--ink-primary)'),
+        ('max-width', '65ch'),
       ]).render(),
       const _CssBlock('.cd-date-label', [
         ('font-size', 'var(--text-sm)'),
@@ -909,7 +889,7 @@ abstract final class CivicStylesheet {
         ('font-weight', '700'),
       ]).render(),
 
-      // Proof chips & oververification shield (tonal left-ruled bands)
+      // Proof strip & oververification shield (flat typographic list + tonal shield)
       const _CssBlock('.cd-section-label', [
         ('font-size', 'var(--text-sm)'),
         ('font-weight', '700'),
@@ -920,16 +900,12 @@ abstract final class CivicStylesheet {
         ('display', 'flex'),
         ('flex-wrap', 'wrap'),
         ('align-items', 'center'),
-        ('gap', '0.5rem'),
+        ('gap', '0.45rem 1rem'),
       ]).render(),
       const _CssBlock('.cd-proof-chip', [
         ('display', 'inline-flex'),
         ('align-items', 'center'),
-        ('gap', '0.38rem'),
-        ('padding', '0.4rem 0.72rem'),
-        ('background', 'var(--bg-subtle)'),
-        ('border', '1px solid var(--border-subtle)'),
-        ('border-radius', 'var(--radius-sm)'),
+        ('gap', '0.35rem'),
         ('font-size', 'var(--text-sm)'),
         ('font-weight', '700'),
         ('color', 'var(--ink-primary)'),
@@ -938,23 +914,17 @@ abstract final class CivicStylesheet {
         ('display', 'inline-flex'),
         ('flex-wrap', 'wrap'),
         ('align-items', 'center'),
-        ('gap', '0.38rem'),
+        ('gap', '0.35rem 0.55rem'),
         ('background', 'var(--bg-subtle)'),
         ('border-inline-start', '3px solid var(--border-default)'),
         ('border-radius', '0 var(--radius-sm) var(--radius-sm) 0'),
-        ('padding', '0.4rem 0.6rem'),
+        ('padding', '0.4rem 0.65rem'),
       ]).render(),
-      const _CssBlock('.cd-proof-choice-group .cd-proof-chip', [
-        ('background', 'var(--bg-surface)'),
-      ]).render(),
-      const _CssBlock('.cd-or-pill', [
-        ('display', 'inline-flex'),
-        ('align-items', 'center'),
-        ('justify-content', 'center'),
-        ('padding-inline', '0.2rem'),
+      const _CssBlock('.cd-or-sep', [
         ('color', 'var(--ink-secondary)'),
         ('font-size', 'var(--text-sm)'),
-        ('font-weight', '700'),
+        ('font-weight', '400'),
+        ('padding-inline', '0.1rem'),
       ]).render(),
       _CssBlock('.cd-shield-box', [
         ('background', 'var(--judge-bg)'),
@@ -1029,35 +999,31 @@ abstract final class CivicStylesheet {
         ('min-width', '0'),
         ('display', 'flex'),
         ('flex-direction', 'column'),
-        ('gap', '0.5rem'),
+        ('gap', '0.35rem'),
       ]).render(),
       const _CssBlock('.cd-step-title', [
         ('margin', '0'),
+        ('max-width', '65ch'),
         ('font-size', 'var(--text-body)'),
         ('font-weight', '700'),
         ('color', 'var(--ink-primary)'),
+      ]).render(),
+      const _CssBlock('.cd-step-meta-line', [
+        ('margin', '0'),
+        ('display', 'flex'),
+        ('flex-wrap', 'wrap'),
+        ('align-items', 'center'),
+        ('gap', '0.25rem 0.35rem'),
+        ('font-size', 'var(--text-sm)'),
+        ('color', 'var(--ink-secondary)'),
+        ('font-variant-numeric', 'tabular-nums'),
       ]).render(),
       const _CssBlock('.cd-meta-row', [
         ('display', 'flex'),
         ('flex-wrap', 'wrap'),
         ('align-items', 'center'),
         ('gap', '0.5rem'),
-      ]).render(),
-      const _CssBlock('.cd-tag', [
-        ('display', 'inline-flex'),
-        ('align-items', 'center'),
-        ('gap', '0.3rem'),
-        ('padding', '0.22rem 0.55rem'),
-        ('background', 'var(--bg-subtle)'),
-        ('border-radius', 'var(--radius-sm)'),
-        ('font-size', 'var(--text-sm)'),
-        ('font-weight', '700'),
-        ('color', 'var(--ink-primary)'),
-      ]).render(),
-      const _CssBlock('.cd-fee-tag', [
-        ('background', 'var(--bg-subtle)'),
-        ('color', 'var(--ink-primary)'),
-        ('font-variant-numeric', 'tabular-nums'),
+        ('margin-block-start', '0.15rem'),
       ]).render(),
       const _CssBlock('.cd-official-link', [
         ('display', 'inline-flex'),
@@ -1268,6 +1234,9 @@ abstract final class CivicStylesheet {
         ('gap', '0.7rem'),
         ('font-size', 'var(--text-sm)'),
       ]).render(),
+      const _CssBlock('.cd-details-body > p,.cd-proof-list li', [
+        ('max-width', '65ch'),
+      ]).render(),
       const _CssBlock('.cd-proof-list', [
         ('margin', '0'),
         ('padding-inline-start', '1.25rem'),
@@ -1276,45 +1245,80 @@ abstract final class CivicStylesheet {
         ('gap', '0.55rem'),
       ]).render(),
 
-      // Safety branch WAI-ARIA tabs (crisp connected Courthouse tab rail)
-      const _CssBlock('.cd-branch-tabs', [
+      // Safety branch RAM-only WAI-ARIA segmented controls (zero history mutations)
+      const _CssBlock('.cd-seg-stack', [
         ('display', 'flex'),
-        ('flex-wrap', 'wrap'),
-        ('gap', '0.4rem'),
-        ('padding-block-end', '0.75rem'),
-        ('margin-block-end', '1.1rem'),
-        ('border-block-end', '1px solid var(--border-subtle)'),
+        ('flex-direction', 'column'),
+        ('gap', '0.85rem'),
+        ('margin-block-end', '1.15rem'),
       ]).render(),
-      const _CssBlock('.cd-branch-pill', [
+      const _CssBlock('.cd-seg-group', [
+        ('display', 'flex'),
+        ('flex-direction', 'column'),
+        ('gap', '0.35rem'),
+      ]).render(),
+      const _CssBlock('.cd-seg-prompt', [
+        ('margin', '0'),
+        ('font-size', 'var(--text-sm)'),
+        ('font-weight', '700'),
+        ('color', 'var(--ink-primary)'),
+      ]).render(),
+      const _CssBlock('.cd-seg-track', [
         ('display', 'inline-flex'),
-        ('align-items', 'center'),
-        ('min-height', '44px'),
-        ('padding', '0.45rem 0.85rem'),
-        ('background', 'var(--bg-surface)'),
+        ('flex-wrap', 'wrap'),
+        ('align-items', 'stretch'),
+        ('align-self', 'flex-start'),
+        ('gap', '0.25rem'),
+        ('max-width', '100%'),
+        ('padding', '0.25rem'),
+        ('background', 'var(--bg-subtle)'),
         ('border', '1.5px solid var(--border-default)'),
         ('border-radius', 'var(--radius-md)'),
+      ]).render(),
+      const _CssBlock('.cd-seg-track-standalone', [
+        ('margin-block-end', '1.15rem'),
+      ]).render(),
+      const _CssBlock('.cd-seg-btn', [
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('justify-content', 'center'),
+        ('flex', '1 1 auto'),
+        ('min-height', '44px'),
+        ('min-width', '44px'),
+        ('padding', '0.42rem 0.85rem'),
+        ('background', 'transparent'),
+        ('border', '1.5px solid transparent'),
+        ('border-radius', 'var(--radius-sm)'),
         ('color', 'var(--ink-primary)'),
         ('font-family', 'inherit'),
         ('font-size', 'var(--text-sm)'),
         ('font-weight', '700'),
-        ('text-align', 'start'),
+        ('text-align', 'center'),
         ('cursor', 'pointer'),
         (
           'transition',
-          'background-color 160ms cubic-bezier(0.22,1,0.36,1),border-color 160ms cubic-bezier(0.22,1,0.36,1)',
+          'background-color 160ms cubic-bezier(0.22,1,0.36,1),border-color 160ms cubic-bezier(0.22,1,0.36,1),color 160ms cubic-bezier(0.22,1,0.36,1)',
         ),
       ]).render(),
-      const _CssBlock('.cd-branch-pill:hover', [
-        ('background', 'var(--bg-subtle)'),
-        ('border-color', 'var(--accent-primary)'),
+      const _CssBlock('.cd-seg-btn:hover', [
+        ('background', 'var(--bg-surface)'),
       ]).render(),
-      const _CssBlock('.cd-branch-pill[aria-selected="true"]', [
-        ('background', 'var(--accent-soft)'),
+      const _CssBlock('.cd-seg-btn[aria-checked="true"]', [
+        ('background', 'var(--bg-surface)'),
         ('border', '2px solid var(--accent-primary)'),
         ('color', 'var(--rule-ink)'),
+        ('box-shadow', 'var(--shadow-card)'),
+      ]).render(),
+      const _CssAtRule('@media (max-width:28rem)', [
+        _CssBlock('.cd-seg-track', [('width', '100%')]),
+        _CssBlock('.cd-seg-btn', [
+          ('flex', '1 1 100%'),
+          ('justify-content', 'flex-start'),
+          ('text-align', 'start'),
+        ]),
       ]).render(),
       const _CssBlock(
-        '.cd-branch-group[data-cd-branch-enhanced="true"] > .cd-branch-details:not([open])',
+        '.cd-branch-group[data-cd-branch-enhanced="true"] > .cd-branch-details:not([open]),.cd-branch-group[data-cd-branch-enhanced="true"] > .cd-branch-details[hidden]',
         [('display', 'none')],
       ).render(),
       const _CssBlock(
@@ -1485,12 +1489,14 @@ abstract final class CivicStylesheet {
       const _CssBlock('.cd-pass-help', [
         ('margin', '0'),
         ('color', 'var(--ink-primary)'),
+        ('max-width', '65ch'),
       ]).render(),
       const _CssBlock('.cd-pass-help a', [('font-weight', '700')]).render(),
       const _CssBlock('.cd-pass-disclaimer', [
         ('margin', '0'),
         ('font-size', 'var(--text-sm)'),
         ('color', 'var(--ink-secondary)'),
+        ('max-width', '65ch'),
       ]).render(),
       const _CssBlock('.cd-copy-status', [
         ('font-size', 'var(--text-sm)'),
@@ -1529,9 +1535,12 @@ abstract final class CivicStylesheet {
         ('font-weight', '700'),
       ]).render(),
 
-      // Printable 1-page Helper Flyer & QR box (keeps #FFFFFF quiet zone in Dark Mode!)
-      const _CssBlock('.cd-flyer', [
-        ('background', 'var(--bg-surface)'),
+      // Printable 1-page Helper Flyer & QR box (always crisp light paper even in Dark Mode)
+      _CssBlock('.cd-flyer', [
+        ('color-scheme', 'only light'),
+        ..._paletteVars(CivicDesignTokens.light),
+        ('background', CivicDesignTokens.light.bgSurface),
+        ('color', CivicDesignTokens.light.inkPrimary),
         ('border', '2px solid var(--accent-primary)'),
         ('border-radius', 'var(--radius-lg)'),
         ('padding', 'clamp(0.75rem,3.5vw,1.35rem)'),
@@ -1596,6 +1605,11 @@ abstract final class CivicStylesheet {
       const _CssAtRule('@media (min-width:34rem)', [
         _CssBlock('.cd-flyer-grid', [
           ('grid-template-columns', 'repeat(2,minmax(0,1fr))'),
+        ]),
+        _CssBlock('.cd-flyer-item-wide', [
+          ('grid-column', '1 / -1'),
+          ('background', 'var(--accent-soft)'),
+          ('border-color', 'var(--accent-primary)'),
         ]),
       ]).render(),
       const _CssBlock('.cd-flyer-item', [
@@ -1671,12 +1685,21 @@ abstract final class CivicStylesheet {
       // Layer 1 Precedence: Forced Colors / OS High Contrast always wins
       const _CssAtRule('@media (forced-colors:active)', [
         _CssBlock(
-          '.cd-tile,.cd-pass,.cd-card,.cd-btn,.cd-exit-btn,.cd-details > summary,.cd-theme-trigger,.cd-theme-panel,.cd-theme-option,.cd-branch-pill,.cd-filter-pill,.cd-schedule-box,.cd-clock-box,.cd-shield-box,.cd-unlock-box,.cd-toc,.cd-flyer',
+          '.cd-tile,.cd-pass,.cd-card,.cd-btn,.cd-exit-btn,.cd-details > summary,.cd-theme-trigger,.cd-theme-panel,.cd-theme-option,.cd-seg-track,.cd-seg-btn,.cd-filter-pill,.cd-schedule-box,.cd-clock-box,.cd-shield-box,.cd-unlock-box,.cd-toc,.cd-flyer',
           [('border', '2px solid ButtonText')],
         ),
-        _CssBlock('.cd-auth-pill', [('border-color', 'ButtonText')]),
+        _CssBlock('.cd-auth-inline', [('padding', '0.15rem 0.45rem')]),
+        _CssBlock('.cd-auth-rule_bound', [('border', '2px solid ButtonText')]),
+        _CssBlock('.cd-auth-judgment_bound', [
+          ('border', '2px dashed ButtonText'),
+        ]),
+        _CssBlock('.cd-auth-in_court', [('border', '4px double ButtonText')]),
+        _CssBlock('.cd-auth-local_varies', [
+          ('border', '2px dotted ButtonText'),
+        ]),
+        _CssBlock('.cd-auth-mixed', [('border', '2px solid ButtonText')]),
         _CssBlock(
-          '.cd-nav a[aria-current="page"],.cd-branch-pill[aria-selected="true"],.cd-filter-pill[aria-current="page"],.cd-theme-option[aria-pressed="true"],.cd-card[id]:target',
+          '.cd-nav a[aria-current="page"],.cd-seg-btn[aria-checked="true"],.cd-filter-pill[aria-current="page"],.cd-theme-option[aria-pressed="true"],.cd-card[id]:target',
           [('border', '2px solid Highlight')],
         ),
         _CssBlock(':focus-visible', [('outline', '3px solid Highlight')]),
@@ -1704,7 +1727,7 @@ abstract final class CivicStylesheet {
           ('font-size', '11pt'),
         ]),
         const _CssBlock(
-          '.cd-header,.cd-nav,.cd-theme-menu,.cd-exit-bar,.cd-back-link,.cd-tools-row,.cd-branch-tabs,.cd-filter-nav,.cd-footer,.cd-no-print',
+          '.cd-header,.cd-nav,.cd-theme-menu,.cd-exit-bar,.cd-back-link,.cd-tools-row,.cd-clock-subactions,.cd-seg-stack,.cd-seg-track-standalone,.cd-scenario-change,.cd-filter-nav,.cd-footer,.cd-no-print',
           [('display', 'none !important')],
         ),
         const _CssBlock('.cd-official-link', [
@@ -1720,13 +1743,6 @@ abstract final class CivicStylesheet {
           ('font-size', '9.5pt'),
           ('word-break', 'break-all'),
         ]),
-        const _CssBlock('.cd-answer-chip', [
-          ('border', '1px solid #000000'),
-          ('min-height', '0'),
-          ('padding', '0.15rem 0.5rem'),
-          ('color', '#000000'),
-          ('text-decoration', 'none'),
-        ]),
         const _CssBlock('.cd-pass,.cd-cover-slip,.cd-flyer', [
           ('border', '2px solid #000000'),
           ('box-shadow', 'none'),
@@ -1735,6 +1751,7 @@ abstract final class CivicStylesheet {
         const _CssBlock('.cd-flyer-grid', [
           ('grid-template-columns', 'repeat(2,minmax(0,1fr))'),
         ]),
+        const _CssBlock('.cd-flyer-item-wide', [('grid-column', '1 / -1')]),
       ]).render(),
     ];
 

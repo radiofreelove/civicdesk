@@ -80,7 +80,9 @@ class _TriageScreenState extends State<TriageScreen> {
 
     final qState = _viewModel.currentQuestionState;
     _liveAnnouncement = qState != null
-        ? 'Step ${qState.stepNumber} of ${qState.totalSteps}: ${qState.question.prompt}'
+        ? (qState.stepNumber > 1 && qState.totalSteps > 1
+              ? 'Step ${qState.stepNumber} of ${qState.totalSteps}: ${qState.question.prompt}'
+              : qState.question.prompt)
         : 'Action Pass ready: ${widget.workflow.title}';
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -152,101 +154,43 @@ class _TriageScreenState extends State<TriageScreen> {
     state,
   ) {
     final q = state.question;
+    final showStep = state.stepNumber > 1 && state.totalSteps > 1;
+    final scopeNote = q.scopeNote;
+
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
       children: [
         Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 10,
+          spacing: 8,
           runSpacing: 8,
           children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: palette.accentSoft,
-                borderRadius: BorderRadius.circular(CivicDesignTokens.radiusSm),
-                border: Border.all(color: palette.selectedBorder),
+            OutlinedButton.icon(
+              key: const Key('triage-back-btn'),
+              onPressed: () {
+                if (!_viewModel.stepBack()) {
+                  widget.onBackToTopics();
+                }
+              },
+              icon: CivicIcon(
+                'arrow_left',
+                size: 17,
+                color: palette.inkPrimary,
               ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                child: Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 8,
-                  runSpacing: 4,
-                  children: [
-                    Text(
-                      'Step ${state.stepNumber} of ${state.totalSteps}',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: palette.ruleInk,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                    ExcludeSemantics(
-                      child: Wrap(
-                        spacing: 4,
-                        runSpacing: 4,
-                        children: [
-                          for (var i = 1; i <= state.totalSteps; i++)
-                            DecoratedBox(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(2),
-                                color: i <= state.stepNumber
-                                    ? palette.accentPrimary
-                                    : palette.bgSurface,
-                                border: Border.all(
-                                  color: palette.accentPrimary,
-                                  width: 1.5,
-                                ),
-                              ),
-                              child: const SizedBox(width: 8, height: 8),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+              label: Text(
+                state.stepNumber == 1 ? jurisdiction.allTopicsLabel : 'Back',
               ),
             ),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                OutlinedButton.icon(
-                  key: const Key('triage-back-btn'),
-                  onPressed: () {
-                    if (!_viewModel.stepBack()) {
-                      widget.onBackToTopics();
-                    }
-                  },
-                  icon: CivicIcon(
-                    'arrow_left',
-                    size: 17,
-                    color: palette.inkPrimary,
-                  ),
-                  label: Text(
-                    state.stepNumber == 1
-                        ? jurisdiction.allTopicsLabel
-                        : 'Back',
-                  ),
+            if (state.stepNumber > 1)
+              OutlinedButton.icon(
+                key: const Key('triage-reset-btn'),
+                onPressed: _viewModel.reset,
+                icon: CivicIcon(
+                  'arrow_left',
+                  size: 17,
+                  color: palette.inkPrimary,
                 ),
-                if (state.stepNumber > 1)
-                  OutlinedButton.icon(
-                    key: const Key('triage-reset-btn'),
-                    onPressed: _viewModel.reset,
-                    icon: CivicIcon(
-                      'arrow_left',
-                      size: 17,
-                      color: palette.inkPrimary,
-                    ),
-                    label: const Text('Start over'),
-                  ),
-              ],
-            ),
+                label: const Text('Start over'),
+              ),
           ],
         ),
         const SizedBox(height: 16),
@@ -263,6 +207,40 @@ class _TriageScreenState extends State<TriageScreen> {
             ),
           ),
         ),
+        if (showStep) ...[
+          const SizedBox(height: 6),
+          Text(
+            'Step ${state.stepNumber} of ${state.totalSteps}',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              fontWeight: FontWeight.w700,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+        if (scopeNote != null) ...[
+          const SizedBox(height: 8),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 4,
+            runSpacing: 4,
+            children: [
+              Text(
+                scopeNote.text,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              if (scopeNote.url case final url?)
+                TextButton.icon(
+                  onPressed: () => widget.launcher.openUrl(context, url),
+                  icon: CivicIcon(
+                    'external',
+                    size: 15,
+                    color: palette.accentPrimary,
+                  ),
+                  label: Text(scopeNote.linkLabel ?? 'Official link'),
+                ),
+            ],
+          ),
+        ],
         const SizedBox(height: 18),
         for (final opt in q.options) ...[
           _OptionTile(
@@ -287,45 +265,13 @@ class _TriageScreenState extends State<TriageScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
       children: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            OutlinedButton.icon(
-              onPressed: widget.onBackToTopics,
-              icon: CivicIcon(
-                'arrow_left',
-                size: 17,
-                color: palette.inkPrimary,
-              ),
-              label: Text(jurisdiction.allTopicsLabel),
-            ),
-            for (var i = 0; i < history.length; i++)
-              OutlinedButton.icon(
-                key: Key('answer-chip-${history[i].questionId}'),
-                onPressed: () => _viewModel.rewindToStep(i),
-                icon: CivicIcon(
-                  'check',
-                  size: 16,
-                  color: palette.accentPrimary,
-                ),
-                label: Text(
-                  '${history[i].optionLabel} · Change',
-                  semanticsLabel: '${history[i].optionLabel}. Change answer',
-                ),
-              ),
-            if (history.isNotEmpty)
-              OutlinedButton.icon(
-                onPressed: _viewModel.reset,
-                icon: CivicIcon(
-                  'arrow_left',
-                  size: 16,
-                  color: palette.inkPrimary,
-                ),
-                label: const Text('Start over'),
-              ),
-          ],
+        Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(
+            onPressed: widget.onBackToTopics,
+            icon: CivicIcon('arrow_left', size: 17, color: palette.inkPrimary),
+            label: Text(jurisdiction.allTopicsLabel),
+          ),
         ),
         const SizedBox(height: 14),
         ActionPassCard(
@@ -335,6 +281,10 @@ class _TriageScreenState extends State<TriageScreen> {
           onOpenBridge: widget.onOpenBridge,
           headingLevel: 1,
           headingFocusNode: _headingFocusNode,
+          scenarioTrail: [for (final step in history) step.optionLabel],
+          onChangeScenario: history.isNotEmpty
+              ? () => _viewModel.rewindToStep(0)
+              : null,
         ),
       ],
     );
@@ -409,7 +359,7 @@ class _OptionTileState extends State<_OptionTile> {
                             Text(
                               option.label,
                               style: TextStyle(
-                                fontSize: 17,
+                                fontSize: 16,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: -0.15,
                                 color: palette.inkPrimary,
@@ -421,7 +371,7 @@ class _OptionTileState extends State<_OptionTile> {
                               Text(
                                 option.cue!,
                                 style: TextStyle(
-                                  fontSize: 15,
+                                  fontSize: 14,
                                   color: palette.inkSecondary,
                                 ),
                               ),

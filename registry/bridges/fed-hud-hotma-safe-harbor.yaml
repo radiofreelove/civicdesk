@@ -11,7 +11,7 @@ from_proofs:
 from_label: SNAP, Medicaid, TANF, WIC, or SSI
 to_program: hud_renter_recert
 to_label: HUD subsidized housing yearly income review
-unlock_chip: Subsidized rent review
+unlock_chip: Reuse income for subsidized rent
 decision_mode: local_varies
 discretion:
   authority_holder: Local Public Housing Authority (PHA)
@@ -21,7 +21,7 @@ cite: 24 C.F.R. § 5.609(c)(3)
 source_url: https://www.ecfr.gov/current/title-24/subtitle-A/part-5/subpart-F/section-5.609
 also_requires: Already living in HUD-subsidized housing whose local housing authority adopted Safe Harbor.
 official_url: https://www.hud.gov/contactus/public-housing-contacts
-official_label: Find Your Local Housing Authority (HUD)
+official_label: Find your local housing authority
 friction_bypassed: Participating housing authorities accept your 12-month benefit income letter instead of asking for pay stubs.
 cover_slip_text: Attached is a means-tested federal benefit income determination dated within the past 12 months showing household size and annual income. Under 24 C.F.R. § 5.609(c)(3) (HOTMA Safe Harbor), please confirm whether this housing authority accepts this determination without additional pay stubs or employer letters.
 oververification_warning: Once a housing authority applies Safe Harbor, it cannot demand extra pay stubs or bank statements on top.

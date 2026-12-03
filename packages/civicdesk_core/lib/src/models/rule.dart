@@ -190,13 +190,27 @@ class const CriterionVerification({
   };
 }
 
+class const BackgroundReference({
+  required final String label,
+  required final String url,
+  required final String note,
+}) {
+  factory fromJson(Map<String, Object?> json) => BackgroundReference(
+    label: json['label'] as String,
+    url: json['url'] as String,
+    note: json['note'] as String,
+  );
+
+  Map<String, Object?> toJson() => {'label': label, 'url': url, 'note': note};
+}
+
 class const ActionStep({
   required final int order,
   required final String label,
   required final String feeLabel,
   final StructuredFee? fee,
   required final List<ChannelId> channels,
-  required final String officialUrl,
+  final String? officialUrl,
   final String? officialLabel,
   final String? coverSlipNote,
   final List<FollowUpUpdateItem>? alsoUpdate,
@@ -212,7 +226,7 @@ class const ActionStep({
       for (final ch in json['channels'] as List<Object?>)
         ChannelId.fromWire(ch as String),
     ],
-    officialUrl: json['official_url'] as String,
+    officialUrl: json['official_url'] as String?,
     officialLabel: json['official_label'] as String?,
     coverSlipNote: json['cover_slip_note'] as String?,
     alsoUpdate: json['also_update'] == null
@@ -254,6 +268,7 @@ class const RuleCriterion({
   final List<RuleClock>? clocks,
   final List<BridgeUnlockEntry>? unlocksBridges,
   required final ActionStep actionStep,
+  final BackgroundReference? backgroundReference,
 }) {
   factory fromJson(Map<String, Object?> json) => RuleCriterion(
     id: json['id'] as String,
@@ -288,6 +303,11 @@ class const RuleCriterion({
     actionStep: ActionStep.fromJson(
       json['action_step'] as Map<String, Object?>,
     ),
+    backgroundReference: json['background_reference'] == null
+        ? null
+        : BackgroundReference.fromJson(
+            json['background_reference'] as Map<String, Object?>,
+          ),
   );
 
   Map<String, Object?> toJson() => {
@@ -307,6 +327,8 @@ class const RuleCriterion({
     if (unlocksBridges != null)
       'unlocks_bridges': [for (final u in unlocksBridges!) u.toJson()],
     'action_step': actionStep.toJson(),
+    if (backgroundReference != null)
+      'background_reference': backgroundReference!.toJson(),
   };
 
   RuleCriterion copyWith({
@@ -330,6 +352,7 @@ class const RuleCriterion({
     clocks: clocks,
     unlocksBridges: unlocksBridges,
     actionStep: actionStep,
+    backgroundReference: backgroundReference,
   );
 }
 
@@ -354,16 +377,40 @@ class const TriageOption({
   };
 }
 
+class const QuestionScopeNote({
+  required final String text,
+  final String? linkLabel,
+  final String? url,
+}) {
+  factory fromJson(Map<String, Object?> json) => QuestionScopeNote(
+    text: json['text'] as String,
+    linkLabel: json['link_label'] as String?,
+    url: json['url'] as String?,
+  );
+
+  Map<String, Object?> toJson() => {
+    'text': text,
+    if (linkLabel != null) 'link_label': linkLabel,
+    if (url != null) 'url': url,
+  };
+}
+
 class const TriageQuestion({
   required final String id,
   required final String prompt,
   final Map<String, Object?>? showIf,
+  final QuestionScopeNote? scopeNote,
   required final List<TriageOption> options,
 }) {
   factory fromJson(Map<String, Object?> json) => TriageQuestion(
     id: json['id'] as String,
     prompt: json['prompt'] as String,
     showIf: json['show_if'] as Map<String, Object?>?,
+    scopeNote: json['scope_note'] == null
+        ? null
+        : QuestionScopeNote.fromJson(
+            json['scope_note'] as Map<String, Object?>,
+          ),
     options: [
       for (final opt in json['options'] as List<Object?>)
         TriageOption.fromJson(opt as Map<String, Object?>),
@@ -374,6 +421,7 @@ class const TriageQuestion({
     'id': id,
     'prompt': prompt,
     if (showIf != null) 'show_if': showIf,
+    if (scopeNote != null) 'scope_note': scopeNote!.toJson(),
     'options': [for (final opt in options) opt.toJson()],
   };
 }

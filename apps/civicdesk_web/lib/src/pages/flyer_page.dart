@@ -70,12 +70,12 @@ class FlyerPage extends StatelessComponent {
               div(classes: 'cd-flyer-title-wrap', [
                 h1([
                   Component.text(
-                    '${steward.siteName} — Clear next steps for ${jurisdiction.name} rules',
+                    '${steward.siteName}: Clear next steps for ${jurisdiction.name} rules',
                   ),
                 ]),
                 const p(classes: 'cd-clock-note', [
                   Component.text(
-                    'Deadlines, required proof, and printable cover slips — backed by open law. Free. No account. Nothing you enter is saved.',
+                    'Deadlines, required proof, and printable cover slips, backed by open law. Free. No account. Nothing you enter is saved.',
                   ),
                 ]),
                 p(classes: 'cd-flyer-url', [Component.text(steward.siteHost)]),
@@ -93,7 +93,7 @@ class FlyerPage extends StatelessComponent {
                   h2([Component.text(w.shortTitle)]),
                   p([Component.text(w.summaryLine)]),
                 ]),
-              const li(classes: 'cd-flyer-item', [
+              const li(classes: 'cd-flyer-item cd-flyer-item-wide', [
                 h2([Component.text('Reuse one benefit letter')]),
                 p([
                   Component.text(
@@ -116,7 +116,7 @@ class FlyerPage extends StatelessComponent {
                 const Component.text(' (TTY 711), or text your ZIP code to '),
                 strong([Component.text(jurisdiction.helplineSmsCode)]),
                 Component.text(
-                  ' — free, confidential, language interpreters available. Free ${jurisdiction.name} legal aid directory: ',
+                  ': free, confidential, language interpreters available. Free ${jurisdiction.name} legal aid directory: ',
                 ),
                 strong([Component.text(jurisdiction.legalAidDisplayHost)]),
                 const Component.text('.'),

@@ -1,5 +1,4 @@
 import 'package:civicdesk_core/civicdesk_core.dart';
-import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/civic_theme.dart';
@@ -41,52 +40,61 @@ class SafetyWorkflowScreen extends StatefulWidget {
 }
 
 class _SafetyWorkflowScreenState extends State<SafetyWorkflowScreen> {
-  int _selectedBranchIndex = 0;
+  Map<String, String> _answers = {};
   String _liveBranchAnnouncement = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _initDefaultAnswers();
+  }
 
   @override
   void didUpdateWidget(covariant SafetyWorkflowScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.workflow.workflowId != widget.workflow.workflowId) {
-      _selectedBranchIndex = 0;
+      _initDefaultAnswers();
       _liveBranchAnnouncement = '';
     }
   }
 
-  List<({String label, Map<String, String> answers})> _computeBranches() {
-    final questions = widget.workflow.triageQuestions;
-    if (questions.isEmpty) {
-      return [(label: widget.workflow.shortTitle, answers: const {})];
-    }
-
-    final branches = <({String label, Map<String, String> answers})>[];
-    void enumerate(int qIdx, Map<String, String> answers, List<String> labels) {
-      var idx = qIdx;
-      while (idx < questions.length &&
-          !isQuestionVisible(questions[idx], answers)) {
-        idx++;
-      }
-      if (idx >= questions.length) {
-        branches.add((
-          label: labels.isEmpty
-              ? widget.workflow.shortTitle
-              : labels.join(' · '),
-          answers: Map<String, String>.unmodifiable(answers),
-        ));
-        return;
-      }
-      final q = questions[idx];
-      for (final opt in q.options) {
-        enumerate(
-          idx + 1,
-          {...answers, q.id: opt.value},
-          [...labels, opt.label],
-        );
+  void _initDefaultAnswers() {
+    final defaults = <String, String>{};
+    for (final q in widget.workflow.triageQuestions) {
+      if (q.options.isNotEmpty) {
+        defaults[q.id] = q.options.first.value;
       }
     }
+    _answers = defaults;
+  }
 
-    enumerate(0, const {}, const []);
-    return branches;
+  ({
+    List<TriageQuestion> visibleQuestions,
+    Map<String, String> effectiveAnswers,
+    List<String> selectedLabels,
+  })
+  _resolveVisibleState() {
+    final visibleQuestions = <TriageQuestion>[];
+    final effective = <String, String>{};
+    final labels = <String>[];
+
+    for (final q in widget.workflow.triageQuestions) {
+      if (!isQuestionVisible(q, effective) || q.options.isEmpty) continue;
+      final selectedVal = _answers[q.id];
+      final opt = q.options.firstWhere(
+        (o) => o.value == selectedVal,
+        orElse: () => q.options.first,
+      );
+      visibleQuestions.add(q);
+      effective[q.id] = opt.value;
+      labels.add(opt.label);
+    }
+
+    return (
+      visibleQuestions: visibleQuestions,
+      effectiveAnswers: Map<String, String>.unmodifiable(effective),
+      selectedLabels: labels,
+    );
   }
 
   @override
@@ -96,16 +104,22 @@ class _SafetyWorkflowScreenState extends State<SafetyWorkflowScreen> {
       widget.workflow.jurisdiction,
     );
     final asOf = widget.asOfOverride ?? resolveAsOfDate();
-    final branches = _computeBranches();
-    final safeIdx = _selectedBranchIndex.clamp(0, branches.length - 1);
-    final activeBranch = branches[safeIdx];
+    final state = _resolveVisibleState();
     final evaluation = evaluateWorkflow(
       widget.workflow,
-      activeBranch.answers,
+      state.effectiveAnswers,
       asOf,
       widget.bridgesById,
     );
     final support = widget.workflow.supportLine;
+    final textScale = MediaQuery.textScalerOf(context).scale(14.0) / 14.0;
+    final labels = state.selectedLabels;
+    final headingOverride = labels.isNotEmpty
+        ? labels.first
+        : widget.workflow.shortTitle;
+    final scenarioTrail = labels.length > 1
+        ? labels.sublist(1)
+        : const <String>[];
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
@@ -113,7 +127,7 @@ class _SafetyWorkflowScreenState extends State<SafetyWorkflowScreen> {
         QuickExitBar(
           onQuickExit: () {
             setState(() {
-              _selectedBranchIndex = 0;
+              _initDefaultAnswers();
               _liveBranchAnnouncement = '';
             });
             widget.onQuickExit();
@@ -187,39 +201,59 @@ class _SafetyWorkflowScreenState extends State<SafetyWorkflowScreen> {
         ),
         const SizedBox(height: 6),
         Text(
-          widget.workflow.summaryLine,
-          style: Theme.of(context).textTheme.bodyMedium
-              ?.copyWith(color: palette.inkSecondary),
+          'Options stay in memory only so selections never leave this page.',
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.copyWith(color: palette.inkSecondary),
         ),
-        if (branches.length > 1) ...[
+        if (state.visibleQuestions.isNotEmpty) ...[
           const SizedBox(height: 14),
-          Semantics(
-            header: true,
-            headingLevel: 2,
-            child: Text(
-              'Choose your situation (stays in memory only):',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Semantics(
-            role: SemanticsRole.tabBar,
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (var i = 0; i < branches.length; i++)
-                  _BranchTabChip(
-                    key: Key('safety-branch-tab-$i'),
-                    label: branches[i].label,
-                    selected: i == safeIdx,
-                    onTap: () => setState(() {
-                      _selectedBranchIndex = i;
-                      _liveBranchAnnouncement = 'Showing ${branches[i].label}';
-                    }),
-                  ),
-              ],
-            ),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final verticalSegments =
+                  constraints.maxWidth < 420 || textScale >= 1.5;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final q in state.visibleQuestions) ...[
+                    Text(
+                      q.prompt,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: palette.inkPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    SegmentedButton<String>(
+                      key: Key('safety-segment-${q.id}'),
+                      direction: verticalSegments
+                          ? Axis.vertical
+                          : Axis.horizontal,
+                      segments: [
+                        for (final opt in q.options)
+                          ButtonSegment<String>(
+                            value: opt.value,
+                            label: Text(opt.label),
+                          ),
+                      ],
+                      selected: {state.effectiveAnswers[q.id]!},
+                      onSelectionChanged: (values) {
+                        final nextVal = values.first;
+                        final chosenOpt = q.options.firstWhere(
+                          (o) => o.value == nextVal,
+                          orElse: () => q.options.first,
+                        );
+                        setState(() {
+                          _answers[q.id] = nextVal;
+                          _liveBranchAnnouncement = 'Showing ${chosenOpt.label}';
+                        });
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                ],
+              );
+            },
           ),
           Semantics(
             container: true,
@@ -228,87 +262,17 @@ class _SafetyWorkflowScreenState extends State<SafetyWorkflowScreen> {
             child: const SizedBox.shrink(),
           ),
         ],
-        const SizedBox(height: 14),
-        Semantics(
-          role: branches.length > 1 ? SemanticsRole.tabPanel : null,
-          child: ActionPassCard(
-            workflow: widget.workflow,
-            evaluation: evaluation,
-            launcher: widget.launcher,
-            onOpenBridge: widget.onOpenBridge,
-            headingOverride: branches.length > 1 ? activeBranch.label : null,
-            headingLevel: 2,
-          ),
+        const SizedBox(height: 6),
+        ActionPassCard(
+          workflow: widget.workflow,
+          evaluation: evaluation,
+          launcher: widget.launcher,
+          onOpenBridge: widget.onOpenBridge,
+          headingOverride: headingOverride,
+          headingLevel: 2,
+          scenarioTrail: scenarioTrail,
         ),
       ],
-    );
-  }
-}
-
-class _BranchTabChip extends StatelessWidget {
-  const _BranchTabChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    super.key,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = CivicPaletteExtension.of(context);
-    final fg = selected ? palette.ruleInk : palette.inkPrimary;
-    return MergeSemantics(
-      child: Semantics(
-        role: SemanticsRole.tab,
-        selected: selected,
-        child: OutlinedButton(
-          onPressed: onTap,
-          style:
-              OutlinedButton.styleFrom(
-                minimumSize: const Size(48, 48),
-                backgroundColor: selected
-                    ? palette.accentSoft
-                    : palette.bgSurface,
-                foregroundColor: fg,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(
-                    CivicDesignTokens.radiusMd,
-                  ),
-                ),
-              ).copyWith(
-                side: WidgetStateProperty.resolveWith((states) {
-                  if (states.contains(WidgetState.focused)) {
-                    return BorderSide(color: palette.focusRing, width: 2.5);
-                  }
-                  return BorderSide(
-                    color: selected
-                        ? palette.selectedBorder
-                        : palette.interactiveBorder,
-                    width: selected ? 2.0 : palette.interactiveBorderWidth,
-                  );
-                }),
-              ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (selected) ...[
-                CivicIcon('check', size: 16, color: fg),
-                const SizedBox(width: 6),
-              ],
-              Flexible(
-                child: Text(
-                  label,
-                  style: TextStyle(fontWeight: FontWeight.w700, color: fg),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

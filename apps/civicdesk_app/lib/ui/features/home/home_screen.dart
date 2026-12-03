@@ -28,6 +28,17 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = CivicPaletteExtension.of(context);
     final workflows = bundle.workflows;
+    final jurisdiction = JurisdictionRegistry.resolve(
+      workflows.isNotEmpty ? workflows.first.jurisdiction : null,
+    );
+    final retrievedDates = <String>[
+      for (final w in workflows)
+        for (final c in w.criteria)
+          if (c.sourceRetrieved.isNotEmpty) c.sourceRetrieved,
+    ]..sort();
+    final checkedMonth = retrievedDates.isNotEmpty
+        ? formatMonthYear(retrievedDates.first)
+        : 'Nov 2026';
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
@@ -36,28 +47,16 @@ class HomeScreen extends StatelessWidget {
           header: true,
           headingLevel: 1,
           child: Text(
-            'What do you need help with today?',
+            'Get clear next steps.',
             style: Theme.of(context).textTheme.headlineMedium,
           ),
         ),
         const SizedBox(height: 8),
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 12,
-          runSpacing: 4,
-          children: [
-            Text(
-              'Free, private, offline steps backed by primary law. Pick one topic:',
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: palette.inkSecondary),
-            ),
-            Text(
-              '${jurisdiction.name} · Offline open rules',
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(fontWeight: FontWeight.w700),
-            ),
-          ],
+        Text(
+          'Pick a topic. Nothing saved. · ${jurisdiction.name} laws checked $checkedMonth',
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.copyWith(color: palette.inkSecondary),
         ),
         const SizedBox(height: 20),
         LayoutBuilder(
@@ -281,7 +280,7 @@ class _TopicTileState extends State<_TopicTile> {
                             Text(
                               widget.title,
                               style: TextStyle(
-                                fontSize: 17,
+                                fontSize: 16,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: -0.15,
                                 color: titleColor,
@@ -290,7 +289,7 @@ class _TopicTileState extends State<_TopicTile> {
                             const SizedBox(height: 3),
                             Text(
                               widget.cue,
-                              style: TextStyle(fontSize: 15, color: cueColor),
+                              style: TextStyle(fontSize: 14, color: cueColor),
                             ),
                           ],
                         ),

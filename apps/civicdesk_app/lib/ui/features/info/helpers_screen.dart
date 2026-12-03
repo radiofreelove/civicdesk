@@ -127,7 +127,7 @@ class HelpersScreen extends StatelessWidget {
                         Text(
                           steward.siteHost,
                           style: const TextStyle(
-                            fontSize: 13,
+                            fontSize: 14,
                             fontWeight: FontWeight.w700,
                             color: Color(0xFF0F172A),
                           ),
@@ -141,47 +141,194 @@ class HelpersScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 14),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Semantics(
-                  header: true,
-                  headingLevel: 2,
-                  child: Text(
-                    'Included offline topics',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                for (final wf in bundle.workflows)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        CivicIcon(
-                          wf.icon.wireValue,
-                          size: 18,
-                          color: palette.accentPrimary,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            '${wf.shortTitle} — ${wf.summaryLine}',
-                            style: Theme.of(context).textTheme.bodyMedium,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
+        _FlyerPreviewCard(bundle: bundle, palette: palette),
+      ],
+    );
+  }
+}
+
+class _FlyerPreviewCard extends StatelessWidget {
+  const _FlyerPreviewCard({required this.bundle, required this.palette});
+
+  final CivicRegistryBundle bundle;
+  final CivicPaletteExtension palette;
+
+  @override
+  Widget build(BuildContext context) {
+    const light = CivicDesignTokens.light;
+    final paperBg = palette.isHighContrast
+        ? palette.bgSurface
+        : Color(CivicDesignTokens.argbInt(light.bgSurface));
+    final paperSubtle = palette.isHighContrast
+        ? palette.bgSubtle
+        : Color(CivicDesignTokens.argbInt(light.bgPage));
+    final paperSoft = palette.isHighContrast
+        ? palette.accentSoft
+        : Color(CivicDesignTokens.argbInt(light.accentSoft));
+    final inkPrimary = palette.isHighContrast
+        ? palette.inkPrimary
+        : Color(CivicDesignTokens.argbInt(light.inkPrimary));
+    final inkSecondary = palette.isHighContrast
+        ? palette.inkSecondary
+        : Color(CivicDesignTokens.argbInt(light.inkSecondary));
+    final accentPrimary = palette.isHighContrast
+        ? palette.accentPrimary
+        : Color(CivicDesignTokens.argbInt(light.accentPrimary));
+    final borderSubtle = palette.isHighContrast
+        ? palette.borderStrong
+        : Color(CivicDesignTokens.argbInt(light.borderSubtle));
+    final textScale = MediaQuery.textScalerOf(context).scale(14.0) / 14.0;
+    final concrete = bundle.workflows;
+
+    Widget buildItem(String iconName, String title, String summary, {bool wide = false}) {
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: wide ? paperSoft : paperSubtle,
+          borderRadius: BorderRadius.circular(CivicDesignTokens.radiusMd),
+          border: Border.all(
+            color: wide ? accentPrimary : borderSubtle,
+            width: wide ? 1.5 : 1.0,
           ),
         ),
-      ],
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              CivicIcon(iconName, size: 18, color: accentPrimary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: inkPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      summary,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: inkSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return DecoratedBox(
+      key: const Key('helper-flyer-preview'),
+      decoration: BoxDecoration(
+        color: paperBg,
+        borderRadius: BorderRadius.circular(CivicDesignTokens.radiusLg),
+        border: Border.all(color: accentPrimary, width: 2.0),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              header: true,
+              headingLevel: 2,
+              child: Text(
+                'Included offline topics',
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(color: inkPrimary),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Clear steps backed by primary law. Free. Nothing saved.',
+              style: TextStyle(fontSize: 14, color: inkSecondary),
+            ),
+            const SizedBox(height: 12),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final twoCol =
+                    constraints.maxWidth >= 544.0 && textScale < 1.5;
+                if (!twoCol) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final wf in concrete) ...[
+                        buildItem(
+                          wf.icon.wireValue,
+                          wf.shortTitle,
+                          wf.summaryLine,
+                        ),
+                        const SizedBox(height: 10),
+                      ],
+                      buildItem(
+                        'spark',
+                        'Reuse one benefit letter',
+                        'Use an active OHP, SNAP, TANF, SSI, or LIHEAP letter to skip repeat income checks or ask to waive court fees.',
+                        wide: true,
+                      ),
+                    ],
+                  );
+                }
+
+                final rows = <Widget>[];
+                for (var i = 0; i < concrete.length; i += 2) {
+                  final left = concrete[i];
+                  final right = i + 1 < concrete.length ? concrete[i + 1] : null;
+                  rows.add(
+                    IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: buildItem(
+                              left.icon.wireValue,
+                              left.shortTitle,
+                              left.summaryLine,
+                            ),
+                          ),
+                          if (right != null) ...[
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: buildItem(
+                                right.icon.wireValue,
+                                right.shortTitle,
+                                right.summaryLine,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  );
+                  rows.add(const SizedBox(height: 10));
+                }
+                rows.add(
+                  buildItem(
+                    'spark',
+                    'Reuse one benefit letter',
+                    'Use an active OHP, SNAP, TANF, SSI, or LIHEAP letter to skip repeat income checks or ask to waive court fees.',
+                    wide: true,
+                  ),
+                );
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: rows,
+                );
+              },
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

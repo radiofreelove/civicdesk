@@ -1,6 +1,6 @@
 concept_id: household
 label: Household Unit
-summary: Agencies count roommates, relatives, and children differently—causing honest mismatches when one web form asks for a single "household size."
+summary: Agencies count roommates, relatives, and children differently, causing honest mismatches when one web form asks for a single "household size."
 reconciliation_axes:
   - answerability
   - inclusions_exclusions

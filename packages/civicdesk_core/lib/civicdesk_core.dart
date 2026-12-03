@@ -16,6 +16,7 @@ export 'src/models/conformance.dart';
 export 'src/models/enums.dart';
 export 'src/models/evaluation.dart';
 export 'src/models/fact.dart';
+export 'src/models/formatting.dart';
 export 'src/models/jurisdiction.dart';
 export 'src/models/registry_bundle.dart';
 export 'src/models/rule.dart';

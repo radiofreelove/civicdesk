@@ -11,7 +11,7 @@ from_proofs:
 from_label: OHP, SNAP, TANF, SSI, or WIC
 to_program: or_civil_court_fee_waiver
 to_label: Oregon court fee waiver or deferral
-unlock_chip: Ask to waive fees
+unlock_chip: Waive court filing fees
 decision_mode: judgment_bound
 discretion:
   authority_holder: Oregon Circuit Court Judge or Trial Court Administrator
@@ -21,7 +21,7 @@ cite: ORS 21.682
 source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors021.html
 also_requires: Filing or answering an Oregon civil, family, small-claims, or eviction case.
 official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
-official_label: Oregon Court Fee Forms
+official_label: Get court fee waiver forms
 friction_bypassed: Supports your request to waive or defer civil filing fees without extra bank statements.
 cover_slip_text: Attached is proof of current enrollment in OHP/Medicaid, SNAP, TANF, SSI, or WIC submitted with the Fee Deferral or Waiver Application. Under ORS 21.682, I request waiver (or deferral if waiver is not granted) of filing and service fees based on inability to pay.
 oververification_warning: Clerks should not ask for medical diagnoses or full bank statements when an active benefit letter is attached.

@@ -108,6 +108,7 @@ EvaluationResult evaluateWorkflow(
       unlockedBridgeIds: const [],
       potentialBridges: const [],
       potentialBridgeIds: const [],
+      hasConfirmedBenefitLetter: false,
     );
   }
 
@@ -230,6 +231,7 @@ EvaluationResult evaluateWorkflow(
     unlockedBridgeIds: [for (final b in unlockedBridges) b.bridgeId],
     potentialBridges: potentialBridges,
     potentialBridgeIds: [for (final b in potentialBridges) b.bridgeId],
+    hasConfirmedBenefitLetter: inputs['has_benefit_letter'] == 'yes',
   );
 }
 
@@ -277,6 +279,30 @@ List<ReachableLeaf> enumerateReachableLeaves(
 
   walk(0, const [], const {}, const []);
   return leaves;
+}
+
+/// Computes minimum remaining questions from [startIdx] given [answers].
+int minRemainingSteps(
+  List<TriageQuestion> questions,
+  int startIdx,
+  Map<String, String> answers,
+) {
+  var nextIdx = startIdx;
+  while (nextIdx < questions.length &&
+      !isQuestionVisible(questions[nextIdx], answers)) {
+    nextIdx++;
+  }
+  if (nextIdx >= questions.length) return 0;
+  final q = questions[nextIdx];
+  int? minChild;
+  for (final opt in q.options) {
+    final sub = minRemainingSteps(questions, nextIdx + 1, {
+      ...answers,
+      q.id: opt.value,
+    });
+    if (minChild == null || sub < minChild) minChild = sub;
+  }
+  return 1 + (minChild ?? 0);
 }
 
 /// Computes maximum remaining questions from [startIdx] given [answers].

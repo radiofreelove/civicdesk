@@ -63,9 +63,13 @@ criteria:
       channels:
         - online
         - phone_711
-      official_url: https://www.medicaid.gov/
-      official_label: Medicaid.gov
+      official_url: null
+      official_label: null
       cover_slip_note: Under 42 C.F.R. §§ 435.916 and 435.952, please confirm automatic electronic (ex parte) renewal before requesting paper proof.
+    background_reference:
+      label: Medicaid.gov
+      url: https://www.medicaid.gov/
+      note: Federal Medicaid overview of automatic state data renewal rules (use Oregon ONE above to manage your Oregon case).
 
   - id: fed_fair_hearing_aid_pending
     authority_layer: regulation
@@ -154,6 +158,10 @@ criteria:
       channels:
         - online
         - phone_711
-      official_url: https://www.federalregister.gov/documents/2026/06/03/2026-11094/medicaid-program-community-engagement-requirement-for-certain-individuals
-      official_label: Federal rule
+      official_url: null
+      official_label: null
       cover_slip_note: For 2027 community-engagement checks (42 C.F.R. § 435.557), verify electronic exemptions first and apply the medical-frailty standard following Massachusetts v. Oz (D. Mass. Oct. 29, 2026).
+    background_reference:
+      label: Federal 2027 rulemaking (Federal Register)
+      url: https://www.federalregister.gov/documents/2026/06/03/2026-11094/medicaid-program-community-engagement-requirement-for-certain-individuals
+      note: Full federal 2026 community-engagement interim final rule text behind the 2027 exemption check.

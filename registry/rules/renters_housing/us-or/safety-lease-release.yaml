@@ -91,7 +91,7 @@ criteria:
         - in_person
         - mail
       official_url: https://oregonlawhelp.org/
-      official_label: Oregon Law Help
+      official_label: Get sample 14-day release notice & help
       cover_slip_note: Notice of lease termination under ORS 90.453. Attached is qualified verification under ORS 90.453(2)–(3). If served by first-class mail alone, 3 days are added under ORS 90.155(2). Tenant is released on the stated date with zero lease-break fees, penalties, or deposit forfeiture.
 
   - id: or_ors_90_459_locks
@@ -127,5 +127,5 @@ criteria:
         - mail
         - in_person
       official_url: https://oregonlawhelp.org/
-      official_label: Oregon Law Help
+      official_label: Get lock-change sample letter & help
       cover_slip_note: Requesting prompt dwelling lock change under ORS 90.459. If the landlord does not act promptly, ORS 90.459(2) permits the tenant to change locks and provide a key to the landlord.

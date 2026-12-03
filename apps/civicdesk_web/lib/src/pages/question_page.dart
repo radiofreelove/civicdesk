@@ -13,6 +13,7 @@ class QuestionPage extends StatelessComponent {
     required this.question,
     required this.stepNumber,
     required this.totalSteps,
+    this.showStepIndicator = true,
     required this.backHref,
     required this.optionHrefs,
     required this.routePath,
@@ -24,6 +25,7 @@ class QuestionPage extends StatelessComponent {
   final TriageQuestion question;
   final int stepNumber;
   final int totalSteps;
+  final bool showStepIndicator;
   final String backHref;
   final Map<String, String> optionHrefs;
   final String routePath;
@@ -33,9 +35,13 @@ class QuestionPage extends StatelessComponent {
   Component build(BuildContext context) {
     final jurisdiction = JurisdictionRegistry.resolve(workflow.jurisdiction);
     final backLabel = stepNumber == 1 ? jurisdiction.allTopicsLabel : 'Back';
+    final showStep = showStepIndicator && totalSteps > 1;
+    final pageTitle = showStep
+        ? '${workflow.shortTitle}: Step $stepNumber of $totalSteps'
+        : workflow.shortTitle;
 
     return CivicLayout(
-      title: '${workflow.shortTitle} — Step $stepNumber of $totalSteps',
+      title: pageTitle,
       description:
           '${workflow.title}: ${workflow.summaryLine} Free. Nothing you enter is saved.',
       safetySensitive: workflow.safetySensitive,
@@ -55,27 +61,21 @@ class QuestionPage extends StatelessComponent {
                 Component.text('Start over'),
               ]),
           ]),
-          if (totalSteps > 1)
-            span(classes: 'cd-step-badge', [
-              span(
-                classes: 'cd-step-dots',
-                attributes: {'aria-hidden': 'true'},
-                [
-                  for (var i = 0; i < totalSteps; i++)
-                    span(
-                      classes: i < stepNumber
-                          ? 'cd-step-dot is-active'
-                          : 'cd-step-dot',
-                      const [],
-                    ),
-                ],
-              ),
-              span([Component.text('Step $stepNumber of $totalSteps')]),
-            ])
-          else
-            const span(classes: 'cd-step-badge', [Component.text('1 step')]),
         ]),
         h1([Component.text(question.prompt)]),
+        if (showStep)
+          p(classes: 'cd-step-progress', [
+            Component.text('Step $stepNumber of $totalSteps'),
+          ]),
+        if (question.scopeNote case final note?)
+          p(classes: 'cd-scope-note', [
+            Component.text(note.text),
+            if (note.url case final url?) ...[
+              const Component.text(' '),
+              a(href: url, [Component.text(note.linkLabel ?? 'Official link')]),
+              const Component.text('.'),
+            ],
+          ]),
         div(classes: 'cd-tile-grid', [
           for (final opt in question.options)
             a(href: optionHrefs[opt.value] ?? '/', classes: 'cd-tile', [

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:civicdesk_core/civicdesk_core.dart';
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
@@ -65,6 +67,12 @@ class SafetySinglePage extends StatelessComponent {
       );
     }
 
+    final questionSpec = _encodeQuestionSpec(workflow.triageQuestions);
+    final groupAttrs = <String, String>{
+      'data-cd-branch-group': 'true',
+      'data-cd-questions': ?questionSpec,
+    };
+
     return CivicLayout(
       title: workflow.shortTitle,
       description: description,
@@ -88,40 +96,69 @@ class SafetySinglePage extends StatelessComponent {
           ),
         ]),
         ?supportBar,
-        div(
-          classes: 'cd-card-stack cd-branch-group',
-          attributes: {'data-cd-branch-group': 'true'},
-          [
-            for (var idx = 0; idx < passes.length; idx++)
-              details(
-                classes: 'cd-details cd-branch-details',
-                open: idx == 0,
-                attributes: {
-                  'data-cd-branch-item': '$idx',
-                  'data-branch-label': passes[idx].label,
-                },
-                [
-                  DetailsSummary(
-                    iconName: workflow.icon.wireValue,
-                    label: passes[idx].label,
+        div(classes: 'cd-card-stack cd-branch-group', attributes: groupAttrs, [
+          for (var idx = 0; idx < passes.length; idx++)
+            details(
+              classes: 'cd-details cd-branch-details',
+              open: idx == 0,
+              attributes: {
+                'data-cd-branch-item': '$idx',
+                'data-branch-label': passes[idx].summaryLabel,
+                if (passes[idx].answers.isNotEmpty)
+                  'data-branch-answers': jsonEncode(passes[idx].answers),
+              },
+              [
+                DetailsSummary(
+                  iconName: workflow.icon.wireValue,
+                  label: passes[idx].summaryLabel,
+                ),
+                div(classes: 'cd-details-body', [
+                  ActionPassBlock(
+                    workflow: workflow,
+                    evaluation: passes[idx].evaluation,
+                    chips: const [],
+                    headingLevel: 2,
+                    passId: passes[idx].passId,
+                    standalone: false,
+                    routePath: routePath,
+                    sectionLabel: passes[idx].headingLabel,
+                    ariaLabel: passes[idx].summaryLabel,
+                    scenarioChips: passes[idx].scenarioChips,
                   ),
-                  div(classes: 'cd-details-body', [
-                    ActionPassBlock(
-                      workflow: workflow,
-                      evaluation: passes[idx].evaluation,
-                      chips: const [],
-                      headingLevel: 2,
-                      passId: passes[idx].passId,
-                      standalone: false,
-                      routePath: routePath,
-                      sectionLabel: passes[idx].label,
-                    ),
-                  ]),
-                ],
-              ),
-          ],
-        ),
+                ]),
+              ],
+            ),
+        ]),
       ],
     );
+  }
+
+  String? _encodeQuestionSpec(List<TriageQuestion> questions) {
+    if (questions.isEmpty) return null;
+    final payload = <Map<String, Object?>>[];
+    for (var i = 0; i < questions.length; i++) {
+      final q = questions[i];
+      Map<String, String>? visibleWhen;
+      if (q.showIf != null && i > 0) {
+        for (final prev in questions.take(i)) {
+          for (final opt in prev.options) {
+            if (isQuestionVisible(q, {prev.id: opt.value})) {
+              visibleWhen = {prev.id: opt.value};
+              break;
+            }
+          }
+          if (visibleWhen != null) break;
+        }
+      }
+      payload.add({
+        'id': q.id,
+        'prompt': q.prompt,
+        'visibleWhen': ?visibleWhen,
+        'options': [
+          for (final opt in q.options) {'value': opt.value, 'label': opt.label},
+        ],
+      });
+    }
+    return jsonEncode(payload);
   }
 }

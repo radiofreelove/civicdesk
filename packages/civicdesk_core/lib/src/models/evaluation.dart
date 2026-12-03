@@ -21,6 +21,7 @@ class const EvaluationResult({
   required final List<String> unlockedBridgeIds,
   required final List<LegalBridge> potentialBridges,
   required final List<String> potentialBridgeIds,
+  final bool hasConfirmedBenefitLetter = false,
 });
 
 class const ReachableLeaf({

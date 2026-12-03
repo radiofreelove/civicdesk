@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "build_id": "cf723591",
+  "build_id": "97778d92",
   "conformance_cases_passed": 34,
   "workflows": [
     {
@@ -14,7 +14,7 @@
       "slug": "or/benefits",
       "title": "Oregon Health Plan, SNAP & WIC",
       "short_title": "Benefits (OHP & Food)",
-      "home_cue": "Renewals, appeals, food skips",
+      "home_cue": "OHP renewals, appeals, skips",
       "summary_line": "Keep health coverage and reuse one benefit letter for WIC, subsidized housing, and court fees.",
       "icon": "health",
       "safety_sensitive": false,
@@ -30,23 +30,28 @@
         {
           "id": "situation",
           "prompt": "What do you need help with?",
+          "scope_note": {
+            "text": "For SNAP periodic reports or renewals, sign in to",
+            "link_label": "Oregon ONE",
+            "url": "https://one.oregon.gov/"
+          },
           "options": [
             {
               "value": "renewal",
-              "label": "Got renewal notice",
-              "cue": "Keep OHP or SNAP active",
+              "label": "Got OHP renewal notice",
+              "cue": "Keep OHP coverage active",
               "icon": "calendar"
             },
             {
               "value": "denial",
               "label": "Got denial letter",
-              "cue": "Keep coverage and appeal",
+              "cue": "Keep OHP or SNAP & appeal",
               "icon": "alert"
             },
             {
               "value": "unlock",
               "label": "Reuse benefit letter",
-              "cue": "Skip income checks for food help",
+              "cue": "Skip WIC math, housing checks & court fees",
               "icon": "key"
             }
           ]
@@ -61,6 +66,11 @@
               },
               "renewal"
             ]
+          },
+          "scope_note": {
+            "text": "For SNAP periodic reports or renewals, sign in to",
+            "link_label": "Oregon ONE",
+            "url": "https://one.oregon.gov/"
           },
           "options": [
             {
@@ -167,9 +177,13 @@
               "online",
               "phone_711"
             ],
-            "official_url": "https://www.medicaid.gov/",
-            "official_label": "Medicaid.gov",
+            "official_url": null,
             "cover_slip_note": "Under 42 C.F.R. §§ 435.916 and 435.952, please confirm automatic electronic (ex parte) renewal before requesting paper proof."
+          },
+          "background_reference": {
+            "label": "Medicaid.gov",
+            "url": "https://www.medicaid.gov/",
+            "note": "Federal Medicaid overview of automatic state data renewal rules (use Oregon ONE above to manage your Oregon case)."
           }
         },
         {
@@ -224,9 +238,13 @@
               "online",
               "phone_711"
             ],
-            "official_url": "https://www.federalregister.gov/documents/2026/06/03/2026-11094/medicaid-program-community-engagement-requirement-for-certain-individuals",
-            "official_label": "Federal rule",
+            "official_url": null,
             "cover_slip_note": "For 2027 community-engagement checks (42 C.F.R. § 435.557), verify electronic exemptions first and apply the medical-frailty standard following Massachusetts v. Oz (D. Mass. Oct. 29, 2026)."
+          },
+          "background_reference": {
+            "label": "Federal 2027 rulemaking (Federal Register)",
+            "url": "https://www.federalregister.gov/documents/2026/06/03/2026-11094/medicaid-program-community-engagement-requirement-for-certain-individuals",
+            "note": "Full federal 2026 community-engagement interim final rule text behind the 2027 exemption check."
           }
         },
         {
@@ -304,7 +322,7 @@
               "phone_711"
             ],
             "official_url": "https://one.oregon.gov/",
-            "official_label": "Oregon ONE"
+            "official_label": "Confirm address in Oregon ONE"
           }
         },
         {
@@ -360,7 +378,7 @@
               "phone_711"
             ],
             "official_url": "https://one.oregon.gov/",
-            "official_label": "Oregon ONE",
+            "official_label": "Confirm address in Oregon ONE",
             "cover_slip_note": "Under P.L. 119-21 § 71119 and OAR 410-200-0110, exempt members are excluded from community-engagement reporting."
           }
         },
@@ -425,7 +443,7 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "Ask for a hearing (Form MSC 0443); ask within 10 days to keep coverage",
+            "label": "Ask for an OHP or SNAP hearing (Form MSC 0443); 10 days keeps benefits",
             "fee_label": "$0 free",
             "fee": {
               "amount_usd": 0,
@@ -439,7 +457,7 @@
               "in_person"
             ],
             "official_url": "https://www.oregon.gov/oha/hsd/ohp/pages/appeals-hearings.aspx",
-            "official_label": "OHP Appeals & Hearings",
+            "official_label": "Get OHP & SNAP hearing form (MSC 0443)",
             "cover_slip_note": "Requesting an administrative hearing (Form MSC 0443) under OAR 410-200-0145 and continuing or reinstated benefits under OAR 461-025-0311 and 42 C.F.R. §§ 431.230–431.231."
           }
         },
@@ -461,7 +479,7 @@
                 "icon": "check"
               }
             ],
-            "common_oververification": "WIC clinics must not ask for pay stubs when active OHP, SNAP, or TANF proof is shown.",
+            "common_oververification": "No pay stubs required with active OHP, SNAP, or TANF proof.",
             "rule_guardrail": "WIC also requires pregnancy, postpartum/breastfeeding status, or a child under age 5."
           },
           "when": {
@@ -491,7 +509,7 @@
           ],
           "action_step": {
             "order": 1,
-            "label": "Show OHP, SNAP, or TANF letter at WIC to skip income math",
+            "label": "Show OHP, SNAP, or TANF letter at WIC",
             "fee_label": "$0 free",
             "fee": {
               "amount_usd": 0,
@@ -503,7 +521,7 @@
               "in_person"
             ],
             "official_url": "https://www.oregon.gov/oha/ph/healthypeoplefamilies/wic/pages/index.aspx",
-            "official_label": "Oregon WIC",
+            "official_label": "Find local Oregon WIC clinic",
             "cover_slip_note": "Attached is active Oregon OHP/Medicaid, SNAP, or TANF proof qualifying for mandatory WIC adjunct income eligibility under 7 C.F.R. § 246.7(d)(2)(vi)."
           }
         },
@@ -557,7 +575,7 @@
           ],
           "action_step": {
             "order": 2,
-            "label": "Ask housing authority to accept 12-month benefit letter",
+            "label": "Share 12-month letter with housing authority",
             "fee_label": "$0 free",
             "fee": {
               "amount_usd": 0,
@@ -570,7 +588,7 @@
               "in_person"
             ],
             "official_url": "https://www.hud.gov/contactus/public-housing-contacts",
-            "official_label": "Find Your Local Housing Authority (HUD)",
+            "official_label": "Find your local housing authority",
             "cover_slip_note": "Under 24 C.F.R. § 5.609(c)(3) (HOTMA Safe Harbor), please confirm whether you accept this 12-month benefit determination for subsidized-housing income review."
           }
         },
@@ -624,7 +642,7 @@
           ],
           "action_step": {
             "order": 3,
-            "label": "Attach benefit letter to ask court to waive filing fees",
+            "label": "Attach benefit letter for court fee waiver",
             "fee_label": "$0 application",
             "fee": {
               "amount_usd": 0,
@@ -638,7 +656,7 @@
               "in_person"
             ],
             "official_url": "https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx",
-            "official_label": "Oregon Court Fee Forms",
+            "official_label": "Get court fee waiver forms",
             "cover_slip_note": "Requesting waiver (or deferral) of civil court fees under ORS 21.682 with active benefit proof attached."
           }
         },
@@ -730,7 +748,7 @@
               "in_person"
             ],
             "official_url": "https://one.oregon.gov/",
-            "official_label": "Oregon ONE portal",
+            "official_label": "Start OHP or SNAP application",
             "cover_slip_note": "Submitting combined OHP/SNAP application under OAR 461-115-0020 to establish filing date."
           }
         }
@@ -757,7 +775,7 @@
       "notice_matcher": {
         "title": "Notice date",
         "highlight_label": "Delivery Date",
-        "hint": "Top date on your notice."
+        "hint": "Top of your notice."
       },
       "triage_questions": [
         {
@@ -850,7 +868,7 @@
                 "icon": "calendar"
               }
             ],
-            "common_oververification": "Notices cannot demand late fees or utility penalties.",
+            "common_oververification": "Notices cannot demand late fees.",
             "rule_guardrail": "Week-to-week tenancies use a 72-hour notice on day 5 or later under ORS 90.394(1)."
           },
           "when": {
@@ -881,7 +899,7 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "Check 10- or 13-day notice (+3 days if mailed)",
+            "label": "Check 10- or 13-day notice window",
             "fee_label": "$0",
             "fee": {
               "amount_usd": 0,
@@ -893,7 +911,7 @@
               "phone_711"
             ],
             "official_url": "https://oregonlawhelp.org/",
-            "official_label": "Oregon Law Help",
+            "official_label": "Check eviction notice rules & help",
             "cover_slip_note": "Under ORS 90.394(2) and ORS 90.155(2), nonpayment notices require at least 10 days (day 8+) or 13 days (day 5+), plus 3 days if served by first-class mail alone, and cannot demand late fees to cure."
           }
         },
@@ -928,7 +946,7 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 2,
-            "label": "Call 211 or apply for OHCS rent aid",
+            "label": "Request emergency rent help",
             "fee_label": "$0",
             "fee": {
               "amount_usd": 0,
@@ -940,7 +958,7 @@
               "online"
             ],
             "official_url": "https://www.oregon.gov/ohcs/housing-assistance/pages/index.aspx",
-            "official_label": "OHCS Rental & Housing Assistance"
+            "official_label": "Find 211 & OHCS rent aid"
           }
         },
         {
@@ -998,7 +1016,7 @@
           ],
           "action_step": {
             "order": 3,
-            "label": "Attach benefit letter to ask to waive $88 fee",
+            "label": "Ask court to waive $88 fee",
             "fee_label": "$88 (ask to waive)",
             "fee": {
               "amount_usd": 88,
@@ -1011,7 +1029,7 @@
               "online"
             ],
             "official_url": "https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx",
-            "official_label": "Court Fee Forms",
+            "official_label": "Get $88 court fee waiver form",
             "cover_slip_note": "Attached is active benefit proof requesting waiver (or deferral) of the $88 residential eviction answer fee under ORS 21.682."
           }
         },
@@ -1088,7 +1106,7 @@
               "online"
             ],
             "official_url": "https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx",
-            "official_label": "Court Fee Forms",
+            "official_label": "Get income-based fee waiver form",
             "cover_slip_note": "Requesting waiver or deferral of the $88 residential eviction answer fee based on inability to pay under ORS 21.682."
           }
         },
@@ -1156,7 +1174,7 @@
               "phone_711"
             ],
             "official_url": "https://www.oregon.gov/das/oea/pages/rent-stabilization.aspx",
-            "official_label": "Oregon Rent Cap page",
+            "official_label": "Check annual Oregon rent cap",
             "cover_slip_note": "Under ORS 90.323 and ORS 90.324, covered tenancies require at least 90 days written notice (+3 days if mailed alone), no rent increase in year 1, and cap 2026 increases at 9.5% (10.0% for notices taking effect in 2027)."
           }
         },
@@ -1224,7 +1242,7 @@
               "phone_711"
             ],
             "official_url": "https://www.oregon.gov/das/oea/pages/rent-stabilization.aspx",
-            "official_label": "Oregon Rent Cap page",
+            "official_label": "Check annual Oregon rent cap",
             "cover_slip_note": "Under ORS 90.323 and ORS 90.324, covered tenancies require at least 90 days written notice (+3 days if mailed alone), no rent increase in year 1, and cap 2027 increases at 10.0%."
           }
         },
@@ -1251,7 +1269,7 @@
                 "icon": "document"
               }
             ],
-            "common_oververification": "Landlords must mail a written itemized statement—never lump-sum deductions without proof.",
+            "common_oververification": "Landlords must mail a written itemized statement, never lump-sum deductions without proof.",
             "rule_guardrail": "Landlords cannot charge you for normal wear and tear under ORS 90.300(7)."
           },
           "when": {
@@ -1304,7 +1322,7 @@
               "in_person"
             ],
             "official_url": "https://www.courts.oregon.gov/forms/Pages/small-claims.aspx",
-            "official_label": "Oregon Small Claims",
+            "official_label": "Read Oregon small-claims guide",
             "cover_slip_note": "Under ORS 90.300(12)–(16), landlords must return the security deposit or mail a written itemized accounting within 31 days after tenancy termination and return of possession, and may not deduct normal wear and tear."
           }
         },
@@ -1372,8 +1390,80 @@
               "in_person"
             ],
             "official_url": "https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx",
-            "official_label": "Oregon Court Fee Forms",
+            "official_label": "Get small-claims fee waiver form",
             "cover_slip_note": "Attached is active benefit proof requesting waiver or deferral of small-claims filing fees under ORS 21.682."
+          }
+        },
+        {
+          "id": "or_small_claims_income_waiver",
+          "authority_layer": "statute",
+          "cite": "ORS 21.682; ORS 46.570",
+          "source_url": "https://www.oregonlegislature.gov/bills_laws/ors/ors021.html",
+          "source_retrieved": "2026-11-30",
+          "decision_mode": "judgment_bound",
+          "discretion": {
+            "authority_holder": "Oregon Circuit Court Judge or Trial Court Administrator",
+            "bounds": "Under ORS 21.682, the court may waive or defer the $57 to $102 small-claims filing fee based on household income and expenses even without benefits.",
+            "required_record": "Free OJD Fee Deferral or Waiver Application and Declaration of Income"
+          },
+          "verification": {
+            "fact_ref": "landlord_written_notice",
+            "legally_sufficient": "Completed OJD financial declaration showing inability to pay the $57 to $102 small-claims fee (application itself is $0 under ORS 21.685).",
+            "proof_required": [],
+            "common_oververification": "You do not need a benefit letter to apply for a small-claims fee waiver or deferral based on income."
+          },
+          "when": {
+            "and": [
+              {
+                "==": [
+                  {
+                    "var": "renter_issue"
+                  },
+                  "deposit"
+                ]
+              },
+              {
+                "==": [
+                  {
+                    "var": "has_benefit_letter"
+                  },
+                  "no"
+                ]
+              }
+            ]
+          },
+          "clocks": [],
+          "unlocks_bridges": [
+            {
+              "bridge_id": "or-court-fee-waiver",
+              "unlock_if": {
+                "==": [
+                  {
+                    "var": "has_benefit_letter"
+                  },
+                  "yes"
+                ]
+              }
+            }
+          ],
+          "action_step": {
+            "order": 2,
+            "label": "If unpaid after 31 days, ask court to waive $57–$102 fee by income",
+            "fee_label": "$57–$102 (or waiver form)",
+            "fee": {
+              "amount_usd": 57,
+              "max_amount_usd": 102,
+              "waiver_eligible": true,
+              "cite": "ORS 21.682; ORS 46.570",
+              "effective_from": "2026-01-01"
+            },
+            "channels": [
+              "online",
+              "in_person"
+            ],
+            "official_url": "https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx",
+            "official_label": "Get small-claims fee waiver form",
+            "cover_slip_note": "Requesting waiver or deferral of the $57 to $102 small-claims filing fee based on inability to pay under ORS 21.682."
           }
         },
         {
@@ -1429,7 +1519,7 @@
               "online"
             ],
             "official_url": "https://www.hud.gov/contactus/public-housing-contacts",
-            "official_label": "Find Your Local Housing Authority (HUD)",
+            "official_label": "Contact your housing authority",
             "cover_slip_note": "Under 24 C.F.R. § 5.609(c)(3) (HOTMA Safe Harbor), please confirm whether you accept this 12-month benefit income determination without separate pay stubs."
           }
         },
@@ -1495,7 +1585,7 @@
               "in_person"
             ],
             "official_url": "https://www.oregon.gov/ohcs/energy-weatherization/pages/utility-bill-payment-assistance.aspx",
-            "official_label": "OHCS Utility & Rent Help",
+            "official_label": "Apply for LIHEAP & rent aid",
             "cover_slip_note": "Under 42 U.S.C. § 8624(b)(8), residential tenants must be treated equitably for LIHEAP energy assistance whether utilities are billed directly or included in rent."
           }
         },
@@ -1549,7 +1639,7 @@
               "online"
             ],
             "official_url": "https://www.oregon.gov/ohcs/energy-weatherization/pages/weatherization-services.aspx",
-            "official_label": "Oregon Weatherization"
+            "official_label": "Find local weatherization agency"
           }
         }
       ]
@@ -1566,7 +1656,7 @@
       "title": "Oregon Name, Sex Marker & ID Roadmap",
       "short_title": "Name & ID Records",
       "home_cue": "Court orders, fee waivers, IDs",
-      "summary_line": "Update legal name or sex markers in the right order—court, Social Security, then Oregon DMV.",
+      "summary_line": "Update legal name or sex markers in the right order: court, Social Security, then Oregon DMV.",
       "icon": "id_card",
       "safety_sensitive": true,
       "effective_from": "2026-01-01",
@@ -1580,7 +1670,7 @@
           "options": [
             {
               "value": "court_order",
-              "label": "Change name or sex",
+              "label": "Court name or sex change",
               "cue": "Court order, Social Security & DMV",
               "icon": "scale"
             },
@@ -1672,7 +1762,7 @@
               "in_person"
             ],
             "official_url": "https://www.courts.oregon.gov/programs/family/forms/pages/name-sex-change.aspx",
-            "official_label": "Court Forms",
+            "official_label": "Download name & sex petition packet",
             "cover_slip_note": "Adult name and sex-change petitions under ORS 33.410 and ORS 33.460 do not require medical documentation or public newspaper notice."
           }
         },
@@ -1740,7 +1830,7 @@
               "in_person"
             ],
             "official_url": "https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx",
-            "official_label": "Fee Waiver Form",
+            "official_label": "Download $124 fee waiver form",
             "cover_slip_note": "Attached is active benefit enrollment proof requesting waiver (or deferral) of the $124 filing fee under ORS 21.682."
           }
         },
@@ -1753,7 +1843,7 @@
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Oregon Circuit Court Judge or Trial Court Administrator",
-            "bounds": "Under ORS 21.682, anyone unable to pay the $124 fee may request a fee waiver or deferral using the free financial declaration—no benefit letter required.",
+            "bounds": "Under ORS 21.682, anyone unable to pay the $124 fee may request a fee waiver or deferral using the free financial declaration, with no benefit letter required.",
             "required_record": "Free OJD Fee Deferral or Waiver Application and Declaration of Income"
           },
           "verification": {
@@ -1812,7 +1902,7 @@
               "in_person"
             ],
             "official_url": "https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx",
-            "official_label": "Fee Waiver Form",
+            "official_label": "Download $124 fee waiver form",
             "cover_slip_note": "Requesting waiver or deferral of the $124 civil filing fee based on inability to pay under ORS 21.682 (no fee may be charged to file this application under ORS 21.685)."
           }
         },
@@ -1834,7 +1924,7 @@
                 "icon": "document"
               }
             ],
-            "common_oververification": "Social Security requires a certified copy—not a plain photocopy—and charges $0 to update your card.",
+            "common_oververification": "Social Security requires a certified copy, not a plain photocopy, and charges $0 to update your card.",
             "rule_guardrail": "Oregon DMV checks legal names against Social Security (required for REAL ID), so wait 1–2 business days after SSA updates."
           },
           "when": {
@@ -1861,7 +1951,7 @@
               "in_person"
             ],
             "official_url": "https://www.ssa.gov/personal-record/change-name",
-            "official_label": "SSA Name Update"
+            "official_label": "Start Social Security name update"
           }
         },
         {
@@ -1896,7 +1986,7 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 4,
-            "label": "Wait 1–2 business days after SSA, then update Oregon DMV card",
+            "label": "Wait 1–2 business days after SSA, then update DMV card",
             "fee_label": "$30 card fee",
             "fee": {
               "amount_usd": 30,
@@ -1907,7 +1997,7 @@
               "in_person"
             ],
             "official_url": "https://www.oregon.gov/odot/dmv/pages/dv/chgname.aspx",
-            "official_label": "Oregon DMV",
+            "official_label": "See Oregon DMV ID update steps",
             "cover_slip_note": "Presenting certified name-change judgment under OAR 735-062-0014 (and self-selected sex designation M, F, or X if requested under OAR 735-062-0013).",
             "also_update": [
               {
@@ -1933,7 +2023,7 @@
           "discretion": null,
           "verification": {
             "fact_ref": "legal_identity_and_name_order",
-            "legally_sufficient": "Completed DMV renewal or replacement application selecting M, F, or X—zero court order or medical proof required.",
+            "legally_sufficient": "Completed DMV renewal or replacement application selecting M, F, or X, with zero court order or medical proof required.",
             "proof_required": [
               {
                 "id": "current_id_card",
@@ -1966,7 +2056,7 @@
               "in_person"
             ],
             "official_url": "https://www.oregon.gov/odot/dmv/pages/dv/chgname.aspx",
-            "official_label": "Oregon DMV ID Update",
+            "official_label": "See Oregon DMV ID update steps",
             "cover_slip_note": "Under OAR 735-062-0013(3)(c) and (4), sex designation (M, F, or X) on an Oregon driver license, permit, or ID card is updated by applicant selection without a court order or medical documentation.",
             "also_update": [
               {
@@ -2116,7 +2206,7 @@
               "mail"
             ],
             "official_url": "https://oregonlawhelp.org/",
-            "official_label": "Oregon Law Help",
+            "official_label": "Get sample 14-day release notice & help",
             "cover_slip_note": "Notice of lease termination under ORS 90.453. Attached is qualified verification under ORS 90.453(2)–(3). If served by first-class mail alone, 3 days are added under ORS 90.155(2). Tenant is released on the stated date with zero lease-break fees, penalties, or deposit forfeiture."
           }
         },
@@ -2166,7 +2256,7 @@
               "in_person"
             ],
             "official_url": "https://oregonlawhelp.org/",
-            "official_label": "Oregon Law Help",
+            "official_label": "Get lock-change sample letter & help",
             "cover_slip_note": "Requesting prompt dwelling lock change under ORS 90.459. If the landlord does not act promptly, ORS 90.459(2) permits the tenant to change locks and provide a key to the landlord."
           }
         }
@@ -2193,7 +2283,7 @@
       "source_url": "https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-A/part-246/subpart-C/section-246.7",
       "also_requires": "Pregnant, postpartum, breastfeeding, or child under age 5 living in Oregon.",
       "official_url": "https://www.oregon.gov/oha/ph/healthypeoplefamilies/wic/pages/index.aspx",
-      "official_label": "Oregon WIC",
+      "official_label": "Find local Oregon WIC clinic",
       "friction_bypassed": "Counts as income proof so you skip pay stubs and separate income math.",
       "cover_slip_text": "Attached is current proof of Medicaid (OHP), SNAP, or TANF enrollment. Under 7 C.F.R. § 246.7(d)(2)(vi), the applicant is automatically income-eligible for WIC through adjunct eligibility; separate pay stubs or income calculations are not required.",
       "oververification_warning": "WIC clinics must not ask for pay stubs when active Medicaid, SNAP, or TANF proof is shown.",
@@ -2217,7 +2307,7 @@
       "from_label": "OHP, SNAP, TANF, SSI, or WIC",
       "to_program": "or_civil_court_fee_waiver",
       "to_label": "Oregon court fee waiver or deferral",
-      "unlock_chip": "Ask to waive fees",
+      "unlock_chip": "Waive court filing fees",
       "decision_mode": "judgment_bound",
       "discretion": {
         "authority_holder": "Oregon Circuit Court Judge or Trial Court Administrator",
@@ -2228,7 +2318,7 @@
       "source_url": "https://www.oregonlegislature.gov/bills_laws/ors/ors021.html",
       "also_requires": "Filing or answering an Oregon civil, family, small-claims, or eviction case.",
       "official_url": "https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx",
-      "official_label": "Oregon Court Fee Forms",
+      "official_label": "Get court fee waiver forms",
       "friction_bypassed": "Supports your request to waive or defer civil filing fees without extra bank statements.",
       "cover_slip_text": "Attached is proof of current enrollment in OHP/Medicaid, SNAP, TANF, SSI, or WIC submitted with the Fee Deferral or Waiver Application. Under ORS 21.682, I request waiver (or deferral if waiver is not granted) of filing and service fees based on inability to pay.",
       "oververification_warning": "Clerks should not ask for medical diagnoses or full bank statements when an active benefit letter is attached.",
@@ -2249,13 +2339,13 @@
       "from_label": "Active SNAP or TANF",
       "to_program": "school_meals_summer_ebt",
       "to_label": "Free school meals and SUN Bucks",
-      "unlock_chip": "Auto school meals",
+      "unlock_chip": "Get automatic free school meals",
       "decision_mode": "rule_bound",
       "cite": "42 U.S.C. §§ 1758(b)(4), 1762",
       "source_url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title42-section1758&num=0&edition=prelim",
       "also_requires": "School-age child enrolled in a participating Oregon school.",
       "official_url": "https://www.oregon.gov/ode/students-and-family/childnutrition/pages/default.aspx",
-      "official_label": "Oregon School Meals",
+      "official_label": "Check Oregon school meal rules",
       "friction_bypassed": "Schools enroll eligible children automatically from SNAP or TANF records without a meal form.",
       "cover_slip_text": "Under 42 U.S.C. §§ 1758(b)(4) and 1762 (7 C.F.R. §§ 245.6(b), 292.12), children in active SNAP or TANF households qualify for direct certification for free school meals and Summer EBT (SUN Bucks) without a separate income application.",
       "oververification_warning": "Schools must not require a paper income form when a SNAP or TANF case number is provided.",
@@ -2281,7 +2371,7 @@
       "source_url": "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-J/section-435.916",
       "also_requires": "Current Oregon Health Plan member up for renewal with matching state electronic records.",
       "official_url": "https://one.oregon.gov/",
-      "official_label": "Oregon ONE",
+      "official_label": "Confirm address in Oregon ONE",
       "friction_bypassed": "State renews coverage automatically from electronic records before asking you to mail paper proof.",
       "cover_slip_text": "Under 42 C.F.R. §§ 435.916, 435.948, and 435.952, the Medicaid agency must first attempt automatic (ex parte) renewal using available electronic data sources and may not require additional paper documentation when electronic data confirms eligibility.",
       "oververification_warning": "Ask why electronic records could not confirm your income before gathering extra pay stubs or employer letters.",
@@ -2305,7 +2395,7 @@
       "from_label": "SNAP, Medicaid, TANF, WIC, or SSI",
       "to_program": "hud_renter_recert",
       "to_label": "HUD subsidized housing yearly income review",
-      "unlock_chip": "Subsidized rent review",
+      "unlock_chip": "Reuse income for subsidized rent",
       "decision_mode": "local_varies",
       "discretion": {
         "authority_holder": "Local Public Housing Authority (PHA)",
@@ -2316,7 +2406,7 @@
       "source_url": "https://www.ecfr.gov/current/title-24/subtitle-A/part-5/subpart-F/section-5.609",
       "also_requires": "Already living in HUD-subsidized housing whose local housing authority adopted Safe Harbor.",
       "official_url": "https://www.hud.gov/contactus/public-housing-contacts",
-      "official_label": "Find Your Local Housing Authority (HUD)",
+      "official_label": "Find your local housing authority",
       "friction_bypassed": "Participating housing authorities accept your 12-month benefit income letter instead of asking for pay stubs.",
       "cover_slip_text": "Attached is a means-tested federal benefit income determination dated within the past 12 months showing household size and annual income. Under 24 C.F.R. § 5.609(c)(3) (HOTMA Safe Harbor), please confirm whether this housing authority accepts this determination without additional pay stubs or employer letters.",
       "oververification_warning": "Once a housing authority applies Safe Harbor, it cannot demand extra pay stubs or bank statements on top.",
@@ -2344,7 +2434,7 @@
       "source_url": "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-P/section-423.773",
       "also_requires": "Enrolled in or eligible for Medicare Part A or Part B.",
       "official_url": "https://www.ssa.gov/medicare/part-d-extra-help",
-      "official_label": "Social Security Extra Help",
+      "official_label": "See Medicare Extra Help details",
       "friction_bypassed": "Counts automatically for full prescription drug Extra Help without a separate application.",
       "cover_slip_text": "Under 42 C.F.R. § 423.773(c)(1), full-benefit Medicaid, Medicare Savings Program (QMB, SLMB, or QI), and SSI recipients automatically qualify for full Medicare Part D Low-Income Subsidy (Extra Help) without filing a separate application.",
       "oververification_warning": "Social Security must not require a separate Extra Help income form when Medicaid, MSP, or SSI is active.",
@@ -2372,7 +2462,7 @@
       "source_url": "https://www.ecfr.gov/current/title-10/chapter-II/subchapter-D/part-440/section-440.22",
       "also_requires": "Written permission from your landlord and an open slot with your local weatherization agency.",
       "official_url": "https://www.oregon.gov/ohcs/energy-weatherization/pages/weatherization-services.aspx",
-      "official_label": "Oregon Weatherization",
+      "official_label": "Find local weatherization agency",
       "friction_bypassed": "Counts as income proof so you skip full household wage checks for insulation and heating upgrades.",
       "cover_slip_text": "Attached is proof of SSI, TANF, or LIHEAP receipt within the past 12 months. Under 10 C.F.R. § 440.22(a)(2), this rental dwelling unit is categorically income-eligible for the Weatherization Assistance Program upon landlord written consent.",
       "oververification_warning": "Agencies may ask for written landlord permission, not extra wage history when categorical benefit proof is attached.",
@@ -2514,7 +2604,7 @@
     {
       "concept_id": "household",
       "label": "Household Unit",
-      "summary": "Agencies count roommates, relatives, and children differently—causing honest mismatches when one web form asks for a single \"household size.\"",
+      "summary": "Agencies count roommates, relatives, and children differently, causing honest mismatches when one web form asks for a single \"household size.\"",
       "reconciliation_axes": [
         "answerability",
         "inclusions_exclusions",
@@ -2569,7 +2659,7 @@
     {
       "concept_id": "income",
       "label": "Countable Income",
-      "summary": "Five programs serving the same Oregon household define \"income\" differently across tax units, deductions, and lookback windows—unless a legal proof bridge skips repeat math.",
+      "summary": "Five programs serving the same Oregon household define \"income\" differently across tax units, deductions, and lookback windows, unless a legal proof bridge skips repeat math.",
       "reconciliation_axes": [
         "inclusions_exclusions",
         "time_window",

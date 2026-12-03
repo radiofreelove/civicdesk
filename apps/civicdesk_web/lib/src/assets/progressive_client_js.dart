@@ -307,22 +307,22 @@ added++;
 }
 return d;
 }
-function computeTargetDate(inputEl){
+function computeTargetDate(inputEl,overrideDays,overrideUnit){
 var base=parseInputDateUtc(inputEl.value);
 if(!base)return {error:"missing",target:null};
 if(isDateOutOfBounds(base))return {error:"bounds",target:null};
 var id=inputEl.id;
-var days=parseInt(inputEl.getAttribute("data-ics-days")||"10",10);
+var days=parseInt(overrideDays||inputEl.getAttribute("data-ics-days")||"10",10);
 var selectEl=id?document.querySelector('[data-cd-days-select="'+id+'"]'):null;
 if(selectEl&&selectEl.value)days=parseInt(selectEl.value,10)||days;
 var mailEl=id?document.querySelector('[data-cd-mail-extra-for="'+id+'"]'):null;
 var mailExtra=mailEl&&mailEl.checked?parseInt(mailEl.getAttribute("data-mail-days")||"0",10):0;
 var totalDays=days+mailExtra;
-var unit=inputEl.getAttribute("data-ics-unit")||"calendar";
+var unit=overrideUnit||inputEl.getAttribute("data-ics-unit")||"calendar";
 var target=unit==="judicial"?addWorkingDays(base,totalDays,true):unit==="business"?addWorkingDays(base,totalDays,false):addCalendarDays(base,totalDays);
 var advisory="";
 if(isFridayAfterThanksgivingUtc(target)){
-advisory=" Note: Friday after Thanksgiving — Oregon offices/courts may be closed (ORS 174.120).";
+advisory=" Note: Friday after Thanksgiving. Oregon offices and courts may be closed (ORS 174.120).";
 }else if(mailExtra>0&&isPostalHolidayUtc(target)){
 advisory=" Note: USPS postal holiday (no mail delivery).";
 }
@@ -347,28 +347,33 @@ function formatReadableUtc(d){
 try{return new Intl.DateTimeFormat("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric",timeZone:"UTC"}).format(d);}
 catch(_e){return d.toISOString().slice(0,10);}
 }
+function getDeadlinePreviews(id){
+return id?Array.prototype.slice.call(document.querySelectorAll('[data-cd-deadline-preview="'+id+'"]')):[];
+}
 function updateDeadlinePreview(inputEl){
 if(!inputEl)return null;
 var id=inputEl.id;
-var previewEl=id?document.querySelector('[data-cd-deadline-preview="'+id+'"]'):null;
+var previews=getDeadlinePreviews(id);
 if(!inputEl.value){
-if(previewEl){previewEl.textContent="";previewEl.classList.remove("is-warning","is-saved");}
+previews.forEach(function(previewEl){previewEl.textContent="";previewEl.classList.remove("is-warning","is-saved");});
 return null;
 }
-var calc=computeTargetDate(inputEl);
+var firstTarget=null;
+previews.forEach(function(previewEl){
+var pDays=previewEl.getAttribute("data-ics-days");
+var pUnit=previewEl.getAttribute("data-ics-unit");
+var calc=computeTargetDate(inputEl,pDays,pUnit);
 if(calc.error==="bounds"||!calc.target){
-if(previewEl){
 previewEl.classList.remove("is-saved");
 previewEl.classList.add("is-warning");
 previewEl.textContent=calc.error==="bounds"?"Check the year: enter a start date within the past year or next 5 years.":"Enter a valid start date to calculate your deadline.";
+return;
 }
-return null;
-}
-if(previewEl){
+if(!firstTarget)firstTarget=calc.target;
 previewEl.classList.remove("is-warning","is-saved");
 previewEl.textContent="Calculated deadline: "+formatReadableUtc(calc.target)+" (+"+calc.totalDays+" days; reminder alerts 2 days early)."+(calc.advisory||"");
-}
-return calc.target;
+});
+return firstTarget;
 }
 document.querySelectorAll("[data-cd-date-input]").forEach(function(inputEl){
 var onChange=function(){updateDeadlinePreview(inputEl);};
@@ -396,16 +401,22 @@ document.querySelectorAll("[data-cd-ics-btn]").forEach(function(btn){
 btn.addEventListener("click",function(){
 var title=btn.getAttribute("data-ics-title")||"CivicDesk Deadline";
 var note=btn.getAttribute("data-ics-note")||"";
+var btnDays=btn.getAttribute("data-ics-days");
+var btnUnit=btn.getAttribute("data-ics-unit");
 var wfSlug=(btn.getAttribute("data-ics-slug")||"civicdesk").replace(/[^a-z0-9-]+/gi,"-").toLowerCase();
 var dateInputId=btn.getAttribute("data-date-input");
 var inputEl=dateInputId?document.getElementById(dateInputId):null;
-var previewEl=dateInputId?document.querySelector('[data-cd-deadline-preview="'+dateInputId+'"]'):null;
+var previews=getDeadlinePreviews(dateInputId);
+var previewEl=previews.filter(function(p){
+var pDays=p.getAttribute("data-ics-days");
+return !pDays||!btnDays||pDays===btnDays;
+})[0]||previews[0]||null;
 if(!inputEl||!inputEl.value){
 if(previewEl){previewEl.classList.remove("is-saved");previewEl.classList.add("is-warning");previewEl.textContent="Enter the start date first (or tap 'Today') so we calculate the right deadline.";}
 if(inputEl)inputEl.focus();
 return;
 }
-var calc=computeTargetDate(inputEl);
+var calc=computeTargetDate(inputEl,btnDays,btnUnit);
 if(!calc.target){updateDeadlinePreview(inputEl);inputEl.focus();return;}
 var target=calc.target,endDay=addCalendarDays(target,1),stamp=formatUtcTimestamp(new Date()),ymd=formatIcsDate(target);
 var fileName="deadline-"+wfSlug+"-"+ymd+".ics";
@@ -416,13 +427,13 @@ var a=document.createElement("a");
 a.href=url;a.download=fileName;
 document.body.appendChild(a);a.click();document.body.removeChild(a);
 setTimeout(function(){URL.revokeObjectURL(url);},1000);
-if(previewEl){previewEl.classList.remove("is-warning");previewEl.classList.add("is-saved");previewEl.textContent="Saved "+fileName+" for "+formatReadableUtc(target)+" — open it to add to your calendar.";}
+if(previewEl){previewEl.classList.remove("is-warning");previewEl.classList.add("is-saved");previewEl.textContent="Saved "+fileName+" for "+formatReadableUtc(target)+". Open it to add to your calendar.";}
 });
 });
 function openDrawersForPrint(){
 document.querySelectorAll("[data-cd-print-open],[data-cd-cover-details]").forEach(function(det){
 var pb=det.closest(".cd-branch-details");
-if(pb&&!pb.open)return;
+if(pb&&(pb.hidden||!pb.open))return;
 if(!det.open){det.setAttribute("data-cd-temp-open","true");det.open=true;}
 });
 }
@@ -459,27 +470,116 @@ copyTextLocal(parts.join("\n\n")).then(function(){if(statusEl)statusEl.textConte
 document.querySelectorAll("[data-cd-branch-group]").forEach(function(group,gIdx){
 var items=Array.prototype.slice.call(group.querySelectorAll(":scope > [data-cd-branch-item]"));
 if(items.length<2)return;
-var bar=document.createElement("div");
-bar.className="cd-branch-tabs cd-no-print";
-bar.setAttribute("role","tablist");
-bar.setAttribute("aria-label","Choose your situation");
+var qRaw=group.getAttribute("data-cd-questions");
+var questions=null;
+if(qRaw){try{questions=JSON.parse(qRaw);}catch(_e){questions=null;}}
 var syncing=false;
-var buttons=items.map(function(det,idx){
-var tabId="cd-tab-"+gIdx+"-"+idx,panelId="cd-panel-"+gIdx+"-"+idx;
-var bodyEl=det.querySelector(":scope > .cd-details-body");
-if(bodyEl){bodyEl.id=panelId;bodyEl.setAttribute("role","tabpanel");bodyEl.setAttribute("aria-labelledby",tabId);}
+if(questions&&questions.length>0){
+var state={};
+try{state=JSON.parse(items[0].getAttribute("data-branch-answers")||"{}");}catch(_e){state={};}
+var stack=document.createElement("div");
+stack.className="cd-seg-stack cd-no-print";
+var groupWidgets=questions.map(function(q,qIdx){
+var qWrap=document.createElement("div");
+qWrap.className="cd-seg-group";
+var lbl=document.createElement("p");
+lbl.className="cd-seg-prompt";
+lbl.id="cd-seg-lbl-"+gIdx+"-"+qIdx;
+lbl.textContent=q.prompt;
+qWrap.appendChild(lbl);
+var track=document.createElement("div");
+track.className="cd-seg-track";
+track.setAttribute("role","radiogroup");
+track.setAttribute("aria-labelledby",lbl.id);
+var opts=q.options||[];
+if(!state[q.id]&&opts[0])state[q.id]=opts[0].value;
+var radios=opts.map(function(opt,oIdx){
 var btn=document.createElement("button");
-btn.type="button";btn.id=tabId;btn.className="cd-branch-pill";
-btn.setAttribute("role","tab");
-if(bodyEl)btn.setAttribute("aria-controls",panelId);
+btn.type="button";
+btn.className="cd-seg-btn";
+btn.setAttribute("role","radio");
+btn.setAttribute("data-seg-q",q.id);
+btn.setAttribute("data-seg-val",opt.value);
+btn.textContent=opt.label;
+btn.addEventListener("click",function(){
+state[q.id]=opt.value;
+syncQuestionBranches(false);
+});
+btn.addEventListener("keydown",function(ev){
+var next=null;
+if(ev.key==="ArrowRight"||ev.key==="ArrowDown")next=(oIdx+1)%opts.length;
+else if(ev.key==="ArrowLeft"||ev.key==="ArrowUp")next=(oIdx-1+opts.length)%opts.length;
+else if(ev.key==="Home")next=0;
+else if(ev.key==="End")next=opts.length-1;
+if(next!==null){
+ev.preventDefault();
+state[q.id]=opts[next].value;
+syncQuestionBranches(radios[next]);
+}
+});
+track.appendChild(btn);
+return btn;
+});
+qWrap.appendChild(track);
+stack.appendChild(qWrap);
+return {q:q,wrap:qWrap,radios:radios};
+});
+function isQVisible(q){
+if(!q.visibleWhen)return true;
+return Object.keys(q.visibleWhen).every(function(k){return state[k]===q.visibleWhen[k];});
+}
+function syncQuestionBranches(focusBtn){
+syncing=true;
+groupWidgets.forEach(function(w){
+var vis=isQVisible(w.q);
+w.wrap.hidden=!vis;
+w.radios.forEach(function(r){
+var isSel=r.getAttribute("data-seg-val")===state[w.q.id];
+r.setAttribute("aria-checked",isSel?"true":"false");
+r.setAttribute("tabindex",isSel?"0":"-1");
+});
+});
+var matchIdx=0;
+for(var i=0;i<items.length;i++){
+var ans={};
+try{ans=JSON.parse(items[i].getAttribute("data-branch-answers")||"{}");}catch(_e){ans={};}
+var matches=groupWidgets.every(function(w){
+return !isQVisible(w.q)||ans[w.q.id]===state[w.q.id];
+});
+if(matches){matchIdx=i;break;}
+}
+items.forEach(function(det,idx){
+var active=idx===matchIdx;
+det.hidden=!active;
+det.open=active;
+});
+syncing=false;
+if(focusBtn)focusBtn.focus();
+}
+group.parentNode.insertBefore(stack,group);
+group.setAttribute("data-cd-branch-enhanced","true");
+syncQuestionBranches(null);
+return;
+}
+var bar=document.createElement("div");
+bar.className="cd-seg-track cd-seg-track-standalone cd-no-print";
+bar.setAttribute("role","radiogroup");
+bar.setAttribute("aria-label","Choose your situation");
+var buttons=items.map(function(det,idx){
+var optId="cd-seg-"+gIdx+"-"+idx,panelId="cd-panel-"+gIdx+"-"+idx;
+var bodyEl=det.querySelector(":scope > .cd-details-body");
+if(bodyEl)bodyEl.id=panelId;
+var btn=document.createElement("button");
+btn.type="button";btn.id=optId;btn.className="cd-seg-btn";
+btn.setAttribute("role","radio");
 btn.textContent=det.getAttribute("data-branch-label")||("Option "+(idx+1));
-btn.setAttribute("aria-selected",idx===0?"true":"false");
+btn.setAttribute("aria-checked",idx===0?"true":"false");
 btn.setAttribute("tabindex",idx===0?"0":"-1");
 btn.addEventListener("click",function(){selectBranch(idx,false);});
 btn.addEventListener("keydown",function(ev){
 var t=null;
-if(ev.key==="ArrowRight")t=(idx+1)%items.length;
-else if(ev.key==="ArrowLeft")t=(idx-1+items.length)%items.length;
+if(ev.key==="ArrowRight"||ev.key==="ArrowDown")t=(idx+1)%items.length;
+else if(ev.key==="ArrowLeft"||ev.key==="ArrowUp")t=(idx-1+items.length)%items.length;
 else if(ev.key==="Home")t=0;
 else if(ev.key==="End")t=items.length-1;
 if(t!==null){ev.preventDefault();selectBranch(t,true);}
@@ -492,8 +592,9 @@ function selectBranch(activeIdx,moveFocus){
 syncing=true;
 items.forEach(function(det,idx){
 var isActive=idx===activeIdx;
+det.hidden=!isActive;
 det.open=isActive;
-buttons[idx].setAttribute("aria-selected",isActive?"true":"false");
+buttons[idx].setAttribute("aria-checked",isActive?"true":"false");
 buttons[idx].setAttribute("tabindex",isActive?"0":"-1");
 });
 syncing=false;

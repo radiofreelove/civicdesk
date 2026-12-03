@@ -52,9 +52,13 @@ class _BridgesScreenState extends State<BridgesScreen> {
       final key = _cardKeys[targetId];
       final ctx = key?.currentContext;
       if (ctx != null) {
+        final disableAnimations =
+            MediaQuery.maybeDisableAnimationsOf(context) ?? false;
         Scrollable.ensureVisible(
           ctx,
-          duration: const Duration(milliseconds: 250),
+          duration: disableAnimations
+              ? Duration.zero
+              : const Duration(milliseconds: 180),
           alignment: 0.15,
         );
       }
@@ -90,8 +94,9 @@ class _BridgesScreenState extends State<BridgesScreen> {
         Text(
           'Pick a benefit letter you already have to see which other programs '
           'must accept it under federal or state law.',
-          style: Theme.of(context).textTheme.bodyMedium
-              ?.copyWith(color: palette.inkSecondary),
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.copyWith(color: palette.inkSecondary),
         ),
         const SizedBox(height: 14),
         Wrap(
@@ -123,7 +128,7 @@ class _BridgesScreenState extends State<BridgesScreen> {
             statusLine,
             key: const Key('bridge-status-text'),
             style: TextStyle(
-              fontSize: 15,
+              fontSize: 16,
               fontWeight: FontWeight.w700,
               color: palette.inkPrimary,
             ),
@@ -228,37 +233,22 @@ class _BridgesScreenState extends State<BridgesScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (highlighted) ...[
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: palette.accentSoft,
-                  borderRadius: BorderRadius.circular(
-                    CivicDesignTokens.radiusSm,
-                  ),
-                  border: Border.all(color: palette.selectedBorder),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      CivicIcon('spark', size: 14, color: palette.ruleInk),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          'Highlighted from your steps',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: palette.ruleInk,
-                          ),
-                        ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CivicIcon('spark', size: 15, color: palette.accentPrimary),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      'Highlighted from your steps',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: palette.ruleInk,
                       ),
-                    ],
+                    ),
                   ),
-                ),
+                ],
               ),
               const SizedBox(height: 8),
             ],

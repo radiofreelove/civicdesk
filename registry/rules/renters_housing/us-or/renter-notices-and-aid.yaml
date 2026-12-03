@@ -18,7 +18,7 @@ last_verified: "2026-12-01"
 notice_matcher:
   title: Notice date
   highlight_label: Delivery Date
-  hint: Top date on your notice.
+  hint: Top of your notice.
 triage_questions:
   - id: renter_issue
     prompt: What do you need help with?
@@ -74,7 +74,7 @@ criteria:
         - id: mailed_envelope
           label: Mailed envelope
           icon: calendar
-      common_oververification: Notices cannot demand late fees or utility penalties.
+      common_oververification: Notices cannot demand late fees.
       rule_guardrail: Week-to-week tenancies use a 72-hour notice on day 5 or later under ORS 90.394(1).
     when:
       "==": [{ var: "renter_issue" }, "eviction_notice"]
@@ -94,7 +94,7 @@ criteria:
     unlocks_bridges: []
     action_step:
       order: 1
-      label: Check 10- or 13-day notice (+3 days if mailed)
+      label: Check 10- or 13-day notice window
       fee_label: $0
       fee:
         amount_usd: 0
@@ -104,7 +104,7 @@ criteria:
         - online
         - phone_711
       official_url: https://oregonlawhelp.org/
-      official_label: Oregon Law Help
+      official_label: Check eviction notice rules & help
       cover_slip_note: Under ORS 90.394(2) and ORS 90.155(2), nonpayment notices require at least 10 days (day 8+) or 13 days (day 5+), plus 3 days if served by first-class mail alone, and cannot demand late fees to cure.
 
   - id: or_eviction_rent_aid
@@ -129,7 +129,7 @@ criteria:
     unlocks_bridges: []
     action_step:
       order: 2
-      label: Call 211 or apply for OHCS rent aid
+      label: Request emergency rent help
       fee_label: $0
       fee:
         amount_usd: 0
@@ -139,7 +139,7 @@ criteria:
         - phone_711
         - online
       official_url: https://www.oregon.gov/ohcs/housing-assistance/pages/index.aspx
-      official_label: OHCS Rental & Housing Assistance
+      official_label: Find 211 & OHCS rent aid
       cover_slip_note: null
 
   - id: or_eviction_court_waiver
@@ -173,7 +173,7 @@ criteria:
       - or-court-fee-waiver
     action_step:
       order: 3
-      label: Attach benefit letter to ask to waive $88 fee
+      label: Ask court to waive $88 fee
       fee_label: $88 (ask to waive)
       fee:
         amount_usd: 88
@@ -184,7 +184,7 @@ criteria:
         - in_person
         - online
       official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
-      official_label: Court Fee Forms
+      official_label: Get $88 court fee waiver form
       cover_slip_note: Attached is active benefit proof requesting waiver (or deferral) of the $88 residential eviction answer fee under ORS 21.682.
 
   - id: or_eviction_income_waiver
@@ -228,7 +228,7 @@ criteria:
         - in_person
         - online
       official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
-      official_label: Court Fee Forms
+      official_label: Get income-based fee waiver form
       cover_slip_note: Requesting waiver or deferral of the $88 residential eviction answer fee based on inability to pay under ORS 21.682.
 
   - id: or_rent_increase_cap_2026
@@ -277,7 +277,7 @@ criteria:
         - online
         - phone_711
       official_url: https://www.oregon.gov/das/oea/pages/rent-stabilization.aspx
-      official_label: Oregon Rent Cap page
+      official_label: Check annual Oregon rent cap
       cover_slip_note: Under ORS 90.323 and ORS 90.324, covered tenancies require at least 90 days written notice (+3 days if mailed alone), no rent increase in year 1, and cap 2026 increases at 9.5% (10.0% for notices taking effect in 2027).
 
   - id: or_rent_increase_cap_2027
@@ -326,7 +326,7 @@ criteria:
         - online
         - phone_711
       official_url: https://www.oregon.gov/das/oea/pages/rent-stabilization.aspx
-      official_label: Oregon Rent Cap page
+      official_label: Check annual Oregon rent cap
       cover_slip_note: Under ORS 90.323 and ORS 90.324, covered tenancies require at least 90 days written notice (+3 days if mailed alone), no rent increase in year 1, and cap 2027 increases at 10.0%.
 
   - id: or_security_deposit_31_day
@@ -346,7 +346,7 @@ criteria:
         - id: deposit_receipt
           label: Deposit receipt or lease
           icon: document
-      common_oververification: Landlords must mail a written itemized statement—never lump-sum deductions without proof.
+      common_oververification: Landlords must mail a written itemized statement, never lump-sum deductions without proof.
       rule_guardrail: Landlords cannot charge you for normal wear and tear under ORS 90.300(7).
     when:
       "==": [{ var: "renter_issue" }, "deposit"]
@@ -378,7 +378,7 @@ criteria:
         - online
         - in_person
       official_url: https://www.courts.oregon.gov/forms/Pages/small-claims.aspx
-      official_label: Oregon Small Claims
+      official_label: Read Oregon small-claims guide
       cover_slip_note: Under ORS 90.300(12)–(16), landlords must return the security deposit or mail a written itemized accounting within 31 days after tenancy termination and return of possession, and may not deduct normal wear and tear.
 
   - id: or_small_claims_benefit_waiver
@@ -421,8 +421,50 @@ criteria:
         - online
         - in_person
       official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
-      official_label: Oregon Court Fee Forms
+      official_label: Get small-claims fee waiver form
       cover_slip_note: Attached is active benefit proof requesting waiver or deferral of small-claims filing fees under ORS 21.682.
+
+  - id: or_small_claims_income_waiver
+    authority_layer: statute
+    cite: ORS 21.682; ORS 46.570
+    source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors021.html
+    source_retrieved: "2026-11-30"
+    decision_mode: judgment_bound
+    discretion:
+      authority_holder: Oregon Circuit Court Judge or Trial Court Administrator
+      bounds: Under ORS 21.682, the court may waive or defer the $57 to $102 small-claims filing fee based on household income and expenses even without benefits.
+      required_record: Free OJD Fee Deferral or Waiver Application and Declaration of Income
+    verification:
+      fact_ref: landlord_written_notice
+      legally_sufficient: Completed OJD financial declaration showing inability to pay the $57 to $102 small-claims fee (application itself is $0 under ORS 21.685).
+      proof_required: []
+      common_oververification: You do not need a benefit letter to apply for a small-claims fee waiver or deferral based on income.
+      rule_guardrail: null
+    when:
+      and:
+        - "==": [{ var: "renter_issue" }, "deposit"]
+        - "==": [{ var: "has_benefit_letter" }, "no"]
+    clocks: []
+    unlocks_bridges:
+      - bridge_id: or-court-fee-waiver
+        unlock_if:
+          "==": [{ var: "has_benefit_letter" }, "yes"]
+    action_step:
+      order: 2
+      label: If unpaid after 31 days, ask court to waive $57–$102 fee by income
+      fee_label: $57–$102 (or waiver form)
+      fee:
+        amount_usd: 57
+        max_amount_usd: 102
+        waiver_eligible: true
+        cite: ORS 21.682; ORS 46.570
+        effective_from: "2026-01-01"
+      channels:
+        - online
+        - in_person
+      official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
+      official_label: Get small-claims fee waiver form
+      cover_slip_note: Requesting waiver or deferral of the $57 to $102 small-claims filing fee based on inability to pay under ORS 21.682.
 
   - id: or_hud_safe_harbor_review
     authority_layer: regulation
@@ -462,7 +504,7 @@ criteria:
         - in_person
         - online
       official_url: https://www.hud.gov/contactus/public-housing-contacts
-      official_label: Find Your Local Housing Authority (HUD)
+      official_label: Contact your housing authority
       cover_slip_note: Under 24 C.F.R. § 5.609(c)(3) (HOTMA Safe Harbor), please confirm whether you accept this 12-month benefit income determination without separate pay stubs.
 
   - id: or_emergency_rent_and_heat_aid
@@ -508,7 +550,7 @@ criteria:
         - online
         - in_person
       official_url: https://www.oregon.gov/ohcs/energy-weatherization/pages/utility-bill-payment-assistance.aspx
-      official_label: OHCS Utility & Rent Help
+      official_label: Apply for LIHEAP & rent aid
       cover_slip_note: Under 42 U.S.C. § 8624(b)(8), residential tenants must be treated equitably for LIHEAP energy assistance whether utilities are billed directly or included in rent.
 
   - id: or_wap_renter_upgrade
@@ -543,5 +585,5 @@ criteria:
         - phone_711
         - online
       official_url: https://www.oregon.gov/ohcs/energy-weatherization/pages/weatherization-services.aspx
-      official_label: Oregon Weatherization
+      official_label: Find local weatherization agency
       cover_slip_note: null

@@ -8,7 +8,7 @@ jurisdiction_label: Oregon
 slug: or/benefits
 title: Oregon Health Plan, SNAP & WIC
 short_title: Benefits (OHP & Food)
-home_cue: Renewals, appeals, food skips
+home_cue: OHP renewals, appeals, skips
 summary_line: Keep health coverage and reuse one benefit letter for WIC, subsidized housing, and court fees.
 icon: health
 safety_sensitive: false
@@ -22,23 +22,31 @@ notice_matcher:
 triage_questions:
   - id: situation
     prompt: What do you need help with?
+    scope_note:
+      text: For SNAP periodic reports or renewals, sign in to
+      link_label: Oregon ONE
+      url: https://one.oregon.gov/
     options:
       - value: renewal
-        label: Got renewal notice
-        cue: Keep OHP or SNAP active
+        label: Got OHP renewal notice
+        cue: Keep OHP coverage active
         icon: calendar
       - value: denial
         label: Got denial letter
-        cue: Keep coverage and appeal
+        cue: Keep OHP or SNAP & appeal
         icon: alert
       - value: unlock
         label: Reuse benefit letter
-        cue: Skip income checks for food help
+        cue: Skip WIC math, housing checks & court fees
         icon: key
   - id: renewal_group
     prompt: Which OHP group fits you?
     show_if:
       "==": [{ var: "situation" }, "renewal"]
+    scope_note:
+      text: For SNAP periodic reports or renewals, sign in to
+      link_label: Oregon ONE
+      url: https://one.oregon.gov/
     options:
       - value: expansion_19_64
         label: Adult 19–64, not exempt
@@ -105,7 +113,7 @@ criteria:
         - online
         - phone_711
       official_url: https://one.oregon.gov/
-      official_label: Oregon ONE
+      official_label: Confirm address in Oregon ONE
       cover_slip_note: null
 
   - id: or_one_exempt_renewal
@@ -140,7 +148,7 @@ criteria:
         - online
         - phone_711
       official_url: https://one.oregon.gov/
-      official_label: Oregon ONE
+      official_label: Confirm address in Oregon ONE
       cover_slip_note: Under P.L. 119-21 § 71119 and OAR 410-200-0110, exempt members are excluded from community-engagement reporting.
 
   - id: or_oha_hearing_route
@@ -186,7 +194,7 @@ criteria:
     unlocks_bridges: []
     action_step:
       order: 1
-      label: Ask for a hearing (Form MSC 0443); ask within 10 days to keep coverage
+      label: Ask for an OHP or SNAP hearing (Form MSC 0443); 10 days keeps benefits
       fee_label: $0 free
       fee:
         amount_usd: 0
@@ -198,7 +206,7 @@ criteria:
         - mail
         - in_person
       official_url: https://www.oregon.gov/oha/hsd/ohp/pages/appeals-hearings.aspx
-      official_label: OHP Appeals & Hearings
+      official_label: Get OHP & SNAP hearing form (MSC 0443)
       cover_slip_note: Requesting an administrative hearing (Form MSC 0443) under OAR 410-200-0145 and continuing or reinstated benefits under OAR 461-025-0311 and 42 C.F.R. §§ 431.230–431.231.
 
   - id: or_wic_adjunct_unlock
@@ -215,7 +223,7 @@ criteria:
         - id: benefit_letter
           label: OHP, SNAP, or TANF letter
           icon: check
-      common_oververification: WIC clinics must not ask for pay stubs when active OHP, SNAP, or TANF proof is shown.
+      common_oververification: No pay stubs required with active OHP, SNAP, or TANF proof.
       rule_guardrail: WIC also requires pregnancy, postpartum/breastfeeding status, or a child under age 5.
     when:
       and:
@@ -227,7 +235,7 @@ criteria:
       - fed-school-meals-summer-ebt
     action_step:
       order: 1
-      label: Show OHP, SNAP, or TANF letter at WIC to skip income math
+      label: Show OHP, SNAP, or TANF letter at WIC
       fee_label: $0 free
       fee:
         amount_usd: 0
@@ -237,7 +245,7 @@ criteria:
         - online
         - in_person
       official_url: https://www.oregon.gov/oha/ph/healthypeoplefamilies/wic/pages/index.aspx
-      official_label: Oregon WIC
+      official_label: Find local Oregon WIC clinic
       cover_slip_note: Attached is active Oregon OHP/Medicaid, SNAP, or TANF proof qualifying for mandatory WIC adjunct income eligibility under 7 C.F.R. § 246.7(d)(2)(vi).
 
   - id: or_hud_safe_harbor_unlock
@@ -268,7 +276,7 @@ criteria:
       - fed-hud-hotma-safe-harbor
     action_step:
       order: 2
-      label: Ask housing authority to accept 12-month benefit letter
+      label: Share 12-month letter with housing authority
       fee_label: $0 free
       fee:
         amount_usd: 0
@@ -279,7 +287,7 @@ criteria:
         - mail
         - in_person
       official_url: https://www.hud.gov/contactus/public-housing-contacts
-      official_label: Find Your Local Housing Authority (HUD)
+      official_label: Find your local housing authority
       cover_slip_note: Under 24 C.F.R. § 5.609(c)(3) (HOTMA Safe Harbor), please confirm whether you accept this 12-month benefit determination for subsidized-housing income review.
 
   - id: or_court_fee_waiver_unlock
@@ -310,7 +318,7 @@ criteria:
       - or-court-fee-waiver
     action_step:
       order: 3
-      label: Attach benefit letter to ask court to waive filing fees
+      label: Attach benefit letter for court fee waiver
       fee_label: $0 application
       fee:
         amount_usd: 0
@@ -322,7 +330,7 @@ criteria:
         - mail
         - in_person
       official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
-      official_label: Oregon Court Fee Forms
+      official_label: Get court fee waiver forms
       cover_slip_note: Requesting waiver (or deferral) of civil court fees under ORS 21.682 with active benefit proof attached.
 
   - id: or_start_one_keystone
@@ -371,5 +379,5 @@ criteria:
         - mail
         - in_person
       official_url: https://one.oregon.gov/
-      official_label: Oregon ONE portal
+      official_label: Start OHP or SNAP application
       cover_slip_note: Submitting combined OHP/SNAP application under OAR 461-115-0020 to establish filing date.

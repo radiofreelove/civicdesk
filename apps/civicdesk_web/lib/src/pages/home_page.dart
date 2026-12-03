@@ -43,15 +43,10 @@ class HomePage extends StatelessComponent {
       jurisdiction: jurisdiction,
       children: [
         const h1([Component.text('Get clear next steps.')]),
-        div(classes: 'cd-lead-row', [
-          const p(classes: 'cd-lead', [
-            Component.text('Pick a topic. Nothing saved.'),
-          ]),
-          p(classes: 'cd-dateline', [
-            Component.text(jurisdiction.contextPrefix),
-            const RawText(' &middot; '),
-            Component.text('Laws checked $checkedMonth'),
-          ]),
+        p(classes: 'cd-lead', [
+          const Component.text('Pick a topic. Nothing saved.'),
+          const RawText(' &middot; '),
+          Component.text('${jurisdiction.name} laws checked $checkedMonth'),
         ]),
         TopicTileGrid(
           workflows: workflows,

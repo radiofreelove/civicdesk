@@ -36,7 +36,7 @@ class ActionPassPage extends StatelessComponent {
         '${workflow.title}$chipSummary: see your deadlines, required proof, and printable cover slip. Free. Nothing you enter is saved.';
 
     return CivicLayout(
-      title: '${workflow.shortTitle} — Your Action Pass',
+      title: '${workflow.shortTitle}: Action Pass',
       description: description,
       safetySensitive: workflow.safetySensitive,
       surface: 'action-pass',

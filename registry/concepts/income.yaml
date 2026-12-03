@@ -1,6 +1,6 @@
 concept_id: income
 label: Countable Income
-summary: Five programs serving the same Oregon household define "income" differently across tax units, deductions, and lookback windows—unless a legal proof bridge skips repeat math.
+summary: Five programs serving the same Oregon household define "income" differently across tax units, deductions, and lookback windows, unless a legal proof bridge skips repeat math.
 reconciliation_axes:
   - inclusions_exclusions
   - time_window

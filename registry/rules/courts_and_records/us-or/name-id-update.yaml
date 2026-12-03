@@ -9,7 +9,7 @@ slug: or/id-records
 title: Oregon Name, Sex Marker & ID Roadmap
 short_title: Name & ID Records
 home_cue: Court orders, fee waivers, IDs
-summary_line: Update legal name or sex markers in the right order—court, Social Security, then Oregon DMV.
+summary_line: "Update legal name or sex markers in the right order: court, Social Security, then Oregon DMV."
 icon: id_card
 safety_sensitive: true
 support_line: null
@@ -22,7 +22,7 @@ triage_questions:
     prompt: What do you want to update?
     options:
       - value: court_order
-        label: Change name or sex
+        label: Court name or sex change
         cue: Court order, Social Security & DMV
         icon: scale
       - value: dmv_update
@@ -80,7 +80,7 @@ criteria:
         - mail
         - in_person
       official_url: https://www.courts.oregon.gov/programs/family/forms/pages/name-sex-change.aspx
-      official_label: Court Forms
+      official_label: Download name & sex petition packet
       cover_slip_note: Adult name and sex-change petitions under ORS 33.410 and ORS 33.460 do not require medical documentation or public newspaper notice.
 
   - id: or_id_benefit_fee_waiver
@@ -123,7 +123,7 @@ criteria:
         - mail
         - in_person
       official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
-      official_label: Fee Waiver Form
+      official_label: Download $124 fee waiver form
       cover_slip_note: Attached is active benefit enrollment proof requesting waiver (or deferral) of the $124 filing fee under ORS 21.682.
 
   - id: or_id_income_fee_waiver
@@ -134,7 +134,7 @@ criteria:
     decision_mode: judgment_bound
     discretion:
       authority_holder: Oregon Circuit Court Judge or Trial Court Administrator
-      bounds: Under ORS 21.682, anyone unable to pay the $124 fee may request a fee waiver or deferral using the free financial declaration—no benefit letter required.
+      bounds: Under ORS 21.682, anyone unable to pay the $124 fee may request a fee waiver or deferral using the free financial declaration, with no benefit letter required.
       required_record: Free OJD Fee Deferral or Waiver Application and Declaration of Income
     verification:
       fact_ref: legal_identity_and_name_order
@@ -165,7 +165,7 @@ criteria:
         - mail
         - in_person
       official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
-      official_label: Fee Waiver Form
+      official_label: Download $124 fee waiver form
       cover_slip_note: Requesting waiver or deferral of the $124 civil filing fee based on inability to pay under ORS 21.682 (no fee may be charged to file this application under ORS 21.685).
 
   - id: or_ssa_name_update
@@ -182,7 +182,7 @@ criteria:
         - id: certified_court_order
           label: Certified judgment
           icon: document
-      common_oververification: Social Security requires a certified copy—not a plain photocopy—and charges $0 to update your card.
+      common_oververification: Social Security requires a certified copy, not a plain photocopy, and charges $0 to update your card.
       rule_guardrail: Oregon DMV checks legal names against Social Security (required for REAL ID), so wait 1–2 business days after SSA updates.
     when:
       "==": [{ var: "id_goal" }, "court_order"]
@@ -200,7 +200,7 @@ criteria:
         - online
         - in_person
       official_url: https://www.ssa.gov/personal-record/change-name
-      official_label: SSA Name Update
+      official_label: Start Social Security name update
       cover_slip_note: null
 
   - id: or_dmv_name_and_card_update
@@ -225,7 +225,7 @@ criteria:
     unlocks_bridges: []
     action_step:
       order: 4
-      label: Wait 1–2 business days after SSA, then update Oregon DMV card
+      label: Wait 1–2 business days after SSA, then update DMV card
       fee_label: $30 card fee
       fee:
         amount_usd: 30
@@ -234,7 +234,7 @@ criteria:
       channels:
         - in_person
       official_url: https://www.oregon.gov/odot/dmv/pages/dv/chgname.aspx
-      official_label: Oregon DMV
+      official_label: See Oregon DMV ID update steps
       cover_slip_note: Presenting certified name-change judgment under OAR 735-062-0014 (and self-selected sex designation M, F, or X if requested under OAR 735-062-0013).
       also_update:
         - label: Oregon birth certificate (if born in Oregon)
@@ -253,7 +253,7 @@ criteria:
     discretion: null
     verification:
       fact_ref: legal_identity_and_name_order
-      legally_sufficient: Completed DMV renewal or replacement application selecting M, F, or X—zero court order or medical proof required.
+      legally_sufficient: Completed DMV renewal or replacement application selecting M, F, or X, with zero court order or medical proof required.
       proof_required:
         - id: current_id_card
           label: Current Oregon ID or license
@@ -275,7 +275,7 @@ criteria:
       channels:
         - in_person
       official_url: https://www.oregon.gov/odot/dmv/pages/dv/chgname.aspx
-      official_label: Oregon DMV ID Update
+      official_label: See Oregon DMV ID update steps
       cover_slip_note: Under OAR 735-062-0013(3)(c) and (4), sex designation (M, F, or X) on an Oregon driver license, permit, or ID card is updated by applicant selection without a court order or medical documentation.
       also_update:
         - label: Oregon birth certificate (optional)

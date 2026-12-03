@@ -56,16 +56,16 @@ class CivicLayout extends StatelessComponent {
       steward: steward,
     );
     final footerEmailLabel = safetySensitive
-        ? 'Email rule error (${steward.stewardEmail} — no personal details)'
+        ? 'Email rule error (no personal details)'
         : 'Email rule error (${steward.stewardEmail})';
     final footerMismatchLabel = safetySensitive
-        ? 'Report on GitHub (public — no personal details)'
+        ? 'Report on GitHub (no personal details)'
         : 'Report on GitHub';
 
     return Document(
       lang: 'en',
       base: null,
-      title: '$title — ${steward.siteName}',
+      title: '$title | ${steward.siteName}',
       viewport: 'width=device-width, initial-scale=1',
       meta: {
         'description': description,

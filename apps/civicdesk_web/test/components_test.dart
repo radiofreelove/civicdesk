@@ -47,9 +47,40 @@ void main() {
       expect(css, contains('@media print'));
       expect(css, contains(CivicDesignTokens.dark.bgPage));
       expect(css, contains(CivicDesignTokens.light.bgPage));
-      // QR quiet zone stays white even in Dark Mode
+      // QR quiet zone and printable flyer stay white even in Dark Mode
       expect(css, contains('.cd-qr-box{'));
+      expect(css, contains('.cd-flyer{color-scheme:only light;'));
       expect(css, contains('background:#FFFFFF'));
+    });
+
+    test(
+      'compactHtml preserves comma-space between code elements on OpenRulesPage',
+      () async {
+        final html = await JasprStaticRenderer.renderDocument(
+          const OpenRulesPage(
+            facts: [],
+            concepts: [],
+            workflowCount: 4,
+            caseCount: 34,
+            assets: assets,
+          ),
+        );
+        expect(
+          html,
+          contains(
+            "<code>Content-Security-Policy: default-src 'self'</code>, <code>Referrer-Policy: no-referrer</code>, and",
+          ),
+        );
+      },
+    );
+
+    test('navKeyForRoute scopes About active state off /helpers/ routes', () {
+      expect(navKeyForRoute('/about/'), NavKey.about);
+      expect(navKeyForRoute('/helpers/'), NavKey.none);
+      expect(navKeyForRoute('/helpers/flyer/'), NavKey.none);
+      expect(navKeyForRoute('/bridges/'), NavKey.bridges);
+      expect(navKeyForRoute('/open/'), NavKey.open);
+      expect(navKeyForRoute('/or/benefits/'), NavKey.topics);
     });
 
     test(

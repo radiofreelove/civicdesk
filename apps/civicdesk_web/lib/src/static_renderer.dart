@@ -22,17 +22,34 @@ abstract final class JasprStaticRenderer {
     r'<(meta|link|input|br|hr|img|source)\b([^>]*?)\s*/>',
     caseSensitive: false,
   );
+  static final RegExp _htmlWhitespaceRunRe = RegExp(r'[ \t\r\n]+');
+  static const String _blockAndDocTagPattern =
+      r'(?:!DOCTYPE|html|head|meta|link|title|base|style|script|body|header|nav|main|section|article|aside|footer|h[1-6]|p|ul|ol|li|dl|dt|dd|div|details|summary|form|fieldset|legend|table|thead|tbody|tr|th|td|noscript|hr|svg|path|circle|rect|line|polyline|polygon|g)';
+  static final RegExp _htmlAfterBlockOrDocTagRe = RegExp(
+    '(<\\/?$_blockAndDocTagPattern\\b[^>]*>) (?=<)',
+    caseSensitive: false,
+  );
+  static final RegExp _htmlBeforeCloseBlockRe = RegExp(
+    ' (</$_blockAndDocTagPattern>)',
+    caseSensitive: false,
+  );
+  static final RegExp _htmlAfterOpenBlockRe = RegExp(
+    '(<$_blockAndDocTagPattern\\b[^>]*>) ',
+    caseSensitive: false,
+  );
 
-  /// Compacts formatting whitespace between tags and emits HTML5 void-element
-  /// syntax without trailing slashes (leaving inline SVG self-closing tags intact).
+  /// Compacts formatting whitespace around block/document/SVG tags without
+  /// stripping intentional inline spaces, and emits HTML5 void-element syntax.
   static String compactHtml(String html) {
-    final lines = html
-        .split('\n')
-        .map((l) => l.trim())
-        .where((l) => l.isNotEmpty)
-        .join('\n');
-    return lines
-        .replaceAll('>\n<', '><')
-        .replaceAllMapped(_htmlVoidSelfCloseRe, (m) => '<${m[1]}${m[2]}>');
+    final collapsed = html
+        .replaceAll(_htmlWhitespaceRunRe, ' ')
+        .trim()
+        .replaceAllMapped(_htmlAfterBlockOrDocTagRe, (m) => m[1]!)
+        .replaceAllMapped(_htmlBeforeCloseBlockRe, (m) => m[1]!)
+        .replaceAllMapped(_htmlAfterOpenBlockRe, (m) => m[1]!);
+    return collapsed.replaceAllMapped(
+      _htmlVoidSelfCloseRe,
+      (m) => '<${m[1]}${m[2]}>',
+    );
   }
 }
