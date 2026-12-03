@@ -1,0 +1,203 @@
+import 'package:civicdesk_core/civicdesk_core.dart';
+import 'package:jaspr/dom.dart';
+import 'package:jaspr/jaspr.dart';
+
+import '../components/authority_pill.dart';
+import '../components/civic_layout.dart';
+import '../components/icon_svg.dart';
+import '../components/web_helpers.dart';
+
+/// Pre-rendered static Rung 5 & 6 Legal Bridges page (`/bridges/` and
+/// `/bridges/<proof>/`), 100% functional without JavaScript.
+class BridgesPage extends StatelessComponent {
+  const BridgesPage({
+    required this.allBridges,
+    required this.displayedBridges,
+    required this.activeProof,
+    required this.availableProofs,
+    required this.routePath,
+    required this.assets,
+    this.jurisdiction = JurisdictionRegistry.defaultJurisdiction,
+    super.key,
+  });
+
+  final List<LegalBridge> allBridges;
+  final List<LegalBridge> displayedBridges;
+  final ProofToken? activeProof;
+  final List<ProofToken> availableProofs;
+  final String routePath;
+  final AssetPaths assets;
+  final JurisdictionConfig jurisdiction;
+
+  @override
+  Component build(BuildContext context) {
+    final statusText = activeProof == null
+        ? 'Showing all ${displayedBridges.length} legal bridges.'
+        : '${activeProof!.label} unlocks ${displayedBridges.length} of ${allBridges.length} legal bridges.';
+
+    final activeTitle = activeProof == null
+        ? 'Reuse One Benefit Letter — Automatic Proof Skips'
+        : '${activeProof!.label} — Reuse One Benefit Letter';
+
+    final description = activeProof == null
+        ? 'Already have an OHP, SNAP, TANF, SSI, WIC, or LIHEAP letter? See which repeat income checks and court fees it can help skip in ${jurisdiction.name}. Free. Nothing saved.'
+        : 'See which ${displayedBridges.length} ${jurisdiction.name} programs and court fee waivers accept your ${activeProof!.label} letter. Printable slips included. Free. Nothing saved.';
+
+    return CivicLayout(
+      title: activeTitle,
+      description: description,
+      safetySensitive: false,
+      surface: 'reference',
+      routePath: routePath,
+      assets: assets,
+      jurisdiction: jurisdiction,
+      children: [
+        const h1([Component.text('Reuse one benefit letter.')]),
+        const p(classes: 'cd-lead', [
+          Component.text(
+            'Choose a benefit letter you already hold to see which repeat income checks and fees it can help skip.',
+          ),
+        ]),
+        nav(
+          classes: 'cd-filter-nav cd-no-print',
+          attributes: {'aria-label': 'Filter by benefit letter'},
+          [
+            const p(classes: 'cd-filter-title', [
+              Component.text('Letters you already hold'),
+            ]),
+            div(classes: 'cd-check-grid', [
+              a(
+                href: '/bridges/',
+                classes: 'cd-filter-pill',
+                attributes: activeProof == null
+                    ? const {'aria-current': 'page'}
+                    : null,
+                [Component.text('All letters (${allBridges.length})')],
+              ),
+              for (final tok in availableProofs)
+                a(
+                  href: '/bridges/${tok.wireValue}/',
+                  classes: 'cd-filter-pill',
+                  attributes: activeProof == tok
+                      ? const {'aria-current': 'page'}
+                      : null,
+                  [Component.text(tok.label)],
+                ),
+            ]),
+          ],
+        ),
+        div(classes: 'cd-status-row', [
+          p(id: 'cd-bridge-status', classes: 'cd-section-label', [
+            Component.text(statusText),
+          ]),
+          if (activeProof != null)
+            const a(
+              href: '/bridges/',
+              classes: 'cd-btn cd-btn-secondary cd-btn-compact cd-no-print',
+              [Component.text('Clear selection')],
+            ),
+        ]),
+        div(classes: 'cd-card-stack', [
+          for (final b in displayedBridges) _buildBridgeCard(b),
+        ]),
+      ],
+    );
+  }
+
+  Component _buildBridgeCard(LegalBridge b) {
+    final skipType = b.rung == 6 ? 'Automatic agency match' : 'Counts as proof';
+    final srcLabel = '${b.cite} (${sourceHostLabel(b.sourceUrl)})';
+    return article(id: b.bridgeId, classes: 'cd-card', [
+      div(classes: 'cd-pass-head', [
+        h2([Component.text(b.toLabel)]),
+        AuthorityPill(b.decisionMode),
+      ]),
+      p(classes: 'cd-clock-note', [
+        strong([Component.text('$skipType:')]),
+        Component.text(' ${b.fromLabel} \u2192 ${b.frictionBypassed}'),
+      ]),
+      p(classes: 'cd-clock-note', [
+        const strong([Component.text('Also requires:')]),
+        Component.text(' ${b.alsoRequires}'),
+      ]),
+      if (b.oververificationWarning case final warn?)
+        div(classes: 'cd-shield-box', [
+          const strong([Component.text('Proof check:')]),
+          Component.text(' $warn'),
+        ]),
+      div(classes: 'cd-meta-row', [
+        a(href: b.officialUrl, classes: 'cd-official-link', [
+          const IconSvg('external', small: true),
+          span([Component.text(b.officialLabel)]),
+        ]),
+      ]),
+      details(
+        classes: 'cd-details',
+        attributes: {
+          'data-cd-cover-details': 'true',
+          'data-cd-print-open': 'true',
+        },
+        [
+          const DetailsSummary(
+            iconName: 'document',
+            label: 'Printable legal cover slip & source',
+          ),
+          div(classes: 'cd-details-body', [
+            div(classes: 'cd-cover-slip', [
+              p([Component.text(b.coverSlipText)]),
+              const p(classes: 'cd-slip-blanks', [
+                Component.text(
+                  'Name: ________________________ \u00A0 Date: ______________ \u00A0 Case / ID #: __________________',
+                ),
+              ]),
+              p([
+                const strong([Component.text('Law:')]),
+                const Component.text(' '),
+                a(href: b.sourceUrl, [Component.text(srcLabel)]),
+                Component.text(' (checked ${formatHumanDate(b.lastVerified)})'),
+              ]),
+            ]),
+            if (b.discretion case final d?)
+              p([
+                const strong([Component.text('Decision maker:')]),
+                Component.text(' ${d.authorityHolder} — ${d.bounds}'),
+              ]),
+            if (b.statusNote case final note?)
+              p([
+                const strong([Component.text('Note:')]),
+                Component.text(' $note'),
+              ]),
+            const div(classes: 'cd-tools-row cd-no-print', [
+              button(
+                type: ButtonType.button,
+                classes: 'cd-btn cd-btn-secondary',
+                attributes: {'data-cd-print': 'true'},
+                [
+                  IconSvg('printer', small: true),
+                  span([Component.text('Print slip')]),
+                ],
+              ),
+              button(
+                type: ButtonType.button,
+                classes: 'cd-btn cd-btn-secondary',
+                attributes: {'data-cd-copy-slip': 'true'},
+                [
+                  IconSvg('copy', small: true),
+                  span([Component.text('Copy text')]),
+                ],
+              ),
+              span(
+                classes: 'cd-copy-status',
+                attributes: {
+                  'data-cd-copy-status': 'true',
+                  'aria-live': 'polite',
+                },
+                [],
+              ),
+            ]),
+          ]),
+        ],
+      ),
+    ]);
+  }
+}

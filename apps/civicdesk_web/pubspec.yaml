@@ -1,0 +1,21 @@
+name: civicdesk_web
+description: Pure static Jaspr SSG UI components, WCAG 2.2 AAA Light/Dark stylesheet, and progressive enhancement bundle for CivicDesk.
+version: 1.0.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  civicdesk_core: any
+  jaspr: ^0.23.5
+
+dev_dependencies:
+  jaspr_test: ^0.23.5
+  lints: ^6.0.0
+  test: ^1.25.0
+
+jaspr:
+  mode: static
+  styles: standalone

@@ -1,0 +1,190 @@
+/// Distinct statutory and postal holiday calendars for CivicDesk deadline math.
+///
+/// Separates Oregon's statutory legal holidays (ORS 187.010) from federal USPS
+/// postal holidays (5 U.S.C. § 6103) so judicial/court deadlines never falsely
+/// skip Columbus Day while USPS mail rules accurately account for it.
+library;
+
+sealed class HolidayCalendar {
+  const HolidayCalendar();
+
+  String get calendarId;
+
+  /// Returns whether [utcDate] (normalized to year/month/day) is a legal
+  /// observed holiday under this calendar.
+  bool isHoliday(DateTime utcDate);
+
+  /// Returns an optional non-statutory closure advisory note when a date is not
+  /// a statutory holiday but commonly carries court or agency closure variance.
+  String? closureVarianceAdvisory(DateTime utcDate) => null;
+
+  bool isWeekend(DateTime utcDate) =>
+      utcDate.weekday == DateTime.saturday ||
+      utcDate.weekday == DateTime.sunday;
+
+  bool isWorkingDay(DateTime utcDate) =>
+      !isWeekend(utcDate) && !isHoliday(utcDate);
+
+  static DateTime _nthWeekdayOfMonth(
+    int year,
+    int month,
+    int weekday,
+    int nth,
+  ) {
+    final first = DateTime.utc(year, month, 1);
+    final offset = (weekday - first.weekday + 7) % 7;
+    return DateTime.utc(year, month, 1 + offset + (nth - 1) * 7);
+  }
+
+  static DateTime _lastWeekdayOfMonth(int year, int month, int weekday) {
+    final last = DateTime.utc(year, month + 1, 0);
+    final offset = (last.weekday - weekday + 7) % 7;
+    return DateTime.utc(year, month, last.day - offset);
+  }
+
+  /// Applies standard statutory observance shift:
+  /// - Saturday -> preceding Friday
+  /// - Sunday   -> following Monday
+  static DateTime _observedFixedDate(int year, int month, int day) {
+    final d = DateTime.utc(year, month, day);
+    return switch (d.weekday) {
+      DateTime.saturday => d.subtract(const Duration(days: 1)),
+      DateTime.sunday => d.add(const Duration(days: 1)),
+      _ => d,
+    };
+  }
+
+  static bool _matchesSameUtcDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+
+  /// Checks whether [date] matches an observed fixed holiday from [year],
+  /// including boundary shifts (e.g. Jan 1 of year+1 landing on Saturday is
+  /// observed on Dec 31 of [year]).
+  static bool _isObservedFixed(DateTime date, int month, int day) {
+    final y = date.year;
+    if (_matchesSameUtcDay(date, _observedFixedDate(y, month, day))) {
+      return true;
+    }
+    if (month == 1 && day == 1) {
+      if (_matchesSameUtcDay(date, _observedFixedDate(y + 1, 1, 1))) {
+        return true;
+      }
+    }
+    if (month == 12 && day == 25) {
+      if (_matchesSameUtcDay(date, _observedFixedDate(y - 1, 12, 25))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  static bool _isSharedTenHoliday(DateTime date) {
+    final y = date.year;
+    // Fixed-date holidays with Sat->Fri / Sun->Mon observance shift:
+    // New Year's Day (Jan 1), Juneteenth (Jun 19), Independence Day (Jul 4),
+    // Veterans Day (Nov 11), Christmas Day (Dec 25).
+    if (_isObservedFixed(date, 1, 1)) return true;
+    if (_isObservedFixed(date, 6, 19)) return true;
+    if (_isObservedFixed(date, 7, 4)) return true;
+    if (_isObservedFixed(date, 11, 11)) return true;
+    if (_isObservedFixed(date, 12, 25)) return true;
+
+    // Floating Monday / Thursday holidays:
+    // MLK Jr. Day (3rd Mon Jan), Presidents Day (3rd Mon Feb),
+    // Memorial Day (last Mon May), Labor Day (1st Mon Sep),
+    // Thanksgiving Day (4th Thu Nov).
+    if (_matchesSameUtcDay(
+      date,
+      _nthWeekdayOfMonth(y, 1, DateTime.monday, 3),
+    )) {
+      return true;
+    }
+    if (_matchesSameUtcDay(
+      date,
+      _nthWeekdayOfMonth(y, 2, DateTime.monday, 3),
+    )) {
+      return true;
+    }
+    if (_matchesSameUtcDay(date, _lastWeekdayOfMonth(y, 5, DateTime.monday))) {
+      return true;
+    }
+    if (_matchesSameUtcDay(
+      date,
+      _nthWeekdayOfMonth(y, 9, DateTime.monday, 1),
+    )) {
+      return true;
+    }
+    if (_matchesSameUtcDay(
+      date,
+      _nthWeekdayOfMonth(y, 11, DateTime.thursday, 4),
+    )) {
+      return true;
+    }
+    return false;
+  }
+}
+
+/// Oregon statutory legal holiday calendar under **ORS 187.010**.
+///
+/// - Includes Oregon's 10 statutory legal holidays with Saturday->Friday and
+///   Sunday->Monday observed shifts (ORS 187.010(2)).
+/// - Explicitly **excludes** Columbus Day (not a legal holiday in Oregon).
+/// - Flags the **Friday after Thanksgiving** (day after 4th Thursday in
+///   November) for state agency / Oregon Judicial Department closure variance
+///   under **ORS 174.120**.
+final class OregonStatutoryCalendar extends HolidayCalendar {
+  const OregonStatutoryCalendar();
+
+  @override
+  String get calendarId => 'us-or-ors-187-010';
+
+  @override
+  bool isHoliday(DateTime utcDate) =>
+      HolidayCalendar._isSharedTenHoliday(utcDate);
+
+  /// Returns `true` if [utcDate] is the Friday immediately following
+  /// Thanksgiving (4th Thursday of November).
+  bool isFridayAfterThanksgiving(DateTime utcDate) {
+    final thanksgiving = HolidayCalendar._nthWeekdayOfMonth(
+      utcDate.year,
+      11,
+      DateTime.thursday,
+      4,
+    );
+    final fridayAfter = thanksgiving.add(const Duration(days: 1));
+    return HolidayCalendar._matchesSameUtcDay(utcDate, fridayAfter);
+  }
+
+  @override
+  String? closureVarianceAdvisory(DateTime utcDate) {
+    if (isFridayAfterThanksgiving(utcDate)) {
+      return 'Note: Friday after Thanksgiving is not a statutory ORS 187.010 holiday, '
+          'but many Oregon state offices and courts close or limit filing (ORS 174.120). '
+          'Confirm with the clerk or file one day early.';
+    }
+    return null;
+  }
+}
+
+/// Federal USPS postal holiday calendar under **5 U.S.C. § 6103**.
+///
+/// Includes all 11 federal holidays (adding **Columbus Day**, 2nd Monday in
+/// October) with Saturday->Friday and Sunday->Monday observance shifts.
+final class FederalPostalCalendar extends HolidayCalendar {
+  const FederalPostalCalendar();
+
+  @override
+  String get calendarId => 'us-fed-postal-5usc6103';
+
+  @override
+  bool isHoliday(DateTime utcDate) {
+    if (HolidayCalendar._isSharedTenHoliday(utcDate)) return true;
+    final columbusDay = HolidayCalendar._nthWeekdayOfMonth(
+      utcDate.year,
+      10,
+      DateTime.monday,
+      2,
+    );
+    return HolidayCalendar._matchesSameUtcDay(utcDate, columbusDay);
+  }
+}

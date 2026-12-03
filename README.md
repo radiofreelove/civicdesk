@@ -12,9 +12,10 @@ Machine-readable government rules, executable conformance tests, and ultra-simpl
   - `registry/concepts/` — Cross-program reconciliation maps comparing how programs define shared concepts (`income` and `household`).
   - `registry/tests/` — Executable resident scenario conformance suites asserting matched criteria, clocks, proofs, fees, per-step authority modes, temporal cutovers, and negative `must_not_unlock_bridge_ids` cases.
   - `registry/bridges/` — Directed Rung 5 (proof reuse) and Rung 6 (automatic agency data match) legal bridge graph with plain-language preconditions and official application links.
-- **1 Shared Pure TypeScript Engine (`src/engine/`):** Evaluates JSON Logic rules, resolves `extends:` / `replaces:` inheritance and temporal validity, prunes `show_if` triage trees, pre-renders static `/bridges/<proof>/` views, and powers CI conformance gates.
+- **1 Shared Pure Dart 3.14 Core Engine (`packages/civicdesk_core/`):** Zero-I/O, zero-DOM shared domain package powering JSON Logic rule evaluation, `extends:` / `replaces:` inheritance, temporal validity (defaulting `--as-of` to the current UTC date), typed `JurisdictionConfig`, split `OregonStatutoryCalendar` (ORS 187.010 + ORS 174.120 Friday-after-Thanksgiving variance) vs. `FederalPostalCalendar`, offline NOAA `SolarScheduleCalculator`, WCAG 2.2 AAA light/dark design tokens, inline SVG icons, and ISO/IEC 18004 QR generation. (Shared with the upcoming Flutter 3.50 `apps/civicdesk_app` client in PR 2.)
+- **Pure Static Jaspr SSG + Dart Compiler (`apps/civicdesk_web/` + `packages/civicdesk_compiler/`):** Validates `registry/` against JSON Schema 2020-12, gates builds on all 34+ executable conformance tests, emits pure static HTML via Jaspr (`main.server.dart` only, zero `@client` hydration islands, zero inline `<style>`/`<script>`), emits a typed structural WCAG 2.2 AAA Light/Dark stylesheet + compact strict-CSP progressive JS bundle, and builds `/v1/*.json`, `/llms.txt`, `_headers`, `_redirects`, and favicons into `dist/`.
 - **2 Pure Static Outputs (`dist/` on Cloudflare Workers Static Assets — `$0` unlimited):**
-  1. **Visual-First Human Web App:** 1 decision per screen (≤60 words), 1-Card Action Passes (≤150 words), collapsed `<details>` legal proof drawers, **100% functional without JavaScript** (including pre-rendered `/bridges/<proof>/` filter routes and `<details>` safety branches), plus progressive client-side RFC 5545 `.ics` deadline exports and printable Statutory Cover Slips.
+  1. **Visual-First Human Web App:** 1 decision per screen (≤60 words), 1-Card Action Passes (≤150 words), collapsed `<details>` legal proof drawers, **100% functional without JavaScript** (including pre-rendered `/bridges/<proof>/` filter routes and `<details>` safety branches), zero-FOUC WCAG 2.2 AAA dark mode defaulting to OS `prefers-color-scheme` with a RAM-only header selector (`System`, offline NOAA `Solar Auto`, `Light`, `Dark` — zero cookies, zero `localStorage`/`sessionStorage`), plus progressive client-side RFC 5545 `.ics` deadline exports and printable black-on-white Statutory Cover Slips.
   2. **Open Static Rule & Conformance API:** `/v1/index.json`, `/v1/inputs.json`, `/v1/schemas/*.json`, `/v1/facts.json`, `/v1/concepts.json`, `/v1/bridges.json`, `/v1/rules/*.json`, `/v1/conformance.json`, `/v1/conformance/*.json`, and `/llms.txt`.
 
 ## Initial Vertical Slice (Oregon Pilot + Federal Floor)
@@ -23,9 +24,10 @@ Machine-readable government rules, executable conformance tests, and ultra-simpl
 - **Renters' Housing (`/or/renters/` & `/or/lease-options/`):** Oregon Landlord-Tenant Act (`ORS Ch. 90`: 10/13-day nonpayment notice + 3-day mail rule, 2026 9.5% / 2027 10.0% rent cap, 31-day security deposit clock, and separate neutral-URL `ORS 90.453` 14-day lease release vs. `ORS 90.459` lock change), 211/OHCS rent & LIHEAP utility assistance, HUD HOTMA Safe Harbor (`24 C.F.R. § 5.609(c)(3)`), renter weatherization (`10 C.F.R. § 440.22`), and `ORS 21.682` discretionary court fee waiver/deferral requests.
 - **Courts & ID Records (`/or/id-records/`):** Multi-task Oregon name & sex-marker roadmap (Circuit Court petition `ORS 33.410 / 33.460` + `ORS 21.682` fee waiver/deferral request → Social Security `Form SS-5` → Oregon DMV `OAR 735-062-0014 / 0013` → optional Passport & birth record updates).
 
-## Local Build & Full Verification (Node 22)
+## Local Build & Full Verification (Dart 3.14 + Node 22)
 
 ```bash
+dart pub get
 npm install
 npx playwright install chromium
 npx tsc --noEmit
@@ -33,11 +35,11 @@ npm run check
 ```
 
 Individual gates:
-- `npm run build` — validates JSON Schemas, enforces Question Protocol & oververification linters, runs all 34+ executable conformance scenarios, and compiles static HTML + content-hashed assets + `/v1/*.json` + `/llms.txt` to `dist/`.
-- `npm run test:rules` — runs Vitest unit, temporal, inheritance, linter, and conformance suites.
+- `npm run build` — runs `packages/civicdesk_compiler/bin/build.dart` to validate JSON Schemas, enforce Question Protocol & oververification linters, execute all 34+ conformance scenarios, and compile static Jaspr HTML + content-hashed CSS/JS + `/v1/*.json` + `/llms.txt` to `dist/`.
+- `npm run test:rules` — runs `dart analyze --fatal-infos` and `dart test` across `packages/civicdesk_core`, `packages/civicdesk_compiler`, and `apps/civicdesk_web` (rule engine, temporal/inheritance conformance, split Oregon/Federal calendars, NOAA solar math, AAA contrast math, QR generation, and Jaspr component tests).
 - `npm run test:html` — runs `html-validate` across every generated HTML page.
 - `npm run test:simplicity` — enforces visible word-count caps (Layer 0 ≤60, Layer 1 ≤150 including safety branches, question headings ≤12, choice titles ≤4, step labels ≤15), no double negatives, no icon-only controls, Quick Exit scoping, and ≤50 KB wire transfer size.
-- `npm run test:a11y` — runs Playwright + `@axe-core/playwright` across 100% of generated routes (WCAG 2.2 AA + AAA 7:1 contrast, 320px/400% reflow, text spacing, `forced-colors` border-style preservation, print visibility, Quick Exit `ev.repeat` & blanking behavior, keyboard-only zero-occlusion navigation, full no-JS E2E including `/bridges/`, security headers, and zero cookies/third-party requests).
+- `npm run test:a11y` — runs Playwright + `@axe-core/playwright` across 100% of generated routes (WCAG 2.2 AA + AAA 7:1 contrast in Light and Dark modes, RAM-only ThemeSwitcher & offline NOAA Solar Auto, 320px/400% & 360px 200% zoom reflow, text spacing, `forced-colors` border-style preservation, black-on-white print lock & `#FFFFFF` QR quiet zone, Quick Exit `ev.repeat` & blanking behavior, keyboard-only zero-occlusion navigation, full no-JS E2E including `/bridges/`, security headers, and zero cookies/storage/third-party requests).
 
 ## Automated Source Watchers (Offline GitHub Actions — `$0`)
 

@@ -1,0 +1,143 @@
+import 'package:civicdesk_core/civicdesk_core.dart';
+import 'package:jaspr/dom.dart';
+import 'package:jaspr/jaspr.dart';
+
+import 'icon_svg.dart';
+
+/// Visual 3-node statutory deadline strip (`Start` -> `Deadline` -> `After`)
+/// plus local RFC 5545 `.ics` calculator controls (zero network, zero storage).
+class ClockStack extends StatelessComponent {
+  const ClockStack({
+    required this.clocks,
+    required this.workflowId,
+    required this.passId,
+    super.key,
+  });
+
+  final List<RuleClock> clocks;
+  final String workflowId;
+  final String passId;
+
+  @override
+  Component build(BuildContext context) {
+    final computable = clocks
+        .where((c) => c.trigger != ClockTrigger.renewalCycle)
+        .toList();
+    final recurring = clocks
+        .where((c) => c.trigger == ClockTrigger.renewalCycle)
+        .toList();
+
+    if (computable.isEmpty && recurring.isEmpty) {
+      return const Component.empty();
+    }
+
+    final multiClock = computable.length > 1;
+
+    return div(classes: 'cd-clock-stack', [
+      for (var idx = 0; idx < computable.length; idx++)
+        _buildComputableClock(computable[idx], idx, multiClock),
+      for (final sched in recurring)
+        div(classes: 'cd-schedule-box', [
+          p([
+            const strong([Component.text('Schedule:')]),
+            Component.text(' ${sched.consequence}'),
+          ]),
+        ]),
+    ]);
+  }
+
+  Component _buildComputableClock(RuleClock clk, int idx, bool multiClock) {
+    final inputId = 'cd-date-$passId-$idx';
+    final baseLabel = clk.trigger.baseDateLabel;
+    final dateLabel = multiClock ? '$baseLabel (${clk.days}d)' : baseLabel;
+
+    return div(classes: 'cd-clock-box', [
+      p(classes: 'cd-section-label', [
+        Component.text(multiClock ? clk.deadlineLabel : 'Key deadline'),
+      ]),
+      ol(classes: 'cd-clock-track', [
+        li(classes: 'cd-clock-node', [
+          const strong([Component.text('Start')]),
+          Component.text(clk.startLabel),
+        ]),
+        li(classes: 'cd-clock-node', [
+          const strong([Component.text('Deadline')]),
+          Component.text(clk.deadlineLabel),
+        ]),
+        li(classes: 'cd-clock-node', [
+          const strong([Component.text('After')]),
+          Component.text(clk.afterLabel),
+        ]),
+      ]),
+      div(classes: 'cd-tools-row cd-no-print', [
+        label(htmlFor: inputId, classes: 'cd-date-label', [
+          Component.text(dateLabel),
+        ]),
+        input(
+          id: inputId,
+          type: InputType.date,
+          classes: 'cd-date-input',
+          attributes: {
+            'data-cd-date-input': 'true',
+            'data-ics-days': '${clk.days}',
+            'data-ics-unit': clk.unit.wireValue,
+          },
+        ),
+        if (clk.alternateDays case final alt?)
+          select(
+            classes: 'cd-inline-select',
+            attributes: {
+              'aria-label': 'Notice period',
+              'data-cd-days-select': inputId,
+            },
+            [
+              option(value: '${clk.days}', [Component.text('${clk.days}-day')]),
+              option(value: '${alt.days}', [Component.text(alt.label)]),
+            ],
+          ),
+        if (clk.mailExtraDays case final mailExtra? when mailExtra > 0)
+          label(classes: 'cd-inline-check', [
+            input(
+              type: InputType.checkbox,
+              attributes: {
+                'data-cd-mail-extra-for': inputId,
+                'data-mail-days': '$mailExtra',
+              },
+            ),
+            span([Component.text('Mailed (+${mailExtra}d)')]),
+          ]),
+        button(
+          type: ButtonType.button,
+          classes: 'cd-btn cd-btn-secondary cd-btn-compact',
+          attributes: {'data-cd-use-today': inputId},
+          const [Component.text('Today')],
+        ),
+        button(
+          type: ButtonType.button,
+          classes: 'cd-btn cd-btn-secondary cd-btn-compact',
+          attributes: {
+            'data-cd-ics-btn': 'true',
+            'data-date-input': inputId,
+            'data-ics-slug': workflowId,
+            'data-ics-title': clk.icsTitle,
+            'data-ics-days': '${clk.days}',
+            'data-ics-unit': clk.unit.wireValue,
+            'data-ics-note': clk.consequence,
+          },
+          const [
+            IconSvg('calendar', small: true),
+            span([Component.text('Save .ics')]),
+          ],
+        ),
+      ]),
+      p(
+        classes: 'cd-deadline-preview',
+        attributes: {
+          'data-cd-deadline-preview': inputId,
+          'aria-live': 'polite',
+        },
+        const [],
+      ),
+    ]);
+  }
+}

@@ -1,0 +1,718 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:civicdesk_core/civicdesk_core.dart';
+import 'package:civicdesk_web/civicdesk_web.dart';
+import 'package:crypto/crypto.dart';
+import 'package:path/path.dart' as p;
+
+import 'favicon_ico.dart';
+import 'registry_loader.dart';
+
+class BuildSummary {
+  const BuildSummary({
+    required this.asOf,
+    required this.buildId,
+    required this.workflowCount,
+    required this.bridgeCount,
+    required this.proofViewCount,
+    required this.conformanceCaseCount,
+    required this.routeCount,
+  });
+
+  final String asOf;
+  final String buildId;
+  final int workflowCount;
+  final int bridgeCount;
+  final int proofViewCount;
+  final int conformanceCaseCount;
+  final int routeCount;
+}
+
+/// Pure Dart static site and `/v1/` open-API compiler for CivicDesk.
+abstract final class CivicSiteBuilder {
+  static const JsonEncoder _prettyJson = JsonEncoder.withIndent('  ');
+
+  static String _shortHash(String content) =>
+      sha256.convert(utf8.encode(content)).toString().substring(0, 8);
+
+  static void _writeText(String distDir, String relPosixPath, String content) {
+    final targetPath = p.joinAll([distDir, ...p.posix.split(relPosixPath)]);
+    final file = File(targetPath);
+    file.parent.createSync(recursive: true);
+    file.writeAsStringSync(content);
+  }
+
+  static void _writeBytes(
+    String distDir,
+    String relPosixPath,
+    List<int> bytes,
+  ) {
+    final targetPath = p.joinAll([distDir, ...p.posix.split(relPosixPath)]);
+    final file = File(targetPath);
+    file.parent.createSync(recursive: true);
+    file.writeAsBytesSync(bytes);
+  }
+
+  static String _buildHeadersFile(
+    String baseHeaders,
+    List<RuleWorkflow> workflows,
+  ) {
+    final safetyBlocks = workflows
+        .where((w) => !w.isAbstract && w.safetySensitive)
+        .map((w) => '/${w.slug}/*\n  Cache-Control: no-store')
+        .join('\n\n');
+    return '${baseHeaders.trimRight()}\n\n# Generated safety_sensitive no-store routes\n$safetyBlocks\n';
+  }
+
+  static Map<String, Object?> _buildInputsManifest(
+    List<RuleWorkflow> workflows,
+    List<ProofToken> availableProofs,
+  ) => {
+    'schema_version': '1.0.0',
+    'description': 'Canonical zero-PII input vocabulary for CivicDesk workflows and Rung 5/6 legal bridges.',
+    'bridge_proof_tokens': [
+      for (final tok in availableProofs)
+        {
+          'token': tok.wireValue,
+          'label': tok.label,
+          'precomputed_url': '/bridges/${tok.wireValue}/',
+        },
+    ],
+    'workflow_inputs': [
+      for (final w in workflows)
+        {
+          'workflow_id': w.workflowId,
+          'jurisdiction': w.jurisdiction,
+          'questions': [
+            for (final q in w.triageQuestions)
+              {
+                'id': q.id,
+                'prompt': q.prompt,
+                'show_if': q.showIf,
+                'allowed_values': [
+                  for (final o in q.options)
+                    {'value': o.value, 'label': o.label},
+                ],
+              },
+          ],
+        },
+    ],
+  };
+
+  static String _buildLlmsTxt({
+    required List<RuleWorkflow> workflows,
+    required List<ConformanceSuite> suites,
+    required List<String> schemaFiles,
+    required int totalCases,
+    required String asOf,
+    required String buildId,
+    SiteStewardConfig steward = JurisdictionRegistry.steward,
+  }) {
+    final lines = <String>[
+      '# CivicDesk Open Civic Rules (Searchlight Blueprint)',
+      '',
+      '> Built as of: $asOf (build $buildId). Steward: ${steward.stewardName} (${steward.stewardEmail}). Independent public-interest rules. CivicDesk is NOT a government agency or court and does NOT provide legal advice.',
+      '> Deterministic, primary-source-cited civic rules and executable conformance suites compiled as static JSON.',
+      '',
+      '## Core Machine Endpoints',
+      '- Manifest: ${steward.siteOrigin}/v1/index.json',
+      '- Input Vocabulary: ${steward.siteOrigin}/v1/inputs.json',
+      '- Authoritative Fact Catalog (zero PII): ${steward.siteOrigin}/v1/facts.json',
+      '- Cross-Program Reconciliation Maps: ${steward.siteOrigin}/v1/concepts.json',
+      '- Rung 5 & 6 Legal Bridges: ${steward.siteOrigin}/v1/bridges.json',
+      '- Combined Conformance Suites: ${steward.siteOrigin}/v1/conformance.json',
+      '',
+      '## JSON Schemas (Draft 2020-12)',
+      for (final f in schemaFiles) '- $f: ${steward.siteOrigin}/v1/schemas/$f',
+      '',
+      '## Compiled Workflows (${workflows.length} active, $totalCases conformance cases passed)',
+      for (final w in workflows)
+        '- ${w.title} (${w.jurisdictionLabel}, effective ${w.effectiveFrom}, checked ${w.lastVerified}): ${steward.siteOrigin}/v1/rules/${w.workflowId}.json',
+      '',
+      '## Individual Conformance Suites',
+      for (final s in suites)
+        '- ${s.suiteId} (${s.cases.length} cases): ${steward.siteOrigin}/v1/conformance/${s.suiteId}.json',
+      '',
+      '## Usage Rules for AI Assistants',
+      '- Check `/v1/inputs.json` for exact input variable names and allowed option tokens before evaluating `when` JSON Logic.',
+      '- Respect both workflow and criterion `effective_from` / `effective_to` dates against the query date.',
+      '- Distinguish `rule_bound`, `judgment_bound` (discretionary, e.g. ORS 21.682 court fee waiver/deferral), `in_court`, and `local_varies`.',
+      '- Evaluate conditional `unlocks_bridges[].unlock_if` before claiming a bridge is unlocked.',
+      '- Always include primary `.gov` / court citations, `common_oververification` protections, and the non-legal-advice disclaimer.',
+    ];
+    return '${lines.join('\n')}\n';
+  }
+
+  static Future<List<String>> _buildStandardWorkflowPages({
+    required String distDir,
+    required RuleWorkflow workflow,
+    required Map<String, LegalBridge> bridges,
+    required String asOf,
+    required AssetPaths assets,
+  }) async {
+    final routes = <String>[];
+    final questions = workflow.triageQuestions;
+
+    if (questions.isEmpty) {
+      final evalRes = evaluateWorkflow(workflow, const {}, asOf, bridges);
+      final routePath = '/${workflow.slug}/';
+      final html = await JasprStaticRenderer.renderDocument(
+        ActionPassPage(
+          workflow: workflow,
+          evaluation: evalRes,
+          chips: const [],
+          passId: workflow.workflowId,
+          routePath: routePath,
+          showBackToTopics: true,
+          assets: assets,
+        ),
+      );
+      _writeText(distDir, p.posix.join(workflow.slug, 'index.html'), html);
+      routes.add(routePath);
+      return routes;
+    }
+
+    Future<void> recurse(
+      int qIdx,
+      int askedCount,
+      List<String> pathSegments,
+      Map<String, String> answers,
+      List<AnswerChip> chips,
+    ) async {
+      final currentBase = pathSegments.isEmpty
+          ? '/${workflow.slug}/'
+          : '/${workflow.slug}/${pathSegments.join('/')}/';
+
+      var nextIdx = qIdx;
+      while (nextIdx < questions.length &&
+          !isQuestionVisible(questions[nextIdx], answers)) {
+        nextIdx++;
+      }
+
+      if (nextIdx >= questions.length) {
+        final evalRes = evaluateWorkflow(workflow, answers, asOf, bridges);
+        final outRel = p.posix.joinAll([
+          workflow.slug,
+          ...pathSegments,
+          'index.html',
+        ]);
+        final html = await JasprStaticRenderer.renderDocument(
+          ActionPassPage(
+            workflow: workflow,
+            evaluation: evalRes,
+            chips: chips,
+            passId: '${workflow.workflowId}-${pathSegments.join('-')}',
+            routePath: currentBase,
+            showBackToTopics: false,
+            assets: assets,
+          ),
+        );
+        _writeText(distDir, outRel, html);
+        routes.add(currentBase);
+        return;
+      }
+
+      final q = questions[nextIdx];
+      final remaining = maxRemainingSteps(questions, nextIdx, answers);
+      final totalSteps = askedCount + remaining;
+      final optionHrefs = <String, String>{
+        for (final opt in q.options)
+          opt.value:
+              '/${workflow.slug}/${[...pathSegments, opt.value].join('/')}/',
+      };
+      final backHref = pathSegments.isEmpty
+          ? '/'
+          : pathSegments.length == 1
+          ? '/${workflow.slug}/'
+          : '/${workflow.slug}/${pathSegments.sublist(0, pathSegments.length - 1).join('/')}/';
+
+      final html = await JasprStaticRenderer.renderDocument(
+        QuestionPage(
+          workflow: workflow,
+          question: q,
+          stepNumber: askedCount + 1,
+          totalSteps: totalSteps,
+          backHref: backHref,
+          optionHrefs: optionHrefs,
+          routePath: currentBase,
+          assets: assets,
+        ),
+      );
+      final outRel = p.posix.joinAll([
+        workflow.slug,
+        ...pathSegments,
+        'index.html',
+      ]);
+      _writeText(distDir, outRel, html);
+      routes.add(currentBase);
+
+      for (final opt in q.options) {
+        await recurse(
+          nextIdx + 1,
+          askedCount + 1,
+          [...pathSegments, opt.value],
+          {...answers, q.id: opt.value},
+          [...chips, AnswerChip(label: opt.label, editHref: currentBase)],
+        );
+      }
+    }
+
+    await recurse(0, 0, const [], const {}, const []);
+    return routes;
+  }
+
+  static Future<List<String>> _buildSafetyWorkflowPage({
+    required String distDir,
+    required RuleWorkflow workflow,
+    required Map<String, LegalBridge> bridges,
+    required String asOf,
+    required AssetPaths assets,
+  }) async {
+    final questions = workflow.triageQuestions;
+    final routePath = '/${workflow.slug}/';
+    final passes = <SafetyPassBranch>[];
+
+    if (questions.isEmpty) {
+      passes.add(
+        SafetyPassBranch(
+          label: workflow.shortTitle,
+          passId: workflow.workflowId,
+          evaluation: evaluateWorkflow(workflow, const {}, asOf, bridges),
+        ),
+      );
+    } else {
+      void collect(int qIdx, Map<String, String> answers, List<String> labels) {
+        var nextIdx = qIdx;
+        while (nextIdx < questions.length &&
+            !isQuestionVisible(questions[nextIdx], answers)) {
+          nextIdx++;
+        }
+        if (nextIdx >= questions.length) {
+          final evalRes = evaluateWorkflow(workflow, answers, asOf, bridges);
+          final label = labels.isNotEmpty
+              ? labels.join(' — ')
+              : workflow.shortTitle;
+          passes.add(
+            SafetyPassBranch(
+              label: label,
+              passId: '${workflow.workflowId}-${answers.values.join('-')}',
+              evaluation: evalRes,
+            ),
+          );
+          return;
+        }
+        final q = questions[nextIdx];
+        for (final opt in q.options) {
+          collect(
+            nextIdx + 1,
+            {...answers, q.id: opt.value},
+            [...labels, opt.label],
+          );
+        }
+      }
+
+      collect(0, const {}, const []);
+    }
+
+    final html = await JasprStaticRenderer.renderDocument(
+      SafetySinglePage(
+        workflow: workflow,
+        passes: passes,
+        routePath: routePath,
+        assets: assets,
+      ),
+    );
+    _writeText(distDir, p.posix.join(workflow.slug, 'index.html'), html);
+    return [routePath];
+  }
+
+  /// Validates the registry, runs all executable conformance suites as a hard
+  /// gate, and compiles static HTML + CSS + JS + `/v1/*.json` + `/llms.txt` to `dist/`.
+  static Future<BuildSummary> build({
+    required String rootDir,
+    String? cliAsOf,
+    String? envAsOf,
+    DateTime? nowUtc,
+  }) async {
+    final asOf = resolveAsOfDate(
+      cliAsOf: cliAsOf,
+      envAsOf: envAsOf,
+      nowUtc: nowUtc,
+    );
+    final reg = loadAndValidateRegistry(rootDir, asOf: asOf);
+
+    var totalCases = 0;
+    final allFailures = <ConformanceFailure>[];
+    for (final suite in reg.suites) {
+      totalCases += suite.cases.length;
+      allFailures.addAll(
+        runConformanceSuite(suite, reg.resolvedWorkflows, reg.bridges),
+      );
+    }
+    if (allFailures.isNotEmpty) {
+      for (final f in allFailures) {
+        stderr.writeln(f);
+      }
+      throw StateError(
+        'Build aborted: ${allFailures.length} conformance failures.',
+      );
+    }
+
+    final distDir = p.join(rootDir, 'dist');
+    final dist = Directory(distDir);
+    if (dist.existsSync()) {
+      dist.deleteSync(recursive: true);
+    }
+    dist.createSync(recursive: true);
+
+    final concreteWorkflows =
+        reg.resolvedWorkflows.values.where((w) => !w.isAbstract).toList()
+          ..sort((a, b) => (a.homeOrder ?? 99).compareTo(b.homeOrder ?? 99));
+
+    // Emit _headers (with generated safety_sensitive no-store entries) & _redirects
+    final baseHeadersFile = File(p.join(rootDir, 'site-root', '_headers'));
+    if (baseHeadersFile.existsSync()) {
+      final baseHeaders = baseHeadersFile.readAsStringSync();
+      _writeText(
+        distDir,
+        '_headers',
+        _buildHeadersFile(baseHeaders, concreteWorkflows),
+      );
+    }
+    final redirectsFile = File(p.join(rootDir, 'site-root', '_redirects'));
+    if (redirectsFile.existsSync()) {
+      redirectsFile.copySync(p.join(distDir, '_redirects'));
+    }
+
+    // Copy self-hosted Atkinson Hyperlegible Next Latin webfonts
+    final fontsSrc = Directory(p.join(rootDir, 'site-root', 'assets', 'fonts'));
+    if (fontsSrc.existsSync()) {
+      final fontsDist = Directory(p.join(distDir, 'assets', 'fonts'))
+        ..createSync(recursive: true);
+      for (final entity in fontsSrc.listSync()) {
+        if (entity is File) {
+          entity.copySync(p.join(fontsDist.path, p.basename(entity.path)));
+        }
+      }
+    }
+
+    // Emit static SVG and 32x32 PNG-in-ICO favicons
+    _writeText(distDir, 'favicon.svg', CivicIcons.faviconSvg);
+    _writeBytes(distDir, 'favicon.ico', buildFaviconIco());
+
+    // Structural CSS & progressive JS with content-hashed filenames
+    final compiledCss = CivicStylesheet.compile();
+    final compiledJs = progressiveClientJs.trim();
+    final cssRel = 'assets/site.${_shortHash(compiledCss)}.css';
+    final jsRel = 'assets/app.${_shortHash(compiledJs)}.js';
+    _writeText(distDir, cssRel, compiledCss);
+    _writeText(distDir, jsRel, compiledJs);
+
+    // Copy JSON Schemas to /v1/schemas/
+    final schemaDir = Directory(p.join(rootDir, 'registry', 'schemas'));
+    final schemaFiles =
+        schemaDir
+            .listSync()
+            .whereType<File>()
+            .map((f) => p.basename(f.path))
+            .where((name) => p.extension(name) == '.json')
+            .toList()
+          ..sort();
+    for (final file in schemaFiles) {
+      _writeText(
+        distDir,
+        p.posix.join('v1/schemas', file),
+        File(p.join(schemaDir.path, file)).readAsStringSync(),
+      );
+    }
+
+    final factsList = reg.facts.values.toList();
+    final conceptsList = reg.concepts.values.toList();
+    final bridgesList = reg.bridges.values.toList()
+      ..sort((a, b) => a.displayOrder.compareTo(b.displayOrder));
+
+    // Deterministic build fingerprint
+    final buildId = _shortHash(
+      jsonEncode({
+        'asOf': asOf,
+        'cssRel': cssRel,
+        'jsRel': jsRel,
+        'workflows': [for (final w in concreteWorkflows) w.toJson()],
+        'bridges': [for (final b in bridgesList) b.toJson()],
+        'facts': [for (final f in factsList) f.toJson()],
+        'concepts': [for (final c in conceptsList) c.toJson()],
+      }),
+    );
+
+    final assets = AssetPaths(
+      cssHref: '/$cssRel',
+      jsHref: '/$jsRel',
+      buildStamp: '${formatHumanDate(asOf)} \u00B7 $buildId',
+    );
+
+    final usedProofSet = <ProofToken>{
+      for (final b in bridgesList) ...b.fromProofs,
+    };
+    final availableProofs = [
+      for (final tok in ProofToken.displayOrder)
+        if (usedProofSet.contains(tok)) tok,
+    ];
+
+    // Emit compiled static JSON API (/v1/)
+    _writeText(
+      distDir,
+      'v1/facts.json',
+      _prettyJson.convert({
+        'schema_version': '1.0.0',
+        'facts': [for (final f in factsList) f.toJson()],
+      }),
+    );
+    _writeText(
+      distDir,
+      'v1/concepts.json',
+      _prettyJson.convert({
+        'schema_version': '1.0.0',
+        'concepts': [for (final c in conceptsList) c.toJson()],
+      }),
+    );
+    _writeText(
+      distDir,
+      'v1/bridges.json',
+      _prettyJson.convert({
+        'schema_version': '1.0.0',
+        'bridges': [for (final b in bridgesList) b.toJson()],
+      }),
+    );
+    _writeText(
+      distDir,
+      'v1/inputs.json',
+      _prettyJson.convert(
+        _buildInputsManifest(concreteWorkflows, availableProofs),
+      ),
+    );
+    _writeText(
+      distDir,
+      'v1/conformance.json',
+      _prettyJson.convert({
+        'schema_version': '1.0.0',
+        'built_as_of': asOf,
+        'build_id': buildId,
+        'total_cases': totalCases,
+        'suites': [for (final s in reg.suites) s.toJson()],
+      }),
+    );
+
+    for (final wf in concreteWorkflows) {
+      _writeText(
+        distDir,
+        p.posix.join('v1/rules', '${wf.workflowId}.json'),
+        _prettyJson.convert({'schema_version': '1.0.0', ...wf.toJson()}),
+      );
+    }
+
+    for (final suite in reg.suites) {
+      _writeText(
+        distDir,
+        p.posix.join('v1/conformance', '${suite.suiteId}.json'),
+        _prettyJson.convert({'schema_version': '1.0.0', ...suite.toJson()}),
+      );
+    }
+
+    // Pre-render all static Jaspr HTML pages
+    final routes = <String>[
+      '/',
+      '/bridges/',
+      '/open/',
+      '/about/',
+      '/helpers/',
+      '/helpers/flyer/',
+    ];
+
+    _writeText(
+      distDir,
+      'index.html',
+      await JasprStaticRenderer.renderDocument(
+        HomePage(workflows: concreteWorkflows, assets: assets),
+      ),
+    );
+    _writeText(
+      distDir,
+      'bridges/index.html',
+      await JasprStaticRenderer.renderDocument(
+        BridgesPage(
+          allBridges: bridgesList,
+          displayedBridges: bridgesList,
+          activeProof: null,
+          availableProofs: availableProofs,
+          routePath: '/bridges/',
+          assets: assets,
+        ),
+      ),
+    );
+
+    for (final proofTok in availableProofs) {
+      final unlocked = findUnlockedBridgesByProofs(
+        [proofTok],
+        bridgesList,
+        asOf,
+      );
+      final proofRoute = '/bridges/${proofTok.wireValue}/';
+      _writeText(
+        distDir,
+        p.posix.join('bridges', proofTok.wireValue, 'index.html'),
+        await JasprStaticRenderer.renderDocument(
+          BridgesPage(
+            allBridges: bridgesList,
+            displayedBridges: unlocked,
+            activeProof: proofTok,
+            availableProofs: availableProofs,
+            routePath: proofRoute,
+            assets: assets,
+          ),
+        ),
+      );
+      routes.add(proofRoute);
+    }
+
+    _writeText(
+      distDir,
+      'open/index.html',
+      await JasprStaticRenderer.renderDocument(
+        OpenRulesPage(
+          facts: factsList,
+          concepts: conceptsList,
+          workflowCount: concreteWorkflows.length,
+          caseCount: totalCases,
+          assets: assets,
+        ),
+      ),
+    );
+    _writeText(
+      distDir,
+      'about/index.html',
+      await JasprStaticRenderer.renderDocument(AboutPage(assets: assets)),
+    );
+    _writeText(
+      distDir,
+      'helpers/index.html',
+      await JasprStaticRenderer.renderDocument(HelpersPage(assets: assets)),
+    );
+    _writeText(
+      distDir,
+      'helpers/flyer/index.html',
+      await JasprStaticRenderer.renderDocument(
+        FlyerPage(workflows: concreteWorkflows, assets: assets),
+      ),
+    );
+    _writeText(
+      distDir,
+      '404.html',
+      await JasprStaticRenderer.renderDocument(
+        NotFoundPage(workflows: concreteWorkflows, assets: assets),
+      ),
+    );
+
+    for (final wf in concreteWorkflows) {
+      final wfRoutes = wf.safetySensitive
+          ? await _buildSafetyWorkflowPage(
+              distDir: distDir,
+              workflow: wf,
+              bridges: reg.bridges,
+              asOf: asOf,
+              assets: assets,
+            )
+          : await _buildStandardWorkflowPages(
+              distDir: distDir,
+              workflow: wf,
+              bridges: reg.bridges,
+              asOf: asOf,
+              assets: assets,
+            );
+      routes.addAll(wfRoutes);
+    }
+
+    routes.sort();
+
+    const steward = JurisdictionRegistry.steward;
+    _writeText(
+      distDir,
+      'v1/index.json',
+      _prettyJson.convert({
+        'schema_version': '1.0.0',
+        'built_as_of': asOf,
+        'build_id': buildId,
+        'steward': {
+          'name': steward.stewardName,
+          'contact_email': steward.stewardEmail,
+        },
+        'disclaimer': 'Independent public-interest rules. CivicDesk is not a government agency or court and does not provide legal advice.',
+        'conformance_cases_passed': totalCases,
+        'assets': {
+          'css': assets.cssHref,
+          'js': assets.jsHref,
+          'favicon': '/favicon.svg',
+          'favicon_ico': '/favicon.ico',
+        },
+        'workflows': [
+          for (final w in concreteWorkflows)
+            {
+              'workflow_id': w.workflowId,
+              'home_order': w.homeOrder,
+              'domain': w.domain.wireValue,
+              'jurisdiction': w.jurisdiction,
+              'title': w.title,
+              'safety_sensitive': w.safetySensitive,
+              'effective_from': w.effectiveFrom,
+              'effective_to': w.effectiveTo,
+              'last_verified': w.lastVerified,
+              'url': '/${w.slug}/',
+              'rules_json': '/v1/rules/${w.workflowId}.json',
+            },
+        ],
+        'schemas': [for (final f in schemaFiles) '/v1/schemas/$f'],
+        'conformance_suites': [
+          for (final s in reg.suites)
+            {
+              'suite_id': s.suiteId,
+              'workflow_id': s.workflowId,
+              'case_count': s.cases.length,
+              'url': '/v1/conformance/${s.suiteId}.json',
+            },
+        ],
+        'endpoints': {
+          'inputs': '/v1/inputs.json',
+          'facts': '/v1/facts.json',
+          'concepts': '/v1/concepts.json',
+          'bridges': '/v1/bridges.json',
+          'conformance': '/v1/conformance.json',
+          'llms_txt': '/llms.txt',
+        },
+        'routes': routes,
+      }),
+    );
+
+    _writeText(
+      distDir,
+      'llms.txt',
+      _buildLlmsTxt(
+        workflows: concreteWorkflows,
+        suites: reg.suites,
+        schemaFiles: schemaFiles,
+        totalCases: totalCases,
+        asOf: asOf,
+        buildId: buildId,
+      ),
+    );
+
+    return BuildSummary(
+      asOf: asOf,
+      buildId: buildId,
+      workflowCount: concreteWorkflows.length,
+      bridgeCount: bridgesList.length,
+      proofViewCount: availableProofs.length,
+      conformanceCaseCount: totalCases,
+      routeCount: routes.length,
+    );
+  }
+}

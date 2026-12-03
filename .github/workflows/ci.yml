@@ -14,13 +14,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: "3.14.0"
+      - name: Resolve Dart workspace dependencies
+        run: dart pub get
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: TypeScript typecheck
+      - name: TypeScript typecheck (verification harness & offline watchers)
         run: npx tsc --noEmit
-      - name: Full CivicDesk build, conformance, HTML, simplicity & WCAG 2.2 AA/AAA gates
+      - name: Full CivicDesk Dart/Jaspr build, conformance, HTML, simplicity & WCAG 2.2 AA/AAA gates
         run: npm run check

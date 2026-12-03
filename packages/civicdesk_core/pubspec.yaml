@@ -1,0 +1,12 @@
+name: civicdesk_core
+description: Pure Dart 3.14 rule engine, models, jurisdiction config, statutory calendars, NOAA solar schedule, WCAG AAA tokens, and QR encoder for CivicDesk.
+version: 1.0.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.0

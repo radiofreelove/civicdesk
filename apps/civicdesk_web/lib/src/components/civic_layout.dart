@@ -1,0 +1,181 @@
+import 'package:civicdesk_core/civicdesk_core.dart';
+import 'package:jaspr/dom.dart';
+import 'package:jaspr/server.dart';
+
+import 'icon_svg.dart';
+import 'theme_switcher.dart';
+import 'web_helpers.dart';
+
+/// Root HTML5 document shell rendered via Jaspr static pre-rendering.
+///
+/// Enforces:
+/// - `base: null` (so in-page `#anchor` links work without breaking relative paths)
+/// - `<meta name="color-scheme" content="light dark">` for zero-FOUC OS dark mode
+/// - Zero inline `<style>` and zero inline `<script>` (strict CSP `default-src 'self'`)
+/// - Strictly scoped Quick Exit skip link + sticky bar ONLY when `safetySensitive: true`
+class CivicLayout extends StatelessComponent {
+  const CivicLayout({
+    required this.title,
+    required this.description,
+    required this.safetySensitive,
+    required this.surface,
+    required this.routePath,
+    required this.assets,
+    required this.children,
+    this.jurisdiction = JurisdictionRegistry.defaultJurisdiction,
+    this.steward = JurisdictionRegistry.steward,
+    super.key,
+  });
+
+  final String title;
+  final String description;
+  final bool safetySensitive;
+  final String surface;
+  final String routePath;
+  final AssetPaths assets;
+  final List<Component> children;
+  final JurisdictionConfig jurisdiction;
+  final SiteStewardConfig steward;
+
+  @override
+  Component build(BuildContext context) {
+    final activeNav = navKeyForRoute(routePath);
+    const navItems = <(NavKey, String, String)>[
+      (NavKey.topics, '/', 'Topics'),
+      (NavKey.bridges, '/bridges/', 'Reuse one benefit letter'),
+      (NavKey.open, '/open/', 'Open rules'),
+      (NavKey.about, '/about/', 'About'),
+    ];
+
+    final footerMismatchUrl = buildMismatchUrl(
+      routePath: routePath,
+      steward: steward,
+    );
+    final footerEmailUrl = buildEmailMismatchUrl(
+      routePath: routePath,
+      steward: steward,
+    );
+    final footerEmailLabel = safetySensitive
+        ? 'Email rule error (${steward.stewardEmail} — no personal details)'
+        : 'Email rule error (${steward.stewardEmail})';
+    final footerMismatchLabel = safetySensitive
+        ? 'Report on GitHub (public — no personal details)'
+        : 'Report on GitHub';
+
+    return Document(
+      lang: 'en',
+      base: null,
+      title: '$title — ${steward.siteName}',
+      viewport: 'width=device-width, initial-scale=1',
+      meta: {
+        'description': description,
+        'referrer': 'no-referrer',
+        'color-scheme': 'light dark',
+      },
+      styles: const [],
+      head: [
+        const link(rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml'),
+        const link(
+          rel: 'icon',
+          href: '/favicon.ico',
+          attributes: {'sizes': '32x32'},
+        ),
+        link(rel: 'stylesheet', href: assets.cssHref),
+        script(src: assets.jsHref, defer: true),
+      ],
+      body: Component.fragment([
+        div(classes: 'cd-skip-links', [
+          const a(href: '#main-content', classes: 'cd-skip', [
+            Component.text('Skip to main content'),
+          ]),
+          if (safetySensitive)
+            a(
+              href: steward.quickExitUrl,
+              classes: 'cd-skip',
+              attributes: {
+                'data-cd-exit': 'true',
+                'rel': 'nofollow noreferrer',
+              },
+              [const Component.text('Exit this page now')],
+            ),
+        ]),
+        div(classes: 'cd-shell', [
+          header(classes: 'cd-header', [
+            a(href: '/', classes: 'cd-brand', [
+              const span(
+                classes: 'cd-brand-mark',
+                attributes: {'aria-hidden': 'true'},
+                [IconSvg('check', small: true)],
+              ),
+              span([Component.text(steward.siteName)]),
+            ]),
+            div(classes: 'cd-header-end', [
+              nav(
+                classes: 'cd-nav',
+                attributes: {'aria-label': 'Primary'},
+                [
+                  for (final (key, href, label) in navItems)
+                    a(
+                      href: href,
+                      attributes: activeNav == key
+                          ? const {'aria-current': 'page'}
+                          : null,
+                      [Component.text(label)],
+                    ),
+                ],
+              ),
+              ThemeSwitcher(jurisdiction: jurisdiction),
+            ]),
+          ]),
+          if (safetySensitive)
+            aside(
+              classes: 'cd-exit-bar',
+              attributes: {'aria-label': 'Quick exit'},
+              [
+                const p(classes: 'cd-exit-hint', [
+                  Component.text('Need to leave fast? Press '),
+                  strong([Component.text('Shift')]),
+                  Component.text(' three times or use this button.'),
+                ]),
+                a(
+                  href: steward.quickExitUrl,
+                  classes: 'cd-exit-btn',
+                  attributes: {
+                    'data-cd-exit': 'true',
+                    'rel': 'nofollow noreferrer',
+                  },
+                  const [
+                    IconSvg('shield', small: true),
+                    span([Component.text('Exit this page')]),
+                  ],
+                ),
+              ],
+            ),
+          main_(
+            id: 'main-content',
+            attributes: {'data-cd-surface': surface},
+            children,
+          ),
+          footer(classes: 'cd-footer', [
+            const p([
+              Component.text(
+                'Independent public-interest rules. Not a government agency or legal advice. Zero cookies or tracking.',
+              ),
+            ]),
+            if (assets.buildStamp case final stamp?)
+              p(classes: 'cd-build-stamp', [Component.text('Build: $stamp')]),
+            div(classes: 'cd-footer-links', [
+              const a(href: '/helpers/', [Component.text('Helping someone?')]),
+              const a(href: '/v1/index.json', [Component.text('JSON API')]),
+              const a(href: '/llms.txt', [
+                Component.text('AI rules (llms.txt)'),
+              ]),
+              a(href: footerEmailUrl, [Component.text(footerEmailLabel)]),
+              a(href: footerMismatchUrl, [Component.text(footerMismatchLabel)]),
+            ]),
+          ]),
+        ]),
+      ]),
+    );
+  }
+}

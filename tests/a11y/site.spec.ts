@@ -620,4 +620,230 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       expect(overflow200, `${route} at 360px 200% zoom`).toBeLessThanOrEqual(0);
     }
   });
+
+  test("OS dark mode (prefers-color-scheme: dark) passes WCAG 2.2 AA + AAA 7:1 contrast, preserves QR white quiet zone, locks print to paper, and uses zero storage", async ({
+    page,
+    context,
+  }) => {
+    const thirdPartyRequests: string[] = [];
+    page.on("request", (req) => {
+      const url = req.url();
+      if (
+        !url.startsWith("http://127.0.0.1:4173") &&
+        !url.startsWith("data:") &&
+        !url.startsWith("blob:")
+      ) {
+        thirdPartyRequests.push(url);
+      }
+    });
+
+    await page.emulateMedia({ colorScheme: "dark" });
+
+    const darkRoutes = [
+      "/",
+      "/or/renters/",
+      "/or/renters/eviction_notice/yes/",
+      "/or/benefits/renewal/expansion_19_64/",
+      "/or/id-records/",
+      "/or/lease-options/",
+      "/bridges/",
+      "/open/",
+      "/about/",
+      "/helpers/flyer/",
+      "/404.html",
+    ];
+
+    for (const route of darkRoutes) {
+      await page.goto(route, { waitUntil: "networkidle" });
+
+      const bodyBg = await page.evaluate(
+        () => getComputedStyle(document.body).backgroundColor
+      );
+      expect(bodyBg, `${route} dark background`).toBe("rgb(16, 22, 29)");
+
+      const axeResults = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+        .withRules(["color-contrast-enhanced"])
+        .analyze();
+      expect(
+        axeResults.violations,
+        `Dark mode axe violations on ${route}: ${JSON.stringify(axeResults.violations, null, 2)}`
+      ).toEqual([]);
+
+      if (route === "/helpers/flyer/") {
+        const qrBg = await page
+          .locator(".cd-qr-box")
+          .evaluate((el) => getComputedStyle(el).backgroundColor);
+        expect(qrBg).toBe("rgb(255, 255, 255)");
+      }
+    }
+
+    // Verify Layer 2 precedence: OS dark mode + @media print locks cleanly to crisp paper
+    await page.goto("/or/renters/eviction_notice/yes/", {
+      waitUntil: "networkidle",
+    });
+    await page.emulateMedia({ colorScheme: "dark", media: "print" });
+    const printColors = await page.evaluate(() => ({
+      bodyBg: getComputedStyle(document.body).backgroundColor,
+      bodyInk: getComputedStyle(document.body).color,
+      passBg: getComputedStyle(document.querySelector(".cd-pass")!).backgroundColor,
+    }));
+    expect(printColors.bodyBg).toBe("rgb(255, 255, 255)");
+    expect(printColors.bodyInk).toBe("rgb(0, 0, 0)");
+    expect(printColors.passBg).toBe("rgb(255, 255, 255)");
+
+    expect(thirdPartyRequests).toEqual([]);
+    expect(await context.cookies()).toEqual([]);
+    const storageCount = await page.evaluate(
+      () => window.localStorage.length + window.sessionStorage.length
+    );
+    expect(storageCount).toBe(0);
+  });
+
+  test("RAM-only ThemeSwitcher (System, Solar Auto, Light, Dark) meets 44x44px targets, keyboard Escape, zero storage, and print lock", async ({
+    page,
+    context,
+  }) => {
+    const thirdPartyRequests: string[] = [];
+    page.on("request", (req) => {
+      const url = req.url();
+      if (
+        !url.startsWith("http://127.0.0.1:4173") &&
+        !url.startsWith("data:") &&
+        !url.startsWith("blob:")
+      ) {
+        thirdPartyRequests.push(url);
+      }
+    });
+
+    await page.goto("/or/renters/eviction_notice/yes/", {
+      waitUntil: "networkidle",
+    });
+
+    const menu = page.locator("[data-cd-theme-menu]");
+    const trigger = menu.locator(".cd-theme-trigger");
+    const label = menu.locator("[data-cd-theme-label]");
+    const status = menu.locator("[data-cd-theme-status]");
+
+    await expect(label).toHaveText("Theme: System");
+    await trigger.click();
+
+    // Every option button meets >= 44x44px touch target floor with visible text
+    const optionAudit = await page.evaluate(() => {
+      return Array.from(document.querySelectorAll(".cd-theme-option")).map((el) => {
+        const r = el.getBoundingClientRect();
+        return {
+          text: (el.textContent ?? "").trim(),
+          width: r.width,
+          height: r.height,
+        };
+      });
+    });
+    expect(optionAudit).toHaveLength(4);
+    for (const opt of optionAudit) {
+      expect(opt.text.length).toBeGreaterThan(3);
+      expect(opt.width).toBeGreaterThanOrEqual(43.5);
+      expect(opt.height).toBeGreaterThanOrEqual(43.5);
+    }
+
+    // Switch to Dark mode in RAM
+    await page.locator('[data-cd-theme-choice="dark"]').click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute(
+      "content",
+      "dark"
+    );
+    await expect(label).toHaveText("Theme: Dark");
+    expect(
+      await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+    ).toBe("rgb(16, 22, 29)");
+
+    const darkAxe = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .withRules(["color-contrast-enhanced"])
+      .analyze();
+    expect(darkAxe.violations, JSON.stringify(darkAxe.violations, null, 2)).toEqual(
+      []
+    );
+
+    // Explicit Dark mode still locks to crisp black-on-white under @media print
+    await page.emulateMedia({ media: "print" });
+    const explicitDarkPrint = await page.evaluate(() => ({
+      bodyBg: getComputedStyle(document.body).backgroundColor,
+      bodyInk: getComputedStyle(document.body).color,
+      passBg: getComputedStyle(document.querySelector(".cd-pass")!).backgroundColor,
+    }));
+    expect(explicitDarkPrint.bodyBg).toBe("rgb(255, 255, 255)");
+    expect(explicitDarkPrint.bodyInk).toBe("rgb(0, 0, 0)");
+    expect(explicitDarkPrint.passBg).toBe("rgb(255, 255, 255)");
+    await expect(menu).toBeHidden();
+    await page.emulateMedia({ media: "screen" });
+
+    // Switch to offline NOAA Solar Auto
+    await trigger.click();
+    await page.locator('[data-cd-theme-choice="solar"]').click();
+    await expect(label).toHaveText("Theme: Solar");
+    const solarTheme = await page.locator("html").getAttribute("data-theme");
+    expect(["light", "dark"]).toContain(solarTheme);
+    await trigger.click();
+    await expect(status).toContainText(/Solar Auto \((Dark|Light)/);
+    await expect(status).toContainText(/(Sunrise|Sunset)/);
+    await expect(status).toContainText(/not saved/i);
+
+    // Escape closes menu and returns focus to trigger
+    await page.keyboard.press("Escape");
+    expect(await menu.evaluate((el: HTMLDetailsElement) => el.open)).toBe(false);
+    expect(
+      await page.evaluate(
+        () => document.activeElement?.classList.contains("cd-theme-trigger") ?? false
+      )
+    ).toBe(true);
+
+    // Light mode & System default reset
+    await trigger.click();
+    await page.locator('[data-cd-theme-choice="light"]').click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expect(label).toHaveText("Theme: Light");
+
+    await trigger.click();
+    await page.locator('[data-cd-theme-choice="system"]').click();
+    expect(await page.locator("html").getAttribute("data-theme")).toBeNull();
+    await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute(
+      "content",
+      "light dark"
+    );
+    await expect(label).toHaveText("Theme: System");
+
+    // Zero storage, zero cookies, zero third-party network calls after all transitions
+    expect(thirdPartyRequests).toEqual([]);
+    expect(await context.cookies()).toEqual([]);
+    const storageCount = await page.evaluate(
+      () => window.localStorage.length + window.sessionStorage.length
+    );
+    expect(storageCount).toBe(0);
+  });
+
+  test("split Oregon statutory vs Federal postal calendar flags ORS 174.120 Friday-after-Thanksgiving and USPS Columbus Day", async ({
+    page,
+  }) => {
+    await page.goto("/or/renters/eviction_notice/yes/", {
+      waitUntil: "networkidle",
+    });
+
+    const input = page.locator("[data-cd-date-input]").first();
+    const preview = page.locator("[data-cd-deadline-preview]").first();
+    const mailCheckbox = page.locator("[data-cd-mail-extra-for]").first();
+
+    // 2026-11-17 + 10 calendar days = Friday, November 27, 2026 (Friday after Thanksgiving)
+    await input.fill("2026-11-17");
+    await expect(preview).toContainText("Friday, November 27, 2026");
+    await expect(preview).toContainText(/ORS 174\.120/i);
+
+    // 2026-09-29 + 10 days + 3 mailed days = Monday, October 12, 2026 (USPS Columbus Day)
+    await input.fill("2026-09-29");
+    await mailCheckbox.check();
+    await expect(preview).toContainText("Monday, October 12, 2026");
+    await expect(preview).toContainText(/USPS postal holiday/i);
+  });
 });
+
