@@ -232,10 +232,7 @@ class CivicPaletteExtension extends ThemeExtension<CivicPaletteExtension> {
 /// both mobile and desktop platforms.
 abstract final class CivicTheme {
   static ThemeData light() => _build(
-    palette: CivicPaletteExtension.fromCore(CivicDesignTokens.light).copyWith(
-      // #596170 clears >=5.3:1 on bgSubtle (#F0EFEA) and >=6.1:1 on #FFFFFF.
-      borderDefault: const Color(0xFF596170),
-    ),
+    palette: CivicPaletteExtension.fromCore(CivicDesignTokens.light),
     brightness: Brightness.light,
   );
 
@@ -276,8 +273,8 @@ abstract final class CivicTheme {
     return _build(
       palette: base.copyWith(
         bgPage: const Color(0xFF000000),
-        bgSurface: const Color(0xFF0B0F14),
-        bgSubtle: const Color(0xFF151C24),
+        bgSurface: const Color(0xFF0B1220),
+        bgSubtle: const Color(0xFF121C30),
         inkPrimary: const Color(0xFFFFFFFF),
         inkSecondary: const Color(0xFFFFFFFF),
         borderSubtle: const Color(0xFFFFFFFF),
@@ -330,9 +327,12 @@ abstract final class CivicTheme {
     final navIndicatorBg = palette.isHighContrast
         ? palette.accentPrimary
         : palette.accentSoft;
-    final navIndicatorShape = StadiumBorder(
+    final navIndicatorShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(CivicDesignTokens.radiusMd),
       side: BorderSide(color: palette.selectedBorder, width: 2.0),
     );
+    final mdRadius = BorderRadius.circular(CivicDesignTokens.radiusMd);
+    final lgRadius = BorderRadius.circular(CivicDesignTokens.radiusLg);
 
     return ThemeData(
       useMaterial3: true,
@@ -356,8 +356,21 @@ abstract final class CivicTheme {
         surfaceTintColor: Colors.transparent,
         dragHandleColor: palette.borderStrong,
         shape: RoundedRectangleBorder(
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(CivicDesignTokens.radiusLg),
+          ),
           side: BorderSide(color: palette.interactiveBorder, width: 1.5),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: palette.bgSurface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: lgRadius,
+          side: BorderSide(
+            color: palette.interactiveBorder,
+            width: palette.interactiveBorderWidth,
+          ),
         ),
       ),
       cardTheme: CardThemeData(
@@ -365,8 +378,9 @@ abstract final class CivicTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: mdRadius,
           side: BorderSide(
             color: palette.interactiveBorder,
             width: palette.interactiveBorderWidth,
@@ -386,22 +400,22 @@ abstract final class CivicTheme {
           fontWeight: FontWeight.w700,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: mdRadius,
           borderSide: BorderSide(
             color: palette.interactiveBorder,
             width: palette.interactiveBorderWidth,
           ),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: mdRadius,
           borderSide: BorderSide(color: palette.focusRing, width: 2.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: mdRadius,
           borderSide: BorderSide(color: palette.courtBorder, width: 2.0),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: mdRadius,
           borderSide: BorderSide(color: palette.focusRing, width: 2.5),
         ),
       ),
@@ -415,9 +429,7 @@ abstract final class CivicTheme {
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
               ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
+              shape: RoundedRectangleBorder(borderRadius: mdRadius),
             ).copyWith(
               side: WidgetStateProperty.resolveWith((states) {
                 if (states.contains(WidgetState.focused)) {
@@ -440,9 +452,7 @@ abstract final class CivicTheme {
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
               ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
+              shape: RoundedRectangleBorder(borderRadius: mdRadius),
             ).copyWith(
               side: WidgetStateProperty.resolveWith((states) {
                 if (states.contains(WidgetState.focused)) {
@@ -464,6 +474,7 @@ abstract final class CivicTheme {
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
               ),
+              shape: RoundedRectangleBorder(borderRadius: mdRadius),
             ).copyWith(
               side: WidgetStateProperty.resolveWith((states) {
                 if (states.contains(WidgetState.focused)) {
@@ -477,6 +488,9 @@ abstract final class CivicTheme {
         style: ButtonStyle(
           minimumSize: const WidgetStatePropertyAll(Size(48, 48)),
           tapTargetSize: MaterialTapTargetSize.padded,
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(borderRadius: mdRadius),
+          ),
           textStyle: const WidgetStatePropertyAll(
             TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
           ),
@@ -550,42 +564,46 @@ abstract final class CivicTheme {
       ),
       textTheme: baseText.copyWith(
         headlineMedium: baseText.headlineMedium?.copyWith(
-          fontSize: 26,
+          fontSize: 28,
           fontWeight: FontWeight.w700,
-          height: 1.22,
+          letterSpacing: -0.55,
+          height: 1.14,
           color: palette.inkPrimary,
         ),
         headlineSmall: baseText.headlineSmall?.copyWith(
           fontSize: 21,
           fontWeight: FontWeight.w700,
-          height: 1.28,
+          letterSpacing: -0.3,
+          height: 1.22,
           color: palette.inkPrimary,
         ),
         titleLarge: baseText.titleLarge?.copyWith(
-          fontSize: 19,
+          fontSize: 20,
           fontWeight: FontWeight.w700,
-          height: 1.32,
+          letterSpacing: -0.25,
+          height: 1.28,
           color: palette.inkPrimary,
         ),
         titleMedium: baseText.titleMedium?.copyWith(
           fontSize: 17,
           fontWeight: FontWeight.w700,
+          letterSpacing: -0.1,
           height: 1.35,
           color: palette.inkPrimary,
         ),
         bodyLarge: baseText.bodyLarge?.copyWith(
           fontSize: 17,
-          height: 1.52,
+          height: 1.55,
           color: palette.inkPrimary,
         ),
         bodyMedium: baseText.bodyMedium?.copyWith(
-          fontSize: 15,
-          height: 1.5,
+          fontSize: 16,
+          height: 1.52,
           color: palette.inkPrimary,
         ),
         bodySmall: baseText.bodySmall?.copyWith(
-          fontSize: 14,
-          height: 1.45,
+          fontSize: 15,
+          height: 1.48,
           color: palette.inkSecondary,
         ),
       ),

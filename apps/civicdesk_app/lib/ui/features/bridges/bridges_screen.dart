@@ -167,7 +167,11 @@ class _BridgesScreenState extends State<BridgesScreen> {
                     ? palette.accentSoft
                     : palette.bgSurface,
                 foregroundColor: fg,
-                shape: const StadiumBorder(),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(
+                    CivicDesignTokens.radiusMd,
+                  ),
+                ),
               ).copyWith(
                 side: WidgetStateProperty.resolveWith((states) {
                   if (states.contains(WidgetState.focused)) {
@@ -210,7 +214,7 @@ class _BridgesScreenState extends State<BridgesScreen> {
     return Card(
       key: Key('bridge-card-${bridge.bridgeId}'),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(CivicDesignTokens.radiusMd),
         side: BorderSide(
           color: highlighted
               ? palette.selectedBorder
@@ -227,7 +231,9 @@ class _BridgesScreenState extends State<BridgesScreen> {
               DecoratedBox(
                 decoration: BoxDecoration(
                   color: palette.accentSoft,
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: BorderRadius.circular(
+                    CivicDesignTokens.radiusSm,
+                  ),
                   border: Border.all(color: palette.selectedBorder),
                 ),
                 child: Padding(

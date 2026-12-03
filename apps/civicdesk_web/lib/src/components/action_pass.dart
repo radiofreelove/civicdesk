@@ -267,7 +267,7 @@ class ActionPassBlock extends StatelessComponent {
       span(
         classes: 'cd-step-num',
         attributes: {'aria-hidden': 'true'},
-        [Component.text('$num')],
+        [Component.text('$num.')],
       ),
       div(classes: 'cd-step-body', [
         p(classes: 'cd-step-title', [Component.text(c.actionStep.label)]),

@@ -140,7 +140,7 @@ void main() {
 
         final svg = QrEncoder.renderSvg(payload, 'QR code');
         expect(svg, contains('fill="#FFFFFF"'));
-        expect(svg, contains('fill="#141B24"'));
+        expect(svg, contains('fill="#0F172A"'));
       },
     );
   });

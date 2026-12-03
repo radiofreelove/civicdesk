@@ -3,11 +3,11 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 /// Generates a compact, valid 32x32 PNG-in-ICO matching `CivicIcons.faviconSvg`
-/// (`#1B4D3E` rounded badge + white checkmark) so legacy `/favicon.ico` requests
-/// return 200 OK instead of 404.
+/// (`#0B3D91` architectural badge + white checkmark) so legacy `/favicon.ico`
+/// requests return 200 OK instead of 404.
 Uint8List buildFaviconIco() {
   const size = 32;
-  const rx = 6.0;
+  const rx = 4.0;
   const pad = 2.0;
   final raw = Uint8List(size * (1 + size * 4));
 
@@ -32,9 +32,9 @@ Uint8List buildFaviconIco() {
         raw[idx + 2] = 255;
         raw[idx + 3] = 255;
       } else if (insideBadge) {
-        raw[idx] = 0x1b;
-        raw[idx + 1] = 0x4d;
-        raw[idx + 2] = 0x3e;
+        raw[idx] = 0x0b;
+        raw[idx + 1] = 0x3d;
+        raw[idx + 2] = 0x91;
         raw[idx + 3] = 255;
       }
     }

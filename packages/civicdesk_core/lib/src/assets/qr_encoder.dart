@@ -288,7 +288,7 @@ abstract final class QrEncoder {
   }
 
   /// Renders a crisp QR Version 2-M inline SVG with an intentional `#FFFFFF`
-  /// quiet zone and `#141B24` modules so scanners stay reliable in Dark Mode.
+  /// quiet zone and `#0F172A` modules so scanners stay reliable in Dark Mode.
   static String renderSvg(String text, String ariaLabel) {
     final grid = encodeVersion2M(text);
     const quiet = 4;
@@ -316,7 +316,7 @@ abstract final class QrEncoder {
         .replaceAll('"', '&quot;');
     return '<svg class="cd-qr-svg" viewBox="0 0 $total $total" width="160" height="160" role="img" aria-label="$safeLabel" shape-rendering="crispEdges">'
         '<rect width="$total" height="$total" fill="#FFFFFF"/>'
-        '<path fill="#141B24" d="$segments"/>'
+        '<path fill="#0F172A" d="$segments"/>'
         '</svg>';
   }
 }

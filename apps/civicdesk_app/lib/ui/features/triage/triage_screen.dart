@@ -164,7 +164,7 @@ class _TriageScreenState extends State<TriageScreen> {
             DecoratedBox(
               decoration: BoxDecoration(
                 color: palette.accentSoft,
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(CivicDesignTokens.radiusSm),
                 border: Border.all(color: palette.selectedBorder),
               ),
               child: Padding(
@@ -180,9 +180,10 @@ class _TriageScreenState extends State<TriageScreen> {
                     Text(
                       'Step ${state.stepNumber} of ${state.totalSteps}',
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: 15,
                         fontWeight: FontWeight.w700,
                         color: palette.ruleInk,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                     ExcludeSemantics(
@@ -193,7 +194,7 @@ class _TriageScreenState extends State<TriageScreen> {
                           for (var i = 1; i <= state.totalSteps; i++)
                             DecoratedBox(
                               decoration: BoxDecoration(
-                                shape: BoxShape.circle,
+                                borderRadius: BorderRadius.circular(2),
                                 color: i <= state.stepNumber
                                     ? palette.accentPrimary
                                     : palette.bgSurface,
@@ -304,7 +305,6 @@ class _TriageScreenState extends State<TriageScreen> {
               OutlinedButton.icon(
                 key: Key('answer-chip-${history[i].questionId}'),
                 onPressed: () => _viewModel.rewindToStep(i),
-                style: OutlinedButton.styleFrom(shape: const StadiumBorder()),
                 icon: CivicIcon(
                   'check',
                   size: 16,
@@ -318,7 +318,6 @@ class _TriageScreenState extends State<TriageScreen> {
             if (history.isNotEmpty)
               OutlinedButton.icon(
                 onPressed: _viewModel.reset,
-                style: OutlinedButton.styleFrom(shape: const StadiumBorder()),
                 icon: CivicIcon(
                   'arrow_left',
                   size: 16,
@@ -366,7 +365,7 @@ class _OptionTileState extends State<_OptionTile> {
       child: Material(
         color: palette.bgSurface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(CivicDesignTokens.radiusMd),
           side: BorderSide(
             color: _focused ? palette.focusRing : palette.interactiveBorder,
             width: _focused ? 2.5 : palette.interactiveBorderWidth,
@@ -376,64 +375,74 @@ class _OptionTileState extends State<_OptionTile> {
         child: InkWell(
           onFocusChange: (focused) => setState(() => _focused = focused),
           onTap: widget.onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 68),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-              child: Row(
-                children: [
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: palette.accentSoft,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: SizedBox(
-                      width: 38,
-                      height: 38,
-                      child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                height: CivicDesignTokens.tileTopRuleWidth,
+                color: palette.accentPrimary,
+              ),
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 68),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 14,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
                         child: CivicIcon(
                           option.icon.wireValue,
-                          size: 20,
+                          size: 22,
                           color: palette.accentPrimary,
                         ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          option.label,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: palette.inkPrimary,
-                          ),
-                        ),
-                        if (option.cue != null && option.cue!.isNotEmpty) ...[
-                          const SizedBox(height: 2),
-                          Text(
-                            option.cue!,
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: palette.inkSecondary,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              option.label,
+                              style: TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -0.15,
+                                color: palette.inkPrimary,
+                              ),
                             ),
-                          ),
-                        ],
-                      ],
-                    ),
+                            if (option.cue != null &&
+                                option.cue!.isNotEmpty) ...[
+                              const SizedBox(height: 3),
+                              Text(
+                                option.cue!,
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  color: palette.inkSecondary,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 3),
+                        child: CivicIcon(
+                          'arrow_right',
+                          size: 18,
+                          color: palette.accentPrimary,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  CivicIcon(
-                    'arrow_right',
-                    size: 18,
-                    color: palette.inkSecondary,
-                  ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         ),
       ),

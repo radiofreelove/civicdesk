@@ -9,7 +9,7 @@ import '../../core/widgets/external_link_launcher.dart';
 /// Helper, Librarian & Caseworker Guide with scannable ISO/IEC 18004 QR Code
 /// generated directly from [QrEncoder] in `packages/civicdesk_core`.
 ///
-/// The QR container strictly locks to a `#FFFFFF` quiet zone with `#141B24`
+/// The QR container strictly locks to a `#FFFFFF` quiet zone with `#0F172A`
 /// caption in BOTH Light and Dark themes so phone cameras always scan cleanly.
 class HelpersScreen extends StatelessWidget {
   const HelpersScreen({
@@ -106,7 +106,9 @@ class HelpersScreen extends StatelessWidget {
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: const Color(0xFFFFFFFF),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(
+                        CivicDesignTokens.radiusMd,
+                      ),
                       border: Border.all(
                         color: palette.borderStrong,
                         width: 1.5,
@@ -127,7 +129,7 @@ class HelpersScreen extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF141B24),
+                            color: Color(0xFF0F172A),
                           ),
                         ),
                       ],

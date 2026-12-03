@@ -68,7 +68,7 @@ abstract final class CivicIcons {
 
   static const String faviconSvg =
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">\n'
-      '  <rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="#1B4D3E"/>\n'
+      '  <rect x="1.5" y="1.5" width="21" height="21" rx="3.5" fill="#0B3D91"/>\n'
       '  <path d="M8 12.5l2.8 2.8L16.5 9" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>\n'
       '</svg>\n';
 

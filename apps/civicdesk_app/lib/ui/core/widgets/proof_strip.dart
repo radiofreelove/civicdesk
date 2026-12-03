@@ -66,94 +66,118 @@ class ProofStrip extends StatelessWidget {
         ],
         for (final group in anyOfGroups) ...[
           const SizedBox(height: 12),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: palette.bgSubtle,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(
-                color: palette.interactiveBorder,
-                width: palette.interactiveBorderWidth,
+          ClipRRect(
+            borderRadius: palette.isHighContrast
+                ? BorderRadius.circular(CivicDesignTokens.radiusSm)
+                : const BorderRadius.horizontal(
+                    right: Radius.circular(CivicDesignTokens.radiusSm),
+                  ),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: palette.bgSubtle,
+                border: palette.isHighContrast
+                    ? Border.all(color: palette.borderStrong, width: 2.0)
+                    : Border(
+                        left: BorderSide(
+                          color: palette.borderDefault,
+                          width: CivicDesignTokens.tileTopRuleWidth,
+                        ),
+                      ),
               ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Semantics(
-                    header: true,
-                    headingLevel: requiredProofs.isNotEmpty
-                        ? nestedHeadingLevel
-                        : headingLevel,
-                    child: Text(
-                      'Bring any 1 of these:',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: palette.inkPrimary,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Semantics(
+                      header: true,
+                      headingLevel: requiredProofs.isNotEmpty
+                          ? nestedHeadingLevel
+                          : headingLevel,
+                      child: Text(
+                        'Bring any 1 of these:',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: palette.inkPrimary,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final chip in group) _proofChip(palette, chip),
-                    ],
-                  ),
-                ],
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final chip in group)
+                          _proofChip(palette, chip, onSubtle: true),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
         ],
         if (oververifications.isNotEmpty) ...[
           const SizedBox(height: 12),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: palette.accentSoft,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: palette.selectedBorder, width: 1.5),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      CivicIcon('shield', size: 18, color: palette.ruleInk),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Semantics(
-                          header: true,
-                          headingLevel: headingLevel,
-                          child: Text(
-                            'Common extras they should NOT demand',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              color: palette.ruleInk,
+          ClipRRect(
+            borderRadius: palette.isHighContrast
+                ? BorderRadius.circular(CivicDesignTokens.radiusSm)
+                : const BorderRadius.horizontal(
+                    right: Radius.circular(CivicDesignTokens.radiusSm),
+                  ),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: palette.judgeBg,
+                border: palette.isHighContrast
+                    ? Border.all(color: palette.borderStrong, width: 2.0)
+                    : Border(
+                        left: BorderSide(
+                          color: palette.judgeBorder,
+                          width: CivicDesignTokens.accentBarWidth,
+                        ),
+                      ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        CivicIcon('shield', size: 18, color: palette.judgeInk),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Semantics(
+                            header: true,
+                            headingLevel: headingLevel,
+                            child: Text(
+                              'Common extras they should NOT demand',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: palette.judgeInk,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  for (final item in oververifications)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Text(
-                        '• ${item.text} (${item.cite})',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: palette.ruleInk,
-                          height: 1.45,
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    for (final item in oververifications)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          '• ${item.text} (${item.cite})',
+                          style: TextStyle(
+                            fontSize: 15,
+                            color: palette.judgeInk,
+                            height: 1.45,
+                          ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -162,18 +186,24 @@ class ProofStrip extends StatelessWidget {
     );
   }
 
-  Widget _proofChip(CivicPaletteExtension palette, ProofChip chip) {
+  Widget _proofChip(
+    CivicPaletteExtension palette,
+    ProofChip chip, {
+    bool onSubtle = false,
+  }) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: palette.bgSurface,
-        borderRadius: BorderRadius.circular(8),
+        color: onSubtle ? palette.bgSurface : palette.bgSubtle,
+        borderRadius: BorderRadius.circular(CivicDesignTokens.radiusSm),
         border: Border.all(
-          color: palette.interactiveBorder,
-          width: palette.interactiveBorderWidth,
+          color: palette.isHighContrast
+              ? palette.borderStrong
+              : palette.borderSubtle,
+          width: palette.isHighContrast ? 2.0 : 1.0,
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -187,7 +217,7 @@ class ProofStrip extends StatelessWidget {
               child: Text(
                 chip.label,
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: 15,
                   fontWeight: FontWeight.w700,
                   color: palette.inkPrimary,
                 ),

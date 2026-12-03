@@ -24,7 +24,9 @@ class ThemeSwitcherButton extends StatelessWidget {
           style: OutlinedButton.styleFrom(
             minimumSize: const Size(48, 48),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            shape: const StadiumBorder(),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(CivicDesignTokens.radiusMd),
+            ),
             backgroundColor: palette.bgSurface,
             foregroundColor: palette.inkPrimary,
           ),
@@ -149,7 +151,7 @@ class _ThemeOptionsSheet extends StatelessWidget {
               preference: ThemePreference.light,
               iconName: 'sun',
               title: 'Light mode',
-              subtitle: 'Civic Paper high-contrast light palette.',
+              subtitle: 'Courthouse Stone high-contrast light palette.',
               selected: active == ThemePreference.light,
               palette: palette,
               onSelect: () {
@@ -162,7 +164,7 @@ class _ThemeOptionsSheet extends StatelessWidget {
               preference: ThemePreference.dark,
               iconName: 'moon',
               title: 'Dark mode',
-              subtitle: 'Civic Night AAA low-glare dark palette.',
+              subtitle: 'Deep Marine AAA low-glare dark palette.',
               selected: active == ThemePreference.dark,
               palette: palette,
               onSelect: () {
@@ -229,7 +231,7 @@ class _ThemeOptionRowState extends State<_ThemeOptionRow> {
       child: Material(
         color: bg,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(CivicDesignTokens.radiusMd),
           side: BorderSide(color: borderColor, width: borderWidth),
         ),
         clipBehavior: Clip.antiAlias,

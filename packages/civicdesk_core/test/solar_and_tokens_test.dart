@@ -134,13 +134,21 @@ void main() {
           greaterThanOrEqualTo(4.5),
         );
         expect(
+          CivicDesignTokens.contrastRatio(p.accentPrimary, p.bgSubtle),
+          greaterThanOrEqualTo(7.0),
+        );
+        expect(
           CivicDesignTokens.contrastRatio(p.borderDefault, p.bgSurface),
+          greaterThanOrEqualTo(4.5),
+        );
+        expect(
+          CivicDesignTokens.contrastRatio(p.borderDefault, p.bgSubtle),
           greaterThanOrEqualTo(4.5),
         );
       });
     }
 
-    verifyPaletteAaa('Light ("Civic Paper")', CivicDesignTokens.light);
-    verifyPaletteAaa('Dark ("Civic Night")', CivicDesignTokens.dark);
+    verifyPaletteAaa('Light ("Courthouse Stone")', CivicDesignTokens.light);
+    verifyPaletteAaa('Dark ("Courthouse Night")', CivicDesignTokens.dark);
   });
 }

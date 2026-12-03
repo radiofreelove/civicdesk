@@ -60,194 +60,231 @@ class ActionPassCard extends StatelessWidget {
     );
 
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Header row + authority summary badge
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 10,
-              runSpacing: 8,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(CivicDesignTokens.radiusLg),
+        side: BorderSide(
+          color: palette.interactiveBorder,
+          width: palette.interactiveBorderWidth,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            height: CivicDesignTokens.topRuleWidth,
+            color: palette.accentPrimary,
+          ),
+          Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 460),
-                  child: headingFocusNode != null
-                      ? Focus(
-                          focusNode: headingFocusNode,
-                          canRequestFocus: true,
-                          skipTraversal: true,
-                          child: headingText,
-                        )
-                      : headingText,
+                // Header row + authority summary badge
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 10,
+                  runSpacing: 8,
+                  children: [
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 460),
+                      child: headingFocusNode != null
+                          ? Focus(
+                              focusNode: headingFocusNode,
+                              canRequestFocus: true,
+                              skipTraversal: true,
+                              child: headingText,
+                            )
+                          : headingText,
+                    ),
+                    if (allModes.length == 1)
+                      AuthorityPill(mode: allModes.first)
+                    else if (allModes.length > 1)
+                      const AuthorityPill.mixed(),
+                  ],
                 ),
-                if (allModes.length == 1)
-                  AuthorityPill(mode: allModes.first)
-                else if (allModes.length > 1)
-                  const AuthorityPill.mixed(),
-              ],
-            ),
-            const SizedBox(height: 16),
+                const SizedBox(height: 14),
+                const Divider(),
+                const SizedBox(height: 14),
 
-            // Steps list (strictly <= 15-word action step labels from registry)
-            Semantics(
-              header: true,
-              headingLevel: subHeadingLevel,
-              child: Text(
-                'Next steps',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            ),
-            const SizedBox(height: 10),
-            for (var i = 0; i < matched.length; i++) ...[
-              _stepRow(context, palette, matched[i], i + 1),
-              if (i < matched.length - 1) const SizedBox(height: 10),
-            ],
-
-            // Clocks & live statutory deadline calculator
-            if (computableClocks.isNotEmpty) ...[
-              const SizedBox(height: 18),
-              const Divider(),
-              const SizedBox(height: 14),
-              for (var i = 0; i < computableClocks.length; i++) ...[
-                ClockCard(
-                  clock: computableClocks[i],
-                  workflowTitle: workflow.shortTitle,
-                  workflowId: workflow.workflowId,
-                  dateLabel: _clockDateLabel(
-                    computableClocks[i],
-                    computableClocks.length,
+                // Steps list (flat hairline-divided Courthouse ledger rows)
+                Semantics(
+                  header: true,
+                  headingLevel: subHeadingLevel,
+                  child: Text(
+                    'Next steps',
+                    style: Theme.of(context).textTheme.titleMedium,
                   ),
-                  index: i,
                 ),
-                if (i < computableClocks.length - 1) const SizedBox(height: 12),
-              ],
-            ],
+                const SizedBox(height: 6),
+                for (var i = 0; i < matched.length; i++)
+                  _stepRow(
+                    context,
+                    palette,
+                    matched[i],
+                    i + 1,
+                    isLast: i == matched.length - 1,
+                  ),
 
-            if (scheduleClocks.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              for (final sc in scheduleClocks)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: palette.bgSubtle,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border(
-                        left: BorderSide(
-                          color: palette.accentPrimary,
-                          width: 4,
+                // Clocks & live statutory deadline calculator
+                if (computableClocks.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  const Divider(),
+                  const SizedBox(height: 14),
+                  for (var i = 0; i < computableClocks.length; i++) ...[
+                    ClockCard(
+                      clock: computableClocks[i],
+                      workflowTitle: workflow.shortTitle,
+                      workflowId: workflow.workflowId,
+                      dateLabel: _clockDateLabel(
+                        computableClocks[i],
+                        computableClocks.length,
+                      ),
+                      index: i,
+                    ),
+                    if (i < computableClocks.length - 1)
+                      const SizedBox(height: 12),
+                  ],
+                ],
+
+                if (scheduleClocks.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  for (final sc in scheduleClocks)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: ClipRRect(
+                        borderRadius: palette.isHighContrast
+                            ? BorderRadius.circular(CivicDesignTokens.radiusSm)
+                            : const BorderRadius.horizontal(
+                                right: Radius.circular(
+                                  CivicDesignTokens.radiusSm,
+                                ),
+                              ),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: palette.bgSubtle,
+                            border: palette.isHighContrast
+                                ? Border.all(
+                                    color: palette.borderStrong,
+                                    width: 2.0,
+                                  )
+                                : Border(
+                                    left: BorderSide(
+                                      color: palette.accentPrimary,
+                                      width: CivicDesignTokens.accentBarWidth,
+                                    ),
+                                  ),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Text(
+                              '${sc.deadlineLabel}: ${sc.consequence}',
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Text(
-                        '${sc.deadlineLabel}: ${sc.consequence}',
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
+                ],
+
+                // Structured Proofs + Oververification Shield
+                const SizedBox(height: 16),
+                const Divider(),
+                const SizedBox(height: 14),
+                ProofStrip(criteria: matched, headingLevel: subHeadingLevel),
+
+                // Unlocked Rung 5 / 6 Legal Bridges
+                if (evaluation.unlockedBridges.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  const Divider(),
+                  const SizedBox(height: 14),
+                  Semantics(
+                    header: true,
+                    headingLevel: subHeadingLevel,
+                    child: Text(
+                      'What your proof also unlocks',
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ),
-                ),
-            ],
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final b in evaluation.unlockedBridges)
+                        OutlinedButton.icon(
+                          key: Key('unlock-bridge-${b.bridgeId}'),
+                          onPressed: () => onOpenBridge(b.bridgeId),
+                          icon: CivicIcon(
+                            'spark',
+                            size: 17,
+                            color: palette.accentPrimary,
+                          ),
+                          label: Text(b.unlockChip),
+                        ),
+                    ],
+                  ),
+                ],
 
-            // Structured Proofs + Oververification Shield
-            const SizedBox(height: 16),
-            const Divider(),
-            const SizedBox(height: 14),
-            ProofStrip(criteria: matched, headingLevel: subHeadingLevel),
+                // Layer 2 Collapsed Drawers: Printable Legal Cover Slip + Legal Proof Drawer
+                const SizedBox(height: 16),
+                const Divider(),
+                const SizedBox(height: 10),
+                _coverSlipDrawer(context, palette, matched),
+                const SizedBox(height: 8),
+                _legalProofDrawer(context, palette, matched, subHeadingLevel),
 
-            // Unlocked Rung 5 / 6 Legal Bridges
-            if (evaluation.unlockedBridges.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              const Divider(),
-              const SizedBox(height: 14),
-              Semantics(
-                header: true,
-                headingLevel: subHeadingLevel,
-                child: Text(
-                  'What your proof also unlocks',
-                  style: Theme.of(context).textTheme.titleMedium,
+                // Human Fallback & Non-Legal-Advice Disclaimer (from JurisdictionConfig)
+                const SizedBox(height: 14),
+                const Divider(),
+                const SizedBox(height: 12),
+                Text(
+                  '${jurisdiction.helplineHeading} Call ${jurisdiction.helplineShortPhone} '
+                  '(${jurisdiction.helplineTollFreeDisplay}) or ${jurisdiction.helplineSmsNote}.',
+                  style: Theme.of(context).textTheme.bodyMedium,
                 ),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final b in evaluation.unlockedBridges)
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
                     OutlinedButton.icon(
-                      key: Key('unlock-bridge-${b.bridgeId}'),
-                      onPressed: () => onOpenBridge(b.bridgeId),
+                      onPressed: () => launcher.openUrl(
+                        context,
+                        jurisdiction.helplineTollFreeHref,
+                      ),
                       icon: CivicIcon(
-                        'spark',
+                        'phone',
                         size: 17,
                         color: palette.accentPrimary,
                       ),
-                      label: Text(b.unlockChip),
+                      label: Text('Call ${jurisdiction.helplineShortPhone}'),
                     ),
-                ],
-              ),
-            ],
-
-            // Layer 2 Collapsed Drawers: Printable Legal Cover Slip + Legal Proof Drawer
-            const SizedBox(height: 16),
-            const Divider(),
-            const SizedBox(height: 8),
-            _coverSlipDrawer(context, palette, matched),
-            const SizedBox(height: 8),
-            _legalProofDrawer(context, palette, matched, subHeadingLevel),
-
-            // Human Fallback & Non-Legal-Advice Disclaimer (from JurisdictionConfig)
-            const SizedBox(height: 14),
-            const Divider(),
-            const SizedBox(height: 12),
-            Text(
-              '${jurisdiction.helplineHeading} Call ${jurisdiction.helplineShortPhone} '
-              '(${jurisdiction.helplineTollFreeDisplay}) or ${jurisdiction.helplineSmsNote}.',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                OutlinedButton.icon(
-                  onPressed: () => launcher.openUrl(
-                    context,
-                    jurisdiction.helplineTollFreeHref,
-                  ),
-                  icon: CivicIcon(
-                    'phone',
-                    size: 17,
-                    color: palette.accentPrimary,
-                  ),
-                  label: Text('Call ${jurisdiction.helplineShortPhone}'),
+                    OutlinedButton.icon(
+                      onPressed: () => launcher.openUrl(
+                        context,
+                        jurisdiction.legalAidDirectoryUrl,
+                      ),
+                      icon: CivicIcon(
+                        'external',
+                        size: 17,
+                        color: palette.accentPrimary,
+                      ),
+                      label: Text(jurisdiction.legalAidName),
+                    ),
+                  ],
                 ),
-                OutlinedButton.icon(
-                  onPressed: () => launcher.openUrl(
-                    context,
-                    jurisdiction.legalAidDirectoryUrl,
-                  ),
-                  icon: CivicIcon(
-                    'external',
-                    size: 17,
-                    color: palette.accentPrimary,
-                  ),
-                  label: Text(jurisdiction.legalAidName),
+                const SizedBox(height: 10),
+                Text(
+                  'Not government or legal advice. Independent open rules checked '
+                  '${formatHumanDate(workflow.lastVerified)}.',
+                  style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
             ),
-            const SizedBox(height: 10),
-            Text(
-              'Not government or legal advice. Independent open rules checked '
-              '${formatHumanDate(workflow.lastVerified)}.',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -256,156 +293,151 @@ class ActionPassCard extends StatelessWidget {
     BuildContext context,
     CivicPaletteExtension palette,
     RuleCriterion c,
-    int stepNumber,
-  ) {
+    int stepNumber, {
+    required bool isLast,
+  }) {
     final followUps = c.actionStep.alsoUpdate;
     final officialLabel = c.actionStep.officialLabel ?? 'Open official form';
-    return Material(
-      color: palette.bgPage,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
-        side: BorderSide(
-          color: palette.isHighContrast
-              ? palette.borderStrong
-              : palette.borderSubtle,
-        ),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: isLast
+            ? null
+            : Border(
+                bottom: BorderSide(
+                  color: palette.isHighContrast
+                      ? palette.borderStrong
+                      : palette.borderSubtle,
+                ),
+              ),
       ),
-      clipBehavior: Clip.antiAlias,
       child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
+        padding: EdgeInsets.only(
+          top: stepNumber == 1 ? 4 : 12,
+          bottom: isLast ? 4 : 12,
+        ),
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ExcludeSemantics(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: palette.accentPrimary,
-                      shape: BoxShape.circle,
-                    ),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        minWidth: 28,
-                        minHeight: 28,
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(4),
-                        child: Center(
-                          child: Text(
-                            '$stepNumber',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: palette.accentOnPrimary,
+            ExcludeSemantics(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 28),
+                child: Text(
+                  '$stepNumber.',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    height: 1.3,
+                    color: palette.accentPrimary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    c.actionStep.label,
+                    semanticsLabel: 'Step $stepNumber: ${c.actionStep.label}',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      AuthorityPill(mode: c.decisionMode, compact: true),
+                      if (c.actionStep.feeLabel.isNotEmpty)
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: palette.bgSubtle,
+                            borderRadius: BorderRadius.circular(
+                              CivicDesignTokens.radiusSm,
+                            ),
+                            border: Border.all(
+                              color: palette.isHighContrast
+                                  ? palette.borderStrong
+                                  : palette.borderSubtle,
+                            ),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            child: Text(
+                              c.actionStep.feeLabel,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: palette.inkPrimary,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        c.actionStep.label,
-                        semanticsLabel:
-                            'Step $stepNumber: ${c.actionStep.label}',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 6),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 6,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          AuthorityPill(mode: c.decisionMode, compact: true),
-                          if (c.actionStep.feeLabel.isNotEmpty)
-                            DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: palette.bgSubtle,
-                                borderRadius: BorderRadius.circular(6),
-                                border: Border.all(
-                                  color: palette.interactiveBorder,
-                                ),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 4,
-                                ),
-                                child: Text(
-                                  c.actionStep.feeLabel,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: palette.inkPrimary,
-                                  ),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
                     ],
                   ),
-                ),
-              ],
-            ),
-            if (followUps != null && followUps.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              ExpansionTile(
-                shape: const Border(),
-                collapsedShape: const Border(),
-                tilePadding: const EdgeInsets.symmetric(horizontal: 8),
-                childrenPadding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-                title: const Text(
-                  'Also update: passport & birth record',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-                ),
-                children: [
-                  for (final item in followUps)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${item.label}: ${item.detail}',
-                            style: Theme.of(context).textTheme.bodyMedium,
-                          ),
-                          const SizedBox(height: 4),
-                          TextButton.icon(
-                            onPressed: () =>
-                                launcher.openUrl(context, item.url),
-                            icon: CivicIcon(
-                              'external',
-                              size: 16,
-                              color: palette.accentPrimary,
-                            ),
-                            label: Text('Open ${item.label}'),
-                          ),
-                        ],
+                  if (followUps != null && followUps.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    ExpansionTile(
+                      shape: const Border(),
+                      collapsedShape: const Border(),
+                      tilePadding: const EdgeInsets.symmetric(horizontal: 4),
+                      childrenPadding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+                      title: const Text(
+                        'Also update: passport & birth record',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
+                      children: [
+                        for (final item in followUps)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '${item.label}: ${item.detail}',
+                                  style: Theme.of(context).textTheme.bodyMedium,
+                                ),
+                                const SizedBox(height: 4),
+                                TextButton.icon(
+                                  onPressed: () =>
+                                      launcher.openUrl(context, item.url),
+                                  icon: CivicIcon(
+                                    'external',
+                                    size: 16,
+                                    color: palette.accentPrimary,
+                                  ),
+                                  label: Text('Open ${item.label}'),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
                     ),
+                  ],
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: () =>
+                        launcher.openUrl(context, c.actionStep.officialUrl),
+                    icon: CivicIcon(
+                      'external',
+                      size: 17,
+                      color: palette.accentPrimary,
+                    ),
+                    label: Text(
+                      officialLabel,
+                      semanticsLabel:
+                          '$officialLabel for ${c.actionStep.label}',
+                    ),
+                  ),
                 ],
-              ),
-            ],
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: () =>
-                  launcher.openUrl(context, c.actionStep.officialUrl),
-              icon: CivicIcon(
-                'external',
-                size: 17,
-                color: palette.accentPrimary,
-              ),
-              label: Text(
-                officialLabel,
-                semanticsLabel: '$officialLabel for ${c.actionStep.label}',
               ),
             ),
           ],
@@ -430,7 +462,7 @@ class ActionPassCard extends StatelessWidget {
     return Material(
       color: palette.bgSubtle,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(CivicDesignTokens.radiusMd),
         side: BorderSide(
           color: palette.interactiveBorder,
           width: palette.interactiveBorderWidth,
@@ -486,7 +518,7 @@ class ActionPassCard extends StatelessWidget {
     return Material(
       color: palette.bgSubtle,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(CivicDesignTokens.radiusMd),
         side: BorderSide(
           color: palette.interactiveBorder,
           width: palette.interactiveBorderWidth,
@@ -506,11 +538,13 @@ class ActionPassCard extends StatelessWidget {
         children: [
           for (final c in matched)
             Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.only(bottom: 10),
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: palette.bgSurface,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(
+                    CivicDesignTokens.radiusSm,
+                  ),
                   border: Border.all(
                     color: palette.isHighContrast
                         ? palette.borderStrong
