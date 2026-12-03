@@ -449,7 +449,7 @@ abstract final class CivicTheme {
               foregroundColor: palette.inkPrimary,
               backgroundColor: palette.bgSurface,
               textStyle: const TextStyle(
-                fontSize: 15,
+                fontSize: 14,
                 fontWeight: FontWeight.w700,
               ),
               shape: RoundedRectangleBorder(borderRadius: mdRadius),
@@ -471,7 +471,7 @@ abstract final class CivicTheme {
               minimumSize: const Size(48, 48),
               foregroundColor: palette.accentPrimary,
               textStyle: const TextStyle(
-                fontSize: 15,
+                fontSize: 14,
                 fontWeight: FontWeight.w700,
               ),
               shape: RoundedRectangleBorder(borderRadius: mdRadius),
@@ -532,7 +532,7 @@ abstract final class CivicTheme {
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
-            fontSize: 13,
+            fontSize: 14,
             fontWeight: FontWeight.w700,
             color: selected
                 ? (palette.isHighContrast
@@ -547,12 +547,12 @@ abstract final class CivicTheme {
         indicatorColor: navIndicatorBg,
         indicatorShape: navIndicatorShape,
         selectedLabelTextStyle: TextStyle(
-          fontSize: 13,
+          fontSize: 14,
           fontWeight: FontWeight.w700,
           color: palette.isHighContrast ? palette.inkPrimary : palette.ruleInk,
         ),
         unselectedLabelTextStyle: TextStyle(
-          fontSize: 13,
+          fontSize: 14,
           fontWeight: FontWeight.w700,
           color: palette.inkPrimary,
         ),
@@ -571,7 +571,7 @@ abstract final class CivicTheme {
           color: palette.inkPrimary,
         ),
         headlineSmall: baseText.headlineSmall?.copyWith(
-          fontSize: 21,
+          fontSize: 20,
           fontWeight: FontWeight.w700,
           letterSpacing: -0.3,
           height: 1.22,
@@ -585,14 +585,14 @@ abstract final class CivicTheme {
           color: palette.inkPrimary,
         ),
         titleMedium: baseText.titleMedium?.copyWith(
-          fontSize: 17,
+          fontSize: 16,
           fontWeight: FontWeight.w700,
           letterSpacing: -0.1,
           height: 1.35,
           color: palette.inkPrimary,
         ),
         bodyLarge: baseText.bodyLarge?.copyWith(
-          fontSize: 17,
+          fontSize: 16,
           height: 1.55,
           color: palette.inkPrimary,
         ),
@@ -602,7 +602,7 @@ abstract final class CivicTheme {
           color: palette.inkPrimary,
         ),
         bodySmall: baseText.bodySmall?.copyWith(
-          fontSize: 15,
+          fontSize: 14,
           height: 1.48,
           color: palette.inkSecondary,
         ),

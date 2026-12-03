@@ -21,6 +21,8 @@ class ActionPassCard extends StatelessWidget {
     this.headingOverride,
     this.headingLevel = 1,
     this.headingFocusNode,
+    this.scenarioTrail = const [],
+    this.onChangeScenario,
     super.key,
   });
 
@@ -31,6 +33,8 @@ class ActionPassCard extends StatelessWidget {
   final String? headingOverride;
   final int headingLevel;
   final FocusNode? headingFocusNode;
+  final List<String> scenarioTrail;
+  final VoidCallback? onChangeScenario;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +47,14 @@ class ActionPassCard extends StatelessWidget {
       for (final c in evaluation.clocks)
         if (c.days > 0) c,
     ];
+    final canUnifyClocks =
+        computableClocks.length > 1 &&
+        computableClocks.every(
+          (c) =>
+              c.trigger == computableClocks.first.trigger &&
+              c.alternateDays == null &&
+              (c.mailExtraDays ?? 0) == 0,
+        );
     final scheduleClocks = [
       for (final c in evaluation.clocks)
         if (c.days <= 0) c,
@@ -80,23 +92,55 @@ class ActionPassCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Header row + authority summary badge
+                // Header row + scenario context line + authority summary
                 Wrap(
                   alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.start,
                   spacing: 10,
                   runSpacing: 8,
                   children: [
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 460),
-                      child: headingFocusNode != null
-                          ? Focus(
-                              focusNode: headingFocusNode,
-                              canRequestFocus: true,
-                              skipTraversal: true,
-                              child: headingText,
-                            )
-                          : headingText,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          headingFocusNode != null
+                              ? Focus(
+                                  focusNode: headingFocusNode,
+                                  canRequestFocus: true,
+                                  skipTraversal: true,
+                                  child: headingText,
+                                )
+                              : headingText,
+                          if (scenarioTrail.isNotEmpty) ...[
+                            const SizedBox(height: 4),
+                            Wrap(
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 4,
+                              runSpacing: 4,
+                              children: [
+                                Text(
+                                  scenarioTrail.join(' · '),
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                                if (onChangeScenario != null) ...[
+                                  Text(
+                                    '·',
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodySmall,
+                                  ),
+                                  TextButton(
+                                    key: const Key('scenario-change-btn'),
+                                    onPressed: onChangeScenario,
+                                    child: const Text('Change'),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
                     if (allModes.length == 1)
                       AuthorityPill(mode: allModes.first)
@@ -132,20 +176,28 @@ class ActionPassCard extends StatelessWidget {
                   const SizedBox(height: 16),
                   const Divider(),
                   const SizedBox(height: 14),
-                  for (var i = 0; i < computableClocks.length; i++) ...[
-                    ClockCard(
-                      clock: computableClocks[i],
+                  if (canUnifyClocks)
+                    UnifiedClockCard(
+                      clocks: computableClocks,
                       workflowTitle: workflow.shortTitle,
                       workflowId: workflow.workflowId,
-                      dateLabel: _clockDateLabel(
-                        computableClocks[i],
-                        computableClocks.length,
+                      dateLabel: computableClocks.first.trigger.baseDateLabel,
+                    )
+                  else
+                    for (var i = 0; i < computableClocks.length; i++) ...[
+                      ClockCard(
+                        clock: computableClocks[i],
+                        workflowTitle: workflow.shortTitle,
+                        workflowId: workflow.workflowId,
+                        dateLabel: _clockDateLabel(
+                          computableClocks[i],
+                          computableClocks.length,
+                        ),
+                        index: i,
                       ),
-                      index: i,
-                    ),
-                    if (i < computableClocks.length - 1)
-                      const SizedBox(height: 12),
-                  ],
+                      if (i < computableClocks.length - 1)
+                        const SizedBox(height: 12),
+                    ],
                 ],
 
                 if (scheduleClocks.isNotEmpty) ...[
@@ -203,7 +255,9 @@ class ActionPassCard extends StatelessWidget {
                     header: true,
                     headingLevel: subHeadingLevel,
                     child: Text(
-                      'What your proof also unlocks',
+                      evaluation.hasConfirmedBenefitLetter
+                          ? 'With your benefit letter, you can also:'
+                          : 'Related rule & cover slip:',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ),
@@ -297,7 +351,11 @@ class ActionPassCard extends StatelessWidget {
     required bool isLast,
   }) {
     final followUps = c.actionStep.alsoUpdate;
+    final feeText = normalizeFeeLabel(c.actionStep.feeLabel);
+    final channelText = formatChannelsPhrase(c.actionStep.channels);
+    final officialUrl = c.actionStep.officialUrl;
     final officialLabel = c.actionStep.officialLabel ?? 'Open official form';
+
     return DecoratedBox(
       decoration: BoxDecoration(
         border: isLast
@@ -343,41 +401,34 @@ class ActionPassCard extends StatelessWidget {
                     semanticsLabel: 'Step $stepNumber: ${c.actionStep.label}',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
                   Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
+                    spacing: 6,
+                    runSpacing: 4,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      AuthorityPill(mode: c.decisionMode, compact: true),
-                      if (c.actionStep.feeLabel.isNotEmpty)
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: palette.bgSubtle,
-                            borderRadius: BorderRadius.circular(
-                              CivicDesignTokens.radiusSm,
-                            ),
-                            border: Border.all(
-                              color: palette.isHighContrast
-                                  ? palette.borderStrong
-                                  : palette.borderSubtle,
-                            ),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            child: Text(
-                              c.actionStep.feeLabel,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                color: palette.inkPrimary,
-                              ),
-                            ),
-                          ),
+                      if (feeText.isNotEmpty)
+                        Text(
+                          feeText,
+                          style: Theme.of(context).textTheme.bodySmall,
                         ),
+                      if (channelText.isNotEmpty) ...[
+                        if (feeText.isNotEmpty)
+                          Text(
+                            '·',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        Text(
+                          channelText,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                      if (feeText.isNotEmpty || channelText.isNotEmpty)
+                        Text(
+                          '·',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      AuthorityPill(mode: c.decisionMode, compact: true),
                     ],
                   ),
                   if (followUps != null && followUps.isNotEmpty) ...[
@@ -390,7 +441,7 @@ class ActionPassCard extends StatelessWidget {
                       title: const Text(
                         'Also update: passport & birth record',
                         style: TextStyle(
-                          fontSize: 15,
+                          fontSize: 16,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -422,21 +473,22 @@ class ActionPassCard extends StatelessWidget {
                       ],
                     ),
                   ],
-                  const SizedBox(height: 8),
-                  OutlinedButton.icon(
-                    onPressed: () =>
-                        launcher.openUrl(context, c.actionStep.officialUrl),
-                    icon: CivicIcon(
-                      'external',
-                      size: 17,
-                      color: palette.accentPrimary,
+                  if (officialUrl != null) ...[
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: () => launcher.openUrl(context, officialUrl),
+                      icon: CivicIcon(
+                        'external',
+                        size: 17,
+                        color: palette.accentPrimary,
+                      ),
+                      label: Text(
+                        officialLabel,
+                        semanticsLabel:
+                            '$officialLabel for ${c.actionStep.label}',
+                      ),
                     ),
-                    label: Text(
-                      officialLabel,
-                      semanticsLabel:
-                          '$officialLabel for ${c.actionStep.label}',
-                    ),
-                  ),
+                  ],
                 ],
               ),
             ),
@@ -476,7 +528,7 @@ class ActionPassCard extends StatelessWidget {
         leading: CivicIcon('document', size: 20, color: palette.accentPrimary),
         title: const Text(
           'Printable legal cover slip',
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
         ),
         childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
         children: [
@@ -532,7 +584,7 @@ class ActionPassCard extends StatelessWidget {
         leading: CivicIcon('book', size: 20, color: palette.accentPrimary),
         title: const Text(
           'Law, dates & official links',
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
         ),
         childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
         children: [
@@ -582,6 +634,27 @@ class ActionPassCard extends StatelessWidget {
                           'Guardrail: ${c.verification.ruleGuardrail}',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
+                      ],
+                      if (c.backgroundReference case final bg?) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          'Background note: ${bg.note}',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        if (bg.url != c.sourceUrl) ...[
+                          const SizedBox(height: 4),
+                          TextButton.icon(
+                            onPressed: () => launcher.openUrl(context, bg.url),
+                            icon: CivicIcon(
+                              'external',
+                              size: 16,
+                              color: palette.accentPrimary,
+                            ),
+                            label: Text(
+                              '${bg.label} (${Uri.tryParse(bg.url)?.host.replaceFirst(RegExp(r'^www\.'), '') ?? bg.url})',
+                            ),
+                          ),
+                        ],
                       ],
                       const SizedBox(height: 6),
                       TextButton.icon(

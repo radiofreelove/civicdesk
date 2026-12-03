@@ -120,6 +120,16 @@
           "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
           "prompt": { "type": "string", "minLength": 5, "maxLength": 96 },
           "show_if": { "type": ["object", "null"] },
+          "scope_note": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "required": ["text"],
+            "properties": {
+              "text": { "type": "string", "minLength": 4, "maxLength": 140 },
+              "link_label": { "type": ["string", "null"], "maxLength": 40 },
+              "url": { "type": ["string", "null"], "format": "uri" }
+            }
+          },
           "options": {
             "type": "array",
             "minItems": 2,
@@ -306,7 +316,7 @@
                   "enum": ["online", "phone_711", "mail", "in_person"]
                 }
               },
-              "official_url": { "type": "string", "format": "uri" },
+              "official_url": { "type": ["string", "null"], "format": "uri" },
               "official_label": { "type": ["string", "null"], "maxLength": 40 },
               "cover_slip_note": { "type": ["string", "null"], "maxLength": 280 },
               "also_update": {
@@ -322,6 +332,16 @@
                   }
                 }
               }
+            }
+          },
+          "background_reference": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "required": ["label", "url", "note"],
+            "properties": {
+              "label": { "type": "string", "minLength": 2, "maxLength": 56 },
+              "url": { "type": "string", "format": "uri" },
+              "note": { "type": "string", "minLength": 5, "maxLength": 180 }
             }
           }
         }

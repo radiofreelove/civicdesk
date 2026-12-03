@@ -204,7 +204,7 @@ abstract final class CivicSiteBuilder {
             chips: chips,
             passId: '${workflow.workflowId}-${pathSegments.join('-')}',
             routePath: currentBase,
-            showBackToTopics: false,
+            showBackToTopics: true,
             assets: assets,
           ),
         );
@@ -233,6 +233,7 @@ abstract final class CivicSiteBuilder {
           question: q,
           stepNumber: askedCount + 1,
           totalSteps: totalSteps,
+          showStepIndicator: askedCount > 0,
           backHref: backHref,
           optionHrefs: optionHrefs,
           routePath: currentBase,
@@ -276,7 +277,8 @@ abstract final class CivicSiteBuilder {
     if (questions.isEmpty) {
       passes.add(
         SafetyPassBranch(
-          label: workflow.shortTitle,
+          headingLabel: workflow.shortTitle,
+          summaryLabel: workflow.shortTitle,
           passId: workflow.workflowId,
           evaluation: evaluateWorkflow(workflow, const {}, asOf, bridges),
         ),
@@ -290,14 +292,23 @@ abstract final class CivicSiteBuilder {
         }
         if (nextIdx >= questions.length) {
           final evalRes = evaluateWorkflow(workflow, answers, asOf, bridges);
-          final label = labels.isNotEmpty
-              ? labels.join(' — ')
+          final headingLabel = labels.isNotEmpty
+              ? labels.first
               : workflow.shortTitle;
+          final summaryLabel = labels.isNotEmpty
+              ? labels.join(' \u00B7 ')
+              : workflow.shortTitle;
+          final scenarioChips = labels.length > 1
+              ? List<String>.unmodifiable(labels.sublist(1))
+              : const <String>[];
           passes.add(
             SafetyPassBranch(
-              label: label,
+              headingLabel: headingLabel,
+              summaryLabel: summaryLabel,
               passId: '${workflow.workflowId}-${answers.values.join('-')}',
               evaluation: evalRes,
+              scenarioChips: scenarioChips,
+              answers: Map<String, String>.unmodifiable(answers),
             ),
           );
           return;

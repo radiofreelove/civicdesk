@@ -74,7 +74,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       const undersized = await page.evaluate(() => {
         const els = Array.from(
           document.querySelectorAll(
-            "a.cd-tile, a.cd-answer-chip, a.cd-official-link, a.cd-unlock-chip, a.cd-exit-btn, a.cd-back-link, a.cd-filter-pill, a.cd-support-link, button.cd-btn, button.cd-branch-pill, summary, .cd-nav a"
+            "a.cd-tile, a.cd-scenario-change, a.cd-official-link, a.cd-unlock-chip, a.cd-exit-btn, a.cd-back-link, a.cd-filter-pill, a.cd-support-link, button.cd-btn, button.cd-seg-btn, summary, .cd-nav a"
           )
         );
         const bad: string[] = [];
@@ -237,10 +237,21 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await page.getByRole("link", { name: /Yes, have letter/i }).click();
 
     await expect(page).toHaveURL(/\/or\/renters\/eviction_notice\/yes\/$/);
+    await expect(page.locator(".cd-scenario-line")).toContainText(
+      /Unpaid rent notice/i
+    );
+    await expect(
+      page.locator(".cd-scenario-line .cd-scenario-change")
+    ).toHaveText(/Change/i);
     await expect(page.getByText(/Written rule/i).first()).toBeVisible();
     await expect(page.getByText(/Court\/agency decides/i).first()).toBeVisible();
     await expect(page.getByText(/\$88 \(ask to waive\)/i)).toBeVisible();
-    await expect(page.locator(".cd-unlock-chip")).toContainText(/Ask to waive fees/i);
+    await expect(page.locator(".cd-unlock-box .cd-section-label")).toHaveText(
+      "With your benefit letter, you can also:"
+    );
+    await expect(page.locator(".cd-unlock-chip")).toContainText(
+      /Waive court filing fees/i
+    );
 
     // Expand native <details> legal proof drawer with zero JS
     await page.getByText(/Law, dates & official links/i).click();
@@ -436,40 +447,66 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     expect(await lawDet.evaluate((el: HTMLDetailsElement) => el.open)).toBe(false);
   });
 
-  test("single-URL safety pages (/or/id-records/ and /or/lease-options/) use WAI-ARIA tablist in RAM without URL leakage", async ({
+  test("single-URL safety pages (/or/id-records/ and /or/lease-options/) use WAI-ARIA segmented controls in RAM without URL or history leakage", async ({
     page,
   }) => {
     await page.goto("/or/id-records/", { waitUntil: "networkidle" });
     const idStartUrl = page.url();
+    const idStartHistory = await page.evaluate(() => window.history.length);
 
-    const tabs = page.locator('.cd-branch-pill[role="tab"]');
-    await expect(tabs).toHaveCount(3);
-    await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
+    const primaryGroup = page
+      .locator('.cd-seg-track[role="radiogroup"]')
+      .first();
+    const primaryRadios = primaryGroup.locator(
+      'button.cd-seg-btn[role="radio"]'
+    );
+    await expect(primaryRadios).toHaveCount(2);
+    await expect(primaryRadios.nth(0)).toHaveAttribute("aria-checked", "true");
+    await expect(primaryRadios.nth(0)).toHaveText("Court name or sex change");
+    await expect(primaryRadios.nth(1)).toHaveText("DMV sex marker only");
+
+    const letterGroup = page.locator(".cd-seg-group", {
+      has: page.locator('[data-seg-q="has_benefit_letter"]'),
+    });
+    await expect(letterGroup).toBeVisible();
     await expect(
       page.getByText(/Also update: passport & birth record/i).first()
     ).toBeVisible();
     await expect(page.getByText(/Form SS-5/i).first()).toBeVisible();
 
-    // Keyboard ArrowRight switches tab focus and active panel in RAM
-    await tabs.nth(0).focus();
+    // Keyboard ArrowRight switches primary selection in RAM and hides letter toggle on DMV option
+    await primaryRadios.nth(0).focus();
     await page.keyboard.press("ArrowRight");
-    await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+    await expect(primaryRadios.nth(1)).toHaveAttribute("aria-checked", "true");
+    await expect(letterGroup).toBeHidden();
     expect(page.url()).toBe(idStartUrl);
-
-    const dmvTab = tabs.filter({ hasText: "DMV sex marker only" });
-    await expect(dmvTab).toHaveCount(1);
-    await expect(dmvTab).not.toContainText(/benefit letter/i);
-    await dmvTab.click();
-    await expect(dmvTab).toHaveAttribute("aria-selected", "true");
-    expect(page.url()).toBe(idStartUrl);
+    expect(await page.evaluate(() => window.history.length)).toBe(
+      idStartHistory
+    );
     await expect(
       page.locator('[data-cd-branch-item="2"] .cd-step-title').first()
     ).toBeVisible();
 
-    // Lease Options: 24/7 confidential hotline, all 4 ORS 90.453 OR proofs, and ORS 90.459 lock change tab
+    // Switch back to Court name or sex change and select No benefit letter
+    await primaryRadios.nth(0).click();
+    await expect(letterGroup).toBeVisible();
+    const noLetterRadio = letterGroup
+      .locator('button.cd-seg-btn[role="radio"]')
+      .filter({ hasText: "No benefit letter" });
+    await noLetterRadio.click();
+    await expect(noLetterRadio).toHaveAttribute("aria-checked", "true");
+    expect(page.url()).toBe(idStartUrl);
+    expect(await page.evaluate(() => window.history.length)).toBe(
+      idStartHistory
+    );
+
+    // Lease Options: 24/7 confidential hotline, all 4 ORS 90.453 OR proofs, and ORS 90.459 lock change radio
     await page.goto("/or/lease-options/", { waitUntil: "networkidle" });
     const leaseStartUrl = page.url();
-    await expect(page.locator(".cd-support-link")).toContainText("1\u2011800\u2011799\u20117233");
+    const leaseStartHistory = await page.evaluate(() => window.history.length);
+    await expect(page.locator(".cd-support-link")).toContainText(
+      "1\u2011800\u2011799\u20117233"
+    );
 
     const group = page.locator(".cd-proof-choice-group").first();
     await expect(group).toContainText("Protective order");
@@ -477,16 +514,18 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(group).toContainText("Conviction record");
     await expect(group).toContainText("Free advocate statement");
 
-    const lockTab = page
-      .locator('.cd-branch-pill[role="tab"]')
+    const lockRadio = page
+      .locator('.cd-seg-btn[role="radio"]')
       .filter({ hasText: "Stay and change locks" });
-    await lockTab.click();
-    await expect(lockTab).toHaveAttribute("aria-selected", "true");
+    await lockRadio.click();
+    await expect(lockRadio).toHaveAttribute("aria-checked", "true");
     expect(page.url()).toBe(leaseStartUrl);
+    expect(await page.evaluate(() => window.history.length)).toBe(
+      leaseStartHistory
+    );
     await expect(
       page.getByText(/Ask your landlord in writing for a prompt lock change/i)
     ).toBeVisible();
-    // Q7: branch panel uses branch heading instead of repeating "Lease Options"
     await expect(
       page.locator('[data-cd-branch-item="1"] .cd-pass-head h2')
     ).toHaveText("Stay and change locks");
@@ -529,20 +568,73 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       /Copied cover slip text|Select and copy/i
     );
 
-    // Benefits denial pass: two computable clocks carry distinct labels (never duplicate "Start date")
-    await page.goto("/or/benefits/denial/", { waitUntil: "networkidle" });
-    const denialLabels = await page.locator(".cd-date-label").allTextContents();
-    expect(denialLabels).toEqual(["Notice date (10d)", "Notice date (90d)"]);
+    // Variable-depth wizards omit "Step 1 of 2" and keep OHP/benefit-letter/SNAP copy accurate
+    await page.goto("/or/benefits/", { waitUntil: "networkidle" });
+    await expect(page.locator(".cd-step-progress")).toHaveCount(0);
+    await expect(page.getByText(/Got OHP renewal notice/i)).toBeVisible();
+    await expect(
+      page.getByText(/Skip WIC math, housing checks & court fees/i)
+    ).toBeVisible();
+    await expect(page.locator(".cd-scope-note")).toContainText(/Oregon ONE/i);
 
-    // Question step 2: visible progress badge + Back + Start over
+    await page.goto("/or/renters/", { waitUntil: "networkidle" });
+    await expect(page.locator(".cd-step-progress")).toHaveCount(0);
+
+    // Renewal expansion pass: single primary button + "Related rule & cover slip:" + background refs inside accordion
+    await page.goto("/or/benefits/renewal/expansion_19_64/", {
+      waitUntil: "networkidle",
+    });
+    const renewalActions = page.locator(".cd-official-link");
+    await expect(renewalActions).toHaveCount(1);
+    await expect(renewalActions.first()).toContainText(
+      /Confirm address in Oregon ONE/i
+    );
+    await expect(page.locator(".cd-unlock-box .cd-section-label")).toHaveText(
+      "Related rule & cover slip:"
+    );
+    await page.getByText(/Law, dates & official links/i).click();
+    const renewalLaw = page.locator(".cd-details-body").last();
+    await expect(renewalLaw).toContainText(/Background note:/i);
+    await expect(renewalLaw).toContainText(/Medicaid\.gov/i);
+    await expect(renewalLaw).toContainText(/2027 exemption check/i);
+
+    // Benefits denial pass: single Notice date input drives both 10-day and 90-day previews + Form MSC 0443
+    await page.goto("/or/benefits/denial/", { waitUntil: "networkidle" });
+    await expect(page.locator("[data-cd-date-input]")).toHaveCount(1);
+    expect(await page.locator(".cd-date-label").allTextContents()).toEqual([
+      "Notice date",
+    ]);
+    await expect(page.locator(".cd-steps")).toContainText(/Form MSC 0443/i);
+    await expect(
+      page.getByRole("button", { name: /Save 10-day \.ics/i })
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /Save 90-day \.ics/i })
+    ).toBeVisible();
+    await page.locator("[data-cd-use-today]").click();
+    await expect(
+      page.locator('[data-cd-deadline-preview][data-ics-days="10"]')
+    ).toContainText(/\S+/);
+    await expect(
+      page.locator('[data-cd-deadline-preview][data-ics-days="90"]')
+    ).toContainText(/\S+/);
+
+    // Deposit recovery without benefit letter includes income-based $57–$102 fee waiver guidance
+    await page.goto("/or/renters/deposit/no/", { waitUntil: "networkidle" });
+    await expect(page.locator(".cd-steps")).toContainText(/\$57–\$102/i);
+    await expect(
+      page.getByRole("link", { name: /Get small-claims fee waiver form/i })
+    ).toBeVisible();
+
+    // Question step 2: visible progress indicator + Back + Start over
     await page.goto("/or/benefits/renewal/", { waitUntil: "networkidle" });
-    await expect(page.locator(".cd-step-badge")).toContainText("Step 2 of 2");
+    await expect(page.locator(".cd-step-progress")).toContainText("Step 2 of 2");
     await expect(page.locator(".cd-back-link")).toContainText("Back");
     await expect(page.locator(".cd-chip-reset")).toContainText("Start over");
 
-    // ID records steps 3 & 4 show $0 free, $30 card fee, and 1-2 business day SSA wait
+    // ID records steps 3 & 4 show Free, $30 card fee, and 1-2 business day SSA wait
     await page.goto("/or/id-records/", { waitUntil: "networkidle" });
-    await expect(page.locator(".cd-pass").first()).toContainText("$0 free");
+    await expect(page.locator(".cd-pass").first()).toContainText(/Free/i);
     await expect(page.locator(".cd-pass").first()).toContainText("$30 card fee");
     await expect(page.locator(".cd-pass").first()).toContainText(
       /1–2 business days after SSA/i
@@ -570,11 +662,18 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(page.locator("main .cd-tile")).toHaveCount(5);
 
     // Helpers guide & printable 1-page QR flyer
+    await page.goto("/open/", { waitUntil: "networkidle" });
+    await expect(page.locator("main")).toContainText(
+      "Content-Security-Policy: default-src 'self', Referrer-Policy: no-referrer"
+    );
+
     await page.goto("/helpers/", { waitUntil: "networkidle" });
+    await expect(page.locator('.cd-nav a[aria-current="page"]')).toHaveCount(0);
     await expect(page.locator("main")).toContainText("Theia");
     await expect(page.locator("main")).toContainText("rocicorp@muse.ai");
     await page.getByRole("link", { name: /Open printable 1-page flyer/i }).click();
     await expect(page).toHaveURL(/\/helpers\/flyer\/$/);
+    await expect(page.locator('.cd-nav a[aria-current="page"]')).toHaveCount(0);
     await expect(page.locator('svg.cd-qr-svg[role="img"]')).toBeVisible();
     await expect(page.locator(".cd-flyer")).toContainText("civicdesk.net");
   });
@@ -682,6 +781,12 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
           .locator(".cd-qr-box")
           .evaluate((el) => getComputedStyle(el).backgroundColor);
         expect(qrBg).toBe("rgb(255, 255, 255)");
+        const flyerColors = await page.locator(".cd-flyer").evaluate((el) => {
+          const s = getComputedStyle(el);
+          return { bg: s.backgroundColor, color: s.color };
+        });
+        expect(flyerColors.bg).toBe("rgb(255, 255, 255)");
+        expect(flyerColors.color).toBe("rgb(15, 23, 42)");
       }
     }
 
@@ -961,6 +1066,44 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       () => window.localStorage.length + window.sessionStorage.length
     );
     expect(storageCount).toBe(0);
+  });
+
+  test("flyer stays light paper in Dark mode and representative routes avoid em-dashes and spaced en-dashes", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.goto("/helpers/flyer/", { waitUntil: "networkidle" });
+    const flyerColors = await page.locator(".cd-flyer").evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { bg: s.backgroundColor, color: s.color };
+    });
+    expect(flyerColors.bg).toBe("rgb(255, 255, 255)");
+    expect(flyerColors.color).toBe("rgb(15, 23, 42)");
+
+    const routes = [
+      "/",
+      "/or/benefits/",
+      "/or/benefits/renewal/expansion_19_64/",
+      "/or/benefits/denial/",
+      "/or/renters/deposit/yes/",
+      "/or/renters/deposit/no/",
+      "/or/id-records/",
+      "/or/lease-options/",
+      "/bridges/",
+      "/open/",
+      "/about/",
+      "/helpers/",
+      "/helpers/flyer/",
+    ];
+    for (const route of routes) {
+      await page.goto(route, { waitUntil: "networkidle" });
+      const title = await page.title();
+      const bodyText = await page.locator("body").innerText();
+      expect(title, `${route} title em-dash`).not.toContain("\u2014");
+      expect(title, `${route} title spaced en-dash`).not.toContain(" \u2013 ");
+      expect(bodyText, `${route} body em-dash`).not.toContain("\u2014");
+      expect(bodyText, `${route} body spaced en-dash`).not.toContain(" \u2013 ");
+    }
   });
 });
 

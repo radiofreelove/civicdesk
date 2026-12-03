@@ -50,13 +50,13 @@ class ProofStrip extends StatelessWidget {
             header: true,
             headingLevel: headingLevel,
             child: Text(
-              'What the law requires you to bring',
+              'Required proof',
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
           const SizedBox(height: 8),
           Wrap(
-            spacing: 8,
+            spacing: 14,
             runSpacing: 8,
             children: [
               for (final chip in requiredProofs.values)
@@ -97,7 +97,7 @@ class ProofStrip extends StatelessWidget {
                       child: Text(
                         'Bring any 1 of these:',
                         style: TextStyle(
-                          fontSize: 15,
+                          fontSize: 14,
                           fontWeight: FontWeight.w700,
                           color: palette.inkPrimary,
                         ),
@@ -105,7 +105,7 @@ class ProofStrip extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Wrap(
-                      spacing: 8,
+                      spacing: 14,
                       runSpacing: 8,
                       children: [
                         for (final chip in group)
@@ -152,9 +152,9 @@ class ProofStrip extends StatelessWidget {
                             header: true,
                             headingLevel: headingLevel,
                             child: Text(
-                              'Common extras they should NOT demand',
+                              'Proof check',
                               style: TextStyle(
-                                fontSize: 15,
+                                fontSize: 14,
                                 fontWeight: FontWeight.w700,
                                 color: palette.judgeInk,
                               ),
@@ -170,7 +170,7 @@ class ProofStrip extends StatelessWidget {
                         child: Text(
                           '• ${item.text} (${item.cite})',
                           style: TextStyle(
-                            fontSize: 15,
+                            fontSize: 14,
                             color: palette.judgeInk,
                             height: 1.45,
                           ),
@@ -191,40 +191,39 @@ class ProofStrip extends StatelessWidget {
     ProofChip chip, {
     bool onSubtle = false,
   }) {
+    final row = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        CivicIcon(
+          chip.icon.wireValue,
+          size: 16,
+          color: palette.accentPrimary,
+        ),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            chip.label,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: palette.inkPrimary,
+            ),
+          ),
+        ),
+      ],
+    );
+    if (!palette.isHighContrast) {
+      return row;
+    }
     return DecoratedBox(
       decoration: BoxDecoration(
         color: onSubtle ? palette.bgSurface : palette.bgSubtle,
         borderRadius: BorderRadius.circular(CivicDesignTokens.radiusSm),
-        border: Border.all(
-          color: palette.isHighContrast
-              ? palette.borderStrong
-              : palette.borderSubtle,
-          width: palette.isHighContrast ? 2.0 : 1.0,
-        ),
+        border: Border.all(color: palette.borderStrong, width: 2.0),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CivicIcon(
-              chip.icon.wireValue,
-              size: 17,
-              color: palette.accentPrimary,
-            ),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                chip.label,
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: palette.inkPrimary,
-                ),
-              ),
-            ),
-          ],
-        ),
+        child: row,
       ),
     );
   }

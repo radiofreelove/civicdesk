@@ -4,9 +4,8 @@ import 'package:jaspr/jaspr.dart';
 
 import 'icon_svg.dart';
 
-/// Triple-encoded authority badge (color + distinct solid/dashed/double/dotted
-/// border + icon + plain-language label) surviving colorblindness, forced-colors,
-/// and monochrome printing.
+/// Authority indicator encoded with plain-language typography, an inline icon
+/// for court/discretion emphasis, and CSS forced-colors border encoding.
 class AuthorityPill extends StatelessComponent {
   const AuthorityPill(this.mode, {this.compact = false, super.key});
 
@@ -15,16 +14,18 @@ class AuthorityPill extends StatelessComponent {
 
   @override
   Component build(BuildContext context) {
-    final sizeClass = compact ? ' cd-auth-pill-sm' : '';
-    return span(classes: 'cd-auth-pill cd-auth-${mode.wireValue}$sizeClass', [
-      IconSvg(mode.iconName, small: true),
+    final sizeClass = compact ? ' cd-auth-inline-sm' : '';
+    final showIcon =
+        mode == DecisionMode.inCourt || mode == DecisionMode.judgmentBound;
+    return span(classes: 'cd-auth-inline cd-auth-${mode.wireValue}$sizeClass', [
+      if (showIcon) IconSvg(mode.iconName, small: true),
       span([Component.text(mode.label)]),
     ]);
   }
 }
 
-/// Header authority badge for an Action Pass: shows the single mode when all
-/// steps agree, or a neutral "Varies by step" badge when steps mix modes.
+/// Header authority summary for an Action Pass: shows the shared mode when all
+/// steps agree, or a quiet "Varies by step" note when steps mix modes.
 class PassHeaderAuthority extends StatelessComponent {
   const PassHeaderAuthority({
     required this.modes,
@@ -40,8 +41,7 @@ class PassHeaderAuthority extends StatelessComponent {
     if (modes.length <= 1) {
       return AuthorityPill(primary);
     }
-    return const span(classes: 'cd-auth-pill cd-auth-mixed', [
-      IconSvg('scale', small: true),
+    return const span(classes: 'cd-auth-inline cd-auth-mixed', [
       span([Component.text('Varies by step')]),
     ]);
   }

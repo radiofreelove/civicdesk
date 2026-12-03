@@ -22,7 +22,7 @@ class ProofStrip extends StatelessComponent {
     }
 
     return div(classes: 'cd-pass-section', [
-      const p(classes: 'cd-section-label', [Component.text('What you need')]),
+      const p(classes: 'cd-section-label', [Component.text('Required proof')]),
       div(classes: 'cd-proof-row', [
         for (final p in proofRequired) _chip(p),
         for (final group in proofChoiceGroups)
@@ -35,7 +35,7 @@ class ProofStrip extends StatelessComponent {
             [
               for (var i = 0; i < group.length; i++) ...[
                 if (i > 0)
-                  const span(classes: 'cd-or-pill', [Component.text('or')]),
+                  const span(classes: 'cd-or-sep', [Component.text('or')]),
                 _chip(group[i]),
               ],
             ],

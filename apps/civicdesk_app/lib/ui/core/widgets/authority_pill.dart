@@ -58,6 +58,55 @@ class AuthorityPill extends StatelessWidget {
       };
     }
 
+    final useIcon =
+        palette.isHighContrast ||
+        (!isMixed &&
+            (mode == DecisionMode.inCourt ||
+                mode == DecisionMode.judgmentBound));
+
+    if (!palette.isHighContrast) {
+      final flatInk = isMixed || mode == null
+          ? palette.inkSecondary
+          : switch (mode!) {
+              DecisionMode.inCourt => palette.courtInk,
+              DecisionMode.judgmentBound => palette.judgeInk,
+              DecisionMode.ruleBound ||
+              DecisionMode.localVaries => palette.inkSecondary,
+            };
+      final weight =
+          (!isMixed &&
+              (mode == DecisionMode.inCourt ||
+                  mode == DecisionMode.judgmentBound))
+          ? FontWeight.w700
+          : FontWeight.w400;
+
+      return Semantics(
+        container: true,
+        excludeSemantics: true,
+        label: 'Decision type: $label',
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (useIcon) ...[
+              CivicIcon(iconName, size: 15, color: flatInk),
+              const SizedBox(width: 5),
+            ],
+            Flexible(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: weight,
+                  color: flatInk,
+                  height: 1.25,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Semantics(
       container: true,
       excludeSemantics: true,
@@ -83,7 +132,7 @@ class AuthorityPill extends StatelessWidget {
                 child: Text(
                   label,
                   style: TextStyle(
-                    fontSize: compact ? 13 : 14,
+                    fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: ink,
                     height: 1.25,

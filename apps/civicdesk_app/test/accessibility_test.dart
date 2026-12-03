@@ -228,7 +228,7 @@ void main() {
             Tristate.isFalse,
           );
 
-          // Navigate home via brand button, open Safety route, check selected tab semantics
+          // Navigate home via brand button, open Safety route, check SegmentedButton toggle & guidelines
           await tester.tap(find.byKey(const Key('brand-home-btn')));
           await tester.pumpAndSettle();
           await tester.tap(
@@ -236,22 +236,18 @@ void main() {
           );
           await tester.pumpAndSettle();
 
-          final tab0 = find.byKey(const Key('safety-branch-tab-0'));
-          final tab1 = find.byKey(const Key('safety-branch-tab-1'));
-          expect(
-            tester.getSemantics(tab0).flagsCollection.isSelected,
-            Tristate.isTrue,
+          final stayLockSegment = find.descendant(
+            of: find.byKey(const Key('safety-segment-safety_goal')),
+            matching: find.text('Stay and change locks'),
           );
-          expect(
-            tester.getSemantics(tab1).flagsCollection.isSelected,
-            Tristate.isFalse,
-          );
-          await tester.tap(tab1);
+          expect(stayLockSegment, findsOneWidget);
+          await tester.tap(stayLockSegment);
           await tester.pumpAndSettle();
           expect(
-            tester.getSemantics(tab1).flagsCollection.isSelected,
-            Tristate.isTrue,
+            find.textContaining('Ask your landlord in writing'),
+            findsOneWidget,
           );
+          await _expectAllAccessibilityGuidelines(tester);
         } finally {
           semantics.dispose();
         }

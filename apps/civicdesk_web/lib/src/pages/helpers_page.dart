@@ -60,7 +60,7 @@ class HelpersPage extends StatelessComponent {
             h2([Component.text('What to tell the person you are helping')]),
             p(classes: 'cd-clock-note', [
               Component.text(
-                'CivicDesk is free, independent, and not a government agency or legal advice. Nothing typed or tapped is ever saved — there are no accounts, no cookies, and no tracking. Every pass cites the primary law and the date it was checked.',
+                'CivicDesk is free, independent, and not a government agency or legal advice. Nothing typed or tapped is ever saved. There are no accounts, no cookies, and no tracking. Every pass cites the primary law and the date it was checked.',
               ),
             ]),
           ]),
@@ -69,10 +69,10 @@ class HelpersPage extends StatelessComponent {
             ul(classes: 'cd-proof-list', [
               li([
                 strong([Component.text('Fix a wrong tap anytime:')]),
-                Component.text(' Tap any chip in '),
-                em([Component.text('Your choices')]),
+                Component.text(' Select '),
+                em([Component.text('Change')]),
                 Component.text(
-                  ' at the top of a pass to jump straight back to that step.',
+                  ' below the pass heading to pick a different option.',
                 ),
               ]),
               li([
@@ -92,7 +92,7 @@ class HelpersPage extends StatelessComponent {
                 Component.text(' Enter the notice date and tap '),
                 em([Component.text('Save .ics')]),
                 Component.text(
-                  ' to download a reminder file directly to the device — nothing is sent to a server.',
+                  ' to download a reminder file directly to the device. Nothing is sent to a server.',
                 ),
               ]),
               li([
@@ -114,7 +114,7 @@ class HelpersPage extends StatelessComponent {
               Component.text(' and '),
               a(href: '/or/id-records/', [Component.text('Name & ID Records')]),
               Component.text(
-                ', choices intentionally stay on one neutral URL so specific tabs never enter browser history. When sending either page to a resident, let them know which option tab to tap once it opens. Both routes also include a sticky ',
+                ', choices intentionally stay on one neutral URL so specific selections never enter browser history. When sending either page to a resident, let them know which option to choose once it opens. Both routes also include a sticky ',
               ),
               em([Component.text('Exit this page')]),
               Component.text(' button and triple-'),
@@ -126,7 +126,7 @@ class HelpersPage extends StatelessComponent {
             const h2([Component.text('Report a real-world agency mismatch')]),
             p(classes: 'cd-clock-note', [
               const Component.text(
-                'If a local office, landlord, or court asks for extra paperwork not required by law — or if a rule changes — email ',
+                'If a local office, landlord, or court asks for extra paperwork not required by law, or if a rule changes, email ',
               ),
               strong([Component.text(steward.stewardName)]),
               const Component.text(' at '),

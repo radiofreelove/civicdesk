@@ -8,14 +8,14 @@ from_proofs:
 from_label: Active SNAP or TANF
 to_program: school_meals_summer_ebt
 to_label: Free school meals and SUN Bucks
-unlock_chip: Auto school meals
+unlock_chip: Get automatic free school meals
 decision_mode: rule_bound
 discretion: null
 cite: 42 U.S.C. §§ 1758(b)(4), 1762
 source_url: https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title42-section1758&num=0&edition=prelim
 also_requires: School-age child enrolled in a participating Oregon school.
 official_url: https://www.oregon.gov/ode/students-and-family/childnutrition/pages/default.aspx
-official_label: Oregon School Meals
+official_label: Check Oregon school meal rules
 friction_bypassed: Schools enroll eligible children automatically from SNAP or TANF records without a meal form.
 cover_slip_text: Under 42 U.S.C. §§ 1758(b)(4) and 1762 (7 C.F.R. §§ 245.6(b), 292.12), children in active SNAP or TANF households qualify for direct certification for free school meals and Summer EBT (SUN Bucks) without a separate income application.
 oververification_warning: Schools must not require a paper income form when a SNAP or TANF case number is provided.

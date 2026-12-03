@@ -36,8 +36,8 @@ class BridgesPage extends StatelessComponent {
         : '${activeProof!.label} unlocks ${displayedBridges.length} of ${allBridges.length} legal bridges.';
 
     final activeTitle = activeProof == null
-        ? 'Reuse One Benefit Letter — Automatic Proof Skips'
-        : '${activeProof!.label} — Reuse One Benefit Letter';
+        ? 'Reuse One Benefit Letter: Automatic Proof Skips'
+        : '${activeProof!.label}: Reuse One Benefit Letter';
 
     final description = activeProof == null
         ? 'Already have an OHP, SNAP, TANF, SSI, WIC, or LIHEAP letter? See which repeat income checks and court fees it can help skip in ${jurisdiction.name}. Free. Nothing saved.'
@@ -160,7 +160,7 @@ class BridgesPage extends StatelessComponent {
             if (b.discretion case final d?)
               p([
                 const strong([Component.text('Decision maker:')]),
-                Component.text(' ${d.authorityHolder} — ${d.bounds}'),
+                Component.text(' ${d.authorityHolder}: ${d.bounds}'),
               ]),
             if (b.statusNote case final note?)
               p([

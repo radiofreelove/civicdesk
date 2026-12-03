@@ -13,9 +13,12 @@ class const AnswerChip({
 });
 
 class const SafetyPassBranch({
-  required final String label,
+  required final String headingLabel,
+  required final String summaryLabel,
   required final String passId,
   required final EvaluationResult evaluation,
+  final List<String> scenarioChips = const [],
+  final Map<String, String> answers = const {},
 });
 
 enum NavKey { topics, bridges, open, about, none }
@@ -24,9 +27,7 @@ NavKey navKeyForRoute(String routePath) {
   if (routePath == '/' || routePath.startsWith('/or/')) return NavKey.topics;
   if (routePath.startsWith('/bridges/')) return NavKey.bridges;
   if (routePath.startsWith('/open/')) return NavKey.open;
-  if (routePath.startsWith('/about/') || routePath.startsWith('/helpers/')) {
-    return NavKey.about;
-  }
+  if (routePath.startsWith('/about/')) return NavKey.about;
   return NavKey.none;
 }
 

@@ -520,3 +520,376 @@ class _ClockCardState extends State<ClockCard> {
     return '$wd, $mo ${d.day}, ${d.year}';
   }
 }
+
+/// Unified multi-deadline calculator card for workflows with multiple tracks
+/// sharing one trigger date (e.g., 10-day continued benefits + 90-day hearing).
+class UnifiedClockCard extends StatefulWidget {
+  const UnifiedClockCard({
+    required this.clocks,
+    required this.workflowTitle,
+    required this.workflowId,
+    required this.dateLabel,
+    super.key,
+  });
+
+  final List<RuleClock> clocks;
+  final String workflowTitle;
+  final String workflowId;
+  final String dateLabel;
+
+  @override
+  State<UnifiedClockCard> createState() => _UnifiedClockCardState();
+}
+
+class _UnifiedClockCardState extends State<UnifiedClockCard> {
+  final TextEditingController _dateController = TextEditingController();
+  List<DeadlineCalculation>? _calculations;
+  List<String?> _trackStatuses = const [];
+  String? _sharedWarning;
+  String? _errorText;
+  bool _isWarning = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _trackStatuses = List<String?>.filled(widget.clocks.length, null);
+  }
+
+  @override
+  void dispose() {
+    _dateController.dispose();
+    super.dispose();
+  }
+
+  void _recalculate({bool validateIncomplete = false}) {
+    final raw = _dateController.text.trim();
+    if (raw.isEmpty) {
+      setState(() {
+        _calculations = null;
+        _trackStatuses = List<String?>.filled(widget.clocks.length, null);
+        _sharedWarning = null;
+        _errorText = null;
+        _isWarning = false;
+      });
+      return;
+    }
+
+    final parsed = _ClockCardState._parseIsoUtc(raw);
+    if (parsed == null) {
+      if (!validateIncomplete && raw.length < 10) {
+        setState(() {
+          _calculations = null;
+          _trackStatuses = List<String?>.filled(widget.clocks.length, null);
+          _sharedWarning = null;
+          _errorText = null;
+          _isWarning = false;
+        });
+        return;
+      }
+      setState(() {
+        _calculations = null;
+        _trackStatuses = List<String?>.filled(widget.clocks.length, null);
+        _isWarning = true;
+        _errorText = 'Use YYYY-MM-DD (for example 2026-12-01)';
+        _sharedWarning =
+            'Warning: Enter a valid date as YYYY-MM-DD (for example 2026-12-01).';
+      });
+      return;
+    }
+
+    if (DeadlineCalculator.isOutOfBounds(parsed)) {
+      setState(() {
+        _calculations = null;
+        _trackStatuses = List<String?>.filled(widget.clocks.length, null);
+        _isWarning = true;
+        _errorText = 'Must be within the past year or next 5 years';
+        _sharedWarning =
+            'Warning: Check the year: enter a start date within the past year or next 5 years.';
+      });
+      return;
+    }
+
+    final calcs = <DeadlineCalculation>[];
+    final statuses = <String?>[];
+    for (final clk in widget.clocks) {
+      final calc = DeadlineCalculator.compute(
+        startDateUtc: parsed,
+        baseDays: clk.days,
+        mailExtraDays: 0,
+        unit: clk.unit,
+      );
+      calcs.add(calc);
+      final readable = _ClockCardState._formatReadableUtc(calc.targetDateUtc);
+      final advisory = calc.advisoryNote != null ? ' ${calc.advisoryNote}' : '';
+      statuses.add(
+        'Calculated deadline: $readable (+${calc.totalDays} days; reminder alerts 2 days early).$advisory',
+      );
+    }
+
+    setState(() {
+      _calculations = calcs;
+      _trackStatuses = statuses;
+      _sharedWarning = null;
+      _isWarning = false;
+      _errorText = null;
+    });
+  }
+
+  Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final initial = _ClockCardState._parseIsoUtc(_dateController.text.trim()) ??
+        now;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime(now.year - 1, 1, 1),
+      lastDate: DateTime(now.year + 5, 12, 31),
+    );
+    if (picked == null) return;
+    _dateController.text = formatIsoDate(picked);
+    _recalculate(validateIncomplete: true);
+  }
+
+  void _useToday() {
+    _dateController.text = formatIsoDate(DateTime.now());
+    _recalculate(validateIncomplete: true);
+  }
+
+  Future<void> _copyIcsReminder(int index) async {
+    final calcs = _calculations;
+    if (calcs == null || index >= calcs.length) {
+      if (_dateController.text.trim().isNotEmpty) {
+        _recalculate(validateIncomplete: true);
+      } else {
+        setState(() {
+          _isWarning = true;
+          _errorText = 'Enter a start date or tap Today';
+          _sharedWarning =
+              'Warning: Enter the start date first (or tap Today) to calculate the right deadline.';
+        });
+      }
+      return;
+    }
+
+    final clk = widget.clocks[index];
+    final calc = calcs[index];
+    final ics = IcsGenerator.generateEvent(
+      targetDateUtc: calc.targetDateUtc,
+      title: clk.icsTitle,
+      note:
+          '${clk.deadlineLabel}: ${clk.consequence} '
+          '(${widget.workflowTitle}; calculated locally on CivicDesk, not legal advice).',
+      uidPrefix: widget.workflowId,
+    );
+    await Clipboard.setData(ClipboardData(text: ics));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Copied RFC 5545 ${clk.days}-day .ics reminder for ${_ClockCardState._formatReadableUtc(calc.targetDateUtc)}.',
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = CivicPaletteExtension.of(context);
+
+    return ClipRRect(
+      borderRadius: palette.isHighContrast
+          ? BorderRadius.circular(CivicDesignTokens.radiusMd)
+          : const BorderRadius.horizontal(
+              right: Radius.circular(CivicDesignTokens.radiusMd),
+            ),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: palette.bgSubtle,
+          border: palette.isHighContrast
+              ? Border.all(color: palette.borderStrong, width: 2.0)
+              : Border(
+                  left: BorderSide(
+                    color: palette.accentPrimary,
+                    width: CivicDesignTokens.accentBarWidth,
+                  ),
+                ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minWidth: 160,
+                      maxWidth: 280,
+                    ),
+                    child: TextField(
+                      key: const Key('clock-date-input-0'),
+                      controller: _dateController,
+                      onChanged: (_) => _recalculate(),
+                      onSubmitted: (_) =>
+                          _recalculate(validateIncomplete: true),
+                      keyboardType: TextInputType.datetime,
+                      decoration: InputDecoration(
+                        labelText: widget.dateLabel,
+                        hintText: 'YYYY-MM-DD',
+                        errorText: _errorText,
+                        errorMaxLines: 3,
+                      ),
+                    ),
+                  ),
+                  OutlinedButton.icon(
+                    key: const Key('clock-today-btn-0'),
+                    onPressed: _useToday,
+                    icon: CivicIcon(
+                      'calendar',
+                      size: 17,
+                      color: palette.inkPrimary,
+                    ),
+                    label: const Text('Today'),
+                  ),
+                  OutlinedButton.icon(
+                    key: const Key('clock-pick-btn-0'),
+                    onPressed: _pickDate,
+                    icon: CivicIcon(
+                      'calendar',
+                      size: 17,
+                      color: palette.inkPrimary,
+                    ),
+                    label: const Text('Pick date'),
+                  ),
+                ],
+              ),
+              if (_isWarning && _sharedWarning != null) ...[
+                const SizedBox(height: 10),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: palette.judgeBg,
+                    border: Border(
+                      left: BorderSide(
+                        color: palette.judgeBorder,
+                        width: CivicDesignTokens.accentBarWidth,
+                      ),
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        CivicIcon('alert', size: 18, color: palette.judgeInk),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            _sharedWarning!,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: palette.judgeInk,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+              for (var i = 0; i < widget.clocks.length; i++) ...[
+                const SizedBox(height: 12),
+                const Divider(),
+                const SizedBox(height: 10),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    CivicIcon('clock', size: 20, color: palette.accentPrimary),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${widget.clocks[i].startLabel} → ${widget.clocks[i].deadlineLabel}',
+                            semanticsLabel:
+                                '${widget.clocks[i].startLabel} to ${widget.clocks[i].deadlineLabel}',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${widget.clocks[i].afterLabel}: ${widget.clocks[i].consequence}',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilledButton.icon(
+                    key: Key('clock-ics-btn-$i'),
+                    onPressed: () => _copyIcsReminder(i),
+                    icon: CivicIcon(
+                      'calendar',
+                      size: 18,
+                      color: palette.accentOnPrimary,
+                    ),
+                    label: Text('Copy ${widget.clocks[i].days}-day .ics'),
+                  ),
+                ),
+                Semantics(
+                  container: true,
+                  liveRegion: true,
+                  child:
+                      i < _trackStatuses.length && _trackStatuses[i] != null
+                      ? Padding(
+                          padding: const EdgeInsets.only(top: 10),
+                          child: DecoratedBox(
+                            key: Key('clock-preview-$i'),
+                            decoration: BoxDecoration(
+                              color: palette.bgSurface,
+                              border: palette.isHighContrast
+                                  ? Border.all(
+                                      color: palette.borderStrong,
+                                      width: 2.0,
+                                    )
+                                  : Border(
+                                      left: BorderSide(
+                                        color: palette.accentPrimary,
+                                        width:
+                                            CivicDesignTokens.accentBarWidth,
+                                      ),
+                                    ),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(10),
+                              child: Text(
+                                _trackStatuses[i]!,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: palette.inkPrimary,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

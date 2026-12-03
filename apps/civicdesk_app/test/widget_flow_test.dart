@@ -50,7 +50,7 @@ void main() {
 
         // Neutral front door must NEVER display Quick Exit
         expect(find.byKey(const Key('quick-exit-bar')), findsNothing);
-        expect(find.text('What do you need help with today?'), findsOneWidget);
+        expect(find.text('Get clear next steps.'), findsOneWidget);
 
         // Step 1: Open Renters & Housing
         await tester.tap(
@@ -58,7 +58,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('quick-exit-bar')), findsNothing);
-        expect(find.text('Step 1 of 2'), findsOneWidget);
+        expect(find.text('Step 1 of 2'), findsNothing);
 
         // Step 2: Unpaid rent notice -> Yes, have letter
         await tester.tap(
@@ -76,6 +76,11 @@ void main() {
         expect(find.textContaining(r'$88 (ask to waive)'), findsOneWidget);
         expect(
           find.byKey(const Key('unlock-bridge-or-court-fee-waiver')),
+          findsOneWidget,
+        );
+        expect(find.byKey(const Key('scenario-change-btn')), findsOneWidget);
+        expect(
+          find.text('With your benefit letter, you can also:'),
           findsOneWidget,
         );
 
@@ -122,7 +127,7 @@ void main() {
     );
 
     testWidgets(
-      'Quick Exit is strictly scoped to safety_sensitive workflows, switches RAM branches, and exits to weather.gov on Shift x3',
+      'Quick Exit is strictly scoped to safety_sensitive workflows, switches RAM segmented options, and exits to weather.gov on Shift x3',
       (tester) async {
         await tester.binding.setSurfaceSize(const Size(900, 900));
         addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -156,7 +161,12 @@ void main() {
         expect(find.text('Exit this page'), findsOneWidget);
 
         // Switch RAM-only branch to "Stay and change locks"
-        await tester.tap(find.byKey(const Key('safety-branch-tab-1')));
+        await tester.tap(
+          find.descendant(
+            of: find.byKey(const Key('safety-segment-safety_goal')),
+            matching: find.text('Stay and change locks'),
+          ),
+        );
         await tester.pumpAndSettle();
         expect(
           find.textContaining(
@@ -172,14 +182,14 @@ void main() {
         }
         await tester.pumpAndSettle();
 
-        expect(find.text('What do you need help with today?'), findsOneWidget);
+        expect(find.text('Get clear next steps.'), findsOneWidget);
         expect(find.byKey(const Key('quick-exit-bar')), findsNothing);
         expect(launchedUris.any((u) => u.host == 'www.weather.gov'), isTrue);
       },
     );
 
     testWidgets(
-      'Bridges proof filtering, ThemeSwitcher Dark/Solar Auto, and white QR quiet zone in Dark Mode',
+      'Bridges proof filtering, ThemeSwitcher Dark/Solar Auto, and light-paper flyer preview + white QR quiet zone in Dark Mode',
       (tester) async {
         await tester.binding.setSurfaceSize(const Size(900, 900));
         addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -225,15 +235,110 @@ void main() {
         expect(themeController.themeMode, ThemeMode.dark);
         expect(find.text('Theme: Solar'), findsOneWidget);
 
-        // Navigate to Helpers and verify QR quiet zone stays pure #FFFFFF in Dark Mode
+        // Navigate to Helpers and verify QR quiet zone & flyer preview stay pure #FFFFFF in Dark Mode
         await tester.tap(find.text('Helpers'));
         await tester.pumpAndSettle();
 
         final qrContainer = tester.widget<Container>(
           find.byKey(const Key('qr-quiet-zone-box')),
         );
-        final decoration = qrContainer.decoration! as BoxDecoration;
-        expect(decoration.color, const Color(0xFFFFFFFF));
+        final qrDecoration = qrContainer.decoration! as BoxDecoration;
+        expect(qrDecoration.color, const Color(0xFFFFFFFF));
+
+        final flyerBox = tester.widget<DecoratedBox>(
+          find.byKey(const Key('helper-flyer-preview')),
+        );
+        final flyerDecoration = flyerBox.decoration as BoxDecoration;
+        expect(flyerDecoration.color, const Color(0xFFFFFFFF));
+      },
+    );
+
+    testWidgets(
+      'Benefits denial syncs both 10-day and 90-day deadlines from one Notice date input; ID records hides conditional toggle on DMV option',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(900, 900));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        final themeController = CivicThemeController(observeLifecycle: false);
+        addTearDown(themeController.dispose);
+
+        await tester.pumpWidget(
+          CivicDeskApp(
+            bundle: bundle,
+            themeController: themeController,
+            launcher: CivicExternalLauncher(handler: (_) async => true),
+            asOfOverride: '2026-12-03',
+            initialLocation: '/workflow/us-or-benefits-core',
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Scope note points SNAP renewals to Oregon ONE
+        expect(find.textContaining('SNAP periodic reports'), findsOneWidget);
+        expect(find.text('Step 1 of 2'), findsNothing);
+
+        await tester.tap(
+          find.byKey(const Key('triage-option-situation-denial')),
+        );
+        await tester.pumpAndSettle();
+
+        // Single Notice date input drives both 10-day and 90-day previews
+        expect(find.byKey(const Key('clock-date-input-0')), findsOneWidget);
+        expect(find.byKey(const Key('clock-date-input-1')), findsNothing);
+        await tester.enterText(
+          find.byKey(const Key('clock-date-input-0')),
+          '2026-12-01',
+        );
+        await tester.pump();
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('clock-preview-0')),
+            matching: find.textContaining('+10 days'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('clock-preview-1')),
+            matching: find.textContaining('+90 days'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Copy 10-day .ics'), findsOneWidget);
+        expect(find.text('Copy 90-day .ics'), findsOneWidget);
+
+        // Navigate home, open Name & ID Records, and verify conditional 2-tier SegmentedButtons
+        await tester.tap(find.byKey(const Key('brand-home-btn')));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const Key('topic-tile-us-or-id-records-core')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const Key('safety-segment-id_goal')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('safety-segment-has_benefit_letter')),
+          findsOneWidget,
+        );
+
+        await tester.tap(
+          find.descendant(
+            of: find.byKey(const Key('safety-segment-id_goal')),
+            matching: find.text('DMV sex marker only'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('safety-segment-has_benefit_letter')),
+          findsNothing,
+        );
+        expect(
+          find.textContaining('self-select M, F, or X'),
+          findsOneWidget,
+        );
       },
     );
 

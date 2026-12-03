@@ -39,7 +39,7 @@ class AboutPage extends StatelessComponent {
         h1([Component.text('About ${steward.siteName}')]),
         p(classes: 'cd-lead', [
           Component.text(
-            '${steward.siteName} shows the next step and the proof you need, with the law behind it. It is an independent public-interest project — not a government agency or legal advice.',
+            '${steward.siteName} shows the next step and the proof you need, with the law behind it. It is an independent public-interest project, not a government agency or legal advice.',
           ),
         ]),
         div(classes: 'cd-card-stack', [
@@ -47,7 +47,7 @@ class AboutPage extends StatelessComponent {
             h2([Component.text('How we help you reuse one benefit letter')]),
             p(classes: 'cd-clock-note', [
               Component.text(
-                'Many laws let one approved benefit letter skip repeat income paperwork elsewhere, or require an agency to check its own records before asking you for pay stubs. Instead of storing personal data in a central database, CivicDesk runs 100% as static pages—giving you clear steps, printable legal cover slips, and local calendar reminders.',
+                'Many laws let one approved benefit letter skip repeat income paperwork elsewhere, or require an agency to check its own records before asking you for pay stubs. Instead of storing personal data in a central database, CivicDesk runs 100% as static pages, giving you clear steps, printable legal cover slips, and local calendar reminders.',
               ),
             ]),
           ]),
@@ -90,7 +90,7 @@ class AboutPage extends StatelessComponent {
                 Component.text('GitHub'),
               ]),
               const Component.text(
-                ' — never include personal, medical, or case details. Every verified error is checked against primary ',
+                ', and never include personal, medical, or case details. Every verified error is checked against primary ',
               ),
               const code([Component.text('.gov')]),
               const Component.text(
