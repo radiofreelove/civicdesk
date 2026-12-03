@@ -1,0 +1,27 @@
+name: civicdesk_app
+description: "CivicDesk offline-first Flutter 3.50 native client consuming packages/civicdesk_core."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  civicdesk_core:
+    path: ../../packages/civicdesk_core
+  flutter:
+    sdk: flutter
+  flutter_svg: ^2.5.1
+  go_router: ^18.1.5
+  material_ui: ^1.12.0
+  url_launcher: ^6.3.3
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/registry_bundle.json

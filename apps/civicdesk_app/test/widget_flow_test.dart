@@ -1,0 +1,285 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:civicdesk_app/main.dart';
+import 'package:civicdesk_app/ui/core/theme/theme_controller.dart';
+import 'package:civicdesk_app/ui/core/widgets/external_link_launcher.dart';
+import 'package:civicdesk_core/civicdesk_core.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+CivicRegistryBundle _loadLiveBundle() {
+  final file = File('assets/registry_bundle.json');
+  final decoded = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+  return CivicRegistryBundle.fromJson(decoded);
+}
+
+void main() {
+  late CivicRegistryBundle bundle;
+
+  setUpAll(() {
+    bundle = _loadLiveBundle();
+  });
+
+  group('CivicDesk Flutter 3.50 End-to-End Resident Flows', () {
+    testWidgets(
+      'Renter eviction triage, Action Pass, split ORS 174.120 / USPS calendar advisories, and Legal Proof Drawer',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(900, 900));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        final launchedUris = <Uri>[];
+        final themeController = CivicThemeController(observeLifecycle: false);
+        addTearDown(themeController.dispose);
+
+        await tester.pumpWidget(
+          CivicDeskApp(
+            bundle: bundle,
+            themeController: themeController,
+            launcher: CivicExternalLauncher(
+              handler: (uri) async {
+                launchedUris.add(uri);
+                return true;
+              },
+            ),
+            asOfOverride: '2026-12-03',
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Neutral front door must NEVER display Quick Exit
+        expect(find.byKey(const Key('quick-exit-bar')), findsNothing);
+        expect(find.text('What do you need help with today?'), findsOneWidget);
+
+        // Step 1: Open Renters & Housing
+        await tester.tap(
+          find.byKey(const Key('topic-tile-us-or-renters-core')),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('quick-exit-bar')), findsNothing);
+        expect(find.text('Step 1 of 2'), findsOneWidget);
+
+        // Step 2: Unpaid rent notice -> Yes, have letter
+        await tester.tap(
+          find.byKey(const Key('triage-option-renter_issue-eviction_notice')),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Step 2 of 2'), findsOneWidget);
+
+        await tester.tap(
+          find.byKey(const Key('triage-option-has_benefit_letter-yes')),
+        );
+        await tester.pumpAndSettle();
+
+        // Action Pass assertions
+        expect(find.textContaining(r'$88 (ask to waive)'), findsOneWidget);
+        expect(
+          find.byKey(const Key('unlock-bridge-or-court-fee-waiver')),
+          findsOneWidget,
+        );
+
+        // ORS 174.120 Friday-after-Thanksgiving advisory (2026-11-17 + 10d = Fri Nov 27, 2026)
+        final dateInput = find.byKey(const Key('clock-date-input-0'));
+        await tester.ensureVisible(dateInput);
+        await tester.enterText(dateInput, '2026-11-17');
+        await tester.pump();
+        expect(
+          find.textContaining('Friday, November 27, 2026'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('ORS 174.120'), findsOneWidget);
+
+        // USPS Columbus Day advisory when Mailed (+3d) is checked (2026-09-29 + 13d = Mon Oct 12, 2026)
+        await tester.enterText(dateInput, '2026-09-29');
+        await tester.pump();
+        final mailToggle = find.byKey(const Key('clock-mail-toggle-0'));
+        await tester.ensureVisible(mailToggle);
+        await tester.tap(mailToggle);
+        await tester.pump();
+        expect(find.textContaining('Monday, October 12, 2026'), findsOneWidget);
+        expect(find.textContaining('USPS'), findsOneWidget);
+
+        // Expand Layer 2 Legal Proof Drawer and verify ORS 90.394(2) citation
+        final legalDrawer = find.byKey(const Key('legal-proof-drawer'));
+        await tester.scrollUntilVisible(
+          legalDrawer,
+          300,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byWidgetPredicate(
+                  (w) =>
+                      w is Scrollable && w.axisDirection == AxisDirection.down,
+                ),
+              )
+              .first,
+        );
+        await tester.tap(legalDrawer);
+        await tester.pumpAndSettle();
+        expect(find.textContaining('ORS 90.394(2)'), findsWidgets);
+      },
+    );
+
+    testWidgets(
+      'Quick Exit is strictly scoped to safety_sensitive workflows, switches RAM branches, and exits to weather.gov on Shift x3',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(900, 900));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        final launchedUris = <Uri>[];
+        final themeController = CivicThemeController(observeLifecycle: false);
+        addTearDown(themeController.dispose);
+
+        await tester.pumpWidget(
+          CivicDeskApp(
+            bundle: bundle,
+            themeController: themeController,
+            launcher: CivicExternalLauncher(
+              handler: (uri) async {
+                launchedUris.add(uri);
+                return true;
+              },
+            ),
+            asOfOverride: '2026-12-03',
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Open Lease Options (safety_sensitive: true)
+        await tester.tap(
+          find.byKey(const Key('topic-tile-us-or-renter-safety-release')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('quick-exit-bar')), findsOneWidget);
+        expect(find.text('Exit this page'), findsOneWidget);
+
+        // Switch RAM-only branch to "Stay and change locks"
+        await tester.tap(find.byKey(const Key('safety-branch-tab-1')));
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining(
+            'Ask your landlord in writing for a prompt lock change',
+          ),
+          findsOneWidget,
+        );
+
+        // Triple-Shift immediately wipes back to neutral front door & opens weather.gov
+        for (var i = 0; i < 3; i++) {
+          await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+          await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+        }
+        await tester.pumpAndSettle();
+
+        expect(find.text('What do you need help with today?'), findsOneWidget);
+        expect(find.byKey(const Key('quick-exit-bar')), findsNothing);
+        expect(launchedUris.any((u) => u.host == 'www.weather.gov'), isTrue);
+      },
+    );
+
+    testWidgets(
+      'Bridges proof filtering, ThemeSwitcher Dark/Solar Auto, and white QR quiet zone in Dark Mode',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(900, 900));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        final themeController = CivicThemeController(
+          clock: () => DateTime.utc(2026, 12, 16, 3, 0), // Evening PST -> Night
+          overrideCoordinates: JurisdictionRegistry.oregon.solarCentroid,
+          observeLifecycle: false,
+        );
+        addTearDown(themeController.dispose);
+
+        await tester.pumpWidget(
+          CivicDeskApp(
+            bundle: bundle,
+            themeController: themeController,
+            launcher: CivicExternalLauncher(handler: (_) async => true),
+            asOfOverride: '2026-12-03',
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Open Bridges & filter by LIHEAP
+        await tester.tap(find.byKey(const Key('topic-tile-bridges')));
+        await tester.pumpAndSettle();
+        expect(find.text('Showing all 7 legal bridges.'), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('bridge-filter-liheap')));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('LIHEAP (heat) unlocks 1 of 7 legal bridges.'),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('bridge-card-fed-renter-weatherization')),
+          findsOneWidget,
+        );
+
+        // Switch theme to Solar Auto (night -> ThemeMode.dark)
+        await tester.tap(find.byKey(const Key('theme-switcher-trigger')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('theme-option-solar')));
+        await tester.pumpAndSettle();
+        expect(themeController.themeMode, ThemeMode.dark);
+        expect(find.text('Theme: Solar'), findsOneWidget);
+
+        // Navigate to Helpers and verify QR quiet zone stays pure #FFFFFF in Dark Mode
+        await tester.tap(find.text('Helpers'));
+        await tester.pumpAndSettle();
+
+        final qrContainer = tester.widget<Container>(
+          find.byKey(const Key('qr-quiet-zone-box')),
+        );
+        final decoration = qrContainer.decoration! as BoxDecoration;
+        expect(decoration.color, const Color(0xFFFFFFFF));
+      },
+    );
+
+    testWidgets(
+      '320dp narrow viewport at 200% text scale renders without layout overflow',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(320, 640));
+        tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+        addTearDown(() {
+          tester.platformDispatcher.clearTextScaleFactorTestValue();
+          return tester.binding.setSurfaceSize(null);
+        });
+
+        final themeController = CivicThemeController(observeLifecycle: false);
+        addTearDown(themeController.dispose);
+
+        await tester.pumpWidget(
+          CivicDeskApp(
+            bundle: bundle,
+            themeController: themeController,
+            launcher: CivicExternalLauncher(handler: (_) async => true),
+            asOfOverride: '2026-12-03',
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+
+        // Navigate into safety route at 320dp + 200% text scale
+        final safetyTile = find.byKey(
+          const Key('topic-tile-us-or-renter-safety-release'),
+        );
+        await tester.scrollUntilVisible(
+          safetyTile,
+          150,
+          scrollable: find.descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          ),
+        );
+        await tester.ensureVisible(safetyTile);
+        await tester.pumpAndSettle();
+        await tester.tap(safetyTile);
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('quick-exit-bar')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  });
+}
