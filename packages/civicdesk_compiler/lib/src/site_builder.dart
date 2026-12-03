@@ -404,10 +404,14 @@ abstract final class CivicSiteBuilder {
 
     // Structural CSS & progressive JS with content-hashed filenames
     final compiledCss = CivicStylesheet.compile();
+    final compiledThemeInitJs = themeInitClientJs.trim();
     final compiledJs = progressiveClientJs.trim();
     final cssRel = 'assets/site.${_shortHash(compiledCss)}.css';
+    final themeInitJsRel =
+        'assets/theme-init.${_shortHash(compiledThemeInitJs)}.js';
     final jsRel = 'assets/app.${_shortHash(compiledJs)}.js';
     _writeText(distDir, cssRel, compiledCss);
+    _writeText(distDir, themeInitJsRel, compiledThemeInitJs);
     _writeText(distDir, jsRel, compiledJs);
 
     // Copy JSON Schemas to /v1/schemas/
@@ -438,6 +442,7 @@ abstract final class CivicSiteBuilder {
       jsonEncode({
         'asOf': asOf,
         'cssRel': cssRel,
+        'themeInitJsRel': themeInitJsRel,
         'jsRel': jsRel,
         'workflows': [for (final w in concreteWorkflows) w.toJson()],
         'bridges': [for (final b in bridgesList) b.toJson()],
@@ -448,6 +453,7 @@ abstract final class CivicSiteBuilder {
 
     final assets = AssetPaths(
       cssHref: '/$cssRel',
+      themeInitJsHref: '/$themeInitJsRel',
       jsHref: '/$jsRel',
       buildStamp: '${formatHumanDate(asOf)} \u00B7 $buildId',
     );
@@ -684,6 +690,7 @@ abstract final class CivicSiteBuilder {
         'conformance_cases_passed': totalCases,
         'assets': {
           'css': assets.cssHref,
+          'theme_init_js': assets.themeInitJsHref,
           'js': assets.jsHref,
           'favicon': '/favicon.svg',
           'favicon_ico': '/favicon.ico',

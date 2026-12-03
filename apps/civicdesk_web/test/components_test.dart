@@ -5,6 +5,7 @@ import 'package:test/test.dart';
 void main() {
   const assets = AssetPaths(
     cssHref: '/assets/site.test.css',
+    themeInitJsHref: '/assets/theme-init.test.js',
     jsHref: '/assets/app.test.js',
     buildStamp: 'Dec 2, 2026 · deadbeef',
   );
@@ -23,6 +24,14 @@ void main() {
       expect(html, contains('Theme: System'));
       expect(html, contains('Solar Auto'));
       expect(html, contains('data-cd-solar-lat="44.9429"'));
+      expect(
+        html,
+        contains('<script src="/assets/theme-init.test.js"></script>'),
+      );
+      expect(
+        html.indexOf('/assets/theme-init.test.js'),
+        lessThan(html.indexOf('/assets/site.test.css')),
+      );
       expect(html, contains('href="/assets/site.test.css"'));
       expect(html, contains('src="/assets/app.test.js"'));
       expect(html, isNot(contains('data-cd-exit="true"')));

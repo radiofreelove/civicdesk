@@ -13,7 +13,11 @@ void main() {
   Jaspr.initializeApp(options: const ServerOptions());
   runApp(
     const AboutPage(
-      assets: AssetPaths(cssHref: '/assets/site.css', jsHref: '/assets/app.js'),
+      assets: AssetPaths(
+        cssHref: '/assets/site.css',
+        themeInitJsHref: '/assets/theme-init.js',
+        jsHref: '/assets/app.js',
+      ),
       jurisdiction: JurisdictionRegistry.defaultJurisdiction,
     ),
   );

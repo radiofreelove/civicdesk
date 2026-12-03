@@ -8,6 +8,7 @@ const MAX_WIRE_BYTES = 50 * 1024; // <= 50 KB wire transfer budget (gzip HTML + 
 interface IndexManifest {
   assets: {
     css: string;
+    theme_init_js: string;
     js: string;
     favicon: string;
     favicon_ico?: string;
@@ -90,6 +91,7 @@ function main(): void {
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as IndexManifest;
 
   const cssRel = manifest.assets.css.replace(/^\//, "");
+  const themeInitJsRel = manifest.assets.theme_init_js.replace(/^\//, "");
   const jsRel = manifest.assets.js.replace(/^\//, "");
   const faviconRel = manifest.assets.favicon.replace(/^\//, "");
 
@@ -104,10 +106,13 @@ function main(): void {
   }
 
   const cssBuf = fs.readFileSync(path.join(DIST, cssRel));
+  const themeInitJsBuf = fs.readFileSync(path.join(DIST, themeInitJsRel));
   const jsBuf = fs.readFileSync(path.join(DIST, jsRel));
   const cssSize = cssBuf.length;
+  const themeInitJsSize = themeInitJsBuf.length;
   const jsSize = jsBuf.length;
   const cssGzip = zlib.gzipSync(cssBuf).length;
+  const themeInitJsGzip = zlib.gzipSync(themeInitJsBuf).length;
   const jsGzip = zlib.gzipSync(jsBuf).length;
 
   const safetyRoutes = new Set(
@@ -139,8 +144,9 @@ function main(): void {
     const html = fs.readFileSync(file, "utf8");
     const route = toRoute(file);
     const htmlBuf = Buffer.from(html, "utf8");
-    const rawBytes = htmlBuf.length + cssSize + jsSize;
-    const wireBytes = zlib.gzipSync(htmlBuf).length + cssGzip + jsGzip + fontBytes;
+    const rawBytes = htmlBuf.length + cssSize + themeInitJsSize + jsSize;
+    const wireBytes =
+      zlib.gzipSync(htmlBuf).length + cssGzip + themeInitJsGzip + jsGzip + fontBytes;
 
     if (wireBytes > maxWireSeen) maxWireSeen = wireBytes;
     if (rawBytes > maxRawSeen) maxRawSeen = rawBytes;
@@ -153,6 +159,11 @@ function main(): void {
 
     if (!html.includes(`href="${manifest.assets.css}"`)) {
       errors.push(`${route}: missing content-hashed stylesheet ${manifest.assets.css}`);
+    }
+    if (!html.includes(`src="${manifest.assets.theme_init_js}"`)) {
+      errors.push(
+        `${route}: missing content-hashed theme init script ${manifest.assets.theme_init_js}`
+      );
     }
     if (!html.includes(`src="${manifest.assets.js}"`)) {
       errors.push(`${route}: missing content-hashed script ${manifest.assets.js}`);

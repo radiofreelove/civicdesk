@@ -2,6 +2,7 @@ import 'package:civicdesk_core/civicdesk_core.dart';
 
 class const AssetPaths({
   required final String cssHref,
+  required final String themeInitJsHref,
   required final String jsHref,
   final String? buildStamp,
 });
