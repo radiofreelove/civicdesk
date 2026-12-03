@@ -38,74 +38,87 @@ class const CivicColorPalette({
 });
 
 abstract final class CivicDesignTokens {
-  /// Light theme ("Civic Paper & Slate").
+  /// Shared Courthouse Ledger architectural geometry constants consumed in
+  /// lockstep by both `apps/civicdesk_web` (CSS) and `apps/civicdesk_app` (Flutter).
+  static const double radiusSm = 3.0;
+  static const double radiusMd = 4.0;
+  static const double radiusLg = 6.0;
+  static const double topRuleWidth = 4.0;
+  static const double tileTopRuleWidth = 3.0;
+  static const double accentBarWidth = 4.0;
+
+  /// Light theme ("Courthouse Stone & Federal Cobalt").
+  ///
+  /// Crisp architectural alabaster (`#F7F8FA`) paired with Federal Cobalt
+  /// (`#0B3D91`) clears >= 8.7:1 across every text/accent pairing and >= 5.2:1
+  /// across every interactive border and focus ring.
   static const CivicColorPalette light = CivicColorPalette(
-    bgPage: '#FAF9F6',
+    bgPage: '#F7F8FA',
     bgSurface: '#FFFFFF',
-    bgSubtle: '#F0EFEA',
-    bgTileHover: '#FCFDFC',
-    inkPrimary: '#141B24',
-    inkSecondary: '#374151',
-    accentPrimary: '#1B4D3E',
-    accentHover: '#13382D',
-    accentSoft: '#E8F2EE',
-    accentSoftHover: '#DCECE6',
+    bgSubtle: '#ECEFF4',
+    bgTileHover: '#F8FAFD',
+    inkPrimary: '#0F172A',
+    inkSecondary: '#334155',
+    accentPrimary: '#0B3D91',
+    accentHover: '#082B6B',
+    accentSoft: '#E7EFFB',
+    accentSoftHover: '#D8E5F8',
     accentOnPrimary: '#FFFFFF',
-    borderSubtle: '#D8D5CE',
-    borderDefault: '#6B7280',
-    borderStrong: '#141B24',
-    focusRing: '#0F4C81',
-    ruleBg: '#E8F2EE',
-    ruleInk: '#10372B',
-    ruleBorder: '#1B4D3E',
+    borderSubtle: '#CBD5E1',
+    borderDefault: '#556478',
+    borderStrong: '#0F172A',
+    focusRing: '#0B3D91',
+    ruleBg: '#E7EFFB',
+    ruleInk: '#082B6B',
+    ruleBorder: '#0B3D91',
     judgeBg: '#FDF4E3',
     judgeInk: '#5C3400',
     judgeBorder: '#7C4A03',
     courtBg: '#FCECEC',
     courtInk: '#631414',
     courtBorder: '#7A1C1C',
-    localBg: '#EDF1FA',
-    localInk: '#1D2C52',
-    localBorder: '#2B3F70',
+    localBg: '#EFEBF8',
+    localInk: '#2F1D5C',
+    localBorder: '#4C2E91',
     shadowCard:
-        '0 1px 3px rgba(20, 27, 36, 0.04), 0 1px 2px rgba(20, 27, 36, 0.03)',
-    shadowHover: '0 4px 12px rgba(27, 77, 62, 0.08)',
+        '0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 1px rgba(15, 23, 42, 0.03)',
+    shadowHover: '0 4px 12px rgba(11, 61, 145, 0.10)',
   );
 
-  /// Dark theme ("Civic Slate & Pine Night").
+  /// Dark theme ("Deep Marine & Ice Cobalt").
   ///
-  /// Warm deep slate avoids `#000000` halation while clearing >= 9.4:1 on all
-  /// text pairings and >= 5.7:1 on non-text borders and focus rings.
+  /// Deep marine ink (`#0B1220`) avoids `#000000` halation while clearing
+  /// >= 7.5:1 on every text/accent pairing and >= 4.8:1 on every border/focus ring.
   static const CivicColorPalette dark = CivicColorPalette(
-    bgPage: '#10161D',
-    bgSurface: '#17202A',
-    bgSubtle: '#202B37',
-    bgTileHover: '#1C2834',
-    inkPrimary: '#F3F5F8',
-    inkSecondary: '#C8D3DF',
-    accentPrimary: '#7FE0BD',
-    accentHover: '#9AEAD0',
-    accentSoft: '#132D25',
-    accentSoftHover: '#193B31',
-    accentOnPrimary: '#0D241C',
-    borderSubtle: '#324252',
-    borderDefault: '#8B9AAB',
+    bgPage: '#0B1220',
+    bgSurface: '#121C30',
+    bgSubtle: '#1A2742',
+    bgTileHover: '#16233B',
+    inkPrimary: '#F1F5F9',
+    inkSecondary: '#C3D0E2',
+    accentPrimary: '#84BCFF',
+    accentHover: '#A5CEFF',
+    accentSoft: '#142645',
+    accentSoftHover: '#1B3259',
+    accentOnPrimary: '#081933',
+    borderSubtle: '#2B3C5E',
+    borderDefault: '#8494AA',
     borderStrong: '#E2E8F0',
-    focusRing: '#82C8FF',
-    ruleBg: '#132D25',
-    ruleInk: '#B5F3DC',
-    ruleBorder: '#6FD9B4',
+    focusRing: '#93C5FD',
+    ruleBg: '#142645',
+    ruleInk: '#CBE2FF',
+    ruleBorder: '#84BCFF',
     judgeBg: '#33230A',
     judgeInk: '#FDE0A6',
     judgeBorder: '#F2B84B',
     courtBg: '#3A1517',
     courtInk: '#FFC7C7',
     courtBorder: '#F48C8C',
-    localBg: '#162542',
-    localInk: '#C9DCFF',
-    localBorder: '#8AB2FA',
-    shadowCard: '0 1px 3px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25)',
-    shadowHover: '0 4px 14px rgba(0, 0, 0, 0.45)',
+    localBg: '#231942',
+    localInk: '#DDD6FE',
+    localBorder: '#A78BFA',
+    shadowCard: '0 1px 3px rgba(0, 0, 0, 0.40), 0 1px 2px rgba(0, 0, 0, 0.28)',
+    shadowHover: '0 4px 14px rgba(0, 0, 0, 0.50)',
   );
 
   /// Parses `#RRGGBB` into its 32-bit ARGB integer (`0xFFRRGGBB`) for Flutter.

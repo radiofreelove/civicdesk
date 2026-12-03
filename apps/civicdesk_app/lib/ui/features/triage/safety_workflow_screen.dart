@@ -121,38 +121,48 @@ class _SafetyWorkflowScreenState extends State<SafetyWorkflowScreen> {
         ),
         const SizedBox(height: 12),
         if (support != null) ...[
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: palette.bgSurface,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(
-                color: palette.interactiveBorder,
-                width: palette.interactiveBorderWidth,
+          ClipRRect(
+            borderRadius: palette.isHighContrast
+                ? BorderRadius.circular(CivicDesignTokens.radiusMd)
+                : const BorderRadius.horizontal(
+                    right: Radius.circular(CivicDesignTokens.radiusMd),
+                  ),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: palette.bgSubtle,
+                border: palette.isHighContrast
+                    ? Border.all(color: palette.borderStrong, width: 2.0)
+                    : Border(
+                        left: BorderSide(
+                          color: palette.accentPrimary,
+                          width: CivicDesignTokens.accentBarWidth,
+                        ),
+                      ),
               ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 10,
-                runSpacing: 8,
-                children: [
-                  Text(
-                    support.label,
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () =>
-                        widget.launcher.openUrl(context, support.phoneHref),
-                    icon: CivicIcon(
-                      'phone',
-                      size: 17,
-                      color: palette.accentPrimary,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 10,
+                  runSpacing: 8,
+                  children: [
+                    Text(
+                      support.label,
+                      style: Theme.of(context).textTheme.bodyMedium,
                     ),
-                    label: Text(support.phoneDisplay),
-                  ),
-                ],
+                    OutlinedButton.icon(
+                      onPressed: () =>
+                          widget.launcher.openUrl(context, support.phoneHref),
+                      icon: CivicIcon(
+                        'phone',
+                        size: 17,
+                        color: palette.accentPrimary,
+                      ),
+                      label: Text(support.phoneDisplay),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -264,7 +274,11 @@ class _BranchTabChip extends StatelessWidget {
                     ? palette.accentSoft
                     : palette.bgSurface,
                 foregroundColor: fg,
-                shape: const StadiumBorder(),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(
+                    CivicDesignTokens.radiusMd,
+                  ),
+                ),
               ).copyWith(
                 side: WidgetStateProperty.resolveWith((states) {
                   if (states.contains(WidgetState.focused)) {

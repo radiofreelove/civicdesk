@@ -42,17 +42,16 @@ class HomePage extends StatelessComponent {
       assets: assets,
       jurisdiction: jurisdiction,
       children: [
-        p(classes: 'cd-context-pill', [
-          const IconSvg('pin', small: true),
-          span([
+        const h1([Component.text('Get clear next steps.')]),
+        div(classes: 'cd-lead-row', [
+          const p(classes: 'cd-lead', [
+            Component.text('Pick a topic. Nothing saved.'),
+          ]),
+          p(classes: 'cd-dateline', [
             Component.text(jurisdiction.contextPrefix),
             const RawText(' &middot; '),
             Component.text('Laws checked $checkedMonth'),
           ]),
-        ]),
-        const h1([Component.text('Get clear next steps.')]),
-        const p(classes: 'cd-lead', [
-          Component.text('Pick a topic. Nothing saved.'),
         ]),
         TopicTileGrid(
           workflows: workflows,

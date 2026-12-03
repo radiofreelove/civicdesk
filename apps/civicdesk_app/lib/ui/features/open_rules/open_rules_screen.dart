@@ -146,37 +146,51 @@ class OpenRulesScreen extends StatelessWidget {
                   for (final prog in concept.programs)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: palette.bgPage,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: palette.isHighContrast
-                                ? palette.borderStrong
-                                : palette.borderSubtle,
-                          ),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(10),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Semantics(
-                                header: true,
-                                headingLevel: 4,
-                                child: Text(
-                                  '${prog.programName} (${prog.cite})',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleMedium,
+                      child: ClipRRect(
+                        borderRadius: palette.isHighContrast
+                            ? BorderRadius.circular(CivicDesignTokens.radiusSm)
+                            : const BorderRadius.horizontal(
+                                right: Radius.circular(
+                                  CivicDesignTokens.radiusSm,
                                 ),
                               ),
-                              const SizedBox(height: 4),
-                              Text(
-                                prog.definition,
-                                style: Theme.of(context).textTheme.bodyMedium,
-                              ),
-                            ],
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: palette.bgSubtle,
+                            border: palette.isHighContrast
+                                ? Border.all(
+                                    color: palette.borderStrong,
+                                    width: 2.0,
+                                  )
+                                : Border(
+                                    left: BorderSide(
+                                      color: palette.accentPrimary,
+                                      width: CivicDesignTokens.tileTopRuleWidth,
+                                    ),
+                                  ),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(10),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Semantics(
+                                  header: true,
+                                  headingLevel: 4,
+                                  child: Text(
+                                    '${prog.programName} (${prog.cite})',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  prog.definition,
+                                  style: Theme.of(context).textTheme.bodyMedium,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),

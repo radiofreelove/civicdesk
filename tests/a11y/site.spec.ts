@@ -666,7 +666,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       const bodyBg = await page.evaluate(
         () => getComputedStyle(document.body).backgroundColor
       );
-      expect(bodyBg, `${route} dark background`).toBe("rgb(16, 22, 29)");
+      expect(bodyBg, `${route} dark background`).toBe("rgb(11, 18, 32)");
 
       const axeResults = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
@@ -763,7 +763,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(label).toHaveText("Theme: Dark");
     expect(
       await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
-    ).toBe("rgb(16, 22, 29)");
+    ).toBe("rgb(11, 18, 32)");
 
     const darkAxe = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
@@ -878,7 +878,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(page.locator("[data-cd-theme-label]")).toHaveText("Theme: Dark");
     expect(
       await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
-    ).toBe("rgb(16, 22, 29)");
+    ).toBe("rgb(11, 18, 32)");
 
     await page.locator('a[href="/or/renters/eviction_notice/"]').first().click();
     await page.waitForURL("**/or/renters/eviction_notice/");
@@ -906,7 +906,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(page.locator("[data-cd-theme-label]")).toHaveText("Theme: Light");
     expect(
       await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
-    ).toBe("rgb(250, 249, 246)");
+    ).toBe("rgb(247, 248, 250)");
 
     // Browser Back should sync to the latest tab theme (Light)
     await page.goBack({ waitUntil: "networkidle" });

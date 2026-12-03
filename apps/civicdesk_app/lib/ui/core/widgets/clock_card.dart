@@ -172,272 +172,306 @@ class _ClockCardState extends State<ClockCard> {
     final mailExtra = clock.mailExtraDays;
     final textScale = MediaQuery.textScalerOf(context).scale(14.0) / 14.0;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: palette.bgSubtle,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: palette.isHighContrast
-              ? palette.borderStrong
-              : palette.borderSubtle,
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CivicIcon('clock', size: 20, color: palette.accentPrimary),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${clock.startLabel} → ${clock.deadlineLabel}',
-                        semanticsLabel:
-                            '${clock.startLabel} to ${clock.deadlineLabel}',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '${clock.afterLabel}: ${clock.consequence}',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ],
+    return ClipRRect(
+      borderRadius: palette.isHighContrast
+          ? BorderRadius.circular(CivicDesignTokens.radiusMd)
+          : const BorderRadius.horizontal(
+              right: Radius.circular(CivicDesignTokens.radiusMd),
+            ),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: palette.bgSubtle,
+          border: palette.isHighContrast
+              ? Border.all(color: palette.borderStrong, width: 2.0)
+              : Border(
+                  left: BorderSide(
+                    color: palette.accentPrimary,
+                    width: CivicDesignTokens.accentBarWidth,
                   ),
                 ),
-              ],
-            ),
-            if (clock.days > 0) ...[
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minWidth: 160,
-                      maxWidth: 280,
+                  CivicIcon('clock', size: 20, color: palette.accentPrimary),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${clock.startLabel} → ${clock.deadlineLabel}',
+                          semanticsLabel:
+                              '${clock.startLabel} to ${clock.deadlineLabel}',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${clock.afterLabel}: ${clock.consequence}',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
                     ),
-                    child: TextField(
-                      key: Key('clock-date-input-${widget.index}'),
-                      controller: _dateController,
-                      onChanged: (_) => _recalculate(),
-                      onSubmitted: (_) =>
-                          _recalculate(validateIncomplete: true),
-                      keyboardType: TextInputType.datetime,
-                      decoration: InputDecoration(
-                        labelText: widget.dateLabel,
-                        hintText: 'YYYY-MM-DD',
-                        errorText: _errorText,
-                        errorMaxLines: 3,
-                      ),
-                    ),
-                  ),
-                  OutlinedButton.icon(
-                    key: Key('clock-today-btn-${widget.index}'),
-                    onPressed: _useToday,
-                    icon: CivicIcon(
-                      'calendar',
-                      size: 17,
-                      color: palette.inkPrimary,
-                    ),
-                    label: const Text('Today'),
-                  ),
-                  OutlinedButton.icon(
-                    key: Key('clock-pick-btn-${widget.index}'),
-                    onPressed: _pickDate,
-                    icon: CivicIcon(
-                      'calendar',
-                      size: 17,
-                      color: palette.inkPrimary,
-                    ),
-                    label: const Text('Pick date'),
                   ),
                 ],
               ),
-              if (alt != null || (mailExtra != null && mailExtra > 0)) ...[
-                const SizedBox(height: 10),
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final verticalSegments =
-                        constraints.maxWidth < 420 || textScale >= 1.5;
-                    return Wrap(
-                      spacing: 12,
-                      runSpacing: 8,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        if (alt != null)
-                          SegmentedButton<int>(
-                            key: Key('clock-days-toggle-${widget.index}'),
-                            direction: verticalSegments
-                                ? Axis.vertical
-                                : Axis.horizontal,
-                            segments: [
-                              ButtonSegment<int>(
-                                value: clock.days,
-                                label: Text('${clock.days} days'),
-                              ),
-                              ButtonSegment<int>(
-                                value: alt.days,
-                                label: Text(alt.label),
-                              ),
-                            ],
-                            selected: {_selectedDays},
-                            onSelectionChanged: (values) {
-                              setState(() => _selectedDays = values.first);
-                              _recalculate();
-                            },
-                          ),
-                        if (mailExtra != null && mailExtra > 0)
-                          Semantics(
-                            container: true,
-                            checked: _mailedExtra,
-                            label: 'Sent by mail, adds $mailExtra days',
-                            child: Material(
-                              color: _mailedExtra
-                                  ? palette.accentSoft
-                                  : palette.bgSurface,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                side: BorderSide(
-                                  color: _mailFocused
-                                      ? palette.focusRing
-                                      : _mailedExtra
-                                      ? palette.selectedBorder
-                                      : palette.interactiveBorder,
-                                  width: _mailFocused
-                                      ? 2.5
-                                      : _mailedExtra
-                                      ? 2.0
-                                      : palette.interactiveBorderWidth,
+              if (clock.days > 0) ...[
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minWidth: 160,
+                        maxWidth: 280,
+                      ),
+                      child: TextField(
+                        key: Key('clock-date-input-${widget.index}'),
+                        controller: _dateController,
+                        onChanged: (_) => _recalculate(),
+                        onSubmitted: (_) =>
+                            _recalculate(validateIncomplete: true),
+                        keyboardType: TextInputType.datetime,
+                        decoration: InputDecoration(
+                          labelText: widget.dateLabel,
+                          hintText: 'YYYY-MM-DD',
+                          errorText: _errorText,
+                          errorMaxLines: 3,
+                        ),
+                      ),
+                    ),
+                    OutlinedButton.icon(
+                      key: Key('clock-today-btn-${widget.index}'),
+                      onPressed: _useToday,
+                      icon: CivicIcon(
+                        'calendar',
+                        size: 17,
+                        color: palette.inkPrimary,
+                      ),
+                      label: const Text('Today'),
+                    ),
+                    OutlinedButton.icon(
+                      key: Key('clock-pick-btn-${widget.index}'),
+                      onPressed: _pickDate,
+                      icon: CivicIcon(
+                        'calendar',
+                        size: 17,
+                        color: palette.inkPrimary,
+                      ),
+                      label: const Text('Pick date'),
+                    ),
+                  ],
+                ),
+                if (alt != null || (mailExtra != null && mailExtra > 0)) ...[
+                  const SizedBox(height: 10),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final verticalSegments =
+                          constraints.maxWidth < 420 || textScale >= 1.5;
+                      return Wrap(
+                        spacing: 12,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          if (alt != null)
+                            SegmentedButton<int>(
+                              key: Key('clock-days-toggle-${widget.index}'),
+                              direction: verticalSegments
+                                  ? Axis.vertical
+                                  : Axis.horizontal,
+                              segments: [
+                                ButtonSegment<int>(
+                                  value: clock.days,
+                                  label: Text('${clock.days} days'),
                                 ),
-                              ),
-                              clipBehavior: Clip.antiAlias,
-                              child: InkWell(
-                                key: Key('clock-mail-toggle-${widget.index}'),
-                                onFocusChange: (focused) =>
-                                    setState(() => _mailFocused = focused),
-                                onTap: () {
-                                  setState(() => _mailedExtra = !_mailedExtra);
-                                  _recalculate();
-                                },
-                                child: ConstrainedBox(
-                                  constraints: const BoxConstraints(
-                                    minHeight: 48,
-                                    minWidth: 48,
+                                ButtonSegment<int>(
+                                  value: alt.days,
+                                  label: Text(alt.label),
+                                ),
+                              ],
+                              selected: {_selectedDays},
+                              onSelectionChanged: (values) {
+                                setState(() => _selectedDays = values.first);
+                                _recalculate();
+                              },
+                            ),
+                          if (mailExtra != null && mailExtra > 0)
+                            Semantics(
+                              container: true,
+                              checked: _mailedExtra,
+                              label: 'Sent by mail, adds $mailExtra days',
+                              child: Material(
+                                color: _mailedExtra
+                                    ? palette.accentSoft
+                                    : palette.bgSurface,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    CivicDesignTokens.radiusMd,
                                   ),
-                                  child: Padding(
-                                    padding: const EdgeInsets.only(right: 12),
-                                    child: ExcludeSemantics(
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          ExcludeFocus(
-                                            child: IgnorePointer(
-                                              child: Checkbox(
-                                                value: _mailedExtra,
-                                                onChanged: (_) {},
+                                  side: BorderSide(
+                                    color: _mailFocused
+                                        ? palette.focusRing
+                                        : _mailedExtra
+                                        ? palette.selectedBorder
+                                        : palette.interactiveBorder,
+                                    width: _mailFocused
+                                        ? 2.5
+                                        : _mailedExtra
+                                        ? 2.0
+                                        : palette.interactiveBorderWidth,
+                                  ),
+                                ),
+                                clipBehavior: Clip.antiAlias,
+                                child: InkWell(
+                                  key: Key('clock-mail-toggle-${widget.index}'),
+                                  onFocusChange: (focused) =>
+                                      setState(() => _mailFocused = focused),
+                                  onTap: () {
+                                    setState(
+                                      () => _mailedExtra = !_mailedExtra,
+                                    );
+                                    _recalculate();
+                                  },
+                                  child: ConstrainedBox(
+                                    constraints: const BoxConstraints(
+                                      minHeight: 48,
+                                      minWidth: 48,
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(right: 12),
+                                      child: ExcludeSemantics(
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            ExcludeFocus(
+                                              child: IgnorePointer(
+                                                child: Checkbox(
+                                                  value: _mailedExtra,
+                                                  onChanged: (_) {},
+                                                ),
                                               ),
                                             ),
-                                          ),
-                                          Flexible(
-                                            child: Text(
-                                              'Mailed (+${mailExtra}d)',
-                                              style: TextStyle(
-                                                fontWeight: FontWeight.w700,
-                                                color: _mailedExtra
-                                                    ? palette.ruleInk
-                                                    : palette.inkPrimary,
+                                            Flexible(
+                                              child: Text(
+                                                'Mailed (+${mailExtra}d)',
+                                                style: TextStyle(
+                                                  fontWeight: FontWeight.w700,
+                                                  color: _mailedExtra
+                                                      ? palette.ruleInk
+                                                      : palette.inkPrimary,
+                                                ),
                                               ),
                                             ),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                      ],
-                    );
-                  },
-                ),
-              ],
-              const SizedBox(height: 10),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: FilledButton.icon(
-                  key: Key('clock-ics-btn-${widget.index}'),
-                  onPressed: _copyIcsReminder,
-                  icon: CivicIcon(
-                    'calendar',
-                    size: 18,
-                    color: palette.accentOnPrimary,
+                        ],
+                      );
+                    },
                   ),
-                  label: const Text('Copy .ics reminder'),
+                ],
+                const SizedBox(height: 10),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilledButton.icon(
+                    key: Key('clock-ics-btn-${widget.index}'),
+                    onPressed: _copyIcsReminder,
+                    icon: CivicIcon(
+                      'calendar',
+                      size: 18,
+                      color: palette.accentOnPrimary,
+                    ),
+                    label: const Text('Copy .ics reminder'),
+                  ),
                 ),
-              ),
-              Semantics(
-                container: true,
-                liveRegion: true,
-                child: _statusMessage == null
-                    ? const SizedBox.shrink()
-                    : Padding(
-                        padding: const EdgeInsets.only(top: 10),
-                        child: DecoratedBox(
-                          key: Key('clock-preview-${widget.index}'),
-                          decoration: BoxDecoration(
-                            color: _isWarning
-                                ? palette.judgeBg
-                                : palette.bgSurface,
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: _isWarning
-                                  ? palette.judgeBorder
-                                  : palette.selectedBorder,
-                              width: 1.5,
-                            ),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(10),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                if (_isWarning) ...[
-                                  CivicIcon(
-                                    'alert',
-                                    size: 18,
-                                    color: palette.judgeInk,
-                                  ),
-                                  const SizedBox(width: 8),
-                                ],
-                                Expanded(
-                                  child: Text(
-                                    _statusMessage!,
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700,
-                                      color: _isWarning
-                                          ? palette.judgeInk
-                                          : palette.inkPrimary,
+                Semantics(
+                  container: true,
+                  liveRegion: true,
+                  child: _statusMessage == null
+                      ? const SizedBox.shrink()
+                      : Padding(
+                          padding: const EdgeInsets.only(top: 10),
+                          child: ClipRRect(
+                            borderRadius: palette.isHighContrast
+                                ? BorderRadius.circular(
+                                    CivicDesignTokens.radiusSm,
+                                  )
+                                : const BorderRadius.horizontal(
+                                    right: Radius.circular(
+                                      CivicDesignTokens.radiusSm,
                                     ),
                                   ),
+                            child: DecoratedBox(
+                              key: Key('clock-preview-${widget.index}'),
+                              decoration: BoxDecoration(
+                                color: _isWarning
+                                    ? palette.judgeBg
+                                    : palette.bgSurface,
+                                border: palette.isHighContrast
+                                    ? Border.all(
+                                        color: palette.borderStrong,
+                                        width: 2.0,
+                                      )
+                                    : Border(
+                                        left: BorderSide(
+                                          color: _isWarning
+                                              ? palette.judgeBorder
+                                              : palette.accentPrimary,
+                                          width:
+                                              CivicDesignTokens.accentBarWidth,
+                                        ),
+                                      ),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(10),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    if (_isWarning) ...[
+                                      CivicIcon(
+                                        'alert',
+                                        size: 18,
+                                        color: palette.judgeInk,
+                                      ),
+                                      const SizedBox(width: 8),
+                                    ],
+                                    Expanded(
+                                      child: Text(
+                                        _statusMessage!,
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w700,
+                                          color: _isWarning
+                                              ? palette.judgeInk
+                                              : palette.inkPrimary,
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
-              ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

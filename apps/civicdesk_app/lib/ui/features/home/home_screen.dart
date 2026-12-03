@@ -30,30 +30,8 @@ class HomeScreen extends StatelessWidget {
     final workflows = bundle.workflows;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
       children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: palette.accentSoft,
-              borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: palette.borderSubtle),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-              child: Text(
-                '${jurisdiction.name} · Offline open rules',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: palette.ruleInk,
-                ),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
         Semantics(
           header: true,
           headingLevel: 1,
@@ -62,13 +40,26 @@ class HomeScreen extends StatelessWidget {
             style: Theme.of(context).textTheme.headlineMedium,
           ),
         ),
-        const SizedBox(height: 6),
-        Text(
-          'Free, private, offline steps backed by primary law. Pick one topic:',
-          style: Theme.of(context).textTheme.bodyMedium
-              ?.copyWith(color: palette.inkSecondary),
+        const SizedBox(height: 8),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 4,
+          children: [
+            Text(
+              'Free, private, offline steps backed by primary law. Pick one topic:',
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: palette.inkSecondary),
+            ),
+            Text(
+              '${jurisdiction.name} · Offline open rules',
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(fontWeight: FontWeight.w700),
+            ),
+          ],
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 20),
         LayoutBuilder(
           builder: (context, constraints) {
             final textScale =
@@ -153,19 +144,19 @@ class HomeScreen extends StatelessWidget {
             );
           },
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 20),
         DecoratedBox(
           decoration: BoxDecoration(
-            color: palette.bgSurface,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: palette.isHighContrast
-                  ? palette.borderStrong
-                  : palette.borderSubtle,
+            border: Border(
+              top: BorderSide(
+                color: palette.isHighContrast
+                    ? palette.borderStrong
+                    : palette.borderSubtle,
+              ),
             ),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            padding: const EdgeInsets.only(top: 12),
             child: Wrap(
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -174,7 +165,8 @@ class HomeScreen extends StatelessWidget {
               children: [
                 Text(
                   'Helping a neighbor, patron, or tenant?',
-                  style: Theme.of(context).textTheme.bodyMedium,
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: palette.inkSecondary),
                 ),
                 TextButton.icon(
                   onPressed: onOpenHelpers,
@@ -221,7 +213,6 @@ class _TopicTileState extends State<_TopicTile> {
   Widget build(BuildContext context) {
     final palette = CivicPaletteExtension.of(context);
     final bg = widget.highlighted ? palette.accentSoft : palette.bgSurface;
-    final iconBg = widget.highlighted ? palette.bgSurface : palette.accentSoft;
     final border = _focused
         ? palette.focusRing
         : widget.highlighted
@@ -230,8 +221,11 @@ class _TopicTileState extends State<_TopicTile> {
     final borderWidth = _focused
         ? 2.5
         : widget.highlighted
-        ? 2.0
+        ? (palette.isHighContrast ? 2.0 : 1.5)
         : palette.interactiveBorderWidth;
+    final titleColor = widget.highlighted
+        ? palette.ruleInk
+        : palette.inkPrimary;
     final cueColor = widget.highlighted
         ? palette.ruleInk
         : palette.inkSecondary;
@@ -242,63 +236,79 @@ class _TopicTileState extends State<_TopicTile> {
       child: Material(
         color: bg,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(CivicDesignTokens.radiusMd),
           side: BorderSide(color: border, width: borderWidth),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onFocusChange: (focused) => setState(() => _focused = focused),
           onTap: widget.onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 72),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-              child: Row(
-                children: [
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: iconBg,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: SizedBox(
-                      width: 38,
-                      height: 38,
-                      child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (!widget.highlighted)
+                Container(
+                  height: CivicDesignTokens.tileTopRuleWidth,
+                  color: palette.accentPrimary,
+                ),
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 72),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 14,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: widget.highlighted
+                        ? CrossAxisAlignment.center
+                        : CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
                         child: CivicIcon(
                           widget.iconName,
-                          size: 20,
+                          size: 22,
                           color: palette.accentPrimary,
                         ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          widget.title,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: palette.inkPrimary,
-                          ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              widget.title,
+                              style: TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -0.15,
+                                color: titleColor,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              widget.cue,
+                              style: TextStyle(fontSize: 15, color: cueColor),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          widget.cue,
-                          style: TextStyle(fontSize: 14, color: cueColor),
+                      ),
+                      const SizedBox(width: 8),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 3),
+                        child: CivicIcon(
+                          'arrow_right',
+                          size: 18,
+                          color: palette.accentPrimary,
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  CivicIcon('arrow_right', size: 18, color: cueColor),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         ),
       ),

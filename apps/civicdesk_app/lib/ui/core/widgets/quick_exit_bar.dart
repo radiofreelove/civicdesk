@@ -70,7 +70,7 @@ class _QuickExitBarState extends State<QuickExitBar> {
         key: const Key('quick-exit-bar'),
         decoration: BoxDecoration(
           color: palette.bgSurface,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(CivicDesignTokens.radiusMd),
           border: Border.all(color: palette.borderStrong, width: 2),
         ),
         child: Padding(

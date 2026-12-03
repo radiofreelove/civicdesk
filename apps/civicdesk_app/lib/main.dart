@@ -18,7 +18,7 @@ Future<void> main() async {
 /// Root Flutter 3.50 (`package:material_ui`) application for CivicDesk.
 ///
 /// Consumes [CivicRegistryBundle] + [packages/civicdesk_core] offline with:
-/// - WCAG 2.2 AA + AAA Light ("Civic Paper") and Dark ("Civic Night") themes
+/// - WCAG 2.2 AA + AAA Light ("Courthouse Stone") and Dark ("Deep Marine") themes
 /// - OS High Contrast Light & Dark overrides (Layer 1 Precedence)
 /// - RAM-only [CivicThemeController] defaulting to OS `ThemeMode.system`
 ///   with opt-in offline NOAA `Solar Auto` sunrise/sunset switching.

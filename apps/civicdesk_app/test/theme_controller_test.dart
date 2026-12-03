@@ -63,8 +63,8 @@ void main() {
         final hcDark = CivicTheme.highContrastDark()
             .extension<CivicPaletteExtension>()!;
 
-        expect(light.bgPage.toARGB32(), CivicDesignTokens.argbInt('#FAF9F6'));
-        expect(dark.bgPage.toARGB32(), CivicDesignTokens.argbInt('#10161D'));
+        expect(light.bgPage.toARGB32(), CivicDesignTokens.argbInt('#F7F8FA'));
+        expect(dark.bgPage.toARGB32(), CivicDesignTokens.argbInt('#0B1220'));
         expect(hcLight.isHighContrast, isTrue);
         expect(hcDark.isHighContrast, isTrue);
       });

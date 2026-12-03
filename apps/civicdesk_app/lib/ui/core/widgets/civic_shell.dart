@@ -187,6 +187,10 @@ class CivicShell extends StatelessWidget {
                   child: Material(
                     color: palette.bgSurface,
                     shape: Border(
+                      top: BorderSide(
+                        color: palette.accentPrimary,
+                        width: CivicDesignTokens.topRuleWidth,
+                      ),
                       bottom: BorderSide(color: palette.borderSubtle),
                     ),
                     child: SafeArea(
@@ -266,7 +270,7 @@ class CivicShell extends StatelessWidget {
                           order: const NumericFocusOrder(2),
                           child: Center(
                             child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 736),
+                              constraints: const BoxConstraints(maxWidth: 800),
                               child: child,
                             ),
                           ),
@@ -310,7 +314,11 @@ class CivicShell extends StatelessWidget {
                                   foregroundColor: selectedIdx == 0
                                       ? palette.ruleInk
                                       : palette.inkPrimary,
-                                  shape: const StadiumBorder(),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      CivicDesignTokens.radiusMd,
+                                    ),
+                                  ),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
@@ -334,7 +342,11 @@ class CivicShell extends StatelessWidget {
                             onPressed: () => _openNavMenu(context, selectedIdx),
                             style: OutlinedButton.styleFrom(
                               minimumSize: const Size(48, 48),
-                              shape: const StadiumBorder(),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  CivicDesignTokens.radiusMd,
+                                ),
+                              ),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -412,7 +424,7 @@ class _BrandHomeButtonState extends State<_BrandHomeButton> {
       child: Material(
         color: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(CivicDesignTokens.radiusMd),
           side: _focused
               ? BorderSide(color: palette.focusRing, width: 2.5)
               : BorderSide.none,
@@ -433,23 +445,26 @@ class _BrandHomeButtonState extends State<_BrandHomeButton> {
                     DecoratedBox(
                       decoration: BoxDecoration(
                         color: palette.accentPrimary,
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(
+                          CivicDesignTokens.radiusSm,
+                        ),
                       ),
                       child: Padding(
                         padding: const EdgeInsets.all(6),
                         child: CivicIcon(
-                          'scale',
-                          size: 18,
+                          'check',
+                          size: 17,
                           color: palette.accentOnPrimary,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 9),
                     Flexible(
                       child: Text(
                         siteName,
                         style: TextStyle(
-                          fontSize: 18,
+                          fontSize: 21,
+                          letterSpacing: -0.4,
                           fontWeight: FontWeight.w700,
                           color: palette.inkPrimary,
                         ),

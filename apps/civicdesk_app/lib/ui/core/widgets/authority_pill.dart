@@ -67,7 +67,7 @@ class AuthorityPill extends StatelessWidget {
           backgroundColor: bg,
           borderColor: borderColor,
           style: borderStyle,
-          radius: 7,
+          radius: CivicDesignTokens.radiusSm,
         ),
         child: Padding(
           padding: EdgeInsets.symmetric(
