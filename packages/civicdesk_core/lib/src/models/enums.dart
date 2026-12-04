@@ -45,12 +45,25 @@ enum DecisionMode {
   final String shortMeaning;
   final String meaning;
 
+  static const String mixedHeaderLabel = 'Mixed rule types';
+
   static const List<DecisionMode> priorityOrder = [
     DecisionMode.inCourt,
     DecisionMode.judgmentBound,
     DecisionMode.localVaries,
     DecisionMode.ruleBound,
   ];
+
+  static String mixedSublineFor(Iterable<DecisionMode> modes) {
+    final present = modes.toSet();
+    if (present.isEmpty) return '';
+    final ordered = [
+      for (final m in priorityOrder)
+        if (present.contains(m)) m,
+    ];
+    if (ordered.length == 1) return ordered.first.shortMeaning;
+    return 'Steps below: ${ordered.map((m) => m.label).join(' \u00B7 ')}.';
+  }
 
   static DecisionMode fromWire(String value) => switch (value) {
     'rule_bound' => DecisionMode.ruleBound,

@@ -210,6 +210,62 @@ void main() {
         expect(passHtml, contains('data-cd-packet="true"'));
         expect(passHtml, contains('data-form-ids="or-ojd-fee-waiver"'));
         expect(passHtml, contains('href="/assets/forms/Gen-FeeWaiver-Applic-Decl.pdf"'));
+        expect(passHtml, contains('data-cd-pass-print="true"'));
+        expect(passHtml, isNot(contains('browser RAM')));
+        expect(passHtml, contains('lines filled'));
+        expect(
+          passHtml.indexOf('Shelter, rent &amp; local help: call'),
+          lessThan(passHtml.indexOf('Legal aid:')),
+        );
+
+        final qHtml = await JasprStaticRenderer.renderDocument(
+          const QuestionPage(
+            workflow: sampleWorkflow,
+            question: TriageQuestion(
+              id: 'q2',
+              prompt: 'Do you have a benefit letter?',
+              options: [
+                TriageOption(
+                  value: 'yes',
+                  label: 'Have benefit letter',
+                  icon: IconName.check,
+                ),
+              ],
+            ),
+            stepNumber: 2,
+            totalSteps: 2,
+            backHref: '/or/id-records/',
+            optionHrefs: {'yes': '/or/id-records/yes/'},
+            routePath: '/or/id-records/step2/',
+            assets: assets,
+          ),
+        );
+        expect(qHtml, contains('Question 2 of 2'));
+        expect(qHtml, isNot(contains('Step 2 of 2')));
+
+        final mixedAuthHtml = await JasprStaticRenderer.renderDocument(
+          const CivicLayout(
+            title: 'Mixed Test',
+            description: 'Desc',
+            safetySensitive: false,
+            surface: 'reference',
+            routePath: '/test/',
+            assets: assets,
+            children: [
+              PassHeaderAuthority(
+                modes: [DecisionMode.ruleBound, DecisionMode.judgmentBound],
+                primary: DecisionMode.judgmentBound,
+              ),
+            ],
+          ),
+        );
+        expect(mixedAuthHtml, contains('Mixed rule types'));
+        expect(
+          mixedAuthHtml,
+          contains('Steps below: Case-by-case \u00B7 Set by law.'),
+        );
+        expect(mixedAuthHtml, isNot(contains('Varies by step')));
+        expect(mixedAuthHtml, isNot(contains('See each step below.')));
 
         final openHtml = await JasprStaticRenderer.renderDocument(
           const OpenRulesPage(

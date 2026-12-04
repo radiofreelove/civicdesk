@@ -198,9 +198,7 @@ class _ActionPassCardState extends State<ActionPassCard> {
                           ],
                           const SizedBox(height: 4),
                           Text(
-                            scenarioTrail.isNotEmpty && onChangeScenario != null
-                                ? 'Step ${scenarioTrail.length} of ${scenarioTrail.length} done · Your pass checklist: print or show at the counter.'
-                                : 'Your pass checklist: print or show at the counter.',
+                            'Your pass checklist: print or show at the counter.',
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ],
@@ -227,7 +225,7 @@ class _ActionPassCardState extends State<ActionPassCard> {
                           const AuthorityPill.mixed(),
                           const SizedBox(height: 2),
                           Text(
-                            'Look at the label on each step below',
+                            DecisionMode.mixedSublineFor(allModes),
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ],

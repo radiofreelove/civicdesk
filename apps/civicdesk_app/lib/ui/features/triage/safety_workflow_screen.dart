@@ -119,9 +119,6 @@ class _SafetyWorkflowScreenState extends State<SafetyWorkflowScreen> {
     final headingOverride = labels.isNotEmpty
         ? labels.first
         : widget.workflow.shortTitle;
-    final scenarioTrail = labels.length > 1
-        ? labels.sublist(1)
-        : const <String>[];
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
@@ -298,7 +295,6 @@ class _SafetyWorkflowScreenState extends State<SafetyWorkflowScreen> {
           onOpenBridge: widget.onOpenBridge,
           headingOverride: headingOverride,
           headingLevel: 2,
-          scenarioTrail: scenarioTrail,
           asOfDate: widget.asOfOverride ?? asOf,
           forms: [
             for (final f in widget.forms)

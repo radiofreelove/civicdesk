@@ -37,7 +37,7 @@ class QuestionPage extends StatelessComponent {
     final backLabel = stepNumber == 1 ? jurisdiction.allTopicsLabel : 'Back';
     final showStep = showStepIndicator && totalSteps > 1;
     final pageTitle = showStep
-        ? '${workflow.shortTitle}: Step $stepNumber of $totalSteps'
+        ? '${workflow.shortTitle}: Question $stepNumber of $totalSteps'
         : workflow.shortTitle;
 
     return CivicLayout(
@@ -66,7 +66,7 @@ class QuestionPage extends StatelessComponent {
         h1([Component.text(question.prompt)]),
         if (showStep)
           p(classes: 'cd-step-progress', [
-            Component.text('Step $stepNumber of $totalSteps'),
+            Component.text('Question $stepNumber of $totalSteps'),
           ]),
         if (question.scopeNote case final note?)
           p(classes: 'cd-scope-note', [

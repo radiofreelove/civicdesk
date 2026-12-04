@@ -33,8 +33,49 @@ class BuildSummary {
 abstract final class CivicSiteBuilder {
   static const JsonEncoder _prettyJson = JsonEncoder.withIndent('  ');
 
+  static final RegExp _hexShaPattern = RegExp(r'^[0-9a-f]{7,40}$');
+
   static String _shortHash(String content) =>
       sha256.convert(utf8.encode(content)).toString().substring(0, 8);
+
+  static String? _normalizeCommitSha(String? raw) {
+    if (raw == null) return null;
+    final cleaned = raw.trim().toLowerCase();
+    if (!_hexShaPattern.hasMatch(cleaned)) return null;
+    return cleaned.length > 8 ? cleaned.substring(0, 8) : cleaned;
+  }
+
+  /// Resolves the 8-character git commit short SHA for build stamps and `/v1/`,
+  /// checking `WORKERS_CI_COMMIT_SHA` and `CF_PAGES_COMMIT_SHA` before
+  /// invoking `git rev-parse --short=8 HEAD`.
+  static String resolveCommitShortSha({
+    required String rootDir,
+    Map<String, String>? environment,
+    bool allowGitFallback = true,
+    required String fallbackHash,
+  }) {
+    final env = environment ?? Platform.environment;
+    for (final key in const ['WORKERS_CI_COMMIT_SHA', 'CF_PAGES_COMMIT_SHA']) {
+      final candidate = _normalizeCommitSha(env[key]);
+      if (candidate != null) return candidate;
+    }
+    if (allowGitFallback) {
+      try {
+        final res = Process.runSync(
+          'git',
+          const ['rev-parse', '--short=8', 'HEAD'],
+          workingDirectory: rootDir,
+        );
+        if (res.exitCode == 0) {
+          final gitSha = _normalizeCommitSha(res.stdout.toString());
+          if (gitSha != null) return gitSha;
+        }
+      } catch (_) {
+        // Ignore missing git binary or detached archive directory.
+      }
+    }
+    return fallbackHash;
+  }
 
   static void _writeText(String distDir, String relPosixPath, String content) {
     final targetPath = p.joinAll([distDir, ...p.posix.split(relPosixPath)]);
@@ -423,6 +464,7 @@ abstract final class CivicSiteBuilder {
     String? envAsOf,
     DateTime? nowUtc,
     bool syncAppBundle = false,
+    Map<String, String>? environment,
   }) async {
     final asOf = resolveAsOfDate(
       cliAsOf: cliAsOf,
@@ -564,8 +606,8 @@ abstract final class CivicSiteBuilder {
       ..sort((a, b) => a.displayOrder.compareTo(b.displayOrder));
     final driftList = reg.driftEntries;
 
-    // Deterministic build fingerprint
-    final buildId = _shortHash(
+    // Deterministic fallback fingerprint if neither CI commit env vars nor git are available
+    final fallbackBuildId = _shortHash(
       jsonEncode({
         'asOf': asOf,
         'cssRel': cssRel,
@@ -579,6 +621,11 @@ abstract final class CivicSiteBuilder {
         'forms': [for (final f in formsList) f.toJson()],
         'drift_entries': [for (final d in driftList) d.toJson()],
       }),
+    );
+    final buildId = resolveCommitShortSha(
+      rootDir: rootDir,
+      environment: environment,
+      fallbackHash: fallbackBuildId,
     );
 
     final assets = AssetPaths(

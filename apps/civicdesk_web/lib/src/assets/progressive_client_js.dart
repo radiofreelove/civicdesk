@@ -17,6 +17,7 @@ library;
 const String themeInitClientJs = r'''(function(){
 "use strict";
 try{
+document.documentElement.setAttribute("data-cd-js","true");
 var n=window.name||"",t=n==="cd-theme:dark"||n==="cd-theme:solar:dark"?"dark":n==="cd-theme:light"||n==="cd-theme:solar:light"?"light":"";
 if(!t)return;
 document.documentElement.setAttribute("data-theme",t);
@@ -28,6 +29,7 @@ if(m)m.setAttribute("content",t);
 
 const String progressiveClientJs = r'''(function(){
 "use strict";
+document.documentElement.setAttribute("data-cd-js","true");
 function wipeVaultDom(){
 if(window.__cdVaultWipe)try{window.__cdVaultWipe();}catch(_e){}
 document.querySelectorAll("[data-cd-packet] input,[data-cd-packet] textarea,[data-cd-packet] select").forEach(function(el){

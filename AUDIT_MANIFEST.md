@@ -159,3 +159,24 @@ Validated in `civicdesk_compiler` (`registry_validation.dart`), compiled to `/v1
 | `npx tsc --noEmit` | 0 errors |
 | `npm run check` | analyze clean; **39/39 Dart tests**; html-validate clean; simplicity (max wire **45.9 KB**, no-store 2/2, chrome 92/150, label max 11/12); **121/121 Playwright** |
 | `flutter analyze --fatal-infos` / `flutter test` | No issues / **30/30** |
+
+## QC Continuity, Packet Scoping & Web/Flutter Polish (2026-12-04, branch `feature/qc-continuity-and-polish`)
+
+| Item | Change | Gate / tests |
+| --- | --- | --- |
+| 1. Mixed-authority pass header badges | Added canonical `DecisionMode.mixedHeaderLabel` (`Mixed rule types`) and `DecisionMode.mixedSublineFor(...)` (`Steps below: <ordered labels>.`, falling back to `shortMeaning` when single-mode) in `packages/civicdesk_core/lib/src/models/enums.dart`. Wired Web `PassHeaderAuthority` and Flutter `ActionPassCard` / `AuthorityPill.mixed`, retiring `"Varies by step"`, `"See each step below."`, and `"Look at the label on each step below"` while preserving all 4 single-mode labels (`Set by law`, `Case-by-case`, `Challenged in court`, `Varies locally`) and trimming 2–5 words across 3 registry rule files to keep every Layer 1 pass `<= 150` visible words. | `forms_and_pdf_test.dart`, `components_test.dart`, `tests/simplicity/lint.ts`, `tests/a11y/site.spec.ts`, `widget_flow_test.dart` |
+| 2. Triage questions vs. action steps | Renamed intermediate triage progress counter from `Step X of Y` to `Question X of Y` (`question_page.dart`, `triage_screen.dart`). Removed `'Step X of Y done · '` prefix on Action Passes (`action_pass.dart`, `action_pass_card.dart`) so all 5 workflows show `'Your pass checklist: print or show at the counter.'`. | `components_test.dart`, `tests/simplicity/lint.ts`, `tests/a11y/site.spec.ts`, `widget_flow_test.dart` |
+| 3. Single-page privacy chips & `/helpers/` copy | Omitted in-card `.cd-scenario-line` answer chips when `!standalone` (`/or/id-records/`, `/or/safety-options/`, and Flutter `SafetyWorkflowScreen`) while keeping `chips + Change` on standalone multi-page passes. Added single-page privacy switch note (`Name & ID` and `Lease & Safety`) beside `Change` on `/helpers/`. | `tests/a11y/site.spec.ts`, `widget_flow_test.dart` |
+| 4. Progressive `Print` button & cover-slip button labels | Added progressive-JS `Print` button (`[data-cd-pass-print="true"]`, `>= 44x44px`, AAA contrast, hidden via `.cd-js-only` when JS is disabled) in the pass header bar. Renamed cover-slip buttons to `Print with cover slip` and `Copy cover slip`. | `components_test.dart`, `tests/a11y/site.spec.ts` (JS + `javaScriptEnabled: false` + Axe) |
+| 5. Packet prep scoping, citation dedupe & plain-English copy | Scoped benefit-deeming toggle (`usesBenefitDeeming` / `formUsesBenefitDeeming`) strictly to `or-ojd-fee-waiver` and `or-wic-adjunct-transfer` (never `ORS 90.453` / `90.459` / `90.300` tenant notices). Deduplicated back-to-back form heading citations across `registry/forms/*.yaml`, `FormDefinition.displayHeading`, and `formatFormHeading`. Replaced `"browser RAM"` / `"RAM only"` and technical counts with plain-English copy on Web and `'· Clears when app closes'` + single-render optional `Include` checkboxes (`>= 48x48dp`) in Flutter `PacketPrepSection`. | `forms_and_pdf_test.dart`, `compiler_conformance_test.dart`, `tests/simplicity/lint.ts`, `tests/a11y/site.spec.ts`, `accessibility_test.dart`, `widget_flow_test.dart` |
+| 6. Build stamp commit SHA & pass footer order | `CivicSiteBuilder.resolveCommitShortSha` checks `WORKERS_CI_COMMIT_SHA` and `CF_PAGES_COMMIT_SHA` before `git rev-parse --short=8 HEAD`. Unified pass footer order (`Shelter, rent & local help: call 211 · Legal aid: Oregon Law Help`) across `action_pass.dart`. | `compiler_conformance_test.dart`, `components_test.dart`, `tests/a11y/site.spec.ts` |
+
+### Verification (2026-12-04)
+
+| Command | Result |
+| --- | --- |
+| `dart run packages/civicdesk_compiler/bin/build.dart --sync-app-bundle` | **58/58 conformance cases**, 50 routes, synced `apps/civicdesk_app/assets/registry_bundle.json` |
+| `npx tsc --noEmit && npm run test:watchers` | `0` TS errors; **6/6** watcher tests |
+| `npm run check` | `dart analyze --fatal-infos` clean; **43/43 Dart tests**; `html-validate` clean (`51` HTML files); simplicity passed (`51` routes, max wire **46.8 KB ≤ 50.0 KB**, safety `no-store` `2/2`, static chrome **95/150** words, label max **11/12**); **123/123 Playwright** tests |
+| `cd apps/civicdesk_app && flutter analyze --fatal-infos && flutter test` | `0` analyze issues; **32/32 Flutter** WCAG & widget tests |
+

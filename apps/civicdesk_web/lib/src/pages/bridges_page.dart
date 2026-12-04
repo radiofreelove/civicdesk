@@ -190,7 +190,7 @@ class BridgesPage extends StatelessComponent {
                 attributes: {'data-cd-copy-slip': 'true'},
                 [
                   IconSvg('copy', small: true),
-                  span([Component.text('Copy text')]),
+                  span([Component.text('Copy cover slip')]),
                 ],
               ),
               span(

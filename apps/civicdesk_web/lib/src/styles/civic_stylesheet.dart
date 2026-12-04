@@ -731,8 +731,19 @@ abstract final class CivicStylesheet {
         ('align-items', 'center'),
         ('gap', '0.25rem 0.35rem'),
       ]).render(),
+      const _CssBlock(':root:not([data-cd-js="true"]) .cd-js-only', [
+        ('display', 'none !important'),
+      ]).render(),
+      const _CssBlock('.cd-pass-purpose-row', [
+        ('display', 'flex'),
+        ('flex-wrap', 'wrap'),
+        ('align-items', 'center'),
+        ('justify-content', 'space-between'),
+        ('gap', '0.4rem 0.65rem'),
+        ('margin-block-start', '0.35rem'),
+      ]).render(),
       const _CssBlock('.cd-pass-purpose', [
-        ('margin', '0.15rem 0 0 0'),
+        ('margin', '0'),
         ('font-size', 'var(--text-sm)'),
         ('color', 'var(--ink-secondary)'),
         ('max-width', '62ch'),
@@ -1167,6 +1178,7 @@ abstract final class CivicStylesheet {
         ('justify-content', 'center'),
         ('gap', '0.42rem'),
         ('min-height', '44px'),
+        ('min-width', '44px'),
         ('padding', '0.45rem 0.9rem'),
         ('background', 'var(--accent-primary)'),
         ('color', 'var(--accent-on-primary)'),

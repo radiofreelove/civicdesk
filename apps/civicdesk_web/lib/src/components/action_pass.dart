@@ -129,23 +129,25 @@ class ActionPassBlock extends StatelessComponent {
                   a(href: chips.last.editHref, classes: 'cd-scenario-change', [
                     const Component.text('Change'),
                   ]),
-                ])
-              else if (!standalone && scenarioChips.isNotEmpty)
-                p(classes: 'cd-scenario-line', [
-                  for (var i = 0; i < scenarioChips.length; i++) ...[
-                    if (i > 0) const RawText(' &middot; '),
-                    Component.text(scenarioChips[i]),
-                  ],
                 ]),
-              p(classes: 'cd-pass-purpose', [
-                if (standalone && chips.isNotEmpty) ...[
+              const div(classes: 'cd-pass-purpose-row', [
+                p(classes: 'cd-pass-purpose', [
                   Component.text(
-                    'Step ${chips.length} of ${chips.length} done',
+                    'Your pass checklist: print or show at the counter.',
                   ),
-                  const RawText(' &middot; '),
-                ],
-                const Component.text(
-                  'Your pass checklist: print or show at the counter.',
+                ]),
+                button(
+                  type: ButtonType.button,
+                  classes:
+                      'cd-btn cd-btn-secondary cd-btn-compact cd-no-print cd-js-only',
+                  attributes: {
+                    'data-cd-print': 'true',
+                    'data-cd-pass-print': 'true',
+                  },
+                  [
+                    IconSvg('printer', small: true),
+                    span([Component.text('Print')]),
+                  ],
                 ),
               ]),
             ]),
@@ -261,14 +263,14 @@ class ActionPassBlock extends StatelessComponent {
                       ),
                     ]),
                   ]),
-                  const div(classes: 'cd-tools-row cd-no-print', [
+                  const div(classes: 'cd-tools-row cd-no-print cd-js-only', [
                     button(
                       type: ButtonType.button,
                       classes: 'cd-btn',
                       attributes: {'data-cd-print': 'true'},
                       [
                         IconSvg('printer', small: true),
-                        span([Component.text('Print this pass')]),
+                        span([Component.text('Print with cover slip')]),
                       ],
                     ),
                     button(
@@ -277,7 +279,7 @@ class ActionPassBlock extends StatelessComponent {
                       attributes: {'data-cd-copy-slip': 'true'},
                       [
                         IconSvg('copy', small: true),
-                        span([Component.text('Copy text')]),
+                        span([Component.text('Copy cover slip')]),
                       ],
                     ),
                     span(
@@ -327,9 +329,8 @@ class ActionPassBlock extends StatelessComponent {
         ),
         div(classes: 'cd-details-body', [
           const p(classes: 'cd-clock-note', [
-            strong([Component.text('Form packet: ')]),
             Component.text(
-              'Optional filled forms and notices; stays strictly in browser RAM.',
+              'Optional filled forms and notices. Stays on this screen only and clears when you close this tab.',
             ),
           ]),
           div(
@@ -356,15 +357,18 @@ class ActionPassBlock extends StatelessComponent {
     FormDefinition form, {
     required bool benefitDeeming,
   }) {
-    final preview = evaluateDisclosure(form, hasBenefitDeeming: benefitDeeming);
+    final preview = evaluateDisclosure(
+      form,
+      hasBenefitDeeming: form.usesBenefitDeeming && benefitDeeming,
+    );
     final withheldCount = preview.withheldFields.length;
     final withheldNote = withheldCount > 0
-        ? ', $withheldCount withheld under law/privacy'
+        ? ', $withheldCount unneeded items left out by law'
         : '';
     return li([
       strong([Component.text(form.shortTitle)]),
       Component.text(
-        ' (${form.cite}): ${preview.exportableFields.length} fields included$withheldNote. ',
+        ' (${form.cite}): ${preview.exportableFields.length} lines filled$withheldNote. ',
       ),
       if (form.bundledPdfAsset case final pdfHref?) ...[
         a(href: pdfHref, const [Component.text('Blank PDF')]),
@@ -566,14 +570,14 @@ class ActionPassBlock extends StatelessComponent {
             const Component.text('.'),
           ]),
           if (coverNotesEmpty)
-            const div(classes: 'cd-tools-row cd-no-print', [
+            const div(classes: 'cd-tools-row cd-no-print cd-js-only', [
               button(
                 type: ButtonType.button,
                 classes: 'cd-btn cd-btn-secondary',
                 attributes: {'data-cd-print': 'true'},
                 [
                   IconSvg('printer', small: true),
-                  span([Component.text('Print this pass')]),
+                  span([Component.text('Print')]),
                 ],
               ),
             ]),
@@ -596,37 +600,18 @@ class ActionPassBlock extends StatelessComponent {
   }
 
   Component _buildPassFooter(JurisdictionConfig jurisdiction) {
-    final helpChildren = switch ((
-      workflow.domain == DomainId.courtsAndRecords ||
-          workflow.domain == DomainId.familyLaw,
-      workflow.safetySensitive,
-    )) {
-      (true, _) || (false, true) => <Component>[
-        Component.text('${jurisdiction.legalAidPurpose}: '),
-        a(href: jurisdiction.legalAidDirectoryUrl, [
-          Component.text(jurisdiction.legalAidName),
-        ]),
-        const RawText(' &middot; '),
-        Component.text('${jurisdiction.helplinePurpose}: call '),
-        a(href: 'tel:${jurisdiction.helplineShortPhone}', [
-          Component.text(jurisdiction.helplineShortPhone),
-        ]),
-      ],
-      (false, false) => <Component>[
-        Component.text('${jurisdiction.helplinePurpose}: call '),
-        a(href: 'tel:${jurisdiction.helplineShortPhone}', [
-          Component.text(jurisdiction.helplineShortPhone),
-        ]),
-        const RawText(' &middot; '),
-        Component.text('${jurisdiction.legalAidPurpose}: '),
-        a(href: jurisdiction.legalAidDirectoryUrl, [
-          Component.text(jurisdiction.legalAidName),
-        ]),
-      ],
-    };
-
     return div(classes: 'cd-pass-footer', [
-      p(classes: 'cd-pass-help', helpChildren),
+      p(classes: 'cd-pass-help', [
+        Component.text('${jurisdiction.helplinePurpose}: call '),
+        a(href: 'tel:${jurisdiction.helplineShortPhone}', [
+          Component.text(jurisdiction.helplineShortPhone),
+        ]),
+        const RawText(' &middot; '),
+        Component.text('${jurisdiction.legalAidPurpose}: '),
+        a(href: jurisdiction.legalAidDirectoryUrl, [
+          Component.text(jurisdiction.legalAidName),
+        ]),
+      ]),
       p(classes: 'cd-pass-disclaimer', [
         Component.text('Checked ${formatHumanDate(workflow.lastVerified)}'),
         const RawText(' &middot; Not government or legal advice.'),

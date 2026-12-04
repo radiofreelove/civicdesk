@@ -126,8 +126,10 @@ class _PacketPrepSectionState extends State<PacketPrepSection> {
 
     final palette = CivicPaletteExtension.of(context);
     final form = widget.forms[_selectedFormIndex.clamp(0, widget.forms.length - 1)];
+    final usesDeeming = form.usesBenefitDeeming;
     final benefitDeeming =
-        _store.benefitDeemingOverride ?? widget.evaluation.hasConfirmedBenefitLetter;
+        usesDeeming &&
+        (_store.benefitDeemingOverride ?? widget.evaluation.hasConfirmedBenefitLetter);
     final preview = evaluateDisclosure(
       form,
       vaultFacts: _store.facts,
@@ -155,7 +157,7 @@ class _PacketPrepSectionState extends State<PacketPrepSection> {
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
         ),
         subtitle: Text(
-          'Optional filled forms and notices (${widget.forms.length}) · RAM only',
+          'Optional filled forms and notices (${widget.forms.length}) · Clears when app closes',
           style: Theme.of(context).textTheme.bodySmall,
         ),
         childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
@@ -172,7 +174,7 @@ class _PacketPrepSectionState extends State<PacketPrepSection> {
               ),
               child: Text(
                 form.sharedComputerWarning ??
-                    'Keep files only on a personal device you control. Use Exit page to wipe RAM.',
+                    'Keep files only on a personal device you control. Use Exit this page to clear.',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
@@ -202,98 +204,130 @@ class _PacketPrepSectionState extends State<PacketPrepSection> {
           Align(
             alignment: Alignment.centerLeft,
             child: Text(
-              '${form.title} (${form.cite})',
+              form.displayHeading,
+              key: const Key('packet-form-heading'),
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
           const SizedBox(height: 6),
-          CheckboxListTile(
-            key: const Key('packet-deeming-toggle'),
-            contentPadding: EdgeInsets.zero,
-            value: benefitDeeming,
-            onChanged: (val) {
-              _store.setBenefitDeemingOverride(val ?? false);
-            },
-            title: Text(
-              'Active OHP, SNAP, TANF, SSI, or WIC proof (hides unnecessary income lines)',
-              style: Theme.of(context).textTheme.bodyMedium,
+          if (usesDeeming)
+            CheckboxListTile(
+              key: const Key('packet-deeming-toggle'),
+              contentPadding: EdgeInsets.zero,
+              value: benefitDeeming,
+              onChanged: (val) {
+                _store.setBenefitDeemingOverride(val ?? false);
+              },
+              title: Text(
+                'Active OHP, SNAP, TANF, SSI, or WIC proof (hides unnecessary income lines)',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
             ),
-          ),
-          Material(
-            color: palette.bgSurface,
-            shape: RoundedRectangleBorder(
-              side: BorderSide(color: palette.borderSubtle),
-              borderRadius: BorderRadius.circular(CivicDesignTokens.radiusSm),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: Padding(
-              padding: const EdgeInsets.all(10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Minimal-Disclosure Preview (${preview.exportableFields.length} included, ${preview.withheldFields.length} withheld)',
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
-                  const SizedBox(height: 6),
-                  for (final item in preview.disclosedFields)
-                    if (item.isRequired)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
-                        child: Text(
-                          '[INCLUDED · required] ${item.field.label}',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      )
-                    else
-                      CheckboxListTile(
-                        key: Key('optional-field-${item.field.fieldId}'),
-                        contentPadding: EdgeInsets.zero,
-                        dense: false,
-                        value: item.userIncluded,
-                        onChanged: (checked) => _store.setOptionalIncluded(
-                          item.field.fieldId,
-                          checked ?? true,
-                        ),
-                        title: Text(
-                          'Include optional: ${item.field.label}',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ),
-                  if (preview.withheldFields.isNotEmpty) ...[
+          if (preview.withheldFields.isNotEmpty) ...[
+            Material(
+              color: palette.bgSurface,
+              shape: RoundedRectangleBorder(
+                side: BorderSide(color: palette.borderSubtle),
+                borderRadius: BorderRadius.circular(CivicDesignTokens.radiusSm),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Padding(
+                padding: const EdgeInsets.all(10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Protected: ${preview.withheldFields.length} unneeded items left out, ${preview.exportableFields.length} lines filled below',
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
                     const SizedBox(height: 6),
                     for (final w in preview.withheldFields)
                       Padding(
                         key: Key('withheld-field-${w.field.fieldId}'),
                         padding: const EdgeInsets.only(bottom: 4),
                         child: Text(
-                          '[WITHHELD] ${w.field.label}: ${w.reason}',
+                          '${w.field.label}: ${w.reason}',
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(color: palette.inkSecondary),
                         ),
                       ),
                   ],
-                ],
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 12),
-          for (final item in preview.exportableFields) ...[
-            TextField(
-              key: Key('vault-input-${item.field.fieldId}'),
-              controller: _controllerFor(item.field),
-              maxLines: item.field.inputType == FormFieldInputType.textarea
-                  ? 2
-                  : 1,
-              decoration: InputDecoration(
-                labelText: '${item.field.label}${item.isRequired ? ' *' : ''}',
-                hintText: item.field.placeholder,
-                border: const OutlineInputBorder(),
-              ),
-              onChanged: (v) => _store.setFact(item.field.fieldId, v),
-            ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
           ],
+          for (final item in preview.disclosedFields)
+            Padding(
+              key: Key('pkt-field-row-${item.field.fieldId}'),
+              padding: const EdgeInsets.only(bottom: 10),
+              child: item.isRequired
+                  ? TextField(
+                      key: Key('vault-input-${item.field.fieldId}'),
+                      controller: _controllerFor(item.field),
+                      maxLines:
+                          item.field.inputType == FormFieldInputType.textarea
+                          ? 2
+                          : 1,
+                      decoration: InputDecoration(
+                        labelText: '${item.field.label} *',
+                        hintText: item.field.placeholder,
+                        border: const OutlineInputBorder(),
+                      ),
+                      onChanged: (v) => _store.setFact(item.field.fieldId, v),
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Wrap(
+                          alignment: item.userIncluded
+                              ? WrapAlignment.end
+                              : WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 8,
+                          runSpacing: 4,
+                          children: [
+                            if (!item.userIncluded)
+                              Text(
+                                item.field.label,
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(fontWeight: FontWeight.w700),
+                              ),
+                            _OptionalIncludeToggle(
+                              fieldKey: Key(
+                                'optional-field-${item.field.fieldId}',
+                              ),
+                              fieldLabel: item.field.label,
+                              included: item.userIncluded,
+                              onToggle: () => _store.setOptionalIncluded(
+                                item.field.fieldId,
+                                !item.userIncluded,
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (item.userIncluded) ...[
+                          const SizedBox(height: 6),
+                          TextField(
+                            key: Key('vault-input-${item.field.fieldId}'),
+                            controller: _controllerFor(item.field),
+                            maxLines:
+                                item.field.inputType ==
+                                    FormFieldInputType.textarea
+                                ? 2
+                                : 1,
+                            decoration: InputDecoration(
+                              labelText: item.field.label,
+                              hintText: item.field.placeholder,
+                              border: const OutlineInputBorder(),
+                            ),
+                            onChanged: (v) =>
+                                _store.setFact(item.field.fieldId, v),
+                          ),
+                        ],
+                      ],
+                    ),
+            ),
           if (form.noticeTemplate case final nt?) ...[
             if (nt.supportsMailPlusDays != null)
               CheckboxListTile(
@@ -384,7 +418,7 @@ class _PacketPrepSectionState extends State<PacketPrepSection> {
                     builder: (dCtx) => AlertDialog(
                       title: const Text('Offline %PDF-1.7 packet ready'),
                       content: Text(
-                        'Generated ${pdfBytes.length} bytes with ${preview.exportableFields.length} interactive AcroForm fields (${preview.withheldFields.length} withheld).',
+                        'Generated ${pdfBytes.length} bytes with ${preview.exportableFields.length} interactive AcroForm fields (${preview.withheldFields.length} left out).',
                       ),
                       actions: [
                         TextButton(
@@ -428,7 +462,7 @@ class _PacketPrepSectionState extends State<PacketPrepSection> {
                   });
                 },
                 icon: const Icon(Icons.delete_sweep_outlined, size: 18),
-                label: const Text('Wipe vault memory'),
+                label: const Text('Wipe entered facts'),
               ),
             ],
           ),
@@ -437,12 +471,92 @@ class _PacketPrepSectionState extends State<PacketPrepSection> {
             Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                'Last offline PDF packet: $_lastPdfBytes bytes (in RAM).',
+                'Last offline PDF packet: $_lastPdfBytes bytes (clears when app closes).',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _OptionalIncludeToggle extends StatefulWidget {
+  const _OptionalIncludeToggle({
+    required this.fieldKey,
+    required this.fieldLabel,
+    required this.included,
+    required this.onToggle,
+  });
+
+  final Key fieldKey;
+  final String fieldLabel;
+  final bool included;
+  final VoidCallback onToggle;
+
+  @override
+  State<_OptionalIncludeToggle> createState() => _OptionalIncludeToggleState();
+}
+
+class _OptionalIncludeToggleState extends State<_OptionalIncludeToggle> {
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = CivicPaletteExtension.of(context);
+    return Semantics(
+      container: true,
+      checked: widget.included,
+      label: 'Include ${widget.fieldLabel}',
+      child: Material(
+        color: widget.included ? palette.accentSoft : palette.bgSurface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(CivicDesignTokens.radiusMd),
+          side: BorderSide(
+            color: _focused
+                ? palette.focusRing
+                : widget.included
+                ? palette.selectedBorder
+                : palette.interactiveBorder,
+            width: _focused
+                ? 2.5
+                : widget.included
+                ? 2.0
+                : palette.interactiveBorderWidth,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: widget.fieldKey,
+          onFocusChange: (f) => setState(() => _focused = f),
+          onTap: widget.onToggle,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+            child: Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: ExcludeSemantics(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IgnorePointer(
+                      child: Checkbox(
+                        value: widget.included,
+                        onChanged: (_) {},
+                      ),
+                    ),
+                    Text(
+                      'Include',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

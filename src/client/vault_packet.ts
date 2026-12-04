@@ -163,6 +163,33 @@ function evalSimpleJsonLogic(
   return false;
 }
 
+const TRAILING_CITE_SUFFIX_RE =
+  /\s*\((?:[^()]|\([^()]*\))*(?:ORS|OAR|C\.F\.R\.|U\.S\.C\.)(?:[^()]|\([^()]*\))*\)\s*$/;
+
+export function formUsesBenefitDeeming(form: FormDefinition): boolean {
+  const mentionsBenefitVar = (node: unknown): boolean => {
+    if (!node || typeof node !== "object") return false;
+    if (Array.isArray(node)) return node.some(mentionsBenefitVar);
+    const rec = node as Record<string, unknown>;
+    if (rec.var === "active_means_tested_benefit") return true;
+    return Object.values(rec).some(mentionsBenefitVar);
+  };
+  return form.fields.some(
+    (f) =>
+      f.deemed_not_required_when != null &&
+      mentionsBenefitVar(f.deemed_not_required_when)
+  );
+}
+
+export function formatFormHeading(form: FormDefinition): string {
+  const trimmed = form.title.trim();
+  const suffix = `(${form.cite})`;
+  const cleanTitle = trimmed.endsWith(suffix)
+    ? trimmed.slice(0, trimmed.length - suffix.length).trimEnd()
+    : trimmed.replace(TRAILING_CITE_SUFFIX_RE, "").trimEnd();
+  return `${cleanTitle} (${form.cite})`;
+}
+
 export function evaluateFormDisclosure(
   form: FormDefinition,
   hasBenefitDeeming: boolean,
@@ -694,8 +721,10 @@ export async function mountPacketPanel(detailsEl: HTMLDetailsElement): Promise<v
   root.className = "cd-pkt-box";
 
   const renderPanel = () => {
+    const usesDeeming = formUsesBenefitDeeming(selectedForm);
     const activeDeeming =
-      benefitDeemingOverride !== null ? benefitDeemingOverride : initialDeeming;
+      usesDeeming &&
+      (benefitDeemingOverride !== null ? benefitDeemingOverride : initialDeeming);
     const preview = evaluateFormDisclosure(selectedForm, activeDeeming);
     root.replaceChildren();
 
@@ -740,28 +769,32 @@ export async function mountPacketPanel(detailsEl: HTMLDetailsElement): Promise<v
 
     const heading = document.createElement("p");
     heading.className = "cd-section-label";
-    heading.textContent = `${selectedForm.title} (${selectedForm.cite})`;
+    heading.dataset.cdFormHeading = "true";
+    heading.textContent = formatFormHeading(selectedForm);
     root.appendChild(heading);
 
-    // Benefit deeming toggle
-    const deemRow = document.createElement("div");
-    deemRow.className = "cd-pkt-check-row";
-    const deemChk = document.createElement("input");
-    deemChk.type = "checkbox";
-    deemChk.id = `${uid}deem`;
-    deemChk.checked = activeDeeming;
-    deemChk.addEventListener("change", () => {
-      benefitDeemingOverride = deemChk.checked;
-      mountedPanels.forEach((h) => h.refreshFromVault());
-    });
-    const deemLbl = document.createElement("label");
-    deemLbl.htmlFor = deemChk.id;
-    deemLbl.textContent =
-      "Active OHP, SNAP, TANF, SSI, or WIC proof (hides unnecessary income/asset fields)";
-    deemRow.append(deemChk, deemLbl);
-    root.appendChild(deemRow);
+    // Benefit deeming toggle (only on forms with fields gated on benefit deeming)
+    if (usesDeeming) {
+      const deemRow = document.createElement("div");
+      deemRow.className = "cd-pkt-check-row";
+      const deemChk = document.createElement("input");
+      deemChk.type = "checkbox";
+      deemChk.id = `${uid}deem`;
+      deemChk.dataset.cdBenefitDeemToggle = "true";
+      deemChk.checked = activeDeeming;
+      deemChk.addEventListener("change", () => {
+        benefitDeemingOverride = deemChk.checked;
+        mountedPanels.forEach((h) => h.refreshFromVault());
+      });
+      const deemLbl = document.createElement("label");
+      deemLbl.htmlFor = deemChk.id;
+      deemLbl.textContent =
+        "Active OHP, SNAP, TANF, SSI, or WIC proof (hides unnecessary income/asset fields)";
+      deemRow.append(deemChk, deemLbl);
+      root.appendChild(deemRow);
+    }
 
-    // Shielded-facts strip (Layer 2 form workspace): ONLY withheld facts that
+    // Protected-facts strip (Layer 2 form workspace): ONLY withheld facts that
     // have no input box below. Included fields render once, in the form grid.
     if (preview.withheld.length > 0) {
       const previewBox = document.createElement("div");
@@ -770,7 +803,7 @@ export async function mountPacketPanel(detailsEl: HTMLDetailsElement): Promise<v
 
       const incTitle = document.createElement("p");
       incTitle.className = "cd-section-label";
-      incTitle.textContent = `Shielded: ${preview.withheld.length} not sent, ${preview.exportable.length} included below`;
+      incTitle.textContent = `Protected: ${preview.withheld.length} unneeded items left out, ${preview.exportable.length} lines filled below`;
       previewBox.appendChild(incTitle);
 
       const wList = document.createElement("ul");
@@ -870,10 +903,15 @@ export async function mountPacketPanel(detailsEl: HTMLDetailsElement): Promise<v
     const dynamicContainer = document.createElement("div");
     root.appendChild(dynamicContainer);
 
+    const resolveActiveDeeming = () =>
+      usesDeeming &&
+      (benefitDeemingOverride !== null ? benefitDeemingOverride : initialDeeming);
+
     const updateDynamicPreviews = () => {
-      const currentDeeming =
-        benefitDeemingOverride !== null ? benefitDeemingOverride : initialDeeming;
-      const curPreview = evaluateFormDisclosure(selectedForm, currentDeeming);
+      const curPreview = evaluateFormDisclosure(
+        selectedForm,
+        resolveActiveDeeming()
+      );
       const valMap = new Map<string, string>();
       for (const item of curPreview.exportable) {
         valMap.set(item.field.field_id, item.value);
@@ -996,10 +1034,11 @@ export async function mountPacketPanel(detailsEl: HTMLDetailsElement): Promise<v
           : "Download PDF summary";
     pdfBtn.addEventListener("click", async () => {
       try {
-        setStatus("Building packet PDF locally in browser RAM...");
-        const currentDeeming =
-          benefitDeemingOverride !== null ? benefitDeemingOverride : initialDeeming;
-        const curPreview = evaluateFormDisclosure(selectedForm, currentDeeming);
+        setStatus("Building packet PDF on this device...");
+        const curPreview = evaluateFormDisclosure(
+          selectedForm,
+          resolveActiveDeeming()
+        );
         const bytes = await generatePacketPdfBytes(
           selectedForm,
           curPreview,
@@ -1052,9 +1091,10 @@ export async function mountPacketPanel(detailsEl: HTMLDetailsElement): Promise<v
         ? "Copy all portal lines"
         : "Copy all packet values";
       copyAllBtn.addEventListener("click", async () => {
-        const currentDeeming =
-          benefitDeemingOverride !== null ? benefitDeemingOverride : initialDeeming;
-        const curPreview = evaluateFormDisclosure(selectedForm, currentDeeming);
+        const curPreview = evaluateFormDisclosure(
+          selectedForm,
+          resolveActiveDeeming()
+        );
         const lines = curPreview.exportable.map(
           (it) =>
             `${isPortal ? it.field.portal_field_label : it.field.label}: ${it.value}`
@@ -1179,7 +1219,7 @@ export async function mountPacketPanel(detailsEl: HTMLDetailsElement): Promise<v
         const count = await importCivicBundle(raw, passInput.value);
         passInput.value = "";
         fileInput.value = "";
-        setStatus(`Unlocked .civicbundle in RAM (${count} fields loaded).`);
+        setStatus(`Unlocked .civicbundle (${count} lines loaded).`);
       } catch (err) {
         passInput.value = "";
         fileInput.value = "";
