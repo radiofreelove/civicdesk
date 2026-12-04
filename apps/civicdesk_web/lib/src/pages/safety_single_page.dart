@@ -51,6 +51,7 @@ class SafetySinglePage extends StatelessComponent {
         surface: 'action-pass',
         routePath: routePath,
         assets: assets,
+        workflowId: workflow.workflowId,
         jurisdiction: jurisdiction,
         children: [
           ?supportBar,
@@ -61,6 +62,7 @@ class SafetySinglePage extends StatelessComponent {
             passId: passes.first.passId,
             standalone: true,
             routePath: routePath,
+            forms: passes.first.forms,
             showBackToTopics: true,
           ),
         ],
@@ -80,6 +82,7 @@ class SafetySinglePage extends StatelessComponent {
       surface: 'reference',
       routePath: routePath,
       assets: assets,
+      workflowId: workflow.workflowId,
       jurisdiction: jurisdiction,
       children: [
         div(classes: 'cd-step-meta cd-no-print', [
@@ -124,6 +127,7 @@ class SafetySinglePage extends StatelessComponent {
                     sectionLabel: passes[idx].headingLabel,
                     ariaLabel: passes[idx].summaryLabel,
                     scenarioChips: passes[idx].scenarioChips,
+                    forms: passes[idx].forms,
                   ),
                 ]),
               ],

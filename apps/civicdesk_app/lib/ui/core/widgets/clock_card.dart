@@ -114,7 +114,10 @@ class _ClockCardState extends State<ClockCard> {
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
-    final initial = _parseIsoUtc(_dateController.text.trim()) ?? now;
+    final parsed = parseIsoDateUtc(_dateController.text.trim());
+    final initial = parsed != null
+        ? DateTime(parsed.year, parsed.month, parsed.day)
+        : now;
     final picked = await showDatePicker(
       context: context,
       initialDate: initial,
@@ -619,8 +622,10 @@ class _UnifiedClockCardState extends State<UnifiedClockCard> {
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
-    final initial = _ClockCardState._parseIsoUtc(_dateController.text.trim()) ??
-        now;
+    final parsed = parseIsoDateUtc(_dateController.text.trim());
+    final initial = parsed != null
+        ? DateTime(parsed.year, parsed.month, parsed.day)
+        : now;
     final picked = await showDatePicker(
       context: context,
       initialDate: initial,

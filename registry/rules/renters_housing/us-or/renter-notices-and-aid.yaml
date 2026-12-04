@@ -513,14 +513,14 @@ criteria:
     effective_from: "2026-01-01"
     effective_to: "2026-12-31"
     authority_layer: statute
-    cite: ORS 90.323; ORS 90.324 (2026 9.5% Cap; 2025 c.387)
+    cite: ORS 90.323; ORS 90.324; ORS 90.600 (2025 c.387)
     source_url: https://www.oregon.gov/das/oea/pages/rent-stabilization.aspx
     source_retrieved: "2026-12-03"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: landlord_written_notice
-      legally_sufficient: Written 90-day notice (+3 days if mailed alone), zero raise in year 1, max 9.5% in 2026 (10.0% in 2027) unless exempt; 6.0% cap for >30-space manufactured parks.
+      legally_sufficient: Written 90-day notice (+3d mailed), no year-1 raise; max 9.5% if effective in 2026 (10.0% if effective in 2027); 6.0% cap for >30-space manufactured parks/marinas.
       proof_required:
         - id: rent_raise_notice
           label: Rent raise notice
@@ -528,8 +528,8 @@ criteria:
         - id: lease_start_date
           label: Lease start date
           icon: calendar
-      common_oververification: Landlords cannot demand hikes above Oregon's 9.5% 2026 cap without stating exemption facts on the written notice.
-      rule_guardrail: Buildings under 15 years old or regulated affordable housing follow separate exemption rules; unlawful increases carry a 3-months'-rent penalty (ORS 90.323(6)).
+      common_oververification: Landlords cannot demand hikes above Oregon's effective-year cap without stating exemption facts on the written notice.
+      rule_guardrail: The cap matches the calendar year the raise takes effect (late-2026 notices effective in 2027 use 10.0%). Unlawful raises owe 3 months' rent (ORS 90.323(6)).
     when:
       "==": [{ var: "renter_issue" }, "rent_increase"]
     clocks:
@@ -549,27 +549,27 @@ criteria:
       fee_label: $0 free
       fee:
         amount_usd: 0
-        cite: ORS 90.323; ORS 90.324
+        cite: ORS 90.323; ORS 90.324; ORS 90.600
         effective_from: "2026-01-01"
       channels:
         - online
         - phone_711
       official_url: https://www.oregon.gov/das/oea/pages/rent-stabilization.aspx
       official_label: Check annual Oregon rent cap
-      cover_slip_note: Under ORS 90.323 and ORS 90.324 (as amended by 2025 HB 3054), covered tenancies require 90 days written notice (+3 days if mailed alone), no increase in year 1, and cap 2026 increases at 9.5% (6.0% for >30-space manufactured/floating home parks; 10.0% in 2027).
+      cover_slip_note: Under ORS 90.323, ORS 90.324, and ORS 90.600 (2025 c.387), covered tenancies require 90 days written notice (+3d mailed), no raise in year 1, and cap increases by effective year (9.5% taking effect in 2026; 10.0% taking effect in 2027; 6.0% for >30-space parks/marinas).
 
   - id: or_rent_increase_cap_2027
     effective_from: "2027-01-01"
     effective_to: null
     authority_layer: statute
-    cite: ORS 90.323; ORS 90.324 (2027 10.0% Cap; 2025 c.387)
+    cite: ORS 90.323; ORS 90.324; ORS 90.600 (2025 c.387)
     source_url: https://www.oregon.gov/das/oea/pages/rent-stabilization.aspx
     source_retrieved: "2026-12-03"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: landlord_written_notice
-      legally_sufficient: Written 90-day notice (+3 days if mailed alone), zero raise in year 1, max 10.0% in 2027 unless exempt; 6.0% cap for >30-space manufactured parks.
+      legally_sufficient: Written 90-day notice (+3d mailed), no year-1 raise, max 10.0% taking effect in 2027 unless exempt; 6.0% fixed cap for >30-space manufactured parks/marinas.
       proof_required:
         - id: rent_raise_notice
           label: Rent raise notice
@@ -578,7 +578,7 @@ criteria:
           label: Lease start date
           icon: calendar
       common_oververification: Landlords cannot demand hikes above Oregon's 10.0% 2027 cap without stating exemption facts on the written notice.
-      rule_guardrail: Buildings under 15 years old or regulated affordable housing follow separate exemption rules; unlawful increases carry a 3-months'-rent penalty (ORS 90.323(6)).
+      rule_guardrail: The 2027 10.0% cap governs 90-day notices served in late 2026 that take effect in 2027; unlawful increases carry a 3-months'-rent penalty (ORS 90.323(6)).
     when:
       "==": [{ var: "renter_issue" }, "rent_increase"]
     clocks:
@@ -598,14 +598,14 @@ criteria:
       fee_label: $0 free
       fee:
         amount_usd: 0
-        cite: ORS 90.323; ORS 90.324
+        cite: ORS 90.323; ORS 90.324; ORS 90.600
         effective_from: "2027-01-01"
       channels:
         - online
         - phone_711
       official_url: https://www.oregon.gov/das/oea/pages/rent-stabilization.aspx
       official_label: Check annual Oregon rent cap
-      cover_slip_note: Under ORS 90.323 and ORS 90.324 (as amended by 2025 HB 3054), covered tenancies require 90 days written notice (+3 days if mailed alone), no increase in year 1, and cap 2027 increases at 10.0% (6.0% for >30-space manufactured/floating home parks).
+      cover_slip_note: Under ORS 90.323, ORS 90.324, and ORS 90.600 (2025 c.387), covered tenancies require 90 days written notice (+3d mailed), no raise in year 1, and cap increases taking effect in 2027 (including late-2026 notices) at 10.0% (6.0% for >30-space parks/marinas).
 
   - id: or_security_deposit_31_day
     authority_layer: statute

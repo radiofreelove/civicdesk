@@ -1,0 +1,13 @@
+drift_id: or-rent-cap-effective-year-rollover
+workflow_id: us-or-renters-core
+criterion_id: or_rent_increase_cap_2027
+observed_date: "2026-12-01"
+actor_type: landlord
+actor_label: Oregon Residential Rent Increase Notices
+observed_practice: Late-2026 90-day rent increase notices taking effect in Jan. 2027 risk applying 2026 (9.5%) instead of the statutory 2027 effective-year limit (10.0%).
+legal_requirement: Under ORS 90.323 and ORS 90.324 (2025 c.387), Oregon OEA set 9.5% for increases effective in 2026 and 10.0% for increases effective on or after Jan. 1, 2027 (6.0% for >30-space manufactured dwelling parks).
+cite: ORS 90.323; ORS 90.324 (2025 c.387)
+source_url: https://www.oregon.gov/das/oea/pages/rent-stabilization.aspx
+resolution_status: resolved_in_rules
+resolution_summary: Split temporal criteria on effective_to 2026-12-31 and effective_from 2027-01-01, removed hardcoded 2026 labels, and added OR-RENT-14 effective-year tests.
+conformance_test_case: OR-RENT-14

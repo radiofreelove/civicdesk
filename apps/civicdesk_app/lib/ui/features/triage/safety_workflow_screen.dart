@@ -23,12 +23,14 @@ class SafetyWorkflowScreen extends StatefulWidget {
     required this.onQuickExit,
     required this.onBackToTopics,
     required this.onOpenBridge,
+    this.forms = const [],
     this.asOfOverride,
     super.key,
   });
 
   final RuleWorkflow workflow;
   final Map<String, LegalBridge> bridgesById;
+  final List<FormDefinition> forms;
   final CivicExternalLauncher launcher;
   final VoidCallback onQuickExit;
   final VoidCallback onBackToTopics;
@@ -297,6 +299,19 @@ class _SafetyWorkflowScreenState extends State<SafetyWorkflowScreen> {
           headingOverride: headingOverride,
           headingLevel: 2,
           scenarioTrail: scenarioTrail,
+          asOfDate: widget.asOfOverride ?? asOf,
+          forms: [
+            for (final f in widget.forms)
+              if (f.workflowIds.contains(widget.workflow.workflowId) &&
+                  ((f.criterionIds.isEmpty && f.bridgeIds.isEmpty) ||
+                      f.criterionIds.any(
+                        evaluation.matchedCriteriaIds.contains,
+                      ) ||
+                      f.bridgeIds.any(
+                        evaluation.unlockedBridgeIds.contains,
+                      )))
+                f,
+          ],
         ),
       ],
     );

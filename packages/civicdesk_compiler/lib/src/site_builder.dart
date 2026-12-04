@@ -103,6 +103,8 @@ abstract final class CivicSiteBuilder {
   static String _buildLlmsTxt({
     required List<RuleWorkflow> workflows,
     required List<ConformanceSuite> suites,
+    required List<FormDefinition> forms,
+    required List<DriftEntry> driftEntries,
     required List<String> schemaFiles,
     required int totalCases,
     required String asOf,
@@ -121,6 +123,8 @@ abstract final class CivicSiteBuilder {
       '- Authoritative Fact Catalog (zero PII): ${steward.siteOrigin}/v1/facts.json',
       '- Cross-Program Reconciliation Maps: ${steward.siteOrigin}/v1/concepts.json',
       '- Rung 5 & 6 Legal Bridges: ${steward.siteOrigin}/v1/bridges.json',
+      '- Declarative Forms & OOTS Previews (${forms.length} specs): ${steward.siteOrigin}/v1/forms.json',
+      '- Verified Agency & Counter Drift Log (${driftEntries.length} checks): ${steward.siteOrigin}/v1/drift.json',
       '- Combined Conformance Suites: ${steward.siteOrigin}/v1/conformance.json',
       '',
       '## JSON Schemas (Draft 2020-12)',
@@ -129,6 +133,10 @@ abstract final class CivicSiteBuilder {
       '## Compiled Workflows (${workflows.length} active, $totalCases conformance cases passed)',
       for (final w in workflows)
         '- ${w.title} (${w.jurisdictionLabel}, effective ${w.effectiveFrom}, checked ${w.lastVerified}): ${steward.siteOrigin}/v1/rules/${w.workflowId}.json',
+      '',
+      '## Declarative Forms & Minimal-Disclosure Specs',
+      for (final form in forms)
+        '- ${form.title} (${form.targetType.wireValue}, ${form.cite}): ${steward.siteOrigin}/v1/forms/${form.formId}.json',
       '',
       '## Individual Conformance Suites',
       for (final s in suites)
@@ -148,11 +156,25 @@ abstract final class CivicSiteBuilder {
     required String distDir,
     required RuleWorkflow workflow,
     required Map<String, LegalBridge> bridges,
+    required List<FormDefinition> forms,
     required String asOf,
     required AssetPaths assets,
   }) async {
     final routes = <String>[];
     final questions = workflow.triageQuestions;
+
+    List<FormDefinition> matchingForms(EvaluationResult evalRes) {
+      final matched = evalRes.matchedCriteriaIds.toSet();
+      final unlocked = evalRes.unlockedBridgeIds.toSet();
+      return [
+        for (final form in forms)
+          if (form.workflowIds.contains(workflow.workflowId) &&
+              ((form.criterionIds.isEmpty && form.bridgeIds.isEmpty) ||
+                  form.criterionIds.any(matched.contains) ||
+                  form.bridgeIds.any(unlocked.contains)))
+            form,
+      ];
+    }
 
     if (questions.isEmpty) {
       final evalRes = evaluateWorkflow(workflow, const {}, asOf, bridges);
@@ -164,6 +186,7 @@ abstract final class CivicSiteBuilder {
           chips: const [],
           passId: workflow.workflowId,
           routePath: routePath,
+          forms: matchingForms(evalRes),
           showBackToTopics: true,
           assets: assets,
         ),
@@ -204,6 +227,7 @@ abstract final class CivicSiteBuilder {
             chips: chips,
             passId: '${workflow.workflowId}-${pathSegments.join('-')}',
             routePath: currentBase,
+            forms: matchingForms(evalRes),
             showBackToTopics: true,
             assets: assets,
           ),
@@ -267,6 +291,7 @@ abstract final class CivicSiteBuilder {
     required String distDir,
     required RuleWorkflow workflow,
     required Map<String, LegalBridge> bridges,
+    required List<FormDefinition> forms,
     required String asOf,
     required AssetPaths assets,
   }) async {
@@ -274,13 +299,28 @@ abstract final class CivicSiteBuilder {
     final routePath = '/${workflow.slug}/';
     final passes = <SafetyPassBranch>[];
 
+    List<FormDefinition> matchingForms(EvaluationResult evalRes) {
+      final matched = evalRes.matchedCriteriaIds.toSet();
+      final unlocked = evalRes.unlockedBridgeIds.toSet();
+      return [
+        for (final form in forms)
+          if (form.workflowIds.contains(workflow.workflowId) &&
+              ((form.criterionIds.isEmpty && form.bridgeIds.isEmpty) ||
+                  form.criterionIds.any(matched.contains) ||
+                  form.bridgeIds.any(unlocked.contains)))
+            form,
+      ];
+    }
+
     if (questions.isEmpty) {
+      final evalRes = evaluateWorkflow(workflow, const {}, asOf, bridges);
       passes.add(
         SafetyPassBranch(
           headingLabel: workflow.shortTitle,
           summaryLabel: workflow.shortTitle,
           passId: workflow.workflowId,
-          evaluation: evaluateWorkflow(workflow, const {}, asOf, bridges),
+          evaluation: evalRes,
+          forms: matchingForms(evalRes),
         ),
       );
     } else {
@@ -309,6 +349,7 @@ abstract final class CivicSiteBuilder {
               evaluation: evalRes,
               scenarioChips: scenarioChips,
               answers: Map<String, String>.unmodifiable(answers),
+              forms: matchingForms(evalRes),
             ),
           );
           return;
@@ -336,6 +377,42 @@ abstract final class CivicSiteBuilder {
     );
     _writeText(distDir, p.posix.join(workflow.slug, 'index.html'), html);
     return [routePath];
+  }
+
+  static String? _resolveVaultPacketJsSource(String rootDir) {
+    final tsFile = File(p.join(rootDir, 'src', 'client', 'vault_packet.ts'));
+    final compiledFile = File(
+      p.join(rootDir, '.dart_tool', 'civicdesk', 'vault-packet.js'),
+    );
+    final esbuildBin = File(
+      p.join(rootDir, 'node_modules', '.bin', 'esbuild'),
+    );
+    final needsBuild =
+        tsFile.existsSync() &&
+        (!compiledFile.existsSync() ||
+            tsFile.lastModifiedSync().isAfter(
+              compiledFile.lastModifiedSync(),
+            ));
+    if (needsBuild && esbuildBin.existsSync()) {
+      compiledFile.parent.createSync(recursive: true);
+      final res = Process.runSync(
+        esbuildBin.path,
+        [
+          tsFile.path,
+          '--bundle',
+          '--format=esm',
+          '--target=es2022',
+          '--minify',
+          '--outfile=${compiledFile.path}',
+        ],
+        workingDirectory: rootDir,
+      );
+      if (res.exitCode != 0) {
+        throw StateError('Failed to bundle vault_packet.ts: ${res.stderr}');
+      }
+    }
+    if (!compiledFile.existsSync()) return null;
+    return compiledFile.readAsStringSync().trim();
   }
 
   /// Validates the registry, runs all executable conformance suites as a hard
@@ -409,6 +486,37 @@ abstract final class CivicSiteBuilder {
       }
     }
 
+    // Verify bundled official form PDF SHA-256s and copy to dist/assets/forms/
+    final formsList = reg.forms.values.toList()
+      ..sort((a, b) => a.formId.compareTo(b.formId));
+    for (final form in formsList) {
+      if (form.bundledPdfAsset case final relAsset?) {
+        final assetParts = p.posix.split(relAsset.replaceFirst(RegExp(r'^/'), ''));
+        final srcFile = File(p.joinAll([rootDir, 'site-root', ...assetParts]));
+        if (!srcFile.existsSync()) {
+          throw StateError(
+            'Form "${form.formId}" bundled_pdf_asset missing at ${srcFile.path}',
+          );
+        }
+        final actualSha = sha256.convert(srcFile.readAsBytesSync()).toString();
+        if (actualSha != form.bundledPdfSha256) {
+          throw StateError(
+            'Form "${form.formId}" bundled_pdf_sha256 mismatch: expected ${form.bundledPdfSha256}, got $actualSha',
+          );
+        }
+      }
+    }
+    final formsSrc = Directory(p.join(rootDir, 'site-root', 'assets', 'forms'));
+    if (formsSrc.existsSync()) {
+      final formsDist = Directory(p.join(distDir, 'assets', 'forms'))
+        ..createSync(recursive: true);
+      for (final entity in formsSrc.listSync()) {
+        if (entity is File) {
+          entity.copySync(p.join(formsDist.path, p.basename(entity.path)));
+        }
+      }
+    }
+
     // Emit static SVG and 32x32 PNG-in-ICO favicons
     _writeText(distDir, 'favicon.svg', CivicIcons.faviconSvg);
     _writeBytes(distDir, 'favicon.ico', buildFaviconIco());
@@ -417,13 +525,20 @@ abstract final class CivicSiteBuilder {
     final compiledCss = CivicStylesheet.compile();
     final compiledThemeInitJs = themeInitClientJs.trim();
     final compiledJs = progressiveClientJs.trim();
+    final compiledPacketJs = _resolveVaultPacketJsSource(rootDir);
     final cssRel = 'assets/site.${_shortHash(compiledCss)}.css';
     final themeInitJsRel =
         'assets/theme-init.${_shortHash(compiledThemeInitJs)}.js';
     final jsRel = 'assets/app.${_shortHash(compiledJs)}.js';
+    final packetJsRel = compiledPacketJs == null
+        ? null
+        : 'assets/vault-packet.${_shortHash(compiledPacketJs)}.js';
     _writeText(distDir, cssRel, compiledCss);
     _writeText(distDir, themeInitJsRel, compiledThemeInitJs);
     _writeText(distDir, jsRel, compiledJs);
+    if (packetJsRel != null && compiledPacketJs != null) {
+      _writeText(distDir, packetJsRel, compiledPacketJs);
+    }
 
     // Copy JSON Schemas to /v1/schemas/
     final schemaDir = Directory(p.join(rootDir, 'registry', 'schemas'));
@@ -447,6 +562,7 @@ abstract final class CivicSiteBuilder {
     final conceptsList = reg.concepts.values.toList();
     final bridgesList = reg.bridges.values.toList()
       ..sort((a, b) => a.displayOrder.compareTo(b.displayOrder));
+    final driftList = reg.driftEntries;
 
     // Deterministic build fingerprint
     final buildId = _shortHash(
@@ -455,10 +571,13 @@ abstract final class CivicSiteBuilder {
         'cssRel': cssRel,
         'themeInitJsRel': themeInitJsRel,
         'jsRel': jsRel,
+        'packetJsRel': packetJsRel,
         'workflows': [for (final w in concreteWorkflows) w.toJson()],
         'bridges': [for (final b in bridgesList) b.toJson()],
         'facts': [for (final f in factsList) f.toJson()],
         'concepts': [for (final c in conceptsList) c.toJson()],
+        'forms': [for (final f in formsList) f.toJson()],
+        'drift_entries': [for (final d in driftList) d.toJson()],
       }),
     );
 
@@ -466,7 +585,8 @@ abstract final class CivicSiteBuilder {
       cssHref: '/$cssRel',
       themeInitJsHref: '/$themeInitJsRel',
       jsHref: '/$jsRel',
-      buildStamp: '${formatHumanDate(asOf)} \u00B7 $buildId',
+      vaultPacketJsHref: packetJsRel == null ? null : '/$packetJsRel',
+      buildStamp: '${formatHumanDate(asOf)} UTC \u00B7 $buildId',
     );
 
     final usedProofSet = <ProofToken>{
@@ -484,6 +604,8 @@ abstract final class CivicSiteBuilder {
         'bridges': [for (final b in bridgesList) b.toJson()],
         'facts': [for (final f in factsList) f.toJson()],
         'concepts': [for (final c in conceptsList) c.toJson()],
+        'forms': [for (final f in formsList) f.toJson()],
+        'drift_entries': [for (final d in driftList) d.toJson()],
       }),
     );
     final bundle = CivicRegistryBundle(
@@ -494,6 +616,8 @@ abstract final class CivicSiteBuilder {
       bridges: bridgesList,
       facts: factsList,
       concepts: conceptsList,
+      forms: formsList,
+      driftEntries: driftList,
     );
     final bundleJson = '${_prettyJson.convert(bundle.toJson())}\n';
     _writeText(distDir, 'v1/bundle.json', bundleJson);
@@ -533,6 +657,29 @@ abstract final class CivicSiteBuilder {
       _prettyJson.convert({
         'schema_version': '1.0.0',
         'bridges': [for (final b in bridgesList) b.toJson()],
+      }),
+    );
+    _writeText(
+      distDir,
+      'v1/forms.json',
+      _prettyJson.convert({
+        'schema_version': '1.0.0',
+        'forms': [for (final f in formsList) f.toJson()],
+      }),
+    );
+    for (final form in formsList) {
+      _writeText(
+        distDir,
+        p.posix.join('v1/forms', '${form.formId}.json'),
+        _prettyJson.convert({'schema_version': '1.0.0', ...form.toJson()}),
+      );
+    }
+    _writeText(
+      distDir,
+      'v1/drift.json',
+      _prettyJson.convert({
+        'schema_version': '1.0.0',
+        'drift_entries': [for (final d in driftList) d.toJson()],
       }),
     );
     _writeText(
@@ -636,6 +783,8 @@ abstract final class CivicSiteBuilder {
           workflowCount: concreteWorkflows.length,
           caseCount: totalCases,
           assets: assets,
+          forms: formsList,
+          driftEntries: driftList,
         ),
       ),
     );
@@ -670,6 +819,7 @@ abstract final class CivicSiteBuilder {
               distDir: distDir,
               workflow: wf,
               bridges: reg.bridges,
+              forms: formsList,
               asOf: asOf,
               assets: assets,
             )
@@ -677,6 +827,7 @@ abstract final class CivicSiteBuilder {
               distDir: distDir,
               workflow: wf,
               bridges: reg.bridges,
+              forms: formsList,
               asOf: asOf,
               assets: assets,
             );
@@ -703,6 +854,8 @@ abstract final class CivicSiteBuilder {
           'css': assets.cssHref,
           'theme_init_js': assets.themeInitJsHref,
           'js': assets.jsHref,
+          if (assets.vaultPacketJsHref != null)
+            'vault_packet_js': assets.vaultPacketJsHref,
           'favicon': '/favicon.svg',
           'favicon_ico': '/favicon.ico',
         },
@@ -722,6 +875,19 @@ abstract final class CivicSiteBuilder {
               'rules_json': '/v1/rules/${w.workflowId}.json',
             },
         ],
+        'forms': [
+          for (final f in formsList)
+            {
+              'form_id': f.formId,
+              'title': f.title,
+              'target_type': f.targetType.wireValue,
+              'safety_sensitive': f.safetySensitive,
+              'bundled_pdf_asset': f.bundledPdfAsset,
+              'bundled_pdf_sha256': f.bundledPdfSha256,
+              'url': '/v1/forms/${f.formId}.json',
+            },
+        ],
+        'drift_log_count': driftList.length,
         'schemas': [for (final f in schemaFiles) '/v1/schemas/$f'],
         'conformance_suites': [
           for (final s in reg.suites)
@@ -738,6 +904,8 @@ abstract final class CivicSiteBuilder {
           'facts': '/v1/facts.json',
           'concepts': '/v1/concepts.json',
           'bridges': '/v1/bridges.json',
+          'forms': '/v1/forms.json',
+          'drift': '/v1/drift.json',
           'conformance': '/v1/conformance.json',
           'llms_txt': '/llms.txt',
         },
@@ -751,6 +919,8 @@ abstract final class CivicSiteBuilder {
       _buildLlmsTxt(
         workflows: concreteWorkflows,
         suites: reg.suites,
+        forms: formsList,
+        driftEntries: driftList,
         schemaFiles: schemaFiles,
         totalCases: totalCases,
         asOf: asOf,

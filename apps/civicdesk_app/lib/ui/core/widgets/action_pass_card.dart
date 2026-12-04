@@ -7,10 +7,11 @@ import 'authority_pill.dart';
 import 'civic_icon.dart';
 import 'clock_card.dart';
 import 'external_link_launcher.dart';
+import 'packet_prep_section.dart';
 import 'proof_strip.dart';
 
-/// Complete Layer 1 (1-Card Action Pass) + Layer 2 (collapsed Legal Proof
-/// Drawer & Printable Legal Cover Slip) widget backed directly by
+/// Complete Layer 1 (1-Card Action Pass) + Layer 2 (collapsed Packet Prep,
+/// Legal Proof Drawer & Printable Legal Cover Slip) widget backed directly by
 /// [EvaluationResult] from `packages/civicdesk_core`.
 class ActionPassCard extends StatelessWidget {
   const ActionPassCard({
@@ -24,6 +25,8 @@ class ActionPassCard extends StatelessWidget {
     this.headingFocusNode,
     this.scenarioTrail = const [],
     this.onChangeScenario,
+    this.forms = const [],
+    this.asOfDate,
     super.key,
   });
 
@@ -37,6 +40,8 @@ class ActionPassCard extends StatelessWidget {
   final FocusNode? headingFocusNode;
   final List<String> scenarioTrail;
   final VoidCallback? onChangeScenario;
+  final List<FormDefinition> forms;
+  final String? asOfDate;
 
   @override
   Widget build(BuildContext context) {
@@ -352,10 +357,19 @@ class ActionPassCard extends StatelessWidget {
                   ),
                 ],
 
-                // Layer 2 Collapsed Drawers: Printable Legal Cover Slip + Legal Proof Drawer
+                // Layer 2 Collapsed Drawers: Packet & Form Prep, Printable Legal Cover Slip + Legal Proof Drawer
                 const SizedBox(height: 16),
                 const Divider(),
                 const SizedBox(height: 10),
+                if (forms.isNotEmpty) ...[
+                  PacketPrepSection(
+                    workflow: workflow,
+                    evaluation: evaluation,
+                    forms: forms,
+                    asOfDate: asOfDate,
+                  ),
+                  const SizedBox(height: 8),
+                ],
                 _coverSlipDrawer(context, palette, matched),
                 const SizedBox(height: 8),
                 _legalProofDrawer(

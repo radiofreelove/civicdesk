@@ -28,17 +28,27 @@ if(m)m.setAttribute("content",t);
 
 const String progressiveClientJs = r'''(function(){
 "use strict";
+function wipeVaultDom(){
+if(window.__cdVaultWipe)try{window.__cdVaultWipe();}catch(_e){}
+document.querySelectorAll("[data-cd-packet] input,[data-cd-packet] textarea,[data-cd-packet] select").forEach(function(el){
+if(el.type==="checkbox")el.checked=false;else el.value="";
+});
+}
+window.addEventListener("pageshow",function(ev){if(ev&&ev.persisted)wipeVaultDom();});
 var exitLinks=Array.prototype.slice.call(document.querySelectorAll("[data-cd-exit]"));
 if(exitLinks.length>0){
 var dest=exitLinks[0].getAttribute("href")||"https://www.weather.gov";
 var triggerExit=function(ev){
 if(ev)ev.preventDefault();
+wipeVaultDom();
 try{window.name="";}catch(_e){}
 document.title="Weather";
 if(document.body)document.body.textContent="";
 window.location.replace(dest);
 };
 exitLinks.forEach(function(el){el.addEventListener("click",triggerExit);});
+window.addEventListener("pagehide",wipeVaultDom);
+window.addEventListener("pageshow",wipeVaultDom);
 var shiftTimes=[];
 window.addEventListener("keydown",function(ev){
 if(ev.key!=="Shift"){shiftTimes=[];return;}
@@ -655,5 +665,13 @@ group.parentNode.insertBefore(bar,group);
 group.setAttribute("data-cd-branch-enhanced","true");
 selectBranch(0,false);
 });
+document.addEventListener("toggle",function(ev){
+var det=ev.target;
+if(!det||!det.hasAttribute||!det.hasAttribute("data-cd-packet")||!det.open)return;
+var mainEl=document.querySelector("[data-packet-module]");
+var modUrl=mainEl?mainEl.getAttribute("data-packet-module"):"";
+if(!modUrl)return;
+import(modUrl).then(function(m){if(m&&m.mountPacketPanel)m.mountPacketPanel(det);}).catch(function(){});
+},true);
 })();
 ''';

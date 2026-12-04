@@ -1,9 +1,6 @@
-name: Policy Watchers (Offline $0 Triad)
+name: Policy Watchers (Manual Dispatch Alias)
 
 on:
-  schedule:
-    # Twice weekly: Monday & Thursday at 14:00 UTC
-    - cron: "0 14 * * 1,4"
   workflow_dispatch:
 
 permissions:

@@ -261,3 +261,52 @@ cases:
     expect:
       matched_criteria_ids: []
       unlocked_bridge_ids: []
+
+  - id: OR-RENT-13
+    description: Mid-December 2026 rent increase check (2026-12-15) applies 9.5% 2026 cap criterion while noting 2027 effective-year rollover
+    origin: baseline
+    as_of: "2026-12-15"
+    inputs:
+      renter_issue: rent_increase
+    expect:
+      matched_criteria_ids:
+        - or_rent_increase_cap_2026
+      step_decision_modes:
+        - rule_bound
+      clock_days:
+        - 90
+      has_oververification_warning: true
+      safety_sensitive: false
+
+  - id: OR-RENT-14
+    description: Early-January 2027 check (2027-01-02) enforces 10.0% 2027 rent cap for late-2026 notices taking effect in 2027
+    origin: baseline
+    as_of: "2027-01-02"
+    inputs:
+      renter_issue: rent_increase
+    expect:
+      matched_criteria_ids:
+        - or_rent_increase_cap_2027
+      step_decision_modes:
+        - rule_bound
+      clock_days:
+        - 90
+      has_oververification_warning: true
+      safety_sensitive: false
+
+  - id: OR-RENT-15
+    description: 2027 nonpayment eviction notice with benefit letter retains 10/13-day clock and $88 ORS 21.682 waiver bridge
+    origin: baseline
+    as_of: "2027-01-02"
+    inputs:
+      renter_issue: eviction_notice
+      has_benefit_letter: "yes"
+    expect:
+      matched_criteria_ids:
+        - or_nonpayment_notice_clock
+        - or_eviction_court_waiver
+      unlocked_bridge_ids:
+        - or-court-fee-waiver
+      clock_days:
+        - 10
+      safety_sensitive: false

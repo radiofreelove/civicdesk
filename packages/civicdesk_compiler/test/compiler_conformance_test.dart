@@ -426,6 +426,10 @@ void main() {
         final bridgesList = reg.bridges.values.toList()
           ..sort((a, b) => a.displayOrder.compareTo(b.displayOrder));
 
+        expect(bundle.conformanceCasesPassed, greaterThanOrEqualTo(55));
+        expect(reg.forms.length, equals(7));
+        expect(reg.driftEntries.length, equals(4));
+
         expect(
           jsonEncode([for (final w in bundle.workflows) w.toJson()]),
           equals(jsonEncode([for (final w in concreteWorkflows) w.toJson()])),
@@ -441,6 +445,16 @@ void main() {
         expect(
           jsonEncode([for (final c in bundle.concepts) c.toJson()]),
           equals(jsonEncode([for (final c in reg.concepts.values) c.toJson()])),
+        );
+        final regFormsSorted = reg.forms.values.toList()
+          ..sort((a, b) => a.formId.compareTo(b.formId));
+        expect(
+          jsonEncode([for (final f in bundle.forms) f.toJson()]),
+          equals(jsonEncode([for (final f in regFormsSorted) f.toJson()])),
+        );
+        expect(
+          jsonEncode([for (final d in bundle.driftEntries) d.toJson()]),
+          equals(jsonEncode([for (final d in reg.driftEntries) d.toJson()])),
         );
       });
     },

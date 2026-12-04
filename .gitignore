@@ -8,5 +8,6 @@ test-results/
 .env
 .env.*
 watcher-report.json
+.radar-report.md
 *.log
 .DS_Store

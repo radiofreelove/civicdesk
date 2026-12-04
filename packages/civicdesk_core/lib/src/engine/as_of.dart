@@ -59,15 +59,20 @@ String formatIsoDate(DateTime date) {
   return '$y-$m-$d';
 }
 
-bool _isValidIsoDate(String iso) {
-  final match = _isoDateRe.firstMatch(iso);
-  if (match == null) return false;
+/// Parses a strict date-only `YYYY-MM-DD` string into a UTC calendar
+/// [DateTime] without applying any local timezone offset shifts.
+DateTime? parseIsoDateUtc(String iso) {
+  final match = _isoDateRe.firstMatch(iso.trim());
+  if (match == null) return null;
   final y = int.parse(match.group(1)!);
   final m = int.parse(match.group(2)!);
   final d = int.parse(match.group(3)!);
   final dt = DateTime.utc(y, m, d);
-  return dt.year == y && dt.month == m && dt.day == d;
+  if (dt.year != y || dt.month != m || dt.day != d) return null;
+  return dt;
 }
+
+bool _isValidIsoDate(String iso) => parseIsoDateUtc(iso) != null;
 
 /// Formats `YYYY-MM-DD` as `Nov 30, 2026`.
 String formatHumanDate(String iso) {

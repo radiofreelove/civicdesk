@@ -9,9 +9,11 @@
     "test:rules": "dart analyze --fatal-infos packages/civicdesk_core packages/civicdesk_compiler apps/civicdesk_web && dart test packages/civicdesk_core packages/civicdesk_compiler apps/civicdesk_web",
     "test:html": "html-validate \"dist/**/*.html\"",
     "test:simplicity": "tsx tests/simplicity/lint.ts",
+    "test:watchers": "node --import tsx --test tests/watchers/watchers.test.ts",
     "test:a11y": "playwright test",
     "check": "npm run build && npm run test:rules && npm run test:html && npm run test:simplicity && npm run test:a11y",
     "watch:sources": "tsx src/watchers/run.ts",
+    "drift:scaffold": "tsx src/watchers/scaffold-drift.ts",
     "preview": "npx serve dist -l 4173"
   },
   "dependencies": {
@@ -21,7 +23,9 @@
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.1",
     "@types/node": "^22.13.0",
+    "esbuild": "^0.28.2",
     "html-validate": "^11.24.0",
+    "pdf-lib": "^1.17.1",
     "tsx": "^4.19.3",
     "typescript": "^5.8.2"
   }

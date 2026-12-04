@@ -126,5 +126,119 @@ void main() {
         );
       },
     );
+
+    test(
+      'ActionPassBlock Layer 2 PacketPrepDrawer, OpenRulesPage Drift Log, and Algedonic prefill URLs render cleanly',
+      () async {
+        const sampleWorkflow = RuleWorkflow(
+          workflowId: 'us-or-sample-id',
+          homeOrder: 1,
+          domain: DomainId.courtsAndRecords,
+          jurisdiction: 'us-or',
+          jurisdictionLabel: 'Oregon',
+          slug: 'or/id-records',
+          title: 'Oregon ID Roadmap',
+          shortTitle: 'Name & ID',
+          homeCue: 'Orders, SSA, DMV',
+          summaryLine: 'Summary',
+          icon: IconName.idCard,
+          safetySensitive: true,
+          effectiveFrom: '2026-01-01',
+          effectiveTo: null,
+          lastVerified: '2026-12-03',
+          triageQuestions: [],
+          criteria: [],
+        );
+        const sampleForm = FormDefinition(
+          formId: 'or-ojd-fee-waiver',
+          title: 'Fee Waiver Packet',
+          shortTitle: 'Fee waiver',
+          targetType: FormTargetType.officialAcroformPdf,
+          jurisdiction: 'us-or',
+          workflowIds: ['us-or-sample-id'],
+          cite: 'ORS 21.682',
+          sourceUrl: 'https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx',
+          sourceRetrieved: '2026-12-03',
+          bundledPdfAsset: '/assets/forms/Gen-FeeWaiver-Applic-Decl.pdf',
+          bundledPdfSha256:
+              'da6483363ee0e4f116cfbf1fb6bcb66d44d9c9364301f823477f374d49886bc8',
+          safetySensitive: false,
+          requiredFields: ['applicant_full_name'],
+          redactedByDefaultFields: [],
+          fields: [
+            FormFieldSpec(
+              fieldId: 'applicant_full_name',
+              label: 'Applicant full name',
+              portalFieldLabel: 'Applicant Name',
+              inputType: FormFieldInputType.text,
+              factRef: 'legal_identity_and_name_order',
+            ),
+          ],
+        );
+        const sampleDrift = DriftEntry(
+          driftId: 'sample-drift',
+          workflowId: 'us-or-sample-id',
+          criterionId: 'sample_crit',
+          observedDate: '2026-12-01',
+          actorType: DriftActorType.courtClerk,
+          actorLabel: 'Circuit Court Counter',
+          observedPractice: 'Clerk demanded extra paystubs.',
+          legalRequirement: 'Benefit letter suffices under ORS 21.682.',
+          cite: 'ORS 21.682',
+          sourceUrl: 'https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx',
+          resolutionStatus: DriftResolutionStatus.resolvedInRules,
+          resolutionSummary: 'Added cover sheet.',
+          conformanceTestCase: 'OR-FAM-01',
+        );
+
+        final passHtml = await JasprStaticRenderer.renderDocument(
+          ActionPassPage(
+            workflow: sampleWorkflow,
+            evaluation: evaluateWorkflow(
+              sampleWorkflow,
+              const {},
+              '2026-12-03',
+              const {},
+            ),
+            chips: const [],
+            passId: 'test',
+            routePath: '/or/id-records/',
+            forms: const [sampleForm],
+            assets: assets,
+          ),
+        );
+        expect(passHtml, contains('data-cd-packet="true"'));
+        expect(passHtml, contains('data-form-ids="or-ojd-fee-waiver"'));
+        expect(passHtml, contains('href="/assets/forms/Gen-FeeWaiver-Applic-Decl.pdf"'));
+
+        final openHtml = await JasprStaticRenderer.renderDocument(
+          const OpenRulesPage(
+            facts: [],
+            concepts: [],
+            workflowCount: 5,
+            caseCount: 58,
+            forms: [sampleForm],
+            driftEntries: [sampleDrift],
+            assets: assets,
+          ),
+        );
+        expect(openHtml, contains('id="drift"'));
+        expect(openHtml, contains('OR-FAM-01'));
+        expect(openHtml, contains('Verified agency &amp; counter drift log'));
+
+        final url = buildMismatchUrl(
+          routePath: '/or/id-records/',
+          workflowId: 'us-or-id-records-core',
+          lastVerified: '2026-12-03',
+          citation: 'ORS 21.682',
+        );
+        final parsed = Uri.parse(url);
+        expect(parsed.queryParameters['workflow'], equals('us-or-id-records-core'));
+        expect(
+          parsed.queryParameters['title'],
+          equals('Rule mismatch: us-or-id-records-core'),
+        );
+      },
+    );
   });
 }

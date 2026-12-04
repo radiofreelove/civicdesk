@@ -201,6 +201,59 @@ class OpenRulesScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
         ],
+        if (bundle.driftEntries.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Semantics(
+            header: true,
+            headingLevel: 2,
+            child: Text(
+              'Verified agency & counter drift log',
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+          ),
+          const SizedBox(height: 10),
+          for (final entry in bundle.driftEntries) ...[
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Semantics(
+                      header: true,
+                      headingLevel: 3,
+                      child: Text(
+                        '${entry.actorType.label}: ${entry.actorLabel}',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${entry.observedDate} · ${entry.resolutionStatus.label} · Test ${entry.conformanceTestCase}',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Observed: ${entry.observedPractice}',
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Law (${entry.cite}): ${entry.legalRequirement}',
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Resolution: ${entry.resolutionSummary}',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+        ],
       ],
     );
   }

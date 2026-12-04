@@ -231,7 +231,7 @@ function main(): void {
     // Audit every <section class="cd-pass"> block (including multi-branch safety passes inside <details>)
     const passBlocks = extractBalancedBlocks(
       mainHtml,
-      /<section\s+class="cd-pass"\b[^>]*>/i,
+      /<section\s+class="cd-pass"(?=\s|>)[^>]*>/i,
       "</section>"
     );
     for (let idx = 0; idx < passBlocks.length; idx++) {

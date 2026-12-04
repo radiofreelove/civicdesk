@@ -22,6 +22,7 @@ class CivicLayout extends StatelessComponent {
     required this.routePath,
     required this.assets,
     required this.children,
+    this.workflowId,
     this.jurisdiction = JurisdictionRegistry.defaultJurisdiction,
     this.steward = JurisdictionRegistry.steward,
     super.key,
@@ -34,6 +35,7 @@ class CivicLayout extends StatelessComponent {
   final String routePath;
   final AssetPaths assets;
   final List<Component> children;
+  final String? workflowId;
   final JurisdictionConfig jurisdiction;
   final SiteStewardConfig steward;
 
@@ -49,10 +51,12 @@ class CivicLayout extends StatelessComponent {
 
     final footerMismatchUrl = buildMismatchUrl(
       routePath: routePath,
+      workflowId: workflowId,
       steward: steward,
     );
     final footerEmailUrl = buildEmailMismatchUrl(
       routePath: routePath,
+      workflowId: workflowId,
       steward: steward,
     );
     final footerEmailLabel = safetySensitive
@@ -154,7 +158,10 @@ class CivicLayout extends StatelessComponent {
             ),
           main_(
             id: 'main-content',
-            attributes: {'data-cd-surface': surface},
+            attributes: {
+              'data-cd-surface': surface,
+              'data-packet-module': ?assets.vaultPacketJsHref,
+            },
             children,
           ),
           footer(classes: 'cd-footer', [

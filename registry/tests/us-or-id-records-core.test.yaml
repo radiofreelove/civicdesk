@@ -2,9 +2,9 @@ suite_id: us-or-id-records-core-conformance
 workflow_id: us-or-id-records-core
 cases:
   - id: OR-ID-01
-    description: Adult changing legal name or sex with benefit letter gets 4-step court -> fee waiver -> SSA -> DMV roadmap and judgment_bound ORS 21.682 mode
+    description: Adult changing legal name or sex with benefit letter gets 5-step court -> fee waiver -> SSA -> DMV -> federal passport warning roadmap with in_court awareness
     origin: baseline
-    as_of: "2026-11-30"
+    as_of: "2026-12-03"
     inputs:
       id_goal: court_order
       has_benefit_letter: "yes"
@@ -14,11 +14,13 @@ cases:
         - or_id_benefit_fee_waiver
         - or_ssa_name_update
         - or_dmv_name_and_card_update
+        - fed_passport_ssa_sex_marker_litigation
       step_decision_modes:
         - rule_bound
         - judgment_bound
         - rule_bound
         - rule_bound
+        - in_court
       unlocked_bridge_ids:
         - or-court-fee-waiver
       required_proof_ids:
@@ -35,9 +37,9 @@ cases:
       safety_sensitive: true
 
   - id: OR-ID-02
-    description: Adult changing legal name or sex WITHOUT benefit letter gets free income-waiver request option and MUST NOT unlock letter bridge
+    description: Adult changing legal name or sex WITHOUT benefit letter gets free income-waiver request option, passport stay warning, and MUST NOT unlock letter bridge
     origin: algedonic_report
-    as_of: "2026-11-30"
+    as_of: "2026-12-03"
     inputs:
       id_goal: court_order
       has_benefit_letter: "no"
@@ -47,11 +49,13 @@ cases:
         - or_id_income_fee_waiver
         - or_ssa_name_update
         - or_dmv_name_and_card_update
+        - fed_passport_ssa_sex_marker_litigation
       step_decision_modes:
         - rule_bound
         - judgment_bound
         - rule_bound
         - rule_bound
+        - in_court
       unlocked_bridge_ids: []
       must_not_unlock_bridge_ids:
         - or-court-fee-waiver
@@ -64,16 +68,21 @@ cases:
       safety_sensitive: true
 
   - id: OR-ID-03
-    description: Resident updating only M, F, or X sex marker at Oregon DMV gets OAR 735-062-0013 self-selection without court order or SSA step
+    description: Resident updating only M, F, or X sex marker at Oregon DMV gets OAR 735-062-0013 self-selection ($30 license / $40 ID) plus in_court federal passport warning
     origin: algedonic_report
-    as_of: "2026-11-30"
+    as_of: "2026-12-03"
     inputs:
       id_goal: dmv_update
     expect:
       matched_criteria_ids:
         - or_dmv_sex_marker_only
+        - fed_passport_ssa_sex_marker_litigation
+      decision_modes:
+        - rule_bound
+        - in_court
       step_decision_modes:
         - rule_bound
+        - in_court
       unlocked_bridge_ids: []
       required_proof_ids:
         - current_id_card
@@ -95,7 +104,7 @@ cases:
       safety_sensitive: true
 
   - id: OR-ID-05
-    description: 2027 forward-compatibility check preserves 4-step court -> SSA -> DMV roadmap
+    description: 2027 forward-compatibility check preserves 5-step court -> SSA -> DMV -> passport-stay roadmap
     origin: baseline
     as_of: "2027-06-01"
     inputs:
@@ -107,6 +116,7 @@ cases:
         - or_id_benefit_fee_waiver
         - or_ssa_name_update
         - or_dmv_name_and_card_update
+        - fed_passport_ssa_sex_marker_litigation
       safety_sensitive: true
 
   - id: OR-ID-06
@@ -114,6 +124,75 @@ cases:
     origin: baseline
     as_of: "2026-11-30"
     inputs: {}
+    expect:
+      matched_criteria_ids: []
+      unlocked_bridge_ids: []
+      safety_sensitive: true
+
+  - id: OR-ID-07
+    description: Federal passport sex-marker stay warning surfaces alongside mixed Oregon DMV rules when only updating gender marker in 2027
+    origin: algedonic_report
+    as_of: "2027-01-02"
+    inputs:
+      id_goal: dmv_update
+    expect:
+      matched_criteria_ids:
+        - or_dmv_sex_marker_only
+        - fed_passport_ssa_sex_marker_litigation
+      decision_modes:
+        - rule_bound
+        - in_court
+      unlocked_bridge_ids: []
+      fee_amounts_usd:
+        - 30
+      safety_sensitive: true
+
+  - id: OR-ID-08
+    description: Court order petition without benefit letter in 2027 preserves $124 ORS 21.145 fee, $30 license / $40 ID notice, and Trump v. Orr stay warning
+    origin: baseline
+    as_of: "2027-02-01"
+    inputs:
+      id_goal: court_order
+      has_benefit_letter: "no"
+    expect:
+      matched_criteria_ids:
+        - or_court_name_sex_petition
+        - or_id_income_fee_waiver
+        - or_ssa_name_update
+        - or_dmv_name_and_card_update
+        - fed_passport_ssa_sex_marker_litigation
+      step_decision_modes:
+        - rule_bound
+        - judgment_bound
+        - rule_bound
+        - rule_bound
+        - in_court
+      must_not_unlock_bridge_ids:
+        - or-court-fee-waiver
+      safety_sensitive: true
+
+  - id: OR-ID-09
+    description: DMV update goal ignores unused has_benefit_letter input and never unlocks court fee waiver bridge
+    origin: baseline
+    as_of: "2026-12-03"
+    inputs:
+      id_goal: dmv_update
+      has_benefit_letter: "yes"
+    expect:
+      matched_criteria_ids:
+        - or_dmv_sex_marker_only
+        - fed_passport_ssa_sex_marker_litigation
+      unlocked_bridge_ids: []
+      must_not_unlock_bridge_ids:
+        - or-court-fee-waiver
+      safety_sensitive: true
+
+  - id: OR-ID-10
+    description: Unrecognized id_goal negative test returns empty criteria and zero unlocked bridges
+    origin: baseline
+    as_of: "2026-12-03"
+    inputs:
+      id_goal: unknown_goal
     expect:
       matched_criteria_ids: []
       unlocked_bridge_ids: []

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "build_id": "da61b64c",
-  "conformance_cases_passed": 44,
+  "build_id": "7073aa42",
+  "conformance_cases_passed": 58,
   "workflows": [
     {
       "workflow_id": "us-or-benefits-core",
@@ -20,7 +20,7 @@
       "safety_sensitive": false,
       "effective_from": "2024-07-01",
       "effective_to": null,
-      "last_verified": "2026-12-01",
+      "last_verified": "2026-12-03",
       "notice_matcher": {
         "title": "Notice date",
         "highlight_label": "Notice Date",
@@ -196,17 +196,17 @@
           "effective_from": "2026-07-31",
           "effective_to": null,
           "authority_layer": "court_order",
-          "cite": "P.L. 119-21 § 71119; 42 C.F.R. §§ 435.550–435.563; Mass. v. Oz (D. Mass. Oct. 29, 2026)",
+          "cite": "P.L. 119-21 § 71119; 42 U.S.C. § 1396a(xx)(9)(A)(ii)(V); 42 C.F.R. §§ 435.550-435.563; Commonwealth of Massachusetts v. Oz, No. 1:26-cv-12962 (D. Mass. Oct. 29, 2026)",
           "source_url": "https://www.federalregister.gov/documents/2026/06/03/2026-11094/medicaid-program-community-engagement-requirement-for-certain-individuals",
-          "source_retrieved": "2026-11-30",
+          "source_retrieved": "2026-12-03",
           "decision_mode": "in_court",
           "discretion": null,
           "verification": {
             "fact_ref": "medicaid_electronic_income",
-            "legally_sufficient": "State must check electronic exemption and wage data first for expansion adults 19–64 before requesting activity forms.",
+            "legally_sufficient": "State must check electronic 12-month claims and exemption data first across all 5 statutory frailty categories before requesting activity forms.",
             "proof_required": [],
-            "common_oververification": "Agencies must not require extra impairment proof vacated by Mass. v. Oz (Oct. 29, 2026) for medical frailty.",
-            "rule_guardrail": "Work rules start Jan. 1, 2027 only for non-exempt expansion adults ages 19–64."
+            "common_oververification": "Mass. v. Oz (Oct. 29, 2026) vacated CMS's extra 42 C.F.R. § 435.554(c)(5)(i) \"significantly impairs ability to work\" demand for medical frailty.",
+            "rule_guardrail": "Partial summary judgment left the 5 statutory frailty categories and 12-month claims lookback intact; work rules start Jan. 1, 2027 for non-exempt adults 19–64."
           },
           "when": {
             "and": [
@@ -244,7 +244,7 @@
               "phone_711"
             ],
             "official_url": null,
-            "cover_slip_note": "For 2027 community-engagement checks (42 C.F.R. § 435.557), verify electronic exemptions first and apply the medical-frailty standard following Massachusetts v. Oz (D. Mass. Oct. 29, 2026)."
+            "cover_slip_note": "For 2027 checks (42 C.F.R. § 435.557), apply electronic exemptions across all 5 statutory frailty categories and 12-month claims lookback; Mass. v. Oz (D. Mass. Oct. 29, 2026) vacated CMS's extra \"significantly impairs ability to work\" requirement."
           },
           "background_reference": {
             "label": "Federal 2027 rulemaking (Federal Register)",
@@ -1539,14 +1539,14 @@
           "effective_from": "2026-01-01",
           "effective_to": "2026-12-31",
           "authority_layer": "statute",
-          "cite": "ORS 90.323; ORS 90.324 (2026 9.5% Cap; 2025 c.387)",
+          "cite": "ORS 90.323; ORS 90.324; ORS 90.600 (2025 c.387)",
           "source_url": "https://www.oregon.gov/das/oea/pages/rent-stabilization.aspx",
           "source_retrieved": "2026-12-03",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "landlord_written_notice",
-            "legally_sufficient": "Written 90-day notice (+3 days if mailed alone), zero raise in year 1, max 9.5% in 2026 (10.0% in 2027) unless exempt; 6.0% cap for >30-space manufactured parks.",
+            "legally_sufficient": "Written 90-day notice (+3d mailed), no year-1 raise; max 9.5% if effective in 2026 (10.0% if effective in 2027); 6.0% cap for >30-space manufactured parks/marinas.",
             "proof_required": [
               {
                 "id": "rent_raise_notice",
@@ -1559,8 +1559,8 @@
                 "icon": "calendar"
               }
             ],
-            "common_oververification": "Landlords cannot demand hikes above Oregon's 9.5% 2026 cap without stating exemption facts on the written notice.",
-            "rule_guardrail": "Buildings under 15 years old or regulated affordable housing follow separate exemption rules; unlawful increases carry a 3-months'-rent penalty (ORS 90.323(6))."
+            "common_oververification": "Landlords cannot demand hikes above Oregon's effective-year cap without stating exemption facts on the written notice.",
+            "rule_guardrail": "The cap matches the calendar year the raise takes effect (late-2026 notices effective in 2027 use 10.0%). Unlawful raises owe 3 months' rent (ORS 90.323(6))."
           },
           "when": {
             "==": [
@@ -1590,7 +1590,7 @@
             "fee_label": "$0 free",
             "fee": {
               "amount_usd": 0,
-              "cite": "ORS 90.323; ORS 90.324",
+              "cite": "ORS 90.323; ORS 90.324; ORS 90.600",
               "effective_from": "2026-01-01"
             },
             "channels": [
@@ -1599,7 +1599,7 @@
             ],
             "official_url": "https://www.oregon.gov/das/oea/pages/rent-stabilization.aspx",
             "official_label": "Check annual Oregon rent cap",
-            "cover_slip_note": "Under ORS 90.323 and ORS 90.324 (as amended by 2025 HB 3054), covered tenancies require 90 days written notice (+3 days if mailed alone), no increase in year 1, and cap 2026 increases at 9.5% (6.0% for >30-space manufactured/floating home parks; 10.0% in 2027)."
+            "cover_slip_note": "Under ORS 90.323, ORS 90.324, and ORS 90.600 (2025 c.387), covered tenancies require 90 days written notice (+3d mailed), no raise in year 1, and cap increases by effective year (9.5% taking effect in 2026; 10.0% taking effect in 2027; 6.0% for >30-space parks/marinas)."
           }
         },
         {
@@ -1607,14 +1607,14 @@
           "effective_from": "2027-01-01",
           "effective_to": null,
           "authority_layer": "statute",
-          "cite": "ORS 90.323; ORS 90.324 (2027 10.0% Cap; 2025 c.387)",
+          "cite": "ORS 90.323; ORS 90.324; ORS 90.600 (2025 c.387)",
           "source_url": "https://www.oregon.gov/das/oea/pages/rent-stabilization.aspx",
           "source_retrieved": "2026-12-03",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "landlord_written_notice",
-            "legally_sufficient": "Written 90-day notice (+3 days if mailed alone), zero raise in year 1, max 10.0% in 2027 unless exempt; 6.0% cap for >30-space manufactured parks.",
+            "legally_sufficient": "Written 90-day notice (+3d mailed), no year-1 raise, max 10.0% taking effect in 2027 unless exempt; 6.0% fixed cap for >30-space manufactured parks/marinas.",
             "proof_required": [
               {
                 "id": "rent_raise_notice",
@@ -1628,7 +1628,7 @@
               }
             ],
             "common_oververification": "Landlords cannot demand hikes above Oregon's 10.0% 2027 cap without stating exemption facts on the written notice.",
-            "rule_guardrail": "Buildings under 15 years old or regulated affordable housing follow separate exemption rules; unlawful increases carry a 3-months'-rent penalty (ORS 90.323(6))."
+            "rule_guardrail": "The 2027 10.0% cap governs 90-day notices served in late 2026 that take effect in 2027; unlawful increases carry a 3-months'-rent penalty (ORS 90.323(6))."
           },
           "when": {
             "==": [
@@ -1658,7 +1658,7 @@
             "fee_label": "$0 free",
             "fee": {
               "amount_usd": 0,
-              "cite": "ORS 90.323; ORS 90.324",
+              "cite": "ORS 90.323; ORS 90.324; ORS 90.600",
               "effective_from": "2027-01-01"
             },
             "channels": [
@@ -1667,7 +1667,7 @@
             ],
             "official_url": "https://www.oregon.gov/das/oea/pages/rent-stabilization.aspx",
             "official_label": "Check annual Oregon rent cap",
-            "cover_slip_note": "Under ORS 90.323 and ORS 90.324 (as amended by 2025 HB 3054), covered tenancies require 90 days written notice (+3 days if mailed alone), no increase in year 1, and cap 2027 increases at 10.0% (6.0% for >30-space manufactured/floating home parks)."
+            "cover_slip_note": "Under ORS 90.323, ORS 90.324, and ORS 90.600 (2025 c.387), covered tenancies require 90 days written notice (+3d mailed), no raise in year 1, and cap increases taking effect in 2027 (including late-2026 notices) at 10.0% (6.0% for >30-space parks/marinas)."
           }
         },
         {
@@ -2018,7 +2018,7 @@
         {
           "id": "or_family_30d_response",
           "authority_layer": "statute",
-          "cite": "ORCP 7 C(2); ORCP 69 B(2); UTCR 8.010(4), (6); ORS 21.205(2)",
+          "cite": "ORCP 7 C(2); ORCP 69 B(2); UTCR 8.010(4), (6); ORS 21.155; ORS 21.205(1)-(2)",
           "source_url": "https://www.oregonlegislature.gov/bills_laws/SiteAssets/ORCP.html",
           "source_retrieved": "2026-12-03",
           "decision_mode": "rule_bound",
@@ -2229,7 +2229,7 @@
         {
           "id": "or_family_start_petition_gates",
           "authority_layer": "statute",
-          "cite": "ORS 107.075; ORS 107.093; ORS 109.065; ORS 109.103; ORS 109.741; UTCR 7.020(2) (2025 c.592)",
+          "cite": "ORS 21.155; ORS 107.075; ORS 107.093; ORS 109.065; ORS 109.103; ORS 109.741; UTCR 7.020(2) (2025 c.592)",
           "source_url": "https://www.oregonlegislature.gov/bills_laws/ors/ors107.html",
           "source_retrieved": "2026-12-03",
           "decision_mode": "rule_bound",
@@ -2903,12 +2903,12 @@
       "title": "Oregon Name, Sex Marker & ID Roadmap",
       "short_title": "Name & ID",
       "home_cue": "Orders, SSA, DMV",
-      "summary_line": "Update legal name or sex markers in the right order: court, Social Security, then Oregon DMV.",
+      "summary_line": "Update legal name or sex markers in order: court, Social Security, then Oregon DMV.",
       "icon": "id_card",
       "safety_sensitive": true,
       "effective_from": "2026-01-01",
       "effective_to": null,
-      "last_verified": "2026-12-01",
+      "last_verified": "2026-12-03",
       "notice_matcher": null,
       "triage_questions": [
         {
@@ -2943,7 +2943,7 @@
           "scope_note": {
             "text": "An active benefit letter can help waive the $124 court filing fee."
           },
-          "hidden_note": "No court petition needed for DMV sex markers; Oregon DMV charges a standard $30 card fee with no benefit-letter waiver.",
+          "hidden_note": "No court petition needed for DMV sex markers ($30 license, $40 ID with homelessness waiver, +$30 REAL ID); no benefit waiver at DMV.",
           "options": [
             {
               "value": "yes",
@@ -2964,9 +2964,9 @@
         {
           "id": "or_court_name_sex_petition",
           "authority_layer": "statute",
-          "cite": "ORS 33.410; ORS 33.460",
+          "cite": "ORS 33.410; ORS 33.460; ORS 21.145",
           "source_url": "https://www.oregonlegislature.gov/bills_laws/ors/ors033.html",
-          "source_retrieved": "2026-11-30",
+          "source_retrieved": "2026-12-03",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
@@ -2975,7 +2975,7 @@
             "proof_required": [
               {
                 "id": "court_petition_packet",
-                "label": "Court petition packet",
+                "label": "Petition packet",
                 "icon": "scale"
               },
               {
@@ -2984,8 +2984,8 @@
                 "icon": "id_card"
               }
             ],
-            "common_oververification": "No doctor letter or newspaper notice required for adult name or sex changes.",
-            "rule_guardrail": "Request at least 2 certified copies of your judgment for Social Security, DMV, passport, and birth records."
+            "common_oververification": "No doctor letter or newspaper notice required for adult petitions.",
+            "rule_guardrail": "Request 2+ certified copies. Oregon-born adults amending gender identity on birth records may use notarized Form OHA 2673 (ORS 432.235) with no court order."
           },
           "when": {
             "==": [
@@ -2999,12 +2999,12 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "File Oregon circuit court name or sex petition",
+            "label": "File court name or sex petition",
             "fee_label": "$124 (or waiver)",
             "fee": {
               "amount_usd": 124,
               "waiver_eligible": true,
-              "cite": "ORS 21.135; ORS 33.410",
+              "cite": "ORS 21.145; ORS 21.682; ORS 21.685",
               "effective_from": "2026-01-01"
             },
             "channels": [
@@ -3013,8 +3013,8 @@
               "in_person"
             ],
             "official_url": "https://www.courts.oregon.gov/programs/family/forms/pages/name-sex-change.aspx",
-            "official_label": "Download name & sex petition packet",
-            "cover_slip_note": "Adult name and sex-change petitions under ORS 33.410 and ORS 33.460 do not require medical documentation or public newspaper notice."
+            "official_label": "Petition packet",
+            "cover_slip_note": "Adult name/sex-change petitions (ORS 33.410; ORS 33.460; $124 under ORS 21.145) require no medical proof or newspaper notice. Oregon-born adults may also use notarized Form OHA 2673 without a court order (ORS 432.235)."
           }
         },
         {
@@ -3022,7 +3022,7 @@
           "authority_layer": "statute",
           "cite": "ORS 21.682; ORS 21.685",
           "source_url": "https://www.oregonlegislature.gov/bills_laws/ors/ors021.html",
-          "source_retrieved": "2026-11-30",
+          "source_retrieved": "2026-12-03",
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Oregon Circuit Court Judge or Trial Court Administrator",
@@ -3067,7 +3067,7 @@
           ],
           "action_step": {
             "order": 2,
-            "label": "Attach benefit letter to ask to waive $124 fee",
+            "label": "Attach benefit letter for $0 fee",
             "fee_label": "$0 form",
             "fee": {
               "amount_usd": 0,
@@ -3081,8 +3081,8 @@
               "in_person"
             ],
             "official_url": "https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx",
-            "official_label": "Download $124 fee waiver form",
-            "cover_slip_note": "Attached is active benefit enrollment proof requesting waiver (or deferral) of the $124 filing fee under ORS 21.682."
+            "official_label": "Fee waiver form",
+            "cover_slip_note": "Attached is active benefit enrollment proof requesting waiver (or deferral) of the $124 filing fee (ORS 21.145) under ORS 21.682."
           }
         },
         {
@@ -3090,18 +3090,18 @@
           "authority_layer": "statute",
           "cite": "ORS 21.682; ORS 21.685",
           "source_url": "https://www.oregonlegislature.gov/bills_laws/ors/ors021.html",
-          "source_retrieved": "2026-11-30",
+          "source_retrieved": "2026-12-03",
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Oregon Circuit Court Judge or Trial Court Administrator",
-            "bounds": "Under ORS 21.682, anyone unable to pay the $124 fee may request a fee waiver or deferral using the free financial declaration, with no benefit letter required.",
+            "bounds": "Under ORS 21.682, anyone unable to pay the $124 fee may request a waiver or deferral using the free financial declaration, with no benefit letter required.",
             "required_record": "Free OJD Fee Deferral or Waiver Application and Declaration of Income"
           },
           "verification": {
             "fact_ref": "legal_identity_and_name_order",
             "legally_sufficient": "Free OJD Fee Deferral or Waiver Application showing household income and expenses if you cannot afford $124.",
             "proof_required": [],
-            "common_oververification": "Clerks cannot refuse a fee-waiver application solely because you do not receive SNAP or OHP."
+            "common_oververification": "Clerks cannot refuse a fee-waiver application without a SNAP or OHP letter."
           },
           "when": {
             "and": [
@@ -3139,12 +3139,12 @@
           ],
           "action_step": {
             "order": 2,
-            "label": "Ask the court to waive or defer the $124 fee",
+            "label": "Request $124 fee waiver or deferral",
             "fee_label": "$0 form (or $124)",
             "fee": {
               "amount_usd": 124,
               "waiver_eligible": true,
-              "cite": "ORS 21.682; ORS 21.685",
+              "cite": "ORS 21.145; ORS 21.682; ORS 21.685",
               "effective_from": "2026-01-01"
             },
             "channels": [
@@ -3153,7 +3153,7 @@
               "in_person"
             ],
             "official_url": "https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx",
-            "official_label": "Download $124 fee waiver form",
+            "official_label": "Fee waiver form",
             "cover_slip_note": "Requesting waiver or deferral of the $124 civil filing fee based on inability to pay under ORS 21.682 (no fee may be charged to file this application under ORS 21.685)."
           }
         },
@@ -3162,12 +3162,12 @@
           "authority_layer": "regulation",
           "cite": "20 C.F.R. § 422.110",
           "source_url": "https://www.ecfr.gov/current/title-20/chapter-III/part-422/subpart-B/section-422.110",
-          "source_retrieved": "2026-11-30",
+          "source_retrieved": "2026-12-03",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "ssa_identity_record",
-            "legally_sufficient": "Certified court name-change judgment plus photo ID submitted with free Form SS-5 (update SSA before visiting DMV).",
+            "legally_sufficient": "Certified court name-change judgment plus photo ID submitted with free Form SS-5 for legal name updates before visiting DMV.",
             "proof_required": [
               {
                 "id": "certified_court_order",
@@ -3175,8 +3175,8 @@
                 "icon": "document"
               }
             ],
-            "common_oververification": "Social Security requires a certified copy, not a plain photocopy, and charges $0 to update your card.",
-            "rule_guardrail": "Oregon DMV checks legal names against Social Security (required for REAL ID), so wait 1–2 business days after SSA updates."
+            "common_oververification": "Social Security requires a certified court copy, not a plain photocopy, and charges $0 to update your name card.",
+            "rule_guardrail": "Oregon DMV checks legal names against SSA (required for REAL ID); wait 1–2 business days after SSA updates. Federal SSA sex-marker updates remain paused."
           },
           "when": {
             "==": [
@@ -3190,7 +3190,7 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 3,
-            "label": "Update name at Social Security (Form SS-5) first",
+            "label": "Update name at Social Security (SS-5)",
             "fee_label": "$0 free",
             "fee": {
               "amount_usd": 0,
@@ -3198,24 +3198,23 @@
               "effective_from": "2024-01-01"
             },
             "channels": [
-              "online",
               "in_person"
             ],
             "official_url": "https://www.ssa.gov/personal-record/change-name",
-            "official_label": "Start Social Security name update"
+            "official_label": "SSA name form"
           }
         },
         {
           "id": "or_dmv_name_and_card_update",
           "authority_layer": "regulation",
-          "cite": "OAR 735-062-0014; OAR 735-062-0013",
-          "source_url": "https://secure.sos.state.or.us/oard/displayDivisionRules.action?selectedDivision=3363",
-          "source_retrieved": "2026-11-30",
+          "cite": "ORS 807.370; ORS 807.410; ORS 807.460; OAR 735-062-0013; OAR 735-062-0014",
+          "source_url": "https://www.oregon.gov/odot/dmv/pages/fees/driver.aspx",
+          "source_retrieved": "2026-12-03",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "legal_identity_and_name_order",
-            "legally_sufficient": "Certified court judgment (or marriage/divorce record) for legal name under OAR 735-062-0014; self-selected M, F, or X marker under OAR 735-062-0013.",
+            "legally_sufficient": "Certified court judgment for legal name (OAR 735-062-0014) and self-selected M, F, or X marker (OAR 735-062-0013). $30 license, $40 ID card, +$30 REAL ID.",
             "proof_required": [
               {
                 "id": "certified_court_order",
@@ -3223,7 +3222,8 @@
                 "icon": "document"
               }
             ],
-            "common_oververification": "Oregon DMV does not require a court order or doctor note for the M, F, or X sex marker."
+            "common_oververification": "Oregon DMV does not require a court order or doctor note for M, F, or X sex markers; replacement ID card fee is waived for verified homelessness (ORS 807.410).",
+            "rule_guardrail": "Replacement driver license is $30 (ORS 807.370); replacement ID card is $40 (ORS 807.410, waived with homelessness verification); optional REAL ID adds $30 (ORS 807.460)."
           },
           "when": {
             "==": [
@@ -3237,28 +3237,29 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 4,
-            "label": "Wait 1–2 business days after SSA, then update DMV card",
-            "fee_label": "$30 card fee",
+            "label": "Wait 1–2 days, then update DMV",
+            "fee_label": "$30 license / $40 ID",
             "fee": {
               "amount_usd": 30,
-              "cite": "ORS 807.370",
+              "max_amount_usd": 40,
+              "cite": "ORS 807.370; ORS 807.410; ORS 807.460",
               "effective_from": "2026-01-01"
             },
             "channels": [
               "in_person"
             ],
             "official_url": "https://www.oregon.gov/odot/dmv/pages/dv/chgname.aspx",
-            "official_label": "See Oregon DMV ID update steps",
-            "cover_slip_note": "Presenting certified name-change judgment under OAR 735-062-0014 (and self-selected sex designation M, F, or X if requested under OAR 735-062-0013).",
+            "official_label": "DMV steps",
+            "cover_slip_note": "Presenting certified name-change judgment under OAR 735-062-0014 (and self-selected M, F, or X marker under OAR 735-062-0013). Replacement fees are $30 license (ORS 807.370) or $40 ID card (ORS 807.410, homelessness waiver available), plus +$30 optional REAL ID (ORS 807.460).",
             "also_update": [
               {
-                "label": "Oregon birth certificate (if born in Oregon)",
-                "detail": "Amend name or sex with Oregon Vital Records under ORS 432.235 (no medical note required for adult sex amendment).",
-                "url": "https://www.oregon.gov/oha/ph/birthdeathcertificates/changevitalrecords/pages/index.aspx"
+                "label": "Oregon birth certificate",
+                "detail": "ORS 432.235 ($35 + $25/$30 copy); Form OHA 2673 needs no court order.",
+                "url": "https://www.oregon.gov/oha/ph/birthdeathcertificates/pages/changebirthsupportgenderidentity.aspx"
               },
               {
                 "label": "U.S. Passport",
-                "detail": "Submit Form DS-82 or DS-11 with your certified court name-change judgment and updated photo ID.",
+                "detail": "Name changes only; mailing an X passport risks reverting marker.",
                 "url": "https://travel.state.gov/content/travel/en/passports/have-passport/change-correct.html"
               }
             ]
@@ -3267,14 +3268,14 @@
         {
           "id": "or_dmv_sex_marker_only",
           "authority_layer": "regulation",
-          "cite": "OAR 735-062-0013",
-          "source_url": "https://secure.sos.state.or.us/oard/view.action?ruleNumber=735-062-0013",
-          "source_retrieved": "2026-11-30",
+          "cite": "ORS 807.370; ORS 807.410; ORS 807.460; OAR 735-062-0013",
+          "source_url": "https://www.oregon.gov/odot/dmv/pages/fees/driver.aspx",
+          "source_retrieved": "2026-12-03",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "legal_identity_and_name_order",
-            "legally_sufficient": "Completed DMV renewal or replacement application selecting M, F, or X, with zero court order or medical proof required.",
+            "legally_sufficient": "DMV replacement application self-selecting M, F, or X, with zero court order or medical proof ($30 license ORS 807.370, $40 ID ORS 807.410, +$30 REAL ID ORS 807.460).",
             "proof_required": [
               {
                 "id": "current_id_card",
@@ -3282,7 +3283,8 @@
                 "icon": "id_card"
               }
             ],
-            "common_oververification": "Oregon DMV does not require a court order, SSA change, or doctor letter to update only the M, F, or X sex marker."
+            "common_oververification": "Oregon DMV does not require a court order, SSA change, or doctor letter for M, F, or X sex markers; homelessness waives the $40 replacement ID fee (ORS 807.410).",
+            "rule_guardrail": "Optional federal REAL ID compliance adds $30 (ORS 807.460) once."
           },
           "when": {
             "==": [
@@ -3296,26 +3298,68 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "Update your Oregon DMV card; self-select M, F, or X with no court order",
-            "fee_label": "$30 card fee",
+            "label": "Update Oregon DMV card; self-select M, F, or X with no court order",
+            "fee_label": "$30 license / $40 ID",
             "fee": {
               "amount_usd": 30,
-              "cite": "ORS 807.370; OAR 735-062-0013",
+              "max_amount_usd": 40,
+              "cite": "ORS 807.370; ORS 807.410; ORS 807.460; OAR 735-062-0013",
               "effective_from": "2026-01-01"
             },
             "channels": [
               "in_person"
             ],
             "official_url": "https://www.oregon.gov/odot/dmv/pages/dv/chgname.aspx",
-            "official_label": "See Oregon DMV ID update steps",
-            "cover_slip_note": "Under OAR 735-062-0013(3)(c) and (4), sex designation (M, F, or X) on an Oregon driver license, permit, or ID card is updated by applicant selection without a court order or medical documentation.",
+            "official_label": "DMV steps",
+            "cover_slip_note": "Under OAR 735-062-0013(3)(c) and (4), M, F, or X sex designation on an Oregon license ($30 ORS 807.370) or ID card ($40 ORS 807.410, homelessness waiver available; +$30 REAL ID ORS 807.460) updates by applicant selection without court or medical proof.",
             "also_update": [
               {
                 "label": "Oregon birth certificate (optional)",
-                "detail": "Adults born in Oregon can update birth-record sex by notarized form under ORS 432.235 without a court order.",
-                "url": "https://www.oregon.gov/oha/ph/birthdeathcertificates/changevitalrecords/pages/index.aspx"
+                "detail": "Amend birth-record name/sex under ORS 432.235 ($35 + $25/$30 copy) using notarized Form OHA 2673 without court order.",
+                "url": "https://www.oregon.gov/oha/ph/birthdeathcertificates/pages/changebirthsupportgenderidentity.aspx"
               }
             ]
+          }
+        },
+        {
+          "id": "fed_passport_ssa_sex_marker_litigation",
+          "authority_layer": "court_order",
+          "cite": "EO 14168; Trump v. Orr, No. 25A319 (U.S. Nov. 6, 2025); Orr v. Trump, No. 1:25-cv-10313 (D. Mass.)",
+          "source_url": "https://travel.state.gov/content/travel/en/passports/have-passport/change-correct.html",
+          "source_retrieved": "2026-12-03",
+          "decision_mode": "in_court",
+          "discretion": null,
+          "verification": {
+            "fact_ref": "ssa_identity_record",
+            "legally_sufficient": "Legal name changes process on Form SS-5 ($0, 20 C.F.R. 422.110) and DS-82/DS-11/DS-5504; updated or X federal sex markers are paused under Supreme Court stay.",
+            "proof_required": [],
+            "common_oververification": "Federal passport rules currently require sex assigned at birth; do not mail an existing updated or X passport because renewal or name update can revert the marker.",
+            "rule_guardrail": "Existing updated or X passports remain valid until expiration under travel.state.gov guidance while Orr v. Trump (No. 1:25-cv-10313, D. Mass.) remains ongoing."
+          },
+          "when": {
+            "in": [
+              {
+                "var": "id_goal"
+              },
+              [
+                "court_order",
+                "dmv_update"
+              ]
+            ]
+          },
+          "clocks": [],
+          "unlocks_bridges": [],
+          "action_step": {
+            "order": 5,
+            "label": "Keep X passport; check federal stay",
+            "fee_label": "Rule in court",
+            "channels": [
+              "online",
+              "mail"
+            ],
+            "official_url": "https://travel.state.gov/content/travel/en/passports/have-passport/change-correct.html",
+            "official_label": "Travel.State.gov",
+            "cover_slip_note": "Under EO 14168 and the Nov. 6, 2025 stay in Trump v. Orr (D. Mass. No. 1:25-cv-10313), travel.state.gov issues U.S. passports only with sex assigned at birth; prior passports stay valid until expiration and name updates continue on SS-5 ($0) and DS-82/11/5504."
           }
         }
       ]
@@ -4303,6 +4347,862 @@
         }
       ],
       "last_verified": "2026-12-03"
+    }
+  ],
+  "forms": [
+    {
+      "form_id": "or-ojd-adult-name-sex",
+      "title": "Oregon Adult Name & Sex Change Petition Packet (ORS 33.410)",
+      "short_title": "Adult name/sex petition",
+      "target_type": "official_acroform_pdf",
+      "jurisdiction": "us-or",
+      "workflow_ids": [
+        "us-or-id-records-core"
+      ],
+      "criterion_ids": [
+        "or_court_name_sex_petition"
+      ],
+      "cite": "ORS 33.410; ORS 33.460; ORS 21.145",
+      "source_url": "https://www.courts.oregon.gov/programs/family/forms/pages/name-sex-change.aspx",
+      "source_retrieved": "2026-12-03",
+      "form_revision_date": "2025-01",
+      "official_pdf_url": "https://www.courts.oregon.gov/forms/Documents/Name-and-Sex-Change-Packet-Adult.pdf",
+      "bundled_pdf_asset": "/assets/forms/Name-and-Sex-Change-Packet-Adult.pdf",
+      "bundled_pdf_sha256": "23b05b61e734cce722d4b259b6bf3f4ef49e5b7337bce0e826b451fd34e013cb",
+      "safety_sensitive": true,
+      "shared_computer_warning": "Only download or save encrypted files on a personal device you control. Close this tab or use Exit when done.",
+      "required_fields": [
+        "current_legal_name",
+        "requested_new_name",
+        "county_of_residence"
+      ],
+      "redacted_by_default_fields": [
+        "medical_transition_records",
+        "newspaper_publication_proof"
+      ],
+      "fields": [
+        {
+          "field_id": "current_legal_name",
+          "label": "Current legal name",
+          "portal_field_label": "Petitioner Current Full Legal Name",
+          "input_type": "text",
+          "fact_ref": "legal_identity_and_name_order",
+          "optional": false,
+          "sensitive": false,
+          "placeholder": "Exact current legal name"
+        },
+        {
+          "field_id": "requested_new_name",
+          "label": "Requested new legal name",
+          "portal_field_label": "Requested New Full Legal Name",
+          "input_type": "text",
+          "fact_ref": "legal_identity_and_name_order",
+          "optional": false,
+          "sensitive": false,
+          "placeholder": "Desired full legal name"
+        },
+        {
+          "field_id": "county_of_residence",
+          "label": "Oregon county of residence",
+          "portal_field_label": "Circuit Court County (Residence)",
+          "input_type": "text",
+          "fact_ref": "legal_identity_and_name_order",
+          "optional": false,
+          "sensitive": false,
+          "placeholder": "County where you currently live"
+        },
+        {
+          "field_id": "requested_sex_marker",
+          "label": "Requested sex marker (if changing)",
+          "portal_field_label": "Requested Sex Designation (Male, Female, or Nonbinary)",
+          "input_type": "text",
+          "fact_ref": "legal_identity_and_name_order",
+          "optional": true,
+          "sensitive": false,
+          "placeholder": "Male, Female, Nonbinary, or leave blank"
+        },
+        {
+          "field_id": "request_sealed_record_note",
+          "label": "Seal request note (if safety applies)",
+          "portal_field_label": "Sealed Record Request (ORS 33.420/33.460)",
+          "input_type": "text",
+          "fact_ref": "domestic_safety_verification",
+          "optional": true,
+          "sensitive": true,
+          "placeholder": "Optional note requesting sealed record access"
+        },
+        {
+          "field_id": "medical_transition_records",
+          "label": "Medical or surgical transition records",
+          "portal_field_label": "Medical Records",
+          "input_type": "text",
+          "fact_ref": "legal_identity_and_name_order",
+          "optional": true,
+          "sensitive": true,
+          "deeming_reason": "Not required - withheld under ORS 33.460(3) (no medical proof required)"
+        },
+        {
+          "field_id": "newspaper_publication_proof",
+          "label": "Newspaper publication affidavit",
+          "portal_field_label": "Newspaper Notice",
+          "input_type": "text",
+          "fact_ref": "legal_identity_and_name_order",
+          "optional": true,
+          "sensitive": true,
+          "deeming_reason": "Not required - withheld under ORS 33.420 (no publication required)"
+        }
+      ]
+    },
+    {
+      "form_id": "or-ojd-fee-waiver",
+      "title": "Oregon Court Fee Deferral or Waiver Packet (ORS 21.682)",
+      "short_title": "Court fee waiver",
+      "target_type": "official_acroform_pdf",
+      "jurisdiction": "us-or",
+      "workflow_ids": [
+        "us-or-id-records-core",
+        "us-or-family-core",
+        "us-or-renters-core"
+      ],
+      "bridge_ids": [
+        "or-court-fee-waiver"
+      ],
+      "cite": "ORS 21.682; ORS 21.685",
+      "source_url": "https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx",
+      "source_retrieved": "2026-12-03",
+      "form_revision_date": "2025-01",
+      "official_pdf_url": "https://www.courts.oregon.gov/forms/Documents/Gen-FeeWaiver-Applic-Decl.pdf",
+      "bundled_pdf_asset": "/assets/forms/Gen-FeeWaiver-Applic-Decl.pdf",
+      "bundled_pdf_sha256": "da6483363ee0e4f116cfbf1fb6bcb66d44d9c9364301f823477f374d49886bc8",
+      "safety_sensitive": false,
+      "deeming_summary": "Active OHP, SNAP, TANF, SSI, or WIC proof establishes inability to pay under ORS 21.682; detailed wage and bank lines are withheld.",
+      "required_fields": [
+        "applicant_full_name",
+        "county_circuit_court",
+        "case_or_filing_type"
+      ],
+      "redacted_by_default_fields": [],
+      "fields": [
+        {
+          "field_id": "applicant_full_name",
+          "label": "Applicant full name",
+          "portal_field_label": "Applicant Name",
+          "input_type": "text",
+          "fact_ref": "legal_identity_and_name_order",
+          "optional": false,
+          "sensitive": false,
+          "placeholder": "Full legal name on court filing"
+        },
+        {
+          "field_id": "county_circuit_court",
+          "label": "Oregon Circuit Court county",
+          "portal_field_label": "County Circuit Court",
+          "input_type": "text",
+          "fact_ref": "legal_identity_and_name_order",
+          "optional": false,
+          "sensitive": false,
+          "placeholder": "Example Multnomah County"
+        },
+        {
+          "field_id": "case_or_filing_type",
+          "label": "Case number or filing type",
+          "portal_field_label": "Case or Petition Type",
+          "input_type": "text",
+          "fact_ref": "legal_identity_and_name_order",
+          "optional": false,
+          "sensitive": false,
+          "placeholder": "New petition or case number"
+        },
+        {
+          "field_id": "benefit_program_enrolled",
+          "label": "Active benefit program proof",
+          "portal_field_label": "Public Assistance Program (OHP/SNAP/TANF/SSI)",
+          "input_type": "text",
+          "fact_ref": "active_means_tested_benefit",
+          "optional": true,
+          "sensitive": false,
+          "placeholder": "OHP, SNAP, TANF, SSI, or WIC"
+        },
+        {
+          "field_id": "monthly_gross_wages",
+          "label": "Monthly household gross wages",
+          "portal_field_label": "Monthly Gross Income",
+          "input_type": "currency",
+          "fact_ref": "active_means_tested_benefit",
+          "optional": true,
+          "sensitive": true,
+          "placeholder": "Optional when benefit letter absent",
+          "deemed_not_required_when": {
+            "==": [
+              {
+                "var": "active_means_tested_benefit"
+              },
+              true
+            ]
+          },
+          "deeming_reason": "Not required - withheld under ORS 21.682 benefit deeming"
+        },
+        {
+          "field_id": "bank_account_balances",
+          "label": "Cash and bank account balances",
+          "portal_field_label": "Checking and Savings Balance",
+          "input_type": "currency",
+          "fact_ref": "active_means_tested_benefit",
+          "optional": true,
+          "sensitive": true,
+          "placeholder": "Optional when benefit letter absent",
+          "deemed_not_required_when": {
+            "==": [
+              {
+                "var": "active_means_tested_benefit"
+              },
+              true
+            ]
+          },
+          "deeming_reason": "Not required - withheld under ORS 21.682 benefit deeming"
+        },
+        {
+          "field_id": "monthly_household_expenses",
+          "label": "Monthly housing and living costs",
+          "portal_field_label": "Monthly Household Expenses",
+          "input_type": "currency",
+          "fact_ref": "active_means_tested_benefit",
+          "optional": true,
+          "sensitive": true,
+          "placeholder": "Optional when benefit letter absent",
+          "deemed_not_required_when": {
+            "==": [
+              {
+                "var": "active_means_tested_benefit"
+              },
+              true
+            ]
+          },
+          "deeming_reason": "Not required - withheld under ORS 21.682 benefit deeming"
+        }
+      ]
+    },
+    {
+      "form_id": "or-one-renewal-transfer",
+      "title": "Oregon ONE Portal Renewal Transfer Sheet (OHP / SNAP)",
+      "short_title": "ONE portal transfer",
+      "target_type": "portal_transfer_sheet",
+      "jurisdiction": "us-or",
+      "workflow_ids": [
+        "us-or-benefits-core"
+      ],
+      "criterion_ids": [
+        "or_one_renewal_channel",
+        "or_one_exempt_renewal",
+        "or_start_one_keystone"
+      ],
+      "bridge_ids": [
+        "fed-medicaid-ex-parte"
+      ],
+      "cite": "42 C.F.R. § 435.916; OAR 410-200-0110",
+      "source_url": "https://one.oregon.gov/",
+      "source_retrieved": "2026-12-03",
+      "safety_sensitive": false,
+      "deeming_summary": "MAGI OHP renewals verify electronic income first (42 C.F.R. § 435.916) and ban asset tests (42 C.F.R. § 435.603(g)); asset and historic paystub fields stay withheld.",
+      "required_fields": [
+        "head_of_household_name",
+        "mailing_or_message_address",
+        "household_tax_filing_summary"
+      ],
+      "redacted_by_default_fields": [
+        "asset_and_resource_balances",
+        "twenty_four_month_paystubs"
+      ],
+      "fields": [
+        {
+          "field_id": "one_case_or_prime_id",
+          "label": "ONE Case number or OHP Prime ID",
+          "portal_field_label": "ONE Screen 1 - Case or Prime ID",
+          "input_type": "text",
+          "fact_ref": "medicaid_electronic_income",
+          "optional": true,
+          "sensitive": false,
+          "placeholder": "Optional Case ID on renewal notice"
+        },
+        {
+          "field_id": "head_of_household_name",
+          "label": "Primary applicant full name",
+          "portal_field_label": "ONE Screen 2 - Primary Applicant Name",
+          "input_type": "text",
+          "fact_ref": "medicaid_electronic_income",
+          "optional": false,
+          "sensitive": false,
+          "placeholder": "Full name matching ONE account"
+        },
+        {
+          "field_id": "mailing_or_message_address",
+          "label": "Current mailing or safe message address",
+          "portal_field_label": "ONE Screen 3 - Mailing or Safe Message Address",
+          "input_type": "text",
+          "fact_ref": "medicaid_electronic_income",
+          "optional": false,
+          "sensitive": false,
+          "placeholder": "Current mailing address for ONE notices"
+        },
+        {
+          "field_id": "household_tax_filing_summary",
+          "label": "Tax household size and filing status",
+          "portal_field_label": "ONE Screen 4 - Tax Household Summary",
+          "input_type": "text",
+          "fact_ref": "medicaid_electronic_income",
+          "optional": false,
+          "sensitive": false,
+          "placeholder": "Example Self plus 1 dependent"
+        },
+        {
+          "field_id": "current_monthly_income_change",
+          "label": "Income or household change (if any)",
+          "portal_field_label": "ONE Screen 5 - Current Monthly Income Change",
+          "input_type": "text",
+          "fact_ref": "medicaid_electronic_income",
+          "optional": true,
+          "sensitive": false,
+          "default_value": "No change since last verification"
+        },
+        {
+          "field_id": "asset_and_resource_balances",
+          "label": "Savings, retirement, or vehicle asset balances",
+          "portal_field_label": "Asset and Resource Balances",
+          "input_type": "currency",
+          "fact_ref": "medicaid_electronic_income",
+          "optional": true,
+          "sensitive": true,
+          "deeming_reason": "Not required - MAGI OHP/Medicaid bars asset tests under 42 C.F.R. § 435.603(g)"
+        },
+        {
+          "field_id": "twenty_four_month_paystubs",
+          "label": "Historic multi-year paper paystub archive",
+          "portal_field_label": "Historic Paper Paystubs",
+          "input_type": "text",
+          "fact_ref": "medicaid_electronic_income",
+          "optional": true,
+          "sensitive": true,
+          "deeming_reason": "Not required - 42 C.F.R. § 435.916 uses electronic income matching first"
+        }
+      ]
+    },
+    {
+      "form_id": "or-tenant-90-300-deposit",
+      "title": "31-Day Security Deposit Refund Demand (ORS 90.300)",
+      "short_title": "Deposit refund demand",
+      "target_type": "printable_statutory_notice",
+      "jurisdiction": "us-or",
+      "workflow_ids": [
+        "us-or-renters-core"
+      ],
+      "criterion_ids": [
+        "or_security_deposit_31_day"
+      ],
+      "cite": "ORS 90.300(13); ORS 90.300(16)",
+      "source_url": "https://www.oregonlegislature.gov/bills_laws/ors/ors090.html",
+      "source_retrieved": "2026-12-03",
+      "safety_sensitive": false,
+      "required_fields": [
+        "tenant_full_name",
+        "former_rental_address",
+        "landlord_or_manager_name",
+        "possession_surrender_date",
+        "deposit_amount_paid",
+        "forwarding_mailing_address"
+      ],
+      "redacted_by_default_fields": [
+        "tenant_bank_routing_number"
+      ],
+      "notice_template": {
+        "heading": "31-Day Security Deposit Accounting & Refund Demand (ORS 90.300)",
+        "statutory_recipient_label": "Landlord or Property Manager",
+        "supports_mail_plus_days": 3,
+        "body_paragraphs": [
+          "Under ORS 90.300(13), I, {{tenant_full_name}}, surrendered possession of {{former_rental_address}} on {{possession_surrender_date}} after paying a ${{deposit_amount_paid}} security deposit.",
+          "Over 31 days have passed without a full refund or timely written accounting. Disputed deductions or balance details: {{disputed_deductions_note}}. Under ORS 90.300(16), wrongful retention makes the landlord liable for twice the amount wrongfully withheld.",
+          "Mail the refund and written accounting to: {{forwarding_mailing_address}}."
+        ],
+        "signature_label": "Former Tenant Signature"
+      },
+      "fields": [
+        {
+          "field_id": "tenant_full_name",
+          "label": "Former tenant full name",
+          "portal_field_label": "Former Tenant Name",
+          "input_type": "text",
+          "fact_ref": "landlord_written_notice",
+          "optional": false,
+          "sensitive": false,
+          "placeholder": "Full name on lease"
+        },
+        {
+          "field_id": "former_rental_address",
+          "label": "Former rental address",
+          "portal_field_label": "Former Rental Property Address",
+          "input_type": "text",
+          "fact_ref": "landlord_written_notice",
+          "optional": false,
+          "sensitive": false,
+          "placeholder": "Street, unit, city, OR"
+        },
+        {
+          "field_id": "landlord_or_manager_name",
+          "label": "Landlord or property manager name",
+          "portal_field_label": "Landlord or Property Manager",
+          "input_type": "text",
+          "fact_ref": "landlord_written_notice",
+          "optional": false,
+          "sensitive": false,
+          "placeholder": "Person or company holding deposit"
+        },
+        {
+          "field_id": "possession_surrender_date",
+          "label": "Date keys returned / possession surrendered",
+          "portal_field_label": "Possession Surrender Date",
+          "input_type": "date",
+          "fact_ref": "landlord_written_notice",
+          "optional": false,
+          "sensitive": false,
+          "placeholder": "YYYY-MM-DD"
+        },
+        {
+          "field_id": "deposit_amount_paid",
+          "label": "Security deposit paid (USD)",
+          "portal_field_label": "Security Deposit Amount (USD)",
+          "input_type": "currency",
+          "fact_ref": "landlord_written_notice",
+          "optional": false,
+          "sensitive": false,
+          "placeholder": "Example 1500"
+        },
+        {
+          "field_id": "forwarding_mailing_address",
+          "label": "Mailing address for deposit refund check",
+          "portal_field_label": "Forwarding Mailing Address",
+          "input_type": "textarea",
+          "fact_ref": "landlord_written_notice",
+          "optional": false,
+          "sensitive": false,
+          "placeholder": "Street or P.O. Box, city, state, ZIP"
+        },
+        {
+          "field_id": "disputed_deductions_note",
+          "label": "Disputed deductions note (optional)",
+          "portal_field_label": "Disputed Deductions Summary",
+          "input_type": "textarea",
+          "fact_ref": "landlord_written_notice",
+          "optional": true,
+          "sensitive": false,
+          "default_value": "Full deposit refund requested under ORS 90.300(13)-(16)"
+        },
+        {
+          "field_id": "tenant_bank_routing_number",
+          "label": "Personal bank account or routing number",
+          "portal_field_label": "Bank Routing Number",
+          "input_type": "text",
+          "fact_ref": "active_means_tested_benefit",
+          "optional": true,
+          "sensitive": true,
+          "deeming_reason": "Withheld by default to protect financial privacy - request mailed check instead"
+        }
+      ]
+    },
+    {
+      "form_id": "or-tenant-90-453-release",
+      "title": "14-Day Survivor Lease Release Notice (ORS 90.453)",
+      "short_title": "14-day lease release",
+      "target_type": "printable_statutory_notice",
+      "jurisdiction": "us-or",
+      "workflow_ids": [
+        "us-or-safety-options"
+      ],
+      "criterion_ids": [
+        "or_ors_90_453_release"
+      ],
+      "cite": "ORS 90.453; ORS 90.456",
+      "source_url": "https://www.oregonlegislature.gov/bills_laws/ors/ors090.html",
+      "source_retrieved": "2026-12-03",
+      "safety_sensitive": true,
+      "shared_computer_warning": "Print or download only when safe on a device you trust. Forwarding address is withheld by default.",
+      "required_fields": [
+        "tenant_full_name",
+        "rental_unit_address",
+        "landlord_or_manager_name",
+        "termination_release_date",
+        "verification_document_type"
+      ],
+      "redacted_by_default_fields": [
+        "forwarding_safe_address",
+        "incident_narrative_details"
+      ],
+      "notice_template": {
+        "heading": "14-Day Notice of Lease Release (ORS 90.453)",
+        "statutory_recipient_label": "Landlord or Property Manager",
+        "supports_mail_plus_days": 3,
+        "body_paragraphs": [
+          "Under ORS 90.453, I, {{tenant_full_name}}, give written notice releasing my tenancy at {{rental_unit_address}} effective {{termination_release_date}} (at least 14 days from delivery; add +3 calendar days if served by first-class mail under ORS 90.155).",
+          "Attached is qualifying third-party verification ({{verification_document_type}}). Immediate family members included in this release: {{protected_household_members}}.",
+          "Pursuant to ORS 90.453(6), no early-termination fee or penalty applies, and landlord must keep this notice and verification confidential under ORS 90.453(4)."
+        ],
+        "signature_label": "Tenant Signature"
+      },
+      "fields": [
+        {
+          "field_id": "tenant_full_name",
+          "label": "Tenant full name",
+          "portal_field_label": "Tenant Name",
+          "input_type": "text",
+          "fact_ref": "domestic_safety_verification",
+          "optional": false,
+          "sensitive": false,
+          "placeholder": "Tenant legal name on lease"
+        },
+        {
+          "field_id": "rental_unit_address",
+          "label": "Rental unit street address",
+          "portal_field_label": "Rental Property Address",
+          "input_type": "text",
+          "fact_ref": "domestic_safety_verification",
+          "optional": false,
+          "sensitive": false,
+          "placeholder": "Street, unit number, city, OR"
+        },
+        {
+          "field_id": "landlord_or_manager_name",
+          "label": "Landlord or property manager name",
+          "portal_field_label": "Landlord or Manager",
+          "input_type": "text",
+          "fact_ref": "landlord_written_notice",
+          "optional": false,
+          "sensitive": false,
+          "placeholder": "Person or company managing unit"
+        },
+        {
+          "field_id": "termination_release_date",
+          "label": "Lease release date (14+ days out)",
+          "portal_field_label": "Release Date",
+          "input_type": "date",
+          "fact_ref": "landlord_written_notice",
+          "optional": false,
+          "sensitive": false,
+          "placeholder": "YYYY-MM-DD"
+        },
+        {
+          "field_id": "verification_document_type",
+          "label": "Attached ORS 90.453(3) proof type",
+          "portal_field_label": "Qualified Third-Party Statement or Order",
+          "input_type": "text",
+          "fact_ref": "domestic_safety_verification",
+          "optional": false,
+          "sensitive": false,
+          "default_value": "Qualified Third-Party Statement (ORS 90.453(3))"
+        },
+        {
+          "field_id": "protected_household_members",
+          "label": "Minor children or household members",
+          "portal_field_label": "Protected Household Members",
+          "input_type": "text",
+          "fact_ref": "domestic_safety_verification",
+          "optional": true,
+          "sensitive": true,
+          "default_value": "Minor household members residing in unit"
+        },
+        {
+          "field_id": "forwarding_safe_address",
+          "label": "Confidential safe forwarding address",
+          "portal_field_label": "Safe Forwarding Address (Deposit Return Only)",
+          "input_type": "textarea",
+          "fact_ref": "domestic_safety_verification",
+          "optional": true,
+          "sensitive": true,
+          "deeming_reason": "Withheld by default for safety - use P.O. Box or confidential ACP address only"
+        },
+        {
+          "field_id": "incident_narrative_details",
+          "label": "Incident narrative or police report details",
+          "portal_field_label": "Incident Details",
+          "input_type": "textarea",
+          "fact_ref": "domestic_safety_verification",
+          "optional": true,
+          "sensitive": true,
+          "deeming_reason": "Withheld by default under ORS 90.453(3) - narrative beyond verification statement is unnecessary"
+        }
+      ]
+    },
+    {
+      "form_id": "or-tenant-90-459-locks",
+      "title": "Prompt Lock-Change Request Notice (ORS 90.459)",
+      "short_title": "Lock-change request",
+      "target_type": "printable_statutory_notice",
+      "jurisdiction": "us-or",
+      "workflow_ids": [
+        "us-or-safety-options"
+      ],
+      "criterion_ids": [
+        "or_ors_90_459_locks"
+      ],
+      "cite": "ORS 90.459",
+      "source_url": "https://www.oregonlegislature.gov/bills_laws/ors/ors090.html",
+      "source_retrieved": "2026-12-03",
+      "safety_sensitive": true,
+      "shared_computer_warning": "Print or download only when safe. Under ORS 90.459, you do not need to attach a police report or protective order unless excluding a co-tenant.",
+      "required_fields": [
+        "tenant_full_name",
+        "rental_unit_address",
+        "landlord_or_manager_name",
+        "request_date"
+      ],
+      "redacted_by_default_fields": [
+        "police_report_or_case_details"
+      ],
+      "notice_template": {
+        "heading": "Prompt Lock-Change Request (ORS 90.459)",
+        "statutory_recipient_label": "Landlord or Property Manager",
+        "body_paragraphs": [
+          "Under ORS 90.459, I, {{tenant_full_name}}, request that the locks on {{rental_unit_address}} be changed promptly at landlord cost after my written request dated {{request_date}}.",
+          "Co-tenant exclusion note: {{excluded_restrained_party_note}}. Per ORS 90.459(1), no protective order or police report is required unless excluding a restrained co-tenant."
+        ],
+        "signature_label": "Tenant Signature"
+      },
+      "fields": [
+        {
+          "field_id": "tenant_full_name",
+          "label": "Tenant full name",
+          "portal_field_label": "Tenant Name",
+          "input_type": "text",
+          "fact_ref": "domestic_safety_verification",
+          "optional": false,
+          "sensitive": false,
+          "placeholder": "Tenant legal name"
+        },
+        {
+          "field_id": "rental_unit_address",
+          "label": "Rental unit street address",
+          "portal_field_label": "Rental Unit Address",
+          "input_type": "text",
+          "fact_ref": "domestic_safety_verification",
+          "optional": false,
+          "sensitive": false,
+          "placeholder": "Street, unit number, city, OR"
+        },
+        {
+          "field_id": "landlord_or_manager_name",
+          "label": "Landlord or property manager name",
+          "portal_field_label": "Landlord or Manager",
+          "input_type": "text",
+          "fact_ref": "landlord_written_notice",
+          "optional": false,
+          "sensitive": false,
+          "placeholder": "Person or company managing locks"
+        },
+        {
+          "field_id": "request_date",
+          "label": "Written request date",
+          "portal_field_label": "Date Requested",
+          "input_type": "date",
+          "fact_ref": "landlord_written_notice",
+          "optional": false,
+          "sensitive": false,
+          "placeholder": "YYYY-MM-DD"
+        },
+        {
+          "field_id": "excluded_restrained_party_note",
+          "label": "Restraining order co-tenant exclusion note",
+          "portal_field_label": "Co-Tenant Exclusion Scope (If Applicable)",
+          "input_type": "text",
+          "fact_ref": "domestic_safety_verification",
+          "optional": true,
+          "sensitive": true,
+          "default_value": "Requesting rekey under ORS 90.459(1); no excluded co-tenant"
+        },
+        {
+          "field_id": "police_report_or_case_details",
+          "label": "Police report or restraining order case details",
+          "portal_field_label": "Police Report or Case Number",
+          "input_type": "text",
+          "fact_ref": "domestic_safety_verification",
+          "optional": true,
+          "sensitive": true,
+          "deeming_reason": "Withheld by default - ORS 90.459(1) forbids requiring orders unless excluding a co-tenant"
+        }
+      ]
+    },
+    {
+      "form_id": "or-wic-adjunct-transfer",
+      "title": "Oregon WIC Adjunctive Eligibility Transfer Sheet (7 C.F.R. § 246.7)",
+      "short_title": "WIC adjunct sheet",
+      "target_type": "portal_transfer_sheet",
+      "jurisdiction": "us-or",
+      "workflow_ids": [
+        "us-or-benefits-core"
+      ],
+      "criterion_ids": [
+        "or_wic_adjunct_unlock"
+      ],
+      "bridge_ids": [
+        "fed-wic-adjunct"
+      ],
+      "cite": "7 C.F.R. § 246.7(d)(2)(vi)",
+      "source_url": "https://www.oregon.gov/oha/ph/healthypeoplefamilies/wic/pages/interest-form.aspx",
+      "source_retrieved": "2026-12-03",
+      "safety_sensitive": false,
+      "deeming_summary": "Active OHP, SNAP, or TANF confers automatic WIC income eligibility under 7 C.F.R. § 246.7(d)(2)(vi); paystubs and tax returns are withheld.",
+      "required_fields": [
+        "applicant_or_parent_name",
+        "county_or_zip_code",
+        "adjunctive_program_type"
+      ],
+      "redacted_by_default_fields": [],
+      "fields": [
+        {
+          "field_id": "applicant_or_parent_name",
+          "label": "Parent or applicant full name",
+          "portal_field_label": "WIC Intake 1 - Applicant or Parent Name",
+          "input_type": "text",
+          "fact_ref": "active_means_tested_benefit",
+          "optional": false,
+          "sensitive": false,
+          "placeholder": "Full name of applicant, parent, or guardian"
+        },
+        {
+          "field_id": "county_or_zip_code",
+          "label": "Oregon county or ZIP code",
+          "portal_field_label": "WIC Intake 2 - Oregon County or ZIP",
+          "input_type": "text",
+          "fact_ref": "active_means_tested_benefit",
+          "optional": false,
+          "sensitive": false,
+          "placeholder": "Example Lane County or 97401"
+        },
+        {
+          "field_id": "preferred_phone_or_relay",
+          "label": "Safe phone number (optional)",
+          "portal_field_label": "WIC Intake 3 - Preferred Phone or 711 Relay",
+          "input_type": "text",
+          "fact_ref": "active_means_tested_benefit",
+          "optional": true,
+          "sensitive": false,
+          "placeholder": "Phone for local WIC clinic scheduling"
+        },
+        {
+          "field_id": "adjunctive_program_type",
+          "label": "Active qualifying program (OHP / SNAP / TANF)",
+          "portal_field_label": "WIC Intake 4 - Adjunctive Program Proof (7 C.F.R. § 246.7)",
+          "input_type": "text",
+          "fact_ref": "active_means_tested_benefit",
+          "optional": false,
+          "sensitive": false,
+          "default_value": "Active OHP / Medicaid, SNAP, or TANF award notice"
+        },
+        {
+          "field_id": "oregon_residency_document",
+          "label": "Oregon address or residency proof type",
+          "portal_field_label": "WIC Intake 5 - Residency Proof Type",
+          "input_type": "text",
+          "fact_ref": "active_means_tested_benefit",
+          "optional": true,
+          "sensitive": false,
+          "placeholder": "Utility bill, lease, or self-attestation if unhoused"
+        },
+        {
+          "field_id": "paystubs_and_tax_returns",
+          "label": "Household paystubs or federal tax returns",
+          "portal_field_label": "Paystubs and Tax Returns",
+          "input_type": "text",
+          "fact_ref": "active_means_tested_benefit",
+          "optional": true,
+          "sensitive": true,
+          "deemed_not_required_when": {
+            "==": [
+              {
+                "var": "active_means_tested_benefit"
+              },
+              true
+            ]
+          },
+          "deeming_reason": "Not required - withheld under 7 C.F.R. § 246.7(d)(2)(vi) adjunctive WIC eligibility"
+        },
+        {
+          "field_id": "employer_wage_verification",
+          "label": "Employer wage letter or gross monthly earnings",
+          "portal_field_label": "Employer Wage Letter",
+          "input_type": "currency",
+          "fact_ref": "active_means_tested_benefit",
+          "optional": true,
+          "sensitive": true,
+          "deemed_not_required_when": {
+            "==": [
+              {
+                "var": "active_means_tested_benefit"
+              },
+              true
+            ]
+          },
+          "deeming_reason": "Not required - withheld under 7 C.F.R. § 246.7(d)(2)(vi) adjunctive WIC eligibility"
+        }
+      ]
+    }
+  ],
+  "drift_entries": [
+    {
+      "drift_id": "or-rent-cap-effective-year-rollover",
+      "workflow_id": "us-or-renters-core",
+      "criterion_id": "or_rent_increase_cap_2027",
+      "observed_date": "2026-12-01",
+      "actor_type": "landlord",
+      "actor_label": "Oregon Residential Rent Increase Notices",
+      "observed_practice": "Late-2026 90-day rent increase notices taking effect in Jan. 2027 risk applying 2026 (9.5%) instead of the statutory 2027 effective-year limit (10.0%).",
+      "legal_requirement": "Under ORS 90.323 and ORS 90.324 (2025 c.387), Oregon OEA set 9.5% for increases effective in 2026 and 10.0% for increases effective on or after Jan. 1, 2027 (6.0% for >30-space manufactured dwelling parks).",
+      "cite": "ORS 90.323; ORS 90.324 (2025 c.387)",
+      "source_url": "https://www.oregon.gov/das/oea/pages/rent-stabilization.aspx",
+      "resolution_status": "resolved_in_rules",
+      "resolution_summary": "Split temporal criteria on effective_to 2026-12-31 and effective_from 2027-01-01, removed hardcoded 2026 labels, and added OR-RENT-14 effective-year tests.",
+      "conformance_test_case": "OR-RENT-14"
+    },
+    {
+      "drift_id": "or-ojd-21-682-fee-waiver-oververification",
+      "workflow_id": "us-or-family-core",
+      "criterion_id": "or_family_response_benefit_waiver",
+      "observed_date": "2026-11-18",
+      "actor_type": "court_clerk",
+      "actor_label": "Oregon Circuit Court Counter Desk",
+      "observed_practice": "Counter requested full paystubs and bank balances when filer already presented an active OHP or SNAP benefit letter.",
+      "legal_requirement": "Active means-tested public benefit proof supports inability to pay under ORS 21.682 without extra paystub demands or application fees (ORS 21.685).",
+      "cite": "ORS 21.682; ORS 21.685",
+      "source_url": "https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx",
+      "resolution_status": "resolved_in_rules",
+      "resolution_summary": "Updated proof protection text and added the OOTS ORS 21.682 cover sheet explicitly withholding paystub and bank fields when benefit proof is attached.",
+      "conformance_test_case": "OR-FAM-01"
+    },
+    {
+      "drift_id": "fed-passport-orr-stay",
+      "workflow_id": "us-or-id-records-core",
+      "criterion_id": "fed_passport_ssa_sex_marker_litigation",
+      "observed_date": "2026-11-10",
+      "actor_type": "federal_litigation",
+      "actor_label": "U.S. State Department & SSA Records Policy",
+      "observed_practice": "Renewals or name updates involving mailed U.S. passports risk reverting updated or X sex markers to sex assigned at birth under EO 14168.",
+      "legal_requirement": "Under the Nov. 6, 2025 stay in Trump v. Orr (Orr v. Trump, No. 1:25-cv-10313), previously issued passports stay valid until expiration while new federal X/updated markers remain paused.",
+      "cite": "EO 14168; Trump v. Orr, No. 25A319 (U.S. Nov. 6, 2025); Orr v. Trump, No. 1:25-cv-10313 (D. Mass.)",
+      "source_url": "https://travel.state.gov/content/travel/en/passports/have-passport/change-correct.html",
+      "resolution_status": "monitoring_in_court",
+      "resolution_summary": "Added fed_passport_ssa_sex_marker_litigation (Rule in court) step warning residents not to mail existing X passports while CourtListener docket monitoring stays active.",
+      "conformance_test_case": "OR-ID-01"
+    },
+    {
+      "drift_id": "fed-medicaid-mass-v-oz-vacatur",
+      "workflow_id": "us-or-benefits-core",
+      "criterion_id": "fed_2027_community_engagement_litigation",
+      "observed_date": "2026-10-30",
+      "actor_type": "federal_litigation",
+      "actor_label": "CMS Medicaid Interim Rule (42 C.F.R. § 435.554)",
+      "observed_practice": "Interim final rule added an extra requirement that medical frailty must significantly impair ability to work for expansion exemption eligibility.",
+      "legal_requirement": "On Oct. 29, 2026 in Commonwealth of Massachusetts v. Oz (No. 1:26-cv-12962, D. Mass.), the court vacated 42 C.F.R. § 435.554(c)(5)(i) while leaving five frailty categories and 12-month claims lookback intact.",
+      "cite": "Commonwealth of Massachusetts v. Oz, No. 1:26-cv-12962 (D. Mass. Oct. 29, 2026); 42 C.F.R. § 435.554",
+      "source_url": "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-G/section-435.554",
+      "resolution_status": "monitoring_in_court",
+      "resolution_summary": "Marked community-engagement criterion Rule in court with Mass. v. Oz vacatur details, plus automated CourtListener docket 1:26-cv-12962 tracking.",
+      "conformance_test_case": "OR-BEN-11"
     }
   ]
 }

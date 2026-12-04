@@ -1,0 +1,78 @@
+form_id: or-tenant-90-459-locks
+title: Prompt Lock-Change Request Notice (ORS 90.459)
+short_title: Lock-change request
+target_type: printable_statutory_notice
+jurisdiction: us-or
+workflow_ids:
+  - us-or-safety-options
+criterion_ids:
+  - or_ors_90_459_locks
+cite: ORS 90.459
+source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors090.html
+source_retrieved: "2026-12-03"
+safety_sensitive: true
+shared_computer_warning: Print or download only when safe. Under ORS 90.459, you do not need to attach a police report or protective order unless excluding a co-tenant.
+required_fields:
+  - tenant_full_name
+  - rental_unit_address
+  - landlord_or_manager_name
+  - request_date
+redacted_by_default_fields:
+  - police_report_or_case_details
+notice_template:
+  heading: Prompt Lock-Change Request (ORS 90.459)
+  statutory_recipient_label: Landlord or Property Manager
+  supports_mail_plus_days: null
+  body_paragraphs:
+    - "Under ORS 90.459, I, {{tenant_full_name}}, request that the locks on {{rental_unit_address}} be changed promptly at landlord cost after my written request dated {{request_date}}."
+    - "Co-tenant exclusion note: {{excluded_restrained_party_note}}. Per ORS 90.459(1), no protective order or police report is required unless excluding a restrained co-tenant."
+  signature_label: Tenant Signature
+fields:
+  - field_id: tenant_full_name
+    label: Tenant full name
+    portal_field_label: Tenant Name
+    input_type: text
+    fact_ref: domestic_safety_verification
+    optional: false
+    sensitive: false
+    placeholder: Tenant legal name
+  - field_id: rental_unit_address
+    label: Rental unit street address
+    portal_field_label: Rental Unit Address
+    input_type: text
+    fact_ref: domestic_safety_verification
+    optional: false
+    sensitive: false
+    placeholder: Street, unit number, city, OR
+  - field_id: landlord_or_manager_name
+    label: Landlord or property manager name
+    portal_field_label: Landlord or Manager
+    input_type: text
+    fact_ref: landlord_written_notice
+    optional: false
+    sensitive: false
+    placeholder: Person or company managing locks
+  - field_id: request_date
+    label: Written request date
+    portal_field_label: Date Requested
+    input_type: date
+    fact_ref: landlord_written_notice
+    optional: false
+    sensitive: false
+    placeholder: YYYY-MM-DD
+  - field_id: excluded_restrained_party_note
+    label: Restraining order co-tenant exclusion note
+    portal_field_label: Co-Tenant Exclusion Scope (If Applicable)
+    input_type: text
+    fact_ref: domestic_safety_verification
+    optional: true
+    sensitive: true
+    default_value: Requesting rekey under ORS 90.459(1); no excluded co-tenant
+  - field_id: police_report_or_case_details
+    label: Police report or restraining order case details
+    portal_field_label: Police Report or Case Number
+    input_type: text
+    fact_ref: domestic_safety_verification
+    optional: true
+    sensitive: true
+    deeming_reason: Withheld by default - ORS 90.459(1) forbids requiring orders unless excluding a co-tenant

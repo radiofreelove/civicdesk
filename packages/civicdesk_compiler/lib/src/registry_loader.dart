@@ -14,6 +14,8 @@ class LoadedRegistry {
     required this.rawWorkflows,
     required this.resolvedWorkflows,
     required this.suites,
+    required this.forms,
+    required this.driftEntries,
   });
 
   final Map<String, FactEntry> facts;
@@ -22,6 +24,8 @@ class LoadedRegistry {
   final Map<String, RuleWorkflow> rawWorkflows;
   final Map<String, RuleWorkflow> resolvedWorkflows;
   final List<ConformanceSuite> suites;
+  final Map<String, FormDefinition> forms;
+  final List<DriftEntry> driftEntries;
 }
 
 /// Recursively converts `package:yaml` [YamlMap]/[YamlList] trees into plain
@@ -93,6 +97,8 @@ LoadedRegistry loadAndValidateRegistry(String rootDir, {String? asOf}) {
   final bridgeSchema = _loadSchema(schemaDir, 'bridge.schema.json');
   final ruleSchema = _loadSchema(schemaDir, 'rule.schema.json');
   final testSchema = _loadSchema(schemaDir, 'test.schema.json');
+  final formSchema = _loadSchema(schemaDir, 'form.schema.json');
+  final driftSchema = _loadSchema(schemaDir, 'drift.schema.json');
 
   final facts = <String, FactEntry>{};
   for (final file in _walkYamlFiles(p.join(regDir, 'facts'))) {
@@ -196,6 +202,35 @@ LoadedRegistry loadAndValidateRegistry(String rootDir, {String? asOf}) {
     }
   }
 
+  final forms = <String, FormDefinition>{};
+  for (final file in _walkYamlFiles(p.join(regDir, 'forms'))) {
+    final json = _parseAndValidateYaml(file, formSchema);
+    final form = FormDefinition.fromJson(json);
+    if (forms.containsKey(form.formId)) {
+      throw StateError('Duplicate form_id "${form.formId}" in $file');
+    }
+    validateFormDefinition(
+      form,
+      workflows: resolvedWorkflows,
+      facts: facts,
+      bridges: bridges,
+    );
+    forms[form.formId] = form;
+  }
+
+  final driftEntries = <DriftEntry>[];
+  final driftIds = <String>{};
+  for (final file in _walkYamlFiles(p.join(regDir, 'drift'))) {
+    final json = _parseAndValidateYaml(file, driftSchema);
+    final entry = DriftEntry.fromJson(json);
+    if (!driftIds.add(entry.driftId)) {
+      throw StateError('Duplicate drift_id "${entry.driftId}" in $file');
+    }
+    validateDriftEntry(entry, workflows: resolvedWorkflows, caseIds: caseIds);
+    driftEntries.add(entry);
+  }
+  driftEntries.sort((a, b) => b.observedDate.compareTo(a.observedDate));
+
   return LoadedRegistry(
     facts: facts,
     concepts: concepts,
@@ -203,5 +238,7 @@ LoadedRegistry loadAndValidateRegistry(String rootDir, {String? asOf}) {
     rawWorkflows: rawWorkflows,
     resolvedWorkflows: resolvedWorkflows,
     suites: suites,
+    forms: forms,
+    driftEntries: driftEntries,
   );
 }

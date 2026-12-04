@@ -17,6 +17,7 @@ class TriageScreen extends StatefulWidget {
     required this.launcher,
     required this.onBackToTopics,
     required this.onOpenBridge,
+    this.forms = const [],
     this.onOpenInternalPath,
     this.asOfOverride,
     super.key,
@@ -24,6 +25,7 @@ class TriageScreen extends StatefulWidget {
 
   final RuleWorkflow workflow;
   final Map<String, LegalBridge> bridgesById;
+  final List<FormDefinition> forms;
   final CivicExternalLauncher launcher;
   final VoidCallback onBackToTopics;
   final ValueChanged<String> onOpenBridge;
@@ -271,6 +273,17 @@ class _TriageScreenState extends State<TriageScreen> {
   ) {
     final history = _viewModel.history;
 
+    final matched = eval.matchedCriteriaIds.toSet();
+    final unlocked = eval.unlockedBridgeIds.toSet();
+    final matchedForms = [
+      for (final f in widget.forms)
+        if (f.workflowIds.contains(widget.workflow.workflowId) &&
+            ((f.criterionIds.isEmpty && f.bridgeIds.isEmpty) ||
+                f.criterionIds.any(matched.contains) ||
+                f.bridgeIds.any(unlocked.contains)))
+          f,
+    ];
+
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
       children: [
@@ -292,6 +305,8 @@ class _TriageScreenState extends State<TriageScreen> {
           headingLevel: 1,
           headingFocusNode: _headingFocusNode,
           scenarioTrail: [for (final step in history) step.optionLabel],
+          forms: matchedForms,
+          asOfDate: widget.asOfOverride,
           onChangeScenario: history.isNotEmpty
               ? () => _viewModel.rewindToStep(0)
               : null,

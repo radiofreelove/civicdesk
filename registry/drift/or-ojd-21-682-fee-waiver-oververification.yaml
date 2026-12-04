@@ -1,0 +1,13 @@
+drift_id: or-ojd-21-682-fee-waiver-oververification
+workflow_id: us-or-family-core
+criterion_id: or_family_response_benefit_waiver
+observed_date: "2026-11-18"
+actor_type: court_clerk
+actor_label: Oregon Circuit Court Counter Desk
+observed_practice: Counter requested full paystubs and bank balances when filer already presented an active OHP or SNAP benefit letter.
+legal_requirement: Active means-tested public benefit proof supports inability to pay under ORS 21.682 without extra paystub demands or application fees (ORS 21.685).
+cite: ORS 21.682; ORS 21.685
+source_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
+resolution_status: resolved_in_rules
+resolution_summary: Updated proof protection text and added the OOTS ORS 21.682 cover sheet explicitly withholding paystub and bank fields when benefit proof is attached.
+conformance_test_case: OR-FAM-01

@@ -24,6 +24,7 @@ class ActionPassBlock extends StatelessComponent {
     this.sectionLabel,
     this.ariaLabel,
     this.scenarioChips = const [],
+    this.forms = const [],
     this.steward = JurisdictionRegistry.steward,
     super.key,
   });
@@ -39,6 +40,7 @@ class ActionPassBlock extends StatelessComponent {
   final String? sectionLabel;
   final String? ariaLabel;
   final List<String> scenarioChips;
+  final List<FormDefinition> forms;
   final SiteStewardConfig steward;
 
   @override
@@ -279,6 +281,10 @@ class ActionPassBlock extends StatelessComponent {
                 ]),
               ],
             ),
+          if (forms.isNotEmpty)
+            _buildPacketPrepDrawer(
+              benefitDeeming: evaluation.hasConfirmedBenefitLetter,
+            ),
           _buildProofDrawer(
             jurisdiction: jurisdiction,
             showFoldedBridges:
@@ -290,6 +296,68 @@ class ActionPassBlock extends StatelessComponent {
           _buildPassFooter(jurisdiction),
         ],
       ),
+    ]);
+  }
+
+  Component _buildPacketPrepDrawer({required bool benefitDeeming}) {
+    final formIdsAttr = [for (final f in forms) f.formId].join(',');
+    return details(
+      classes: 'cd-details cd-no-print',
+      attributes: {
+        'data-cd-packet': 'true',
+        'data-form-ids': formIdsAttr,
+        'data-benefit-deeming': '$benefitDeeming',
+        'data-safety': '${workflow.safetySensitive}',
+      },
+      [
+        const DetailsSummary(
+          iconName: 'document',
+          label: 'Packet & form prep (optional)',
+        ),
+        div(classes: 'cd-details-body', [
+          const p(classes: 'cd-clock-note', [
+            strong([Component.text('Minimal-disclosure forms: ')]),
+            Component.text(
+              'Stay strictly in browser RAM while filling, copying, or downloading.',
+            ),
+          ]),
+          ul(classes: 'cd-proof-list', [
+            for (final f in forms)
+              _buildNoJsFormSummaryItem(f, benefitDeeming: benefitDeeming),
+          ]),
+          const div(
+            classes: 'cd-pkt-mount',
+            attributes: {'data-cd-packet-mount': 'true'},
+            [],
+          ),
+        ]),
+      ],
+    );
+  }
+
+  Component _buildNoJsFormSummaryItem(
+    FormDefinition form, {
+    required bool benefitDeeming,
+  }) {
+    final preview = evaluateDisclosure(form, hasBenefitDeeming: benefitDeeming);
+    final withheldCount = preview.withheldFields.length;
+    final withheldNote = withheldCount > 0
+        ? ', $withheldCount withheld under law/privacy'
+        : '';
+    return li([
+      strong([Component.text(form.shortTitle)]),
+      Component.text(
+        ' (${form.cite}): ${preview.exportableFields.length} fields included$withheldNote. ',
+      ),
+      if (form.bundledPdfAsset case final pdfHref?) ...[
+        a(href: pdfHref, const [Component.text('Blank PDF')]),
+        const Component.text(' \u00B7 '),
+      ],
+      a(href: form.officialPdfUrl ?? form.sourceUrl, [
+        Component.text(
+          'Official source (${sourceHostLabel(form.officialPdfUrl ?? form.sourceUrl)})',
+        ),
+      ]),
     ]);
   }
 
