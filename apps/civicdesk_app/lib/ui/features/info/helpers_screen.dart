@@ -142,6 +142,67 @@ class HelpersScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 14),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  header: true,
+                  headingLevel: 2,
+                  child: Text(
+                    'Oregon court facilitators & Licensed Paralegals',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Free county Family Law Facilitators (ORS 3.428) check form '
+                  'packets without giving legal advice. For representation on '
+                  'non-FAPA family cases or residential landlord-tenant cases, '
+                  'use OSB Legal Referral & Modest Means (includes Licensed '
+                  'Paralegals and lawyers) or Oregon Law Help. Licensed '
+                  'Paralegals cannot handle FAPA restraining orders '
+                  '(RLP 11.1(b)(13)), out-of-state modifications, or QDROs.',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: () => launcher.openUrl(
+                        context,
+                        'https://www.courts.oregon.gov/programs/family/courtinfo/Pages/default.aspx',
+                      ),
+                      icon: CivicIcon(
+                        'scale',
+                        size: 17,
+                        color: palette.accentPrimary,
+                      ),
+                      label: const Text('Family Law Facilitators'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () => launcher.openUrl(
+                        context,
+                        'https://www.osbar.org/public/ris/',
+                      ),
+                      icon: CivicIcon(
+                        'external',
+                        size: 17,
+                        color: palette.accentPrimary,
+                      ),
+                      label: const Text('OSB Legal Referral & LPs'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
         _FlyerPreviewCard(bundle: bundle, palette: palette),
       ],
     );
@@ -271,7 +332,7 @@ class _FlyerPreviewCard extends StatelessWidget {
                       buildItem(
                         'spark',
                         'Reuse one benefit letter',
-                        'Use an active OHP, SNAP, TANF, SSI, or LIHEAP letter to skip repeat income checks or ask to waive court fees.',
+                        'Use an active OHP, SNAP, TANF, SSI, LIHEAP, or FAPA protective order to skip repeat checks or waive court fees.',
                         wide: true,
                       ),
                     ],
@@ -314,7 +375,7 @@ class _FlyerPreviewCard extends StatelessWidget {
                   buildItem(
                     'spark',
                     'Reuse one benefit letter',
-                    'Use an active OHP, SNAP, TANF, SSI, or LIHEAP letter to skip repeat income checks or ask to waive court fees.',
+                    'Use an active OHP, SNAP, TANF, SSI, LIHEAP, or FAPA protective order to skip repeat checks or waive court fees.',
                     wide: true,
                   ),
                 );

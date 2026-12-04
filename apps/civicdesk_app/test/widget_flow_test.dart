@@ -168,14 +168,23 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Open Lease Options (safety_sensitive: true)
+        // Open Lease & Safety (safety_sensitive: true)
         await tester.tap(
-          find.byKey(const Key('topic-tile-us-or-renter-safety-release')),
+          find.byKey(const Key('topic-tile-us-or-safety-options')),
         );
         await tester.pumpAndSettle();
 
         expect(find.byKey(const Key('quick-exit-bar')), findsOneWidget);
         expect(find.text('Exit this page'), findsOneWidget);
+        // Default branch 0 is $0 2-year FAPA restraining order
+        expect(
+          find.textContaining('File \$0 FAPA petition at circuit court'),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('unlock-bridge-or-fapa-housing-support-shield')),
+          findsOneWidget,
+        );
 
         // Switch RAM-only branch to "Stay and change locks"
         await tester.tap(
@@ -193,7 +202,7 @@ void main() {
         );
         expect(
           find.text(
-            'Request given → Promptly (the law sets no fixed day count)',
+            'Request given → Promptly (no fixed day count)',
           ),
           findsOneWidget,
         );
@@ -209,6 +218,51 @@ void main() {
         expect(find.text('Get clear next steps.'), findsOneWidget);
         expect(find.byKey(const Key('quick-exit-bar')), findsNothing);
         expect(launchedUris.any((u) => u.host == 'www.weather.gov'), isTrue);
+      },
+    );
+
+    testWidgets(
+      'Family Court triage resolves 30-day response clock and fee waiver bridge without Quick Exit',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(900, 900));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        final themeController = CivicThemeController(observeLifecycle: false);
+        addTearDown(themeController.dispose);
+
+        await tester.pumpWidget(
+          CivicDeskApp(
+            bundle: bundle,
+            themeController: themeController,
+            launcher: CivicExternalLauncher(handler: (_) async => true),
+            asOfOverride: '2026-12-03',
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(
+          find.byKey(const Key('topic-tile-us-or-family-core')),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('quick-exit-bar')), findsNothing);
+
+        await tester.tap(
+          find.byKey(const Key('triage-option-family_issue-served_papers')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const Key('triage-option-has_benefit_letter-yes')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.textContaining('File Response in 30 days'),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('unlock-bridge-or-court-fee-waiver')),
+          findsOneWidget,
+        );
       },
     );
 
@@ -235,19 +289,34 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Open Bridges & filter by LIHEAP
+        // Open Bridges & filter by LIHEAP and Protective order (FAPA)
         await tester.tap(find.byKey(const Key('topic-tile-bridges')));
         await tester.pumpAndSettle();
-        expect(find.text('Showing all 7 legal bridges.'), findsOneWidget);
+        expect(find.text('Showing all 10 legal bridges.'), findsOneWidget);
 
         await tester.tap(find.byKey(const Key('bridge-filter-liheap')));
         await tester.pumpAndSettle();
         expect(
-          find.text('LIHEAP (heat) unlocks 1 of 7 legal bridges.'),
+          find.text('LIHEAP (heat) unlocks 1 of 10 legal bridges.'),
           findsOneWidget,
         );
         expect(
           find.byKey(const Key('bridge-card-fed-renter-weatherization')),
+          findsOneWidget,
+        );
+
+        await tester.tap(
+          find.byKey(const Key('bridge-filter-protective_order')),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.text(
+            'Protective order (FAPA) unlocks 1 of 10 legal bridges.',
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('bridge-card-or-fapa-housing-support-shield')),
           findsOneWidget,
         );
 
@@ -269,9 +338,26 @@ void main() {
         final qrDecoration = qrContainer.decoration! as BoxDecoration;
         expect(qrDecoration.color, const Color(0xFFFFFFFF));
 
-        final flyerBox = tester.widget<DecoratedBox>(
-          find.byKey(const Key('helper-flyer-preview')),
+        expect(
+          find.text('Oregon court facilitators & Licensed Paralegals'),
+          findsOneWidget,
         );
+
+        final flyerFinder = find.byKey(const Key('helper-flyer-preview'));
+        await tester.scrollUntilVisible(
+          flyerFinder,
+          250,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byWidgetPredicate(
+                  (w) =>
+                      w is Scrollable && w.axisDirection == AxisDirection.down,
+                ),
+              )
+              .first,
+        );
+        final flyerBox = tester.widget<DecoratedBox>(flyerFinder);
         final flyerDecoration = flyerBox.decoration as BoxDecoration;
         expect(flyerDecoration.color, const Color(0xFFFFFFFF));
       },
@@ -332,7 +418,7 @@ void main() {
         expect(find.text('Copy 10-day .ics'), findsOneWidget);
         expect(find.text('Copy 90-day .ics'), findsOneWidget);
 
-        // Navigate home, open Name & ID Records, and verify conditional 2-tier SegmentedButtons
+        // Navigate home, open Name & ID, and verify conditional 2-tier SegmentedButtons
         await tester.tap(find.byKey(const Key('brand-home-btn')));
         await tester.pumpAndSettle();
         await tester.tap(
@@ -397,7 +483,7 @@ void main() {
 
         // Navigate into safety route at 320dp + 200% text scale
         final safetyTile = find.byKey(
-          const Key('topic-tile-us-or-renter-safety-release'),
+          const Key('topic-tile-us-or-safety-options'),
         );
         await tester.scrollUntilVisible(
           safetyTile,

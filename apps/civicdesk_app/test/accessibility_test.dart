@@ -36,7 +36,8 @@ void main() {
         '/',
         '/bridges',
         '/open',
-        '/workflow/us-or-renter-safety-release',
+        '/workflow/us-or-family-core',
+        '/workflow/us-or-safety-options',
         '/helpers',
         '/about',
       ]) {
@@ -232,7 +233,7 @@ void main() {
           await tester.tap(find.byKey(const Key('brand-home-btn')));
           await tester.pumpAndSettle();
           await tester.tap(
-            find.byKey(const Key('topic-tile-us-or-renter-safety-release')),
+            find.byKey(const Key('topic-tile-us-or-safety-options')),
           );
           await tester.pumpAndSettle();
 

@@ -1,14 +1,14 @@
 workflow_id: us-or-id-records-core
 extends: null
 abstract: false
-home_order: 3
+home_order: 4
 domain: courts_and_records
 jurisdiction: us-or
 jurisdiction_label: Oregon
 slug: or/id-records
 title: Oregon Name, Sex Marker & ID Roadmap
-short_title: Name & ID Records
-home_cue: Court orders, fee waivers, IDs
+short_title: Name & ID
+home_cue: Orders, SSA, DMV
 summary_line: "Update legal name or sex markers in the right order: court, Social Security, then Oregon DMV."
 icon: id_card
 safety_sensitive: true

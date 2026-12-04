@@ -21,6 +21,10 @@ final Map<ProofToken, RegExp> proofTokenLabelPatterns = {
   ProofToken.wic: RegExp(r'\bwic\b', caseSensitive: false),
   ProofToken.liheap: RegExp(r'\bliheap\b', caseSensitive: false),
   ProofToken.msp: RegExp(r'\b(msp|medicare savings)\b', caseSensitive: false),
+  ProofToken.protectiveOrder: RegExp(
+    r'\b(fapa|protective order)\b',
+    caseSensitive: false,
+  ),
 };
 
 /// Enforces CivicDesk's Question Protocol:

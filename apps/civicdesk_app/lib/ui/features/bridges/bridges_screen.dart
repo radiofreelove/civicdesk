@@ -92,10 +92,9 @@ class _BridgesScreenState extends State<BridgesScreen> {
         ),
         const SizedBox(height: 6),
         Text(
-          'Pick a benefit letter you already have to see which other programs '
-          'must accept it under federal or state law, and open any step for a '
-          'short legal cover slip (a 1-page handout naming the rule and '
-          'official proof standard for workers).',
+          'Choose a benefit letter or court order you already hold to see which '
+          'repeat checks, court fees, and housing protections it unlocks under '
+          'federal or state law.',
           style: Theme.of(
             context,
           ).textTheme.bodyMedium?.copyWith(color: palette.inkSecondary),

@@ -40,8 +40,8 @@ class BridgesPage extends StatelessComponent {
         : '${activeProof!.label}: Reuse One Benefit Letter';
 
     final description = activeProof == null
-        ? 'Already have an OHP, SNAP, TANF, SSI, WIC, or LIHEAP letter? See which repeat income checks and court fees it can help skip in ${jurisdiction.name}. Free. Nothing saved.'
-        : 'See which ${displayedBridges.length} ${jurisdiction.name} programs and court fee waivers accept your ${activeProof!.label} letter. Printable slips included. Free. Nothing saved.';
+        ? 'Already have an OHP, SNAP, TANF, SSI, WIC, LIHEAP, or protective order record? See which repeat checks, fees, and delays it can skip in ${jurisdiction.name}. Free. Nothing saved.'
+        : 'See which ${displayedBridges.length} ${jurisdiction.name} programs, court waivers, and protections accept your ${activeProof!.label}. Printable slips included. Free. Nothing saved.';
 
     return CivicLayout(
       title: activeTitle,
@@ -55,7 +55,7 @@ class BridgesPage extends StatelessComponent {
         const h1([Component.text('Reuse one benefit letter.')]),
         const p(classes: 'cd-lead', [
           Component.text(
-            'Choose a benefit letter you already hold to see which repeat income checks and fees it can help skip. Each card includes a cover slip (a short rule note to print or copy for staff).',
+            'Choose a benefit letter or court order you already hold to see which repeat checks, court fees, and housing protections it unlocks. Each card includes a printable legal cover slip.',
           ),
         ]),
         nav(

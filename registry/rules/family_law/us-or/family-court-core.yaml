@@ -1,0 +1,608 @@
+workflow_id: us-or-family-core
+extends: null
+abstract: false
+home_order: 3
+domain: family_law
+jurisdiction: us-or
+jurisdiction_label: Oregon
+slug: or/family
+title: Oregon Family Court & Child Support
+short_title: Family Court
+home_cue: Divorce, custody, support
+summary_line: Check 30-day response clocks, divorce and custody steps, $0-upfront child support, and waivers.
+icon: scale
+safety_sensitive: false
+effective_from: "2026-01-01"
+effective_to: null
+last_verified: "2026-12-03"
+notice_matcher:
+  title: Date served
+  highlight_label: Date Served
+  hint: Check your summons or DOJ notice.
+triage_questions:
+  - id: family_issue
+    prompt: What family court step do you face?
+    scope_note:
+      text: For abuse protection, open Lease & Safety.
+    options:
+      - value: served_papers
+        label: Served court papers
+        cue: 30-day response & fee waiver
+        icon: alert
+      - value: start_case
+        label: Start divorce or custody
+        cue: Parentage, $301 fee, required class
+        icon: scale
+      - value: child_support
+        label: Child support
+        cue: $0-upfront DOJ review or hearing
+        icon: document
+      - value: modify_enforce
+        label: Change or enforce order
+        cue: $167 change, 45-day parenting hearing
+        icon: calendar
+  - id: has_benefit_letter
+    prompt: Do you have an OHP, SNAP, TANF, SSI, or WIC letter?
+    show_if: null
+    scope_note:
+      text: Active benefits help waive $301/$167/$56 court fees, parenting classes, or child support accrual.
+    options:
+      - value: yes
+        label: Have benefit letter
+        cue: Supports fee waiver & support relief
+        icon: check
+      - value: no
+        label: No benefit letter
+        cue: Standard rules & income waiver
+        icon: document
+criteria:
+  - id: or_family_30d_response
+    authority_layer: statute
+    cite: ORCP 7 C(2); ORCP 69 B(2); UTCR 8.010(4), (6); ORS 21.205(2)
+    source_url: https://www.oregonlegislature.gov/bills_laws/SiteAssets/ORCP.html
+    source_retrieved: "2026-12-03"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: or_uniform_support_declaration
+      legally_sufficient: Written Response filed within 30 calendar days of service plus a Uniform Support Declaration (UTCR 8.010) within 30 days if child or spousal support is requested.
+      proof_required:
+        - id: served_summons
+          label: Served summons & petition
+          icon: mail
+        - id: support_declaration
+          label: Uniform Support Declaration
+          icon: document
+      common_oververification: Clerks cannot charge a fee to file a motion to set aside default (ORS 21.205(2)).
+      rule_guardrail: Sending a written Notice of Intent to Appear (ORCP 69 B(2)) forces a 10-day default notice first. Free Family Law Facilitators (ORS 3.428) check form completeness.
+    when:
+      "==": [{ var: "family_issue" }, "served_papers"]
+    clocks:
+      - trigger: service_date
+        start_label: Date served
+        deadline_label: 30 calendar days
+        after_label: Default risk
+        consequence: File written Response (or send Notice of Intent to Appear) within 30 days of service to prevent default.
+        days: 30
+        unit: calendar
+        ics_title: Oregon family court 30-day Response deadline
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: File Response in 30 days (or Intent notice)
+      fee_label: $301 / $167 (or waiver)
+      fee:
+        amount_usd: 301
+        waiver_eligible: true
+        cite: ORS 21.155; ORS 21.205(1)
+        effective_from: "2026-01-01"
+      channels:
+        - in_person
+        - online
+      official_url: https://www.courts.oregon.gov/programs/family/forms/Pages/default.aspx
+      official_label: Get Response forms
+      cover_slip_note: Submitting written Response within 30 days under ORCP 7 C(2) (or written Notice of Intent to Appear requiring 10-day default notice under ORCP 69 B(2)). Motions to set aside default under ORCP 69 or 71 are $0 under ORS 21.205(2).
+    background_reference:
+      label: Free OJD Family Law Facilitators & OSB LPs
+      url: https://www.courts.oregon.gov/programs/family/courtinfo/Pages/default.aspx
+      note: County Family Law Facilitators (ORS 3.428) are free. Licensed Paralegals (RLP 11.1) handle non-FAPA cases; lawyers are required for FAPA, QDROs, and out-of-state orders.
+
+  - id: or_family_response_benefit_waiver
+    authority_layer: statute
+    cite: ORS 21.682; ORS 21.685; ORS 21.300(1)(a)
+    source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors021.html
+    source_retrieved: "2026-12-03"
+    decision_mode: judgment_bound
+    discretion:
+      authority_holder: Oregon Circuit Court Judge or Trial Court Administrator
+      bounds: Under ORS 21.682, the court may waive or defer the $301 response fee ($167 for modifications) and sheriff service fees on finding inability to pay.
+      required_record: Free OJD Fee Deferral or Waiver Application with active benefit letter
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: Active OHP, SNAP, TANF, SSI, or WIC letter attached to the $0 OJD Fee Deferral or Waiver Application.
+      proof_required:
+        - id: benefit_letter
+          label: Benefit letter
+          icon: check
+      common_oververification: Clerks should not ask for bank statements with a benefit letter.
+      rule_guardrail: If an administrator denies your waiver request, ORS 21.682(2) guarantees your right to ask a judge to review it.
+    when:
+      and:
+        - "==": [{ var: "family_issue" }, "served_papers"]
+        - "==": [{ var: "has_benefit_letter" }, "yes"]
+    clocks: []
+    unlocks_bridges:
+      - or-court-fee-waiver
+    action_step:
+      order: 2
+      label: Attach benefit letter for fee waiver
+      fee_label: $0 form
+      fee:
+        amount_usd: 0
+        waiver_eligible: true
+        cite: ORS 21.682; ORS 21.685
+        effective_from: "2007-09-01"
+      channels:
+        - in_person
+        - online
+      official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
+      official_label: Get waiver form
+      cover_slip_note: Attached is active benefit proof requesting waiver or deferral of the family court response fee under ORS 21.682 (application fee is $0 under ORS 21.685).
+
+  - id: or_family_response_income_waiver
+    authority_layer: statute
+    cite: ORS 21.682; ORS 21.685
+    source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors021.html
+    source_retrieved: "2026-12-03"
+    decision_mode: judgment_bound
+    discretion:
+      authority_holder: Oregon Circuit Court Judge or Trial Court Administrator
+      bounds: Under ORS 21.682, anyone unable to pay the $301 or $167 response fee may request a waiver or deferral by financial declaration even without benefits.
+      required_record: Free OJD Fee Deferral or Waiver Application and Declaration of Income
+    verification:
+      fact_ref: or_uniform_support_declaration
+      legally_sufficient: Completed OJD financial declaration showing inability to pay the $301 or $167 response fee (application itself is $0 under ORS 21.685).
+      proof_required: []
+      common_oververification: Clerks cannot refuse a fee-waiver application without a benefit letter.
+      rule_guardrail: You may also request an Informal Domestic Relations Trial (UTCR 8.120) or contact OSB Modest Means / Legal Referral Service for an LP or lawyer.
+    when:
+      and:
+        - "==": [{ var: "family_issue" }, "served_papers"]
+        - "==": [{ var: "has_benefit_letter" }, "no"]
+    clocks: []
+    unlocks_bridges:
+      - bridge_id: or-court-fee-waiver
+        unlock_if:
+          "==": [{ var: "has_benefit_letter" }, "yes"]
+    action_step:
+      order: 2
+      label: File $0 income waiver with Response
+      fee_label: $0 form (or $301/$167)
+      fee:
+        amount_usd: 301
+        waiver_eligible: true
+        cite: ORS 21.155; ORS 21.682
+        effective_from: "2026-01-01"
+      channels:
+        - in_person
+        - online
+      official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
+      official_label: Get income waiver form
+      cover_slip_note: Requesting waiver or deferral of family court response fees based on inability to pay under ORS 21.682.
+
+  - id: or_family_start_petition_gates
+    authority_layer: statute
+    cite: ORS 107.075; ORS 107.093; ORS 109.065; ORS 109.103; ORS 109.741 (2025 c.592)
+    source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors107.html
+    source_retrieved: "2026-12-03"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: or_parentage_record
+      legally_sufficient: Oregon circuit court petition showing 6-month residency for dissolution (ORS 107.075), 6-month UCCJEA child home state (ORS 109.741), and legal parentage under ORS 109.065 for unmarried parents.
+      proof_required:
+        - id: family_petition_packet
+          label: OJD petition
+          icon: scale
+        - id: parentage_or_marriage
+          label: Marriage/parentage proof
+          icon: document
+      common_oververification: Parenting classes cannot exclude indigent parents or require joint sessions (ORS 3.425).
+      rule_guardrail: Divorce triggers an automatic asset freeze (ORS 107.093), while unmarried custody (ORS 109.103) requires ORS 109.065 parentage first (2025 c.592).
+    when:
+      "==": [{ var: "family_issue" }, "start_case"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: File petition, serve papers, take parenting class
+      fee_label: $301 (or waiver)
+      fee:
+        amount_usd: 301
+        waiver_eligible: true
+        cite: ORS 21.155
+        effective_from: "2026-01-01"
+      channels:
+        - online
+        - in_person
+      official_url: https://www.courts.oregon.gov/programs/family/forms/Pages/default.aspx
+      official_label: Get OJD family forms
+      cover_slip_note: Filing Oregon domestic relations petition under ORS 107.085 (with ORS 107.093 SRO) or ORS 109.103 (with ORS 109.065 parentage). Under ORS 3.425(6)(b), indigent parents cannot be excluded from required classes; ORS 107.755(1)(d) protects DV mediation opt-outs.
+    background_reference:
+      label: OJD Facilitators & OSB Legal Referral (LPs)
+      url: https://www.osbar.org/public/ris/
+      note: Free county Facilitators (ORS 3.428) check forms. LPs (RLP 11.1) assist with non-FAPA cases; lawyers are needed for QDROs, unregistered partnerships, or out-of-state orders.
+
+  - id: or_family_start_local_gates
+    authority_layer: local_memo
+    cite: ORS 3.425; ORS 3.428; ORS 107.755
+    source_url: https://www.courts.oregon.gov/programs/family/courtinfo/Pages/default.aspx
+    source_retrieved: "2026-12-03"
+    decision_mode: local_varies
+    discretion:
+      authority_holder: County Circuit Court Family Law Program
+      bounds: Each of Oregon's 36 counties sets its own parenting-class providers, mediation orientation schedule, and Family Law Facilitator walk-in hours via Supplementary Local Rules.
+      required_record: Filed parenting education certificate (ORS 3.425(6)(c)) and proof of service before judgment (UTCR 8.010(7))
+    verification:
+      fact_ref: or_parenting_education_certificate
+      legally_sufficient: Parenting class completion certificate filed with the clerk before judgment (and Uniform Support Declaration if support is requested).
+      proof_required:
+        - id: parenting_class_cert
+          label: Class certificate
+          icon: check
+      common_oververification: null
+      rule_guardrail: Under UTCR 8.010(7), judges cannot enter judgment until proof of service, parenting-class certificate, and required support declarations are filed.
+    when:
+      "==": [{ var: "family_issue" }, "start_case"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 2
+      label: Use free county Facilitator and parenting class
+      fee_label: $0 facilitator
+      fee:
+        amount_usd: 0
+        cite: ORS 3.428
+        effective_from: "2024-01-01"
+      channels:
+        - in_person
+      official_url: https://www.courts.oregon.gov/programs/family/courtinfo/Pages/default.aspx
+      official_label: Find facilitator
+      cover_slip_note: null
+
+  - id: or_family_start_benefit_waiver
+    authority_layer: statute
+    cite: ORS 21.682; ORS 21.300(1)(a); ORS 3.425(6)(b)
+    source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors021.html
+    source_retrieved: "2026-12-03"
+    decision_mode: judgment_bound
+    discretion:
+      authority_holder: Oregon Circuit Court Judge or Trial Court Administrator
+      bounds: Under ORS 21.682 and ORS 21.300(1)(a), the court may waive or defer the $301 filing fee and sheriff service fees; ORS 3.425(6)(b) requires fee-waived parenting-class access for indigent parents.
+      required_record: Free OJD Fee Deferral or Waiver Application with active benefit letter
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: Active OHP, SNAP, TANF, SSI, or WIC letter attached to the $0 OJD Fee Deferral or Waiver Application.
+      proof_required:
+        - id: benefit_letter
+          label: Benefit letter
+          icon: check
+      common_oververification: Clerks should not ask for bank statements with a benefit letter.
+      rule_guardrail: null
+    when:
+      and:
+        - "==": [{ var: "family_issue" }, "start_case"]
+        - "==": [{ var: "has_benefit_letter" }, "yes"]
+    clocks: []
+    unlocks_bridges:
+      - or-court-fee-waiver
+    action_step:
+      order: 3
+      label: Attach benefit letter for $301 & class waiver
+      fee_label: $0 form
+      fee:
+        amount_usd: 0
+        waiver_eligible: true
+        cite: ORS 21.682; ORS 21.685
+        effective_from: "2007-09-01"
+      channels:
+        - in_person
+      official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
+      official_label: Get waiver form
+      cover_slip_note: Attached is active benefit proof requesting waiver or deferral of the $301 petition fee and sheriff service fees under ORS 21.682 and ORS 21.300(1)(a), plus indigent parenting-class access under ORS 3.425(6)(b).
+
+  - id: or_family_start_income_waiver
+    authority_layer: statute
+    cite: ORS 21.682; ORS 21.300(1)(a); ORS 3.425(6)(b)
+    source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors021.html
+    source_retrieved: "2026-12-03"
+    decision_mode: judgment_bound
+    discretion:
+      authority_holder: Oregon Circuit Court Judge or Trial Court Administrator
+      bounds: Under ORS 21.682, anyone unable to pay the $301 filing fee or sheriff service fees may request a waiver or deferral using household income even without benefits.
+      required_record: Free OJD Fee Deferral or Waiver Application and Declaration of Income
+    verification:
+      fact_ref: or_parentage_record
+      legally_sufficient: Completed OJD financial declaration showing inability to pay the $301 filing fee (application itself is $0 under ORS 21.685).
+      proof_required: []
+      common_oververification: Clerks cannot refuse a fee-waiver application without a benefit letter.
+      rule_guardrail: null
+    when:
+      and:
+        - "==": [{ var: "family_issue" }, "start_case"]
+        - "==": [{ var: "has_benefit_letter" }, "no"]
+    clocks: []
+    unlocks_bridges:
+      - bridge_id: or-court-fee-waiver
+        unlock_if:
+          "==": [{ var: "has_benefit_letter" }, "yes"]
+    action_step:
+      order: 3
+      label: Request income waiver for $301 & sheriff fees
+      fee_label: $0 form (or $301)
+      fee:
+        amount_usd: 301
+        waiver_eligible: true
+        cite: ORS 21.155; ORS 21.682
+        effective_from: "2026-01-01"
+      channels:
+        - in_person
+      official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
+      official_label: Get income waiver form
+      cover_slip_note: Requesting waiver or deferral of the $301 petition fee and sheriff service fees based on inability to pay under ORS 21.682 and ORS 21.300(1)(a).
+
+  - id: or_doj_child_support_30d
+    authority_layer: statute
+    cite: ORS 25.511(2)(g); ORS 25.527(4)(b); OAR 137-055-1080; OAR 137-055-3440
+    source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors025.html
+    source_retrieved: "2026-12-03"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: or_uniform_support_declaration
+      legally_sufficient: Written DOJ Child Support enrollment or modification request ($0 upfront) or written hearing objection sent within 30 days of service of a DOJ Proposed Order.
+      proof_required:
+        - id: doj_notice_or_order
+          label: DOJ notice/order
+          icon: mail
+        - id: income_records
+          label: Pay stubs/tax form
+          icon: document
+      common_oververification: No $301 court fee needed; Oregon DOJ Child Support is $0 upfront.
+      rule_guardrail: Modifications start the 1st of the month after service (OAR 137-055-3440). Ask for Claim of Risk nondisclosure (OAR 137-055-1160) if sharing your address is unsafe.
+    when:
+      "==": [{ var: "family_issue" }, "child_support"]
+    clocks:
+      - trigger: service_date
+        start_label: Notice served
+        deadline_label: 30 calendar days
+        after_label: Default order
+        consequence: Send written objection and hearing request within 30 days of service to contest a DOJ Proposed Order.
+        days: 30
+        unit: calendar
+        ics_title: Oregon DOJ Child Support 30-day hearing deadline
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: Apply, modify, or request hearing in 30 days via DOJ
+      fee_label: $0 upfront
+      fee:
+        amount_usd: 0
+        cite: OAR 137-055-1080
+        effective_from: "2024-01-01"
+      channels:
+        - online
+        - phone_711
+      official_url: https://www.doj.state.or.us/child-support/services/modify-an-existing-support-order/
+      official_label: Open Oregon DOJ
+      cover_slip_note: Requesting Oregon DOJ Child Support enrollment, modification (effective 1st of month after service, OAR 137-055-3440), or administrative hearing within 30 days (ORS 25.511(2)(g); 25.527(4)(b)). Enrollment is $0 upfront ($0 for TANF/OHP) under OAR 137-055-1080.
+
+  - id: or_child_support_benefit_shield
+    authority_layer: statute
+    cite: ORS 25.245(1)–(2); OAR 137-050-0755(2)(d); OAR 137-055-1080(2)(a)
+    source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors025.html
+    source_retrieved: "2026-12-03"
+    decision_mode: judgment_bound
+    discretion:
+      authority_holder: Oregon DOJ Child Support Program, OAH Administrative Law Judge, or Circuit Court Judge
+      bounds: OAR 137-055-1080(2)(a) sets a $0 fee for TANF or OHP families; ORS 25.245(1) creates a rebuttable presumption of inability to pay ($0/no accrual) and exempts TANF or SSI parents from the $100 minimum order.
+      required_record: Active OHP, TANF, or SSI benefit letter submitted to Oregon DOJ Child Support
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: Active TANF or OHP letter ($0 DOJ fee) or written SSI/TANF award proof sent to DOJ under ORS 25.245(2) to apply the $0 inability-to-pay presumption.
+      proof_required:
+        - id: benefit_letter
+          label: Benefit letter
+          icon: check
+      common_oververification: Parents on TANF or SSI are exempt from the $100 minimum order (ORS 25.245).
+      rule_guardrail: Oregon DHS sends TANF status to DOJ monthly, but federal SSI recipients must send written SSI proof directly to DOJ (ORS 25.245(2)).
+    when:
+      and:
+        - "==": [{ var: "family_issue" }, "child_support"]
+        - "==": [{ var: "has_benefit_letter" }, "yes"]
+    clocks: []
+    unlocks_bridges:
+      - or-benefits-child-support-relief
+    action_step:
+      order: 2
+      label: Send OHP, TANF, or SSI letter to DOJ
+      fee_label: $0
+      fee:
+        amount_usd: 0
+        cite: ORS 25.245; OAR 137-055-1080
+        effective_from: "2024-01-01"
+      channels:
+        - online
+      official_url: https://www.doj.state.or.us/child-support/services/enroll-for-child-support-services/
+      official_label: Send proof to DOJ
+      cover_slip_note: Attached is active OHP/Medicaid, TANF, or SSI proof. Requesting $0 enrollment fee (OAR 137-055-1080(2)(a)) and/or ORS 25.245(1)–(2) inability-to-pay presumption and exemption from the $100 minimum order (OAR 137-050-0755(2)(d)(C)).
+
+  - id: or_child_support_standard_doj
+    authority_layer: regulation
+    cite: OAR 137-050-0715; OAR 137-050-0745(2); ORS 25.287
+    source_url: https://secure.sos.state.or.us/oard/view.action?ruleNumber=137-050-0745
+    source_retrieved: "2026-12-03"
+    decision_mode: judgment_bound
+    discretion:
+      authority_holder: Oregon DOJ Child Support Program, OAH Administrative Law Judge, or Circuit Court Judge
+      bounds: The base guideline formula and 2026 $1,729/month self-support reserve (OAR 137-050-0745) are set by rule, while potential-income imputation (OAR 137-050-0715(6)) and guideline rebuttals (OAR 137-050-0760) require case-by-case written findings.
+      required_record: Recent pay stubs, tax returns, childcare/health insurance receipts, and disability proof if unable to work full-time
+    verification:
+      fact_ref: or_uniform_support_declaration
+      legally_sufficient: Proof of actual wages, mandatory union dues, health insurance, non-joint children, and disability or unemployment records (preventing potential-income imputation under OAR 137-050-0715(8)).
+      proof_required: []
+      common_oververification: Potential income cannot be imputed with verified disability or unemployment proof (OAR 137-050-0715(8)).
+      rule_guardrail: Periodic review is available every 35 months without proving a substantial change (ORS 25.287); non-TANF families owe a $35 annual fee only after $550 is disbursed.
+    when:
+      and:
+        - "==": [{ var: "family_issue" }, "child_support"]
+        - "==": [{ var: "has_benefit_letter" }, "no"]
+    clocks: []
+    unlocks_bridges:
+      - bridge_id: or-benefits-child-support-relief
+        unlock_if:
+          "==": [{ var: "has_benefit_letter" }, "yes"]
+    action_step:
+      order: 2
+      label: Use 2026 calculator ($1,729 self-support reserve)
+      fee_label: $0
+      fee:
+        amount_usd: 0
+        cite: OAR 137-050-0745
+        effective_from: "2026-01-01"
+      channels:
+        - online
+      official_url: https://www.doj.state.or.us/child-support/calculators-guidelines/
+      official_label: Open calculator
+      cover_slip_note: Requesting Oregon Child Support Guideline review applying the 2026 $1,729/month self-support reserve (OAR 137-050-0745), non-joint child deduction (OAR 137-050-0720), and imputation bars under OAR 137-050-0715(8) where applicable.
+
+  - id: or_family_modify_enforce_rules
+    authority_layer: statute
+    cite: ORS 107.135; ORS 107.434; ORS 33.055; ORS 21.205(1), (3); ORS 21.135(4)
+    source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors107.html
+    source_retrieved: "2026-12-03"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: or_parentage_record
+      legally_sufficient: Copy of existing Oregon family judgment plus motion for modification ($167), expedited parenting-time enforcement ($56, hearing within 45 days), or remedial contempt ($56) served on the other parent.
+      proof_required:
+        - id: existing_court_order
+          label: Existing judgment
+          icon: document
+      common_oververification: Enforcement and contempt cost $56, not $301, with $0 fee-waiver forms.
+      rule_guardrail: Licensed Paralegals (RLP 11.1(b)(4), (12)) handle Oregon modifications and contempt WITHOUT jail confinement; lawyers are required for out-of-state orders.
+    when:
+      "==": [{ var: "family_issue" }, "modify_enforce"]
+    clocks:
+      - trigger: filing_date
+        start_label: Filed
+        deadline_label: Within 45 days
+        after_label: Parenting hearing
+        consequence: Expedited parenting-time enforcement hearings under ORS 107.434 must be held within 45 days of filing.
+        days: 45
+        unit: calendar
+        ics_title: Oregon 45-day parenting-time enforcement hearing window
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: File $167 modify or $56 enforcement motion
+      fee_label: $56–$167 (or waiver)
+      fee:
+        amount_usd: 56
+        max_amount_usd: 167
+        waiver_eligible: true
+        cite: ORS 21.205(1), (3); ORS 21.135(4)
+        effective_from: "2026-01-01"
+      channels:
+        - online
+        - in_person
+      official_url: https://www.courts.oregon.gov/programs/family/forms/Pages/default.aspx
+      official_label: Get modify forms
+      cover_slip_note: Filing Oregon post-judgment motion for modification ($167 under ORS 21.205(1)), expedited parenting-time enforcement ($56 under ORS 21.205(3); 45-day hearing under ORS 107.434), or remedial contempt ($56 under ORS 21.135(4)).
+    background_reference:
+      label: OSB Legal Referral Service (LPs & Lawyers)
+      url: https://www.osbar.org/public/ris/
+      note: Licensed Paralegals handle modifications of Oregon orders and remedial contempt excluding confinement (RLP 11.1); consult an attorney for out-of-state orders (UCCJEA/UIFSA).
+
+  - id: or_family_mod_benefit_waiver
+    authority_layer: statute
+    cite: ORS 21.682; ORS 21.205(1), (3); ORS 21.300(1)(a)
+    source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors021.html
+    source_retrieved: "2026-12-03"
+    decision_mode: judgment_bound
+    discretion:
+      authority_holder: Oregon Circuit Court Judge or Trial Court Administrator
+      bounds: Under ORS 21.682, the court may waive or defer the $167 modification fee, $56 enforcement/contempt fee, and sheriff personal service fees on inability to pay.
+      required_record: Free OJD Fee Deferral or Waiver Application with active benefit letter
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: Active OHP, SNAP, TANF, SSI, or WIC letter attached to the $0 OJD Fee Deferral or Waiver Application.
+      proof_required:
+        - id: benefit_letter
+          label: Benefit letter
+          icon: check
+      common_oververification: Clerks should not ask for bank statements with a benefit letter.
+      rule_guardrail: null
+    when:
+      and:
+        - "==": [{ var: "family_issue" }, "modify_enforce"]
+        - "==": [{ var: "has_benefit_letter" }, "yes"]
+    clocks: []
+    unlocks_bridges:
+      - or-court-fee-waiver
+    action_step:
+      order: 2
+      label: Attach benefit letter for fee waiver
+      fee_label: $0 form
+      fee:
+        amount_usd: 0
+        waiver_eligible: true
+        cite: ORS 21.682; ORS 21.685
+        effective_from: "2007-09-01"
+      channels:
+        - in_person
+      official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
+      official_label: Get waiver form
+      cover_slip_note: Attached is active benefit proof requesting waiver or deferral of $167 modification or $56 enforcement/contempt fees and sheriff service fees under ORS 21.682 and ORS 21.300(1)(a).
+
+  - id: or_family_mod_income_waiver
+    authority_layer: statute
+    cite: ORS 21.682; ORS 21.205(1), (3); ORS 21.300(1)(a)
+    source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors021.html
+    source_retrieved: "2026-12-03"
+    decision_mode: judgment_bound
+    discretion:
+      authority_holder: Oregon Circuit Court Judge or Trial Court Administrator
+      bounds: Under ORS 21.682, anyone unable to pay the $167 or $56 fee and sheriff service fee may request a waiver or deferral by financial declaration without benefits.
+      required_record: Free OJD Fee Deferral or Waiver Application and Declaration of Income
+    verification:
+      fact_ref: or_parentage_record
+      legally_sufficient: Completed OJD financial declaration showing inability to pay the $167 or $56 filing fee (application itself is $0 under ORS 21.685).
+      proof_required: []
+      common_oververification: Clerks cannot refuse a fee-waiver application without a benefit letter.
+      rule_guardrail: null
+    when:
+      and:
+        - "==": [{ var: "family_issue" }, "modify_enforce"]
+        - "==": [{ var: "has_benefit_letter" }, "no"]
+    clocks: []
+    unlocks_bridges:
+      - bridge_id: or-court-fee-waiver
+        unlock_if:
+          "==": [{ var: "has_benefit_letter" }, "yes"]
+    action_step:
+      order: 2
+      label: File $0 income waiver for $56–$167 fee
+      fee_label: $0 form (or $56–$167)
+      fee:
+        amount_usd: 56
+        max_amount_usd: 167
+        waiver_eligible: true
+        cite: ORS 21.205; ORS 21.682
+        effective_from: "2026-01-01"
+      channels:
+        - in_person
+      official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
+      official_label: Get income waiver form
+      cover_slip_note: Requesting waiver or deferral of $167 modification or $56 enforcement/contempt fees and sheriff service fees based on inability to pay under ORS 21.682.

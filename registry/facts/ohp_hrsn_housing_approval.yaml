@@ -1,0 +1,14 @@
+fact_id: ohp_hrsn_housing_approval
+label: OHP HRSN housing approval
+plain_description: Redacted OHA or CCO written approval for OHP Health-Related Social Needs housing supports for a parent of an infant under 12 months.
+authoritative_source:
+  agency: Oregon Health Authority (OHA) or Coordinated Care Organization
+  system: OHP HRSN Housing Supports (2025 c.598 / SB 690)
+  url: https://www.oregonlegislature.gov/bills_laws/ors/ors105.html
+verification_mechanism: official_award_letter
+volatility: point_in_time
+typical_validity_days: 104
+correction_process:
+  summary: Ask your OHP health plan (CCO) for a written HRSN housing-support approval notice and file a motion at least 3 judicial days before nonpayment eviction trial.
+  url: https://www.oregon.gov/oha/hsd/medicaid-policy/pages/hrsn.aspx
+last_verified: "2026-12-03"

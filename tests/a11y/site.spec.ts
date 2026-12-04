@@ -168,7 +168,25 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       maxRedirects: 0,
     });
     expect(legacySafety.status()).toBe(301);
-    expect(legacySafety.headers()["location"]).toBe("/or/lease-options/");
+    expect(legacySafety.headers()["location"]).toBe("/or/safety-options/");
+
+    const legacyLeaseOptions = await request.get("/or/lease-options/", {
+      maxRedirects: 0,
+    });
+    expect(legacyLeaseOptions.status()).toBe(301);
+    expect(legacyLeaseOptions.headers()["location"]).toBe("/or/safety-options/");
+
+    const retiredSubsidized = await request.get("/or/renters/subsidized_aid/", {
+      maxRedirects: 0,
+    });
+    expect(retiredSubsidized.status()).toBe(301);
+    expect(retiredSubsidized.headers()["location"]).toBe("/bridges/");
+
+    const retiredHeat = await request.get("/or/renters/rent_heat_aid/", {
+      maxRedirects: 0,
+    });
+    expect(retiredHeat.status()).toBe(301);
+    expect(retiredHeat.headers()["location"]).toBe("/bridges/");
 
     const legacyRenewal = await request.get("/or/benefits/renewal/no/", {
       maxRedirects: 0,
@@ -207,18 +225,22 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       .locator(".cd-auth-rule_bound")
       .first()
       .evaluate((el) => getComputedStyle(el).borderTopStyle);
-    const localStyle = await page
-      .locator(".cd-auth-local_varies")
-      .first()
-      .evaluate((el) => getComputedStyle(el).borderTopStyle);
     const judgeStyle = await page
       .locator(".cd-auth-judgment_bound")
       .first()
       .evaluate((el) => getComputedStyle(el).borderTopStyle);
 
     expect(ruleStyle).toBe("solid");
-    expect(localStyle).toBe("dotted");
     expect(judgeStyle).toBe("dashed");
+
+    await page.goto("/or/family/start_case/yes/", {
+      waitUntil: "networkidle",
+    });
+    const localStyle = await page
+      .locator(".cd-auth-local_varies")
+      .first()
+      .evaluate((el) => getComputedStyle(el).borderTopStyle);
+    expect(localStyle).toBe("dotted");
 
     await page.goto("/or/benefits/renewal/expansion_19_64/", {
       waitUntil: "networkidle",
@@ -230,26 +252,26 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     expect(courtStyle).toBe("double");
   });
 
-  test("complete renter triage and static bridge filter flows with JavaScript disabled", async ({
+  test("complete Housing Court, Family Court, and static bridge filter flows with JavaScript disabled", async ({
     browser,
   }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
 
-    // 1. Renter triage flow with benefit letter
+    // 1. Housing Court triage flow with benefit letter
     await page.goto("/");
-    await page.getByRole("link", { name: /Renters & Housing/i }).click();
+    await page.getByRole("link", { name: /Housing Court/i }).click();
     await expect(page).toHaveURL(/\/or\/renters\/$/);
 
-    await page.getByRole("link", { name: /Unpaid rent notice/i }).click();
+    await page.getByRole("link", { name: /Eviction notice/i }).click();
     await expect(page.locator(".cd-scope-note")).toContainText(
-      /waive court filing fees/i
+      /waive court fees/i
     );
     await page.getByRole("link", { name: /Have benefit letter/i }).click();
 
     await expect(page).toHaveURL(/\/or\/renters\/eviction_notice\/yes\/$/);
     await expect(page.locator(".cd-scenario-line")).toContainText(
-      /Unpaid rent notice/i
+      /Eviction notice/i
     );
     await expect(
       page.locator(".cd-scenario-line .cd-scenario-change")
@@ -275,19 +297,31 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await page.goto("/or/renters/eviction_notice/no/");
     await expect(page.locator(".cd-unlock-chip")).toHaveCount(0);
 
-    // 2. Pre-rendered static /bridges/<proof>/ routes work 100% without JS
+    // 2. Family Court triage flow (30-day response + fee waiver) with zero JS
+    await page.goto("/");
+    await page.getByRole("link", { name: /Family Court/i }).click();
+    await expect(page).toHaveURL(/\/or\/family\/$/);
+    await page.getByRole("link", { name: /Served court papers/i }).click();
+    await page.getByRole("link", { name: /Have benefit letter/i }).click();
+    await expect(page).toHaveURL(/\/or\/family\/served_papers\/yes\/$/);
+    await expect(page.locator(".cd-steps")).toContainText(/30 days/i);
+    await expect(page.locator(".cd-unlock-chip")).toContainText(
+      /Waive court filing fees/i
+    );
+
+    // 3. Pre-rendered static /bridges/<proof>/ routes work 100% without JS
     await page.goto("/bridges/");
     await expect(page.locator('.cd-nav a[aria-current="page"]')).toHaveText(
       "Reuse one benefit letter"
     );
     await expect(page.locator("#cd-bridge-status")).toContainText(
-      "Showing all 7 legal bridges."
+      "Showing all 10 legal bridges."
     );
 
     await page.getByRole("link", { name: /LIHEAP \(heat\)/i }).click();
     await expect(page).toHaveURL(/\/bridges\/liheap\/$/);
     await expect(page.locator("#cd-bridge-status")).toContainText(
-      "LIHEAP (heat) unlocks 1 of 7 legal bridges."
+      "LIHEAP (heat) unlocks 1 of 10 legal bridges."
     );
     await expect(page.locator("#fed-renter-weatherization")).toBeVisible();
     await expect(page.locator("#fed-wic-adjunct")).toHaveCount(0);
@@ -295,8 +329,12 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await page.getByRole("link", { name: /Clear selection/i }).click();
     await expect(page).toHaveURL(/\/bridges\/$/);
     await expect(page.locator("#cd-bridge-status")).toContainText(
-      "Showing all 7 legal bridges."
+      "Showing all 10 legal bridges."
     );
+
+    await page.getByRole("link", { name: /Protective order \(FAPA\)/i }).click();
+    await expect(page).toHaveURL(/\/bridges\/protective_order\/$/);
+    await expect(page.locator("#or-fapa-housing-support-shield")).toBeVisible();
 
     await page.getByRole("link", { name: /Medicare Savings \(MSP\)/i }).click();
     await expect(page).toHaveURL(/\/bridges\/msp\/$/);
@@ -308,7 +346,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
   test("keyboard-only navigation works with zero focus occlusion including sticky Quick Exit pages", async ({
     page,
   }) => {
-    for (const url of ["/or/benefits/", "/or/lease-options/"]) {
+    for (const url of ["/or/benefits/", "/or/family/", "/or/safety-options/"]) {
       await page.goto(url, { waitUntil: "networkidle" });
       for (let i = 0; i < 8; i++) {
         await page.keyboard.press("Tab");
@@ -342,7 +380,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       });
     });
 
-    await page.goto("/or/lease-options/", { waitUntil: "networkidle" });
+    await page.goto("/or/safety-options/", { waitUntil: "networkidle" });
 
     const stickyPos = await page
       .locator(".cd-exit-bar")
@@ -357,13 +395,13 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
         );
       }
     });
-    expect(page.url()).toContain("/or/lease-options/");
+    expect(page.url()).toContain("/or/safety-options/");
 
     await page.keyboard.press("Shift");
     await page.keyboard.press("Shift");
     await page.keyboard.press("a");
     await page.keyboard.press("Shift");
-    expect(page.url()).toContain("/or/lease-options/");
+    expect(page.url()).toContain("/or/safety-options/");
 
     // Three distinct Shift taps immediately replace the page
     await page.keyboard.press("Shift");
@@ -478,7 +516,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     expect(await lawDet.evaluate((el: HTMLDetailsElement) => el.open)).toBe(false);
   });
 
-  test("single-URL safety pages (/or/id-records/ and /or/lease-options/) use WAI-ARIA segmented controls in RAM without URL or history leakage", async ({
+  test("single-URL safety pages (/or/id-records/ and /or/safety-options/) use WAI-ARIA segmented controls in RAM without URL or history leakage", async ({
     page,
   }) => {
     await page.goto("/or/id-records/", { waitUntil: "networkidle" });
@@ -537,52 +575,71 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       idStartHistory
     );
 
-    // Lease Options: 24/7 confidential hotline, all 4 ORS 90.453 OR proofs, and ORS 90.459 lock change radio
-    await page.goto("/or/lease-options/", { waitUntil: "networkidle" });
-    const leaseStartUrl = page.url();
-    const leaseStartHistory = await page.evaluate(() => window.history.length);
+    // Safety Options: 24/7 confidential hotline, $0 2-year FAPA (branch 0), all 4 ORS 90.453 proofs (branch 1), and ORS 90.459 lock change (branch 2)
+    await page.goto("/or/safety-options/", { waitUntil: "networkidle" });
+    const safetyStartUrl = page.url();
+    const safetyStartHistory = await page.evaluate(() => window.history.length);
     await expect(page.locator(".cd-support-link")).toContainText(
       "1\u2011800\u2011799\u20117233"
     );
 
-    const group = page.locator(".cd-proof-choice-group").first();
+    // Branch 0: Get restraining order (FAPA)
+    await expect(
+      page.locator('[data-cd-branch-item="0"] .cd-pass-head h2')
+    ).toHaveText("Get restraining order");
+    await expect(
+      page.locator('[data-cd-branch-item="0"] .cd-unlock-chip')
+    ).toContainText(/Lease exit, locks & privacy/i);
+
+    // Branch 1: End lease early (all 4 ORS 90.453 proofs)
+    const leaseRadio = page
+      .locator('.cd-seg-btn[role="radio"]')
+      .filter({ hasText: "End lease early" });
+    await leaseRadio.click();
+    await expect(leaseRadio).toHaveAttribute("aria-checked", "true");
+    expect(page.url()).toBe(safetyStartUrl);
+    expect(await page.evaluate(() => window.history.length)).toBe(
+      safetyStartHistory
+    );
+    const group = page
+      .locator('[data-cd-branch-item="1"] .cd-proof-choice-group')
+      .first();
     await expect(group).toContainText("Protective order");
     await expect(group).toContainText("Police report");
     await expect(group).toContainText("Conviction record");
     await expect(group).toContainText("Free advocate statement");
 
+    // Branch 2: Stay and change locks (ORS 90.459)
     const lockRadio = page
       .locator('.cd-seg-btn[role="radio"]')
       .filter({ hasText: "Stay and change locks" });
     await lockRadio.click();
     await expect(lockRadio).toHaveAttribute("aria-checked", "true");
-    expect(page.url()).toBe(leaseStartUrl);
+    expect(page.url()).toBe(safetyStartUrl);
     expect(await page.evaluate(() => window.history.length)).toBe(
-      leaseStartHistory
+      safetyStartHistory
     );
     await expect(
       page.getByText(/Ask your landlord in writing for a prompt lock change/i)
     ).toBeVisible();
     await expect(
-      page.locator('[data-cd-branch-item="1"] .cd-pass-head h2')
+      page.locator('[data-cd-branch-item="2"] .cd-pass-head h2')
     ).toHaveText("Stay and change locks");
     const lockStepMeta = await page
-      .locator('[data-cd-branch-item="1"] .cd-step-meta-line')
+      .locator('[data-cd-branch-item="2"] .cd-step-meta-line')
       .first()
       .innerText();
     expect(lockStepMeta.trim()).not.toMatch(/·$/);
     expect(lockStepMeta).not.toContain("Set by law");
-    const lockTrack = page.locator('[data-cd-branch-item="1"] .cd-clock-track');
+    const lockTrack = page.locator('[data-cd-branch-item="2"] .cd-clock-track');
     await expect(lockTrack).toContainText("Request given");
-    await expect(lockTrack).toContainText(
-      "Promptly (the law sets no fixed day count)"
-    );
+    await expect(lockTrack).toContainText("Promptly (no fixed day count)");
     await expect(lockTrack).toContainText("You may change locks & give key");
     await expect(
-      page.locator('[data-cd-branch-item="1"] [data-cd-date-input]')
+      page.locator('[data-cd-branch-item="2"] [data-cd-date-input]')
     ).toHaveCount(0);
     await expect(
-      page.locator('[data-cd-branch-item="1"] [data-cd-ics-btn]')
+      page.locator('[data-cd-branch-item="2"] [data-cd-ics-btn]')
     ).toHaveCount(0);
     await expect(page.locator('.cd-nav a[aria-current="page"]')).toHaveText(
       "Topics"
@@ -741,7 +798,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
 
     // 404 recovery page offers all Oregon topics + bridges
     await page.goto("/404.html", { waitUntil: "networkidle" });
-    await expect(page.locator("main .cd-tile")).toHaveCount(5);
+    await expect(page.locator("main .cd-tile")).toHaveCount(6);
 
     // Helpers guide & printable 1-page QR flyer
     await page.goto("/open/", { waitUntil: "networkidle" });
@@ -753,6 +810,8 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(page.locator('.cd-nav a[aria-current="page"]')).toHaveCount(0);
     await expect(page.locator("main")).toContainText("Theia");
     await expect(page.locator("main")).toContainText("rocicorp@muse.ai");
+    await expect(page.locator("main")).toContainText(/Family Law Facilitators/i);
+    await expect(page.locator("main")).toContainText(/Licensed Paralegals/i);
     const helpersButtonGap = await page.evaluate(() => {
       const toolsRow = document.querySelector("main .cd-tools-row");
       const firstCard = document.querySelector("main .cd-card-stack .cd-card");
@@ -777,12 +836,16 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       "/",
       "/bridges/",
       "/bridges/snap/",
+      "/bridges/protective_order/",
       "/or/benefits/",
       "/or/benefits/renewal/expansion_19_64/",
       "/or/renters/",
       "/or/renters/eviction_notice/yes/",
+      "/or/renters/eviction_court/yes/",
+      "/or/family/",
+      "/or/family/served_papers/yes/",
       "/or/id-records/",
-      "/or/lease-options/",
+      "/or/safety-options/",
       "/helpers/",
       "/helpers/flyer/",
       "/about/",
@@ -823,6 +886,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     page,
     context,
   }) => {
+    test.slow();
     const thirdPartyRequests: string[] = [];
     page.on("request", (req) => {
       const url = req.url();
@@ -841,9 +905,12 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       "/",
       "/or/renters/",
       "/or/renters/eviction_notice/yes/",
+      "/or/renters/eviction_court/yes/",
+      "/or/family/",
+      "/or/family/served_papers/yes/",
       "/or/benefits/renewal/expansion_19_64/",
       "/or/id-records/",
-      "/or/lease-options/",
+      "/or/safety-options/",
       "/bridges/",
       "/open/",
       "/about/",
@@ -1140,8 +1207,8 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     // 6. Select Dark mode, enter safety route, trigger Quick Exit -> window.name wiped immediately
     await page.locator(".cd-theme-trigger").click();
     await page.locator('[data-cd-theme-choice="dark"]').click();
-    await page.locator('a[href="/or/lease-options/"]').first().click();
-    await page.waitForURL("**/or/lease-options/");
+    await page.locator('a[href="/or/safety-options/"]').first().click();
+    await page.waitForURL("**/or/safety-options/");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
     await page.route("https://www.weather.gov/**", (route) =>
@@ -1177,10 +1244,15 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       "/or/benefits/",
       "/or/benefits/renewal/expansion_19_64/",
       "/or/benefits/denial/",
+      "/or/renters/eviction_court/yes/",
+      "/or/renters/eviction_sealing/",
       "/or/renters/deposit/yes/",
       "/or/renters/deposit/no/",
+      "/or/family/",
+      "/or/family/served_papers/yes/",
+      "/or/family/child_support/yes/",
       "/or/id-records/",
-      "/or/lease-options/",
+      "/or/safety-options/",
       "/bridges/",
       "/open/",
       "/about/",

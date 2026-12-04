@@ -1,0 +1,24 @@
+bridge_id: or-ohp-hrsn-eviction-stay
+display_order: 8
+rung: 5
+jurisdiction: us-or
+from_proofs:
+  - medicaid
+from_label: OHP / Medicaid (with HRSN housing approval)
+to_program: or_fed_infant_trial_stay
+to_label: 90–104 day eviction trial reschedule (new parent)
+unlock_chip: Delay trial 90–104d (OHP)
+decision_mode: rule_bound
+discretion: null
+cite: Or Laws 2025, ch 598 (SB 690); ORS 105.137 note
+source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors105.html
+also_requires: Nonpayment eviction case, child under 12 months living in the home, and motion filed at least 3 judicial days before trial.
+official_url: https://www.oregon.gov/oha/hsd/medicaid-policy/pages/hrsn.aspx
+official_label: Check OHP HRSN housing supports
+friction_bypassed: Requires the court to reschedule a nonpayment eviction trial 90–104 days while OHP HRSN housing assistance processes.
+cover_slip_text: Attached is a redacted OHA/CCO approval letter for OHP Health-Related Social Needs (HRSN) housing supports for a parent of a child under 12 months living in the dwelling. Under Oregon Laws 2025, chapter 598 (SB 690, note following ORS 105.137), I request mandatory rescheduling of this nonpayment eviction trial to 90–104 days from this motion.
+oververification_warning: Landlords and courts may require only a redacted HRSN approval letter, not medical diagnoses or full OHP health records.
+status_note: Temporary statutory protection operative July 24, 2025 through September 27, 2027 (repealed September 28, 2027). Give the landlord a redacted copy before filing your motion.
+effective_from: "2025-07-24"
+effective_to: "2027-09-27"
+last_verified: "2026-12-03"

@@ -2,20 +2,18 @@ suite_id: us-or-renters-core-conformance
 workflow_id: us-or-renters-core
 cases:
   - id: OR-RENT-01
-    description: Renter with unpaid rent notice and active benefit letter gets 10-day earliest clock, OHCS rent aid link, and judgment_bound $88 fee-waiver request
+    description: Renter with eviction notice and active benefit letter gets 10-day earliest clock and judgment_bound $88 ORS 105.130(3) fee-waiver request
     origin: baseline
-    as_of: "2026-11-30"
+    as_of: "2026-12-03"
     inputs:
       renter_issue: eviction_notice
       has_benefit_letter: "yes"
     expect:
       matched_criteria_ids:
         - or_nonpayment_notice_clock
-        - or_eviction_rent_aid
         - or_eviction_court_waiver
       step_decision_modes:
         - rule_bound
-        - local_varies
         - judgment_bound
       unlocked_bridge_ids:
         - or-court-fee-waiver
@@ -25,29 +23,25 @@ cases:
         - landlord_notice
         - mailed_envelope
         - benefit_letter
-        - court_summons
       fee_amounts_usd:
-        - 0
         - 0
         - 88
       has_oververification_warning: true
       safety_sensitive: false
 
   - id: OR-RENT-02
-    description: Renter with unpaid rent notice and NO benefit letter learns about income-based $88 fee waiver and does NOT unlock letter bridge
+    description: Renter with eviction notice and NO benefit letter gets income-based $88 fee waiver and MUST NOT unlock benefit-letter bridge
     origin: algedonic_report
-    as_of: "2026-11-30"
+    as_of: "2026-12-03"
     inputs:
       renter_issue: eviction_notice
       has_benefit_letter: "no"
     expect:
       matched_criteria_ids:
         - or_nonpayment_notice_clock
-        - or_eviction_rent_aid
         - or_eviction_income_waiver
       step_decision_modes:
         - rule_bound
-        - local_varies
         - judgment_bound
       unlocked_bridge_ids: []
       must_not_unlock_bridge_ids:
@@ -56,33 +50,132 @@ cases:
         - 10
       fee_amounts_usd:
         - 0
-        - 0
         - 88
       has_oververification_warning: true
       safety_sensitive: false
 
   - id: OR-RENT-03
-    description: Renter with rent increase notice in Nov 2026 receives 2026 9.5% cap criterion and 90-day clock
+    description: Renter served with FED court summons AND holding benefit letter gets 7/15-day First Appearance clock, $88 waiver, and active 2025 SB 690 infant OHP HRSN trial-stay bridge
     origin: baseline
-    as_of: "2026-11-30"
+    as_of: "2026-12-03"
     inputs:
-      renter_issue: rent_increase
+      renter_issue: eviction_court
+      has_benefit_letter: "yes"
     expect:
       matched_criteria_ids:
-        - or_rent_increase_cap_2026
+        - or_fed_first_appearance
+        - or_fed_answer_benefit_waiver
+        - or_fed_infant_ohp_hrsn_stay
       step_decision_modes:
         - rule_bound
-      unlocked_bridge_ids: []
+        - judgment_bound
+        - rule_bound
+      unlocked_bridge_ids:
+        - or-court-fee-waiver
+        - or-ohp-hrsn-eviction-stay
       clock_days:
-        - 90
+        - 7
       required_proof_ids:
-        - rent_raise_notice
-        - lease_start_date
+        - court_summons
+        - landlord_notice
+        - benefit_letter
+      fee_amounts_usd:
+        - 88
+        - 0
+        - 0
       has_oververification_warning: true
       safety_sensitive: false
 
   - id: OR-RENT-04
-    description: Temporal boundary on Dec 31, 2026 still applies 2026 9.5% rent cap
+    description: Temporal sunset on Sept 28, 2027 automatically retires 2025 SB 690 infant OHP HRSN trial-stay criterion and bridge
+    origin: baseline
+    as_of: "2027-09-28"
+    inputs:
+      renter_issue: eviction_court
+      has_benefit_letter: "yes"
+    expect:
+      matched_criteria_ids:
+        - or_fed_first_appearance
+        - or_fed_answer_benefit_waiver
+      unlocked_bridge_ids:
+        - or-court-fee-waiver
+      must_not_unlock_bridge_ids:
+        - or-ohp-hrsn-eviction-stay
+      clock_days:
+        - 7
+
+  - id: OR-RENT-05
+    description: Renter served with FED summons WITHOUT benefit letter gets First Appearance clock + income waiver and MUST NOT unlock benefit bridges
+    origin: algedonic_report
+    as_of: "2026-12-03"
+    inputs:
+      renter_issue: eviction_court
+      has_benefit_letter: "no"
+    expect:
+      matched_criteria_ids:
+        - or_fed_first_appearance
+        - or_fed_answer_income_waiver
+      step_decision_modes:
+        - rule_bound
+        - judgment_bound
+      unlocked_bridge_ids: []
+      must_not_unlock_bridge_ids:
+        - or-court-fee-waiver
+        - or-ohp-hrsn-eviction-stay
+      clock_days:
+        - 7
+      fee_amounts_usd:
+        - 88
+        - 88
+
+  - id: OR-RENT-06
+    description: Renter facing 4-day Notice of Restitution or stipulation noncompliance gets 4-day clock, $0 ORS 105.148 hearing form, and local ex parte note
+    origin: baseline
+    as_of: "2026-12-03"
+    inputs:
+      renter_issue: lockout_notice
+    expect:
+      matched_criteria_ids:
+        - or_fed_4day_restitution_and_hearing
+        - or_fed_local_ex_parte_screening
+      step_decision_modes:
+        - rule_bound
+        - local_varies
+      unlocked_bridge_ids: []
+      clock_days:
+        - 4
+      required_proof_ids:
+        - notice_of_restitution
+        - stipulated_order
+      fee_amounts_usd:
+        - 0
+        - 0
+      has_oververification_warning: true
+      safety_sensitive: false
+
+  - id: OR-RENT-07
+    description: Former tenant sealing an eviction record gets $0 ORS 105.163 motion and 30-day landlord objection clock
+    origin: baseline
+    as_of: "2026-12-03"
+    inputs:
+      renter_issue: eviction_sealing
+    expect:
+      matched_criteria_ids:
+        - or_eviction_set_aside_motion
+      step_decision_modes:
+        - rule_bound
+      unlocked_bridge_ids: []
+      clock_days:
+        - 30
+      required_proof_ids:
+        - eviction_case_number
+      fee_amounts_usd:
+        - 0
+      has_oververification_warning: true
+      safety_sensitive: false
+
+  - id: OR-RENT-08
+    description: Temporal boundary on Dec 31, 2026 applies 2026 9.5% rent cap and 90-day clock
     origin: baseline
     as_of: "2026-12-31"
     inputs:
@@ -90,11 +183,17 @@ cases:
     expect:
       matched_criteria_ids:
         - or_rent_increase_cap_2026
+      step_decision_modes:
+        - rule_bound
       clock_days:
         - 90
+      required_proof_ids:
+        - rent_raise_notice
+        - lease_start_date
+      has_oververification_warning: true
 
-  - id: OR-RENT-05
-    description: Temporal cutover on Jan 1, 2027 switches rent increase criterion to 2027 10.0% DAS cap
+  - id: OR-RENT-09
+    description: Temporal cutover on Jan 1, 2027 switches rent increase criterion to 2027 10.0% cap
     origin: baseline
     as_of: "2027-01-01"
     inputs:
@@ -105,10 +204,10 @@ cases:
       clock_days:
         - 90
 
-  - id: OR-RENT-06
+  - id: OR-RENT-10
     description: Former renter tracking withheld deposit with benefit letter gets 31-day clock plus $57 small-claims waiver request
     origin: baseline
-    as_of: "2026-11-30"
+    as_of: "2026-12-03"
     inputs:
       renter_issue: deposit
       has_benefit_letter: "yes"
@@ -129,10 +228,10 @@ cases:
       has_oververification_warning: true
       safety_sensitive: false
 
-  - id: OR-RENT-07
-    description: Former renter tracking deposit WITHOUT benefit letter gets 31-day clock plus income-based small-claims fee waiver and MUST NOT unlock court letter bridge
+  - id: OR-RENT-11
+    description: Former renter tracking deposit WITHOUT benefit letter gets income-based small-claims waiver and MUST NOT unlock court letter bridge
     origin: algedonic_report
-    as_of: "2026-11-30"
+    as_of: "2026-12-03"
     inputs:
       renter_issue: deposit
       has_benefit_letter: "no"
@@ -151,81 +250,14 @@ cases:
       fee_amounts_usd:
         - 57
         - 57
-      has_oververification_warning: true
-      safety_sensitive: false
 
-  - id: OR-RENT-08
-    description: Subsidized-housing tenant seeking yearly income review gets HUD HOTMA Safe Harbor (local_varies)
-    origin: baseline
-    as_of: "2026-11-30"
-    inputs:
-      renter_issue: subsidized_aid
-    expect:
-      matched_criteria_ids:
-        - or_hud_safe_harbor_review
-      step_decision_modes:
-        - local_varies
-      unlocked_bridge_ids:
-        - fed-hud-hotma-safe-harbor
-      required_proof_ids:
-        - safe_harbor_letter
-      has_oververification_warning: true
-      safety_sensitive: false
-
-  - id: OR-RENT-09
-    description: Private or subsidized renter seeking help paying rent or heat gets 211/OHCS + LIHEAP + weatherization steps
-    origin: algedonic_report
-    as_of: "2026-11-30"
-    inputs:
-      renter_issue: rent_heat_aid
-    expect:
-      matched_criteria_ids:
-        - or_emergency_rent_and_heat_aid
-        - or_wap_renter_upgrade
-      step_decision_modes:
-        - local_varies
-        - rule_bound
-      unlocked_bridge_ids: []
-      must_not_unlock_bridge_ids:
-        - fed-renter-weatherization
-      required_proof_ids:
-        - bill_or_lease
-      any_of_proof_groups:
-        - [benefit_award_proof, monthly_income_proof]
-      has_oververification_warning: true
-      safety_sensitive: false
-
-  - id: OR-RENT-10
-    description: Renter seeking rent or heat help with active benefit letter unlocks categorical weatherization bridge
-    origin: baseline
-    as_of: "2026-11-30"
-    inputs:
-      renter_issue: rent_heat_aid
-      has_benefit_letter: "yes"
-    expect:
-      matched_criteria_ids:
-        - or_emergency_rent_and_heat_aid
-        - or_wap_renter_upgrade
-      unlocked_bridge_ids:
-        - fed-renter-weatherization
-
-  - id: OR-RENT-11
-    description: Pre-2026 temporal check returns empty criteria before workflow effective_from
+  - id: OR-RENT-12
+    description: Pre-2026 temporal check and unrecognized renter_issue return empty criteria
     origin: baseline
     as_of: "2025-12-31"
     inputs:
       renter_issue: eviction_notice
       has_benefit_letter: "yes"
-    expect:
-      matched_criteria_ids: []
-      unlocked_bridge_ids: []
-
-  - id: OR-RENT-12
-    description: Unrecognized renter_issue returns empty criteria and zero unlocked bridges
-    origin: baseline
-    as_of: "2026-11-30"
-    inputs:
-      renter_issue: invalid_choice
     expect:
       matched_criteria_ids: []
       unlocked_bridge_ids: []

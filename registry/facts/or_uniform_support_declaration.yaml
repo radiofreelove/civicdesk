@@ -1,0 +1,14 @@
+fact_id: or_uniform_support_declaration
+label: Uniform Support Declaration
+plain_description: Sworn Oregon family court financial declaration required within 30 days whenever child or spousal support is requested in a contested case.
+authoritative_source:
+  agency: Oregon Judicial Department (Circuit Court)
+  system: Uniform Trial Court Rules (UTCR 8.010)
+  url: https://www.courts.oregon.gov/rules/UTCR/2026_UTCR.pdf
+verification_mechanism: written_notice
+volatility: point_in_time
+typical_validity_days: 90
+correction_process:
+  summary: File and serve an updated Uniform Support Declaration with recent pay stubs and tax returns if income or childcare expenses change before judgment.
+  url: https://www.courts.oregon.gov/programs/family/forms/Pages/default.aspx
+last_verified: "2026-12-03"

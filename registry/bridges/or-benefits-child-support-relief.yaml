@@ -1,0 +1,29 @@
+bridge_id: or-benefits-child-support-relief
+display_order: 9
+rung: 5
+jurisdiction: us-or
+from_proofs:
+  - medicaid
+  - tanf
+  - ssi
+from_label: OHP / Medicaid, TANF, or SSI
+to_program: or_child_support_fee_and_accrual_relief
+to_label: Child support $0 DOJ fee & inability-to-pay shield
+unlock_chip: Child support $0 fee/relief
+decision_mode: judgment_bound
+discretion:
+  authority_holder: Oregon DOJ Child Support Program, OAH Administrative Law Judge, or Circuit Court Judge
+  bounds: OAR 137-055-1080(2)(a) waives the DOJ application fee for TANF or OHP/Medicaid families; ORS 25.245(1) creates a rebuttable presumption of inability to pay ($0/no accrual) and exempts TANF or SSI recipients from the $100 minimum order (OAR 137-050-0755(2)(d)(C)).
+  required_record: Active OHP/Medicaid, TANF, or SSI award letter submitted to Oregon DOJ Child Support
+cite: ORS 25.245; OAR 137-055-1080(2); OAR 137-050-0755(2)(d)
+source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors025.html
+also_requires: Enrolling in Oregon DOJ Child Support (TANF/OHP = $0 fee) or notifying DOJ of TANF/SSI receipt to pause support accrual.
+official_url: https://www.doj.state.or.us/child-support/services/modify-an-existing-support-order/
+official_label: Contact Oregon Child Support
+friction_bypassed: Waives the DOJ application fee (TANF/OHP) and presumes $0 ability to pay and no $100 minimum order while receiving TANF or SSI.
+cover_slip_text: Attached is current OHP/Medicaid, TANF, or SSI enrollment proof. Under OAR 137-055-1080(2)(a), TANF and OHP families pay $0 for Oregon DOJ Child Support enrollment. Under ORS 25.245(1)–(2) and OAR 137-050-0755(2)(d)(C), TANF or SSI recipients are rebuttably presumed unable to pay, exempt from the $100 minimum order, and support does not accrue.
+oververification_warning: Parents on SSI or TANF should not be required to pay the $100 minimum monthly order or a $301 court fee to request administrative child support relief.
+status_note: Oregon DHS transmits TANF recipients to DOJ monthly, but federal SSI recipients must send written SSI award proof to DOJ under ORS 25.245(2). Non-assistance DOJ enrollment is still $0 upfront ($1 from first collection).
+effective_from: "2024-01-01"
+effective_to: null
+last_verified: "2026-12-03"
