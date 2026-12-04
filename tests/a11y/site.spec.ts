@@ -1473,6 +1473,33 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     const pktDetails = page.locator('[data-cd-packet="true"]').first();
     await pktDetails.locator("summary").click();
     await expect(pktDetails.locator('[data-cd-disclosure-preview="true"]')).toBeVisible();
+
+    // Layer 2 cleanup: no duplicate "included" chips; each disclosed field renders once,
+    // optional include/omit checkbox sits on its label row with a >=44px target.
+    await expect(pktDetails.locator(".cd-pkt-chip, [data-cd-included-chips]")).toHaveCount(0);
+    const fieldRows = pktDetails.locator("[data-cd-pkt-field-row]");
+    expect(await fieldRows.count()).toBeGreaterThan(0);
+    for (const fid of await pktDetails
+      .locator("[data-cd-withheld-list] ~ *, [data-cd-pkt-field-row]")
+      .evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.cdPktFieldRow).filter(Boolean))) {
+      await expect(pktDetails.locator(`[data-cd-pkt-field-row="${fid}"]`)).toHaveCount(1);
+    }
+    const optInclude = pktDetails.locator("input[data-cd-pkt-include]");
+    console.log(`packet include toggles on first packet: ${await optInclude.count()}`);
+    if ((await optInclude.count()) > 0) {
+      const firstInc = optInclude.first();
+      const fid = (await firstInc.getAttribute("data-cd-pkt-include"))!;
+      await expect(firstInc).toHaveAccessibleName(/^Include \S/);
+      const incBox = await pktDetails.locator("label.cd-pkt-include").first().boundingBox();
+      expect(incBox!.width).toBeGreaterThanOrEqual(44);
+      expect(incBox!.height).toBeGreaterThanOrEqual(44);
+      await firstInc.uncheck();
+      await expect(pktDetails.locator(`[data-cd-vault-field="${fid}"]`)).toHaveCount(0);
+      await expect(pktDetails.locator(`[data-cd-pkt-field-row="${fid}"]`)).toHaveCount(1);
+      await expect(pktDetails.locator(`input[data-cd-pkt-include="${fid}"]`)).toBeFocused();
+      await pktDetails.locator(`input[data-cd-pkt-include="${fid}"]`).check();
+      await expect(pktDetails.locator(`[data-cd-vault-field="${fid}"]`)).toHaveCount(1);
+    }
     expect(fetchedUrls.some((u) => u.includes("vault-packet"))).toBe(true);
 
     const openPktAxe = await new AxeBuilder({ page })

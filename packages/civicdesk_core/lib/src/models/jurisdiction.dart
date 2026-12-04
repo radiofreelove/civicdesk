@@ -8,6 +8,36 @@ class const SolarCoordinates({
   required final String label,
 });
 
+/// Civil-time rule used to derive a jurisdiction's calendar date (`as_of`)
+/// from a UTC instant without a tz database.
+///
+/// [standardUtcOffsetHours] is the standard-time offset (PT `-8`, MT `-7`).
+/// When [observesUsDst] is true the US Energy Policy Act of 2005 rule applies:
+/// +1 h from the second Sunday of March at 02:00 local standard time until the
+/// first Sunday of November at 02:00 local daylight time.
+class const CivilTimeRule({
+  required final int standardUtcOffsetHours,
+  required final bool observesUsDst,
+  required final String label,
+  required final String ianaId,
+}) {
+  /// Pacific Time (Oregon, Washington): PST −8 / PDT −7.
+  static const CivilTimeRule pacific = CivilTimeRule(
+    standardUtcOffsetHours: -8,
+    observesUsDst: true,
+    label: 'PT',
+    ianaId: 'America/Los_Angeles',
+  );
+
+  /// Mountain Time (Utah, Phase 3): MST −7 / MDT −6.
+  static const CivilTimeRule mountain = CivilTimeRule(
+    standardUtcOffsetHours: -7,
+    observesUsDst: true,
+    label: 'MT',
+    ianaId: 'America/Denver',
+  );
+}
+
 class const JurisdictionConfig({
   required final String code,
   required final String name,
@@ -25,6 +55,7 @@ class const JurisdictionConfig({
   required final String legalAidDirectoryUrl,
   required final String legalAidDisplayHost,
   required final String defaultTimeZone,
+  required final CivilTimeRule civilTime,
   required final SolarCoordinates solarCentroid,
   required final String statutoryCalendarId,
 });
@@ -69,6 +100,7 @@ abstract final class JurisdictionRegistry {
         'https://oregonlawhelp.org/Search-for-lawyers-legal-help',
     legalAidDisplayHost: 'oregonlawhelp.org',
     defaultTimeZone: 'America/Los_Angeles',
+    civilTime: CivilTimeRule.pacific,
     solarCentroid: SolarCoordinates(
       latitude: 44.9429,
       longitude: -123.0351,

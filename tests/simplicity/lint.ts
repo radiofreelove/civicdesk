@@ -84,14 +84,17 @@ function auditSafetyNoStore(safetyRoutes: Set<string>, errors: string[]): number
 
 // ---------------------------------------------------------------------------
 // Audit P1(b): DOM-injected Phase 2 packet copy (src/client/vault_packet.ts)
-// is held to the same Layer 1 cap (<= 150 visible words) as static passes.
+// is classified as a Layer 2 form workspace (it mounts inside a collapsed
+// <details>). Deterministic hard gates: static panel chrome <= 150 words and
+// every registry field label / portal label <= 12 words. Per-form rendered
+// totals are reported for visibility only.
 //
 // Counted per form panel: every string/template literal flowing into
 // `.textContent =` or `createTextNode(...)` inside `renderPanel` (ternary /
 // `??` alternatives count only their longest branch; each `${...}` counts as
 // one word), the single longest transient `setStatus(...)` line, plus the
 // registry-driven copy the panel renders for that form (title, cite, safety
-// note, sibling selector titles, field labels twice — chip + input — withheld
+// note, sibling selector titles, field labels (once) + "Include", withheld
 // reasons, portal labels, notice heading/recipient/signature labels).
 // Excluded (Layer 2 / user document): the collapsed `.civicbundle` <details>
 // body and the interpolated statutory notice body paragraphs, which are the
@@ -100,12 +103,7 @@ function auditSafetyNoStore(safetyRoutes: Set<string>, errors: string[]): number
 const VAULT_PACKET_SRC = path.resolve(process.cwd(), "src/client/vault_packet.ts");
 const FORMS_DIR = path.resolve(process.cwd(), "registry/forms");
 const LAYER1_MAX_WORDS = 150;
-// Hard gate (audit P1b): the static string literals that renderPanel injects
-// must be <= LAYER1_MAX_WORDS. Per-form totals that also include registry
-// field labels measured 200-266 words on 2026-12-04 (the panel lives inside a
-// collapsed Layer 2 <details> drawer). Until the owner simplifies the panel or
-// reclassifies it, those totals are reported and ratcheted (may not grow).
-const VAULT_PANEL_RATCHET_WORDS = 266;
+const MAX_FIELD_LABEL_WORDS = 12;
 const LITERAL_RE = /"((?:[^"\\\n]|\\.)*)"|'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`/g;
 
 interface FormField {
@@ -172,7 +170,8 @@ interface VaultPanelReport {
   maxPanelForm: string;
   maxNoticeBodyWords: number;
   formsChecked: number;
-  overCapForms: string[];
+  fieldLabelsChecked: number;
+  maxFieldLabelWords: number;
 }
 
 function auditVaultPanelCopy(errors: string[]): VaultPanelReport | null {
@@ -224,7 +223,8 @@ function auditVaultPanelCopy(errors: string[]): VaultPanelReport | null {
   let maxPanelWords = 0;
   let maxPanelForm = "";
   let maxNoticeBodyWords = 0;
-  const overCapForms: string[] = [];
+  let fieldLabelsChecked = 0;
+  let maxFieldLabelWords = 0;
   for (const form of forms) {
     const siblings = forms.filter((o) =>
       o.workflow_ids.some((w) => form.workflow_ids.includes(w))
@@ -241,8 +241,22 @@ function auditVaultPanelCopy(errors: string[]): VaultPanelReport | null {
     words += countWords(form.title) + countWords(form.cite);
     for (const field of form.fields) {
       const labelWords = countWords(field.label);
+      fieldLabelsChecked++;
+      for (const [kind, text] of [
+        ["label", field.label],
+        ["portal_field_label", field.portal_field_label ?? ""],
+      ] as const) {
+        const n = countWords(text);
+        if (n > maxFieldLabelWords) maxFieldLabelWords = n;
+        if (n > MAX_FIELD_LABEL_WORDS) {
+          errors.push(
+            `registry/forms (${form.form_id}.${field.field_id}): ${kind} ${n} words > ${MAX_FIELD_LABEL_WORDS}`
+          );
+        }
+      }
       const disclosedWords =
-        2 * labelWords +
+        labelWords +
+        1 +
         (form.target_type === "portal_transfer_sheet"
           ? countWords(field.portal_field_label ?? "") + 1
           : 0);
@@ -270,12 +284,6 @@ function auditVaultPanelCopy(errors: string[]): VaultPanelReport | null {
       maxPanelWords = words;
       maxPanelForm = form.form_id;
     }
-    if (words > VAULT_PANEL_RATCHET_WORDS) {
-      errors.push(
-        `vault packet panel (${form.form_id}): rendered copy ${words} words > ratchet ${VAULT_PANEL_RATCHET_WORDS} (registry-driven labels may not grow; chrome ${chromeWords})`
-      );
-    }
-    if (words > LAYER1_MAX_WORDS) overCapForms.push(`${form.form_id}=${words}`);
   }
   if (chromeWords > LAYER1_MAX_WORDS) {
     errors.push(
@@ -288,7 +296,8 @@ function auditVaultPanelCopy(errors: string[]): VaultPanelReport | null {
     maxPanelForm,
     maxNoticeBodyWords,
     formsChecked: forms.length,
-    overCapForms,
+    fieldLabelsChecked,
+    maxFieldLabelWords,
   };
 }
 
@@ -551,13 +560,8 @@ function main(): void {
   );
   if (vaultReport) {
     console.log(
-      `Vault packet panel static-chrome gate (<= 150) passed across ${vaultReport.formsChecked} forms (static chrome ${vaultReport.chromeWords} words; max rendered panel ${vaultReport.maxPanelWords}/${LAYER1_MAX_WORDS} words on ${vaultReport.maxPanelForm}; notice document body preview max ${vaultReport.maxNoticeBodyWords} words, reported not gated).`
+      `Vault packet panel (Layer 2 form workspace) gates passed across ${vaultReport.formsChecked} forms: static chrome ${vaultReport.chromeWords}/${LAYER1_MAX_WORDS} words; ${vaultReport.fieldLabelsChecked} fields, max label ${vaultReport.maxFieldLabelWords}/${MAX_FIELD_LABEL_WORDS} words (info: max rendered panel ${vaultReport.maxPanelWords} words on ${vaultReport.maxPanelForm}; notice body preview max ${vaultReport.maxNoticeBodyWords} words).`
     );
-    if (vaultReport.overCapForms.length > 0) {
-      console.warn(
-        `NOTICE (ratcheted <= ${VAULT_PANEL_RATCHET_WORDS}): per-form packet panels incl. registry labels exceed ${LAYER1_MAX_WORDS} words: ${vaultReport.overCapForms.join(", ")}`
-      );
-    }
   }
 }
 
