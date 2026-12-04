@@ -118,3 +118,27 @@ Validated in `civicdesk_compiler` (`registry_validation.dart`), compiled to `/v1
 | `npm run test:simplicity` | **PASS** (`51/51` HTML routes) | Wire budget (`<= 45.9 KB`), Layer 0/1/branch word caps, choice/prompt/step caps, SVG & Quick Exit scope |
 | `npm run test:a11y` | **PASS** (`120/120` tests, `2.3m`) | WCAG 2.2 AA/AAA `7:1` Light/Dark/Forced-Colors, 320px/360px zoom reflow, no-JS flows, `/v1/`, `404.html`, Algedonic URLs, OOTS `pdf-lib` AcroForm + official PDF merge, Web Crypto `.civicbundle`, `pageshow` safety wipe, zero cookies/storage/`IndexedDB` |
 | `cd apps/civicdesk_app && flutter analyze --fatal-infos && flutter test` | **PASS** (`0` analyze issues, `30/30` tests) | Flutter 3.50 WCAG Light/Dark/High-Contrast/320dp reflow + end-to-end resident, `PacketPrepSection` `%PDF-1.7`, `VaultMemoryStore` wipe & `OpenRulesScreen` drift log tests |
+
+## External Audit Remediation (2026-12-04, base `3423eeb`, branch `feature/audit-p0-p1-remediation`)
+
+| ID | Finding | Resolution | Test coverage |
+| --- | --- | --- | --- |
+| P0 | `site-root/_headers` lacks `Cache-Control: no-store` for safety-sensitive routes | **False positive.** `SiteBuilder._buildHeadersFile` (`packages/civicdesk_compiler/lib/src/site_builder.dart`) appends a generated `/<slug>/*  Cache-Control: no-store` block for every `safety_sensitive` workflow into `dist/_headers`; live `curl -sI https://civicdesk.net/or/id-records/` returned `cache-control: no-store` on 2026-12-04. Static blocks were **not** duplicated into `site-root/_headers` (Cloudflare would merge duplicate values). | New simplicity-linter gate `auditSafetyNoStore` fails the build if any `safety_sensitive` route lacks the block in `dist/_headers` (2/2 pass); existing Playwright header test asserts `no-store` per safety route. |
+| P1a | `resolveAsOfDate` used the UTC date (evening Pacific builds stamped tomorrow) | Fallback now resolves the `America/Los_Angeles` civil date via pure-Dart `toPacificWallClock` (US DST rule: 2nd Sun Mar 10:00Z → 1st Sun Nov 09:00Z). Footer build stamp labeled `PT` (`asOfTimeZoneLabel`). Flutter consumes the same core function (parity). | `calendar_test.dart`: audit exact case `2026-12-04T01:00Z → 2026-12-03`, PST/PDT boundary + summer-evening cases, floor/override precedence; `assets_and_logic_test.dart`: 2027-01-01 rent-cap cutover at Pacific midnight (`00:05Z Jan 1 → 2026-12-31`). Playwright: footer stamp matches `… PT`, never `UTC`. |
+| P1b | Simplicity linter blind to DOM-injected `vault_packet.ts` copy | `auditVaultPanelCopy` in `tests/simplicity/lint.ts` extracts every literal flowing into `.textContent =` / `createTextNode()` in `renderPanel` (excluding the collapsed `.civicbundle` drawer body), plus the longest `setStatus` line. **Hard gate: static chrome ≤ 150 words (measured 93).** It also measures per-form totals including registry labels. | Runs in `npm run check`; fails if render markers disappear (anti-gaming). |
+| P2 | `stewardEmail` placeholder | Unchanged; owner to confirm `packages/civicdesk_core/lib/src/models/jurisdiction.dart` `stewardEmail`. | n/a |
+
+> **Open owner decision (from P1b measurement):** per-form packet panels including registry field labels (counted twice: chip + input) measure 200–266 words (max `or-wic-adjunct-transfer` = 266). The panel lives inside a collapsed Layer 2 `<details>` drawer, so this is reported and **ratcheted** (`VAULT_PANEL_RATCHET_WORDS = 266`, may not grow) rather than failed. Choose: simplify the panel (e.g., drop duplicated chip labels) or formally classify it as Layer 2.
+
+### Final green verification (2026-12-04)
+
+| Command | Result |
+| --- | --- |
+| `dart run packages/civicdesk_compiler/bin/build.dart --sync-app-bundle` | 5 workflows, 10 bridges, **58/58 conformance cases**, 50 HTML routes |
+| `npx tsc --noEmit` | 0 errors |
+| `npm run check` → `test:rules` | `dart analyze --fatal-infos` clean; **35/35 Dart tests** (core + compiler + web) |
+| `npm run check` → `test:html` | html-validate clean |
+| `npm run check` → `test:simplicity` | 51 routes, max wire **45.9 KB ≤ 50 KB**; no-store 2/2; vault static chrome 93 ≤ 150 |
+| `npm run check` → `test:a11y` (Playwright) | **121/121 passed** |
+| `flutter analyze --fatal-infos` | No issues |
+| `flutter test` | **30/30 passed** |

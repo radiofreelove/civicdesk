@@ -18,14 +18,45 @@ const List<String> _shortMonths = [
   'Dec',
 ];
 
+/// Short visible label for the civil time zone used by [resolveAsOfDate]'s
+/// fallback (`America/Los_Angeles`). Rendered beside build stamps.
+const String asOfTimeZoneLabel = 'PT';
+
+/// IANA identifier of the civil time zone used by [resolveAsOfDate].
+const String asOfTimeZoneId = 'America/Los_Angeles';
+
+/// Converts an instant to the `America/Los_Angeles` wall-clock reading.
+///
+/// Pure Dart (no tz database): applies the US Energy Policy Act of 2005 rule
+/// (PDT, UTC−7, from the second Sunday of March at 02:00 PST = 10:00Z until the
+/// first Sunday of November at 02:00 PDT = 09:00Z; otherwise PST, UTC−8).
+/// The returned value is flagged `isUtc` but its fields hold Pacific civil
+/// time; use it only for calendar-field extraction (e.g. [formatIsoDate]).
+DateTime toPacificWallClock(DateTime instant) {
+  final utc = instant.toUtc();
+  final y = utc.year;
+  final dstStart = DateTime.utc(y, 3, _nthSundayOfMonth(y, 3, 2), 10);
+  final dstEnd = DateTime.utc(y, 11, _nthSundayOfMonth(y, 11, 1), 9);
+  final isDst = !utc.isBefore(dstStart) && utc.isBefore(dstEnd);
+  return utc.subtract(Duration(hours: isDst ? 7 : 8));
+}
+
+int _nthSundayOfMonth(int year, int month, int n) {
+  final first = DateTime.utc(year, month, 1);
+  final offsetToSunday = (DateTime.sunday - first.weekday) % 7;
+  return 1 + offsetToSunday + 7 * (n - 1);
+}
+
 /// Resolves the canonical build `as_of` date (`YYYY-MM-DD`).
 ///
 /// Precedence:
 /// 1. Explicit [cliAsOf] (`--as-of=YYYY-MM-DD`)
 /// 2. Explicit [envAsOf] (`CIVICDESK_AS_OF`)
-/// 3. Current UTC date (clamped to never precede [floorDate] if provided),
-///    ensuring scheduled temporal cutovers such as the `2027-01-01` Oregon
-///    10.0% rent-cap transition take effect automatically without manual edits.
+/// 3. Current Oregon civil date in `America/Los_Angeles` (derived from
+///    [nowUtc] via [toPacificWallClock], clamped to never precede [floorDate]
+///    if provided), ensuring scheduled temporal cutovers such as the
+///    `2027-01-01` Oregon 10.0% rent-cap transition take effect at Pacific
+///    midnight — not 4 p.m. the previous day — without manual edits.
 String resolveAsOfDate({
   String? cliAsOf,
   String? envAsOf,
@@ -43,7 +74,7 @@ String resolveAsOfDate({
   }
 
   final current = (nowUtc ?? DateTime.now().toUtc());
-  final todayIso = formatIsoDate(current);
+  final todayIso = formatIsoDate(toPacificWallClock(current));
   if (floorDate != null &&
       _isValidIsoDate(floorDate) &&
       todayIso.compareTo(floorDate) < 0) {

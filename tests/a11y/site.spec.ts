@@ -123,6 +123,15 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     });
   }
 
+  test("build stamp is labeled with the Pacific civil zone, never UTC (audit P1a)", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const body = (await page.locator("body").innerText()).replace(/\s+/g, " ");
+    expect(body).toMatch(/\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}, \d{4} PT\b/);
+    expect(body).not.toMatch(/\d{4} UTC \u00B7/);
+  });
+
   test("enforces _headers security/cache policies and _redirects 301 routes", async ({
     request,
   }) => {

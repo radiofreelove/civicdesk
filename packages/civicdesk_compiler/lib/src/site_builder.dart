@@ -586,7 +586,8 @@ abstract final class CivicSiteBuilder {
       themeInitJsHref: '/$themeInitJsRel',
       jsHref: '/$jsRel',
       vaultPacketJsHref: packetJsRel == null ? null : '/$packetJsRel',
-      buildStamp: '${formatHumanDate(asOf)} UTC \u00B7 $buildId',
+      buildStamp:
+          '${formatHumanDate(asOf)} $asOfTimeZoneLabel \u00B7 $buildId',
     );
 
     final usedProofSet = <ProofToken>{

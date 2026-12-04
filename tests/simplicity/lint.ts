@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
+import { parse as parseYaml } from "yaml";
 
 const DIST = path.resolve(process.cwd(), "dist");
 const MAX_WIRE_BYTES = 50 * 1024; // <= 50 KB wire transfer budget (gzip HTML + gzip CSS + gzip JS + woff2 fonts)
@@ -52,6 +53,243 @@ function stripTags(html: string): string {
 function countWords(text: string): number {
   if (!text.trim()) return 0;
   return text.trim().split(/\s+/).length;
+}
+
+// ---------------------------------------------------------------------------
+// Audit P0: safety_sensitive routes must never be written to disk cache.
+// ---------------------------------------------------------------------------
+function escapeRegex(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function auditSafetyNoStore(safetyRoutes: Set<string>, errors: string[]): number {
+  const headersPath = path.join(DIST, "_headers");
+  if (!fs.existsSync(headersPath)) {
+    errors.push("dist/_headers missing (safety_sensitive no-store policy cannot ship)");
+    return 0;
+  }
+  const text = fs.readFileSync(headersPath, "utf8");
+  let ok = 0;
+  for (const route of safetyRoutes) {
+    const base = route.replace(/\/+$/, "");
+    const block = new RegExp(
+      `^${escapeRegex(base)}/\\*[ \\t]*\\r?\\n(?:[ \\t]+[^\\n]*\\r?\\n)*?[ \\t]+Cache-Control:[ \\t]*no-store[ \\t]*$`,
+      "m"
+    );
+    if (block.test(text)) ok++;
+    else errors.push(`${route}: safety_sensitive route lacks "Cache-Control: no-store" in dist/_headers`);
+  }
+  return ok;
+}
+
+// ---------------------------------------------------------------------------
+// Audit P1(b): DOM-injected Phase 2 packet copy (src/client/vault_packet.ts)
+// is held to the same Layer 1 cap (<= 150 visible words) as static passes.
+//
+// Counted per form panel: every string/template literal flowing into
+// `.textContent =` or `createTextNode(...)` inside `renderPanel` (ternary /
+// `??` alternatives count only their longest branch; each `${...}` counts as
+// one word), the single longest transient `setStatus(...)` line, plus the
+// registry-driven copy the panel renders for that form (title, cite, safety
+// note, sibling selector titles, field labels twice — chip + input — withheld
+// reasons, portal labels, notice heading/recipient/signature labels).
+// Excluded (Layer 2 / user document): the collapsed `.civicbundle` <details>
+// body and the interpolated statutory notice body paragraphs, which are the
+// user's own printable document preview (reported, not gated).
+// ---------------------------------------------------------------------------
+const VAULT_PACKET_SRC = path.resolve(process.cwd(), "src/client/vault_packet.ts");
+const FORMS_DIR = path.resolve(process.cwd(), "registry/forms");
+const LAYER1_MAX_WORDS = 150;
+// Hard gate (audit P1b): the static string literals that renderPanel injects
+// must be <= LAYER1_MAX_WORDS. Per-form totals that also include registry
+// field labels measured 200-266 words on 2026-12-04 (the panel lives inside a
+// collapsed Layer 2 <details> drawer). Until the owner simplifies the panel or
+// reclassifies it, those totals are reported and ratcheted (may not grow).
+const VAULT_PANEL_RATCHET_WORDS = 266;
+const LITERAL_RE = /"((?:[^"\\\n]|\\.)*)"|'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`/g;
+
+interface FormField {
+  field_id: string;
+  label: string;
+  portal_field_label?: string;
+  deeming_reason?: string;
+  deemed_not_required_when?: unknown;
+}
+interface FormSpec {
+  form_id: string;
+  title: string;
+  short_title: string;
+  cite: string;
+  target_type: string;
+  workflow_ids: string[];
+  safety_sensitive?: boolean;
+  shared_computer_warning?: string;
+  required_fields?: string[];
+  redacted_by_default_fields?: string[];
+  notice_template?: {
+    heading: string;
+    statutory_recipient_label: string;
+    signature_label: string;
+    body_paragraphs: string[];
+  } | null;
+  fields: FormField[];
+}
+
+function literalVisibleWords(raw: string): number {
+  return countWords(raw.replace(/\$\{[^}]*\}/g, " X ").replace(/_{3,}/g, " "));
+}
+
+function literalsIn(expr: string): number[] {
+  const out: number[] = [];
+  const re = new RegExp(LITERAL_RE.source, "g");
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(expr)) !== null) {
+    out.push(literalVisibleWords(m[1] ?? m[2] ?? m[3] ?? ""));
+  }
+  return out;
+}
+
+/** Visible words an expression can render: one branch for `?:`/`??`, else the sum. */
+function expressionWords(expr: string): number {
+  const lits = literalsIn(expr);
+  if (lits.length === 0) return 0;
+  const skeleton = expr.replace(new RegExp(LITERAL_RE.source, "g"), '""');
+  return /\?\?|\?(?![.?])/.test(skeleton)
+    ? Math.max(...lits)
+    : lits.reduce((a, b) => a + b, 0);
+}
+
+function matchAll(re: RegExp, src: string): string[] {
+  const out: string[] = [];
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(src)) !== null) out.push(m[1]);
+  return out;
+}
+
+interface VaultPanelReport {
+  chromeWords: number;
+  maxPanelWords: number;
+  maxPanelForm: string;
+  maxNoticeBodyWords: number;
+  formsChecked: number;
+  overCapForms: string[];
+}
+
+function auditVaultPanelCopy(errors: string[]): VaultPanelReport | null {
+  if (!fs.existsSync(VAULT_PACKET_SRC)) return null;
+  const src = fs.readFileSync(VAULT_PACKET_SRC, "utf8");
+  const start = src.indexOf("const renderPanel = () =>");
+  const drawerStart = src.indexOf("cryptoDetails.appendChild(cryptoSum)", start);
+  const drawerEnd = src.indexOf("root.appendChild(cryptoDetails)", drawerStart);
+  const end = src.indexOf("mountNode.appendChild(root)", drawerEnd);
+  if (start < 0 || drawerStart < 0 || drawerEnd < 0 || end < 0) {
+    errors.push(
+      "src/client/vault_packet.ts: renderPanel/crypto-drawer markers not found; update tests/simplicity/lint.ts so DOM-injected packet copy stays word-capped"
+    );
+    return null;
+  }
+  const panelSrc = src.slice(start, end);
+  const visibleSrc = src.slice(start, drawerStart) + src.slice(drawerEnd, end);
+
+  let chromeWords = 0;
+  let warningFallbackWords = 0;
+  for (const expr of matchAll(/\.textContent\s*=\s*([\s\S]*?);/g, visibleSrc)) {
+    chromeWords += expressionWords(expr);
+  }
+  for (const expr of matchAll(/createTextNode\(\s*((?:[^()]|\([^()]*\))*)\)/g, visibleSrc)) {
+    if (expr.includes("shared_computer_warning")) {
+      warningFallbackWords = expressionWords(expr);
+    } else {
+      chromeWords += expressionWords(expr);
+    }
+  }
+  const statusWords = matchAll(/setStatus\(\s*((?:[^()]|\([^()]*\))*)\)/g, panelSrc).map(
+    expressionWords
+  );
+  chromeWords += statusWords.length ? Math.max(...statusWords) : 0;
+
+  const defaultReasonWords = Math.max(
+    0,
+    ...matchAll(/deeming_reason\s*\?\?\s*("(?:[^"\\]|\\.)*")/g, src).map(expressionWords)
+  );
+
+  const forms: FormSpec[] = fs.existsSync(FORMS_DIR)
+    ? fs
+        .readdirSync(FORMS_DIR)
+        .filter((f) => f.endsWith(".yaml"))
+        .sort()
+        .map((f) => parseYaml(fs.readFileSync(path.join(FORMS_DIR, f), "utf8")) as FormSpec)
+    : [];
+
+  let maxPanelWords = 0;
+  let maxPanelForm = "";
+  let maxNoticeBodyWords = 0;
+  const overCapForms: string[] = [];
+  for (const form of forms) {
+    const siblings = forms.filter((o) =>
+      o.workflow_ids.some((w) => form.workflow_ids.includes(w))
+    );
+    const required = new Set(form.required_fields ?? []);
+    const redacted = new Set(form.redacted_by_default_fields ?? []);
+    let words = chromeWords;
+    words += form.shared_computer_warning
+      ? countWords(form.shared_computer_warning)
+      : warningFallbackWords;
+    if (siblings.length > 1) {
+      words += siblings.reduce((a, s) => a + countWords(s.short_title), 0);
+    }
+    words += countWords(form.title) + countWords(form.cite);
+    for (const field of form.fields) {
+      const labelWords = countWords(field.label);
+      const disclosedWords =
+        2 * labelWords +
+        (form.target_type === "portal_transfer_sheet"
+          ? countWords(field.portal_field_label ?? "") + 1
+          : 0);
+      const canWithhold =
+        field.deemed_not_required_when != null ||
+        (redacted.has(field.field_id) && !required.has(field.field_id));
+      const withheldWords = canWithhold
+        ? labelWords + (field.deeming_reason ? countWords(field.deeming_reason) : defaultReasonWords)
+        : 0;
+      words += Math.max(disclosedWords, withheldWords);
+    }
+    if (form.notice_template) {
+      const nt = form.notice_template;
+      words +=
+        countWords(nt.heading) +
+        countWords(nt.statutory_recipient_label) +
+        countWords(nt.signature_label);
+      const bodyWords = nt.body_paragraphs.reduce(
+        (a, p) => a + countWords(p.replace(/\{\{[a-z0-9_]+\}\}/g, "X")),
+        0
+      );
+      if (bodyWords > maxNoticeBodyWords) maxNoticeBodyWords = bodyWords;
+    }
+    if (words > maxPanelWords) {
+      maxPanelWords = words;
+      maxPanelForm = form.form_id;
+    }
+    if (words > VAULT_PANEL_RATCHET_WORDS) {
+      errors.push(
+        `vault packet panel (${form.form_id}): rendered copy ${words} words > ratchet ${VAULT_PANEL_RATCHET_WORDS} (registry-driven labels may not grow; chrome ${chromeWords})`
+      );
+    }
+    if (words > LAYER1_MAX_WORDS) overCapForms.push(`${form.form_id}=${words}`);
+  }
+  if (chromeWords > LAYER1_MAX_WORDS) {
+    errors.push(
+      `src/client/vault_packet.ts: static panel chrome ${chromeWords} words > ${LAYER1_MAX_WORDS}`
+    );
+  }
+  return {
+    chromeWords,
+    maxPanelWords,
+    maxPanelForm,
+    maxNoticeBodyWords,
+    formsChecked: forms.length,
+    overCapForms,
+  };
 }
 
 function toRoute(filePath: string): string {
@@ -131,6 +369,8 @@ function main(): void {
 
   const files = walkHtml(DIST);
   const errors: string[] = [];
+  const noStoreOk = auditSafetyNoStore(safetyRoutes, errors);
+  const vaultReport = auditVaultPanelCopy(errors);
   let maxWireSeen = 0;
   let maxRawSeen = 0;
 
@@ -306,6 +546,19 @@ function main(): void {
   console.log(
     `Simplicity linter passed across ${files.length} HTML routes (max wire ${(maxWireSeen / 1024).toFixed(1)} KB <= 50.0 KB incl. ${(fontBytes / 1024).toFixed(1)} KB fonts; max raw ${(maxRawSeen / 1024).toFixed(1)} KB; all Layer 0/1/branch word caps, <=4w choices, <=12w prompts, <=15w steps, SVG rules & Quick Exit scopes valid).`
   );
+  console.log(
+    `Safety no-store gate passed for ${noStoreOk}/${safetyRoutes.size} safety_sensitive routes in dist/_headers.`
+  );
+  if (vaultReport) {
+    console.log(
+      `Vault packet panel static-chrome gate (<= 150) passed across ${vaultReport.formsChecked} forms (static chrome ${vaultReport.chromeWords} words; max rendered panel ${vaultReport.maxPanelWords}/${LAYER1_MAX_WORDS} words on ${vaultReport.maxPanelForm}; notice document body preview max ${vaultReport.maxNoticeBodyWords} words, reported not gated).`
+    );
+    if (vaultReport.overCapForms.length > 0) {
+      console.warn(
+        `NOTICE (ratcheted <= ${VAULT_PANEL_RATCHET_WORDS}): per-form packet panels incl. registry labels exceed ${LAYER1_MAX_WORDS} words: ${vaultReport.overCapForms.join(", ")}`
+      );
+    }
+  }
 }
 
 main();

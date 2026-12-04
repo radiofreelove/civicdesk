@@ -147,11 +147,17 @@ void main() {
 
   group('resolveAsOfDate & JsonLogic', () {
     test(
-      'defaults to current UTC date so 2027-01-01 cutover is never missed',
+      'defaults to current America/Los_Angeles date so 2027-01-01 cutover lands at Pacific midnight',
       () {
+        // 00:05 PST on Jan 1, 2027 = 08:05Z.
+        expect(
+          resolveAsOfDate(nowUtc: DateTime.utc(2027, 1, 1, 8, 5)),
+          equals('2027-01-01'),
+        );
+        // 00:05Z on Jan 1 is still 4:05 p.m. PST Dec 31 in Oregon.
         expect(
           resolveAsOfDate(nowUtc: DateTime.utc(2027, 1, 1, 0, 5)),
-          equals('2027-01-01'),
+          equals('2026-12-31'),
         );
         expect(
           resolveAsOfDate(
