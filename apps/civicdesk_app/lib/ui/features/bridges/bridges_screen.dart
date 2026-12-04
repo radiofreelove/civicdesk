@@ -92,9 +92,9 @@ class _BridgesScreenState extends State<BridgesScreen> {
         ),
         const SizedBox(height: 6),
         Text(
-          'Choose a benefit letter or court order you already hold to see which '
-          'repeat checks, court fees, and housing protections it unlocks under '
-          'federal or state law.',
+          'A bridge lets one document prove the same fact in another program, '
+          'so you do not prove it twice. Pick a letter or order to see what it '
+          'unlocks.',
           style: Theme.of(
             context,
           ).textTheme.bodyMedium?.copyWith(color: palette.inkSecondary),

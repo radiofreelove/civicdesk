@@ -48,6 +48,11 @@ class HomePage extends StatelessComponent {
           const RawText(' &middot; '),
           Component.text('${jurisdiction.name} laws checked $checkedMonth'),
         ]),
+        const p(classes: 'cd-chain-note', [
+          Component.text('One benefit letter unlocks '),
+          a(href: '/bridges/', [Component.text('bridges')]),
+          Component.text(': skip checks, request fee waivers.'),
+        ]),
         TopicTileGrid(
           workflows: workflows,
           bridgesCue: 'Skip repeat checks, fees',

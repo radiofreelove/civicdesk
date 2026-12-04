@@ -37,7 +37,7 @@ criteria:
         - id: case_number
           label: Case number
           icon: document
-      common_oververification: State checks electronic data before asking for pay stubs.
+      common_oververification: State checks data before pay stubs.
       rule_guardrail: null
     when:
       "==": [{ var: "situation" }, "renewal"]
@@ -54,7 +54,7 @@ criteria:
       - fed-medicaid-ex-parte
     action_step:
       order: 1
-      label: Check if state data already renewed coverage
+      label: Check for automatic state renewal
       fee_label: $0 free
       fee:
         amount_usd: 0
@@ -149,7 +149,7 @@ criteria:
     unlocks_bridges: []
     action_step:
       order: 2
-      label: Check 2027 exemptions before mailing activity forms
+      label: Check 2027 exemptions first
       fee_label: $0 free
       fee:
         amount_usd: 0
@@ -157,7 +157,6 @@ criteria:
         effective_from: "2026-07-31"
       channels:
         - online
-        - phone_711
       official_url: null
       official_label: null
       cover_slip_note: For 2027 checks (42 C.F.R. § 435.557), apply electronic exemptions across all 5 statutory frailty categories and 12-month claims lookback; Mass. v. Oz (D. Mass. Oct. 29, 2026) vacated CMS's extra "significantly impairs ability to work" requirement.

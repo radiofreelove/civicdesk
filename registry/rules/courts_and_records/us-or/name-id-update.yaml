@@ -58,12 +58,12 @@ criteria:
       legally_sufficient: Oregon circuit court petition for adult name or sex change (no medical letter or newspaper notice required).
       proof_required:
         - id: court_petition_packet
-          label: Petition packet
+          label: Petition
           icon: scale
         - id: photo_id
           label: Photo ID
           icon: id_card
-      common_oververification: No doctor letter or newspaper notice required for adult petitions.
+      common_oververification: No doctor letter or newspaper notice needed.
       rule_guardrail: Request 2+ certified copies. Oregon-born adults amending gender identity on birth records may use notarized Form OHA 2673 (ORS 432.235) with no court order.
     when:
       "==": [{ var: "id_goal" }, "court_order"]
@@ -71,8 +71,8 @@ criteria:
     unlocks_bridges: []
     action_step:
       order: 1
-      label: File court name or sex petition
-      fee_label: $124 (or waiver)
+      label: File court petition
+      fee_label: $124/waiver
       fee:
         amount_usd: 124
         waiver_eligible: true
@@ -83,7 +83,7 @@ criteria:
         - mail
         - in_person
       official_url: https://www.courts.oregon.gov/programs/family/forms/pages/name-sex-change.aspx
-      official_label: Petition packet
+      official_label: Court forms
       cover_slip_note: "Adult name/sex-change petitions (ORS 33.410; ORS 33.460; $124 under ORS 21.145) require no medical proof or newspaper notice. Oregon-born adults may also use notarized Form OHA 2673 without a court order (ORS 432.235)."
 
   - id: or_id_benefit_fee_waiver
@@ -114,8 +114,8 @@ criteria:
       - or-court-fee-waiver
     action_step:
       order: 2
-      label: Attach benefit letter for $0 fee
-      fee_label: $0 form
+      label: Attach letter for waiver
+      fee_label: $0
       fee:
         amount_usd: 0
         waiver_eligible: true
@@ -126,7 +126,7 @@ criteria:
         - mail
         - in_person
       official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
-      official_label: Fee waiver form
+      official_label: Waiver form
       cover_slip_note: Attached is active benefit enrollment proof requesting waiver (or deferral) of the $124 filing fee (ORS 21.145) under ORS 21.682.
 
   - id: or_id_income_fee_waiver
@@ -156,8 +156,8 @@ criteria:
           "==": [{ var: "has_benefit_letter" }, "yes"]
     action_step:
       order: 2
-      label: Request $124 fee waiver or deferral
-      fee_label: $0 form (or $124)
+      label: Ask to waive $124
+      fee_label: $0/$124
       fee:
         amount_usd: 124
         waiver_eligible: true
@@ -168,7 +168,7 @@ criteria:
         - mail
         - in_person
       official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
-      official_label: Fee waiver form
+      official_label: Waiver form
       cover_slip_note: Requesting waiver or deferral of the $124 civil filing fee based on inability to pay under ORS 21.682 (no fee may be charged to file this application under ORS 21.685).
 
   - id: or_ssa_name_update
@@ -193,7 +193,7 @@ criteria:
     unlocks_bridges: []
     action_step:
       order: 3
-      label: Update name at Social Security (SS-5)
+      label: Update Social Security (SS-5)
       fee_label: $0 free
       fee:
         amount_usd: 0
@@ -202,7 +202,7 @@ criteria:
       channels:
         - in_person
       official_url: https://www.ssa.gov/personal-record/change-name
-      official_label: SSA name form
+      official_label: SS-5 form
       cover_slip_note: null
 
   - id: or_dmv_name_and_card_update
@@ -227,7 +227,7 @@ criteria:
     unlocks_bridges: []
     action_step:
       order: 4
-      label: Wait 1–2 days, then update DMV
+      label: Wait 1–2 days, update DMV
       fee_label: $30 license / $40 ID
       fee:
         amount_usd: 30
@@ -244,7 +244,7 @@ criteria:
           detail: ORS 432.235 ($35 + $25/$30 copy); Form OHA 2673 needs no court order.
           url: https://www.oregon.gov/oha/ph/birthdeathcertificates/pages/changebirthsupportgenderidentity.aspx
         - label: U.S. Passport
-          detail: Name changes only; mailing an X passport risks reverting marker.
+          detail: Existing updated/X passports stay valid until expiration; do not mail one in while the stay holds.
           url: https://travel.state.gov/content/travel/en/passports/have-passport/change-correct.html
 
   - id: or_dmv_sex_marker_only
@@ -305,12 +305,12 @@ criteria:
     unlocks_bridges: []
     action_step:
       order: 5
-      label: Keep X passport; check federal stay
+      label: Existing updated/X passports stay valid until expiration
       fee_label: Rule in court
       fee: null
       channels:
         - online
-        - mail
       official_url: https://travel.state.gov/content/travel/en/passports/have-passport/change-correct.html
       official_label: Travel.State.gov
+      callout_note: "Do not mail one for name update during stay; use SS-5/DS forms."
       cover_slip_note: "Under EO 14168 and the Nov. 6, 2025 stay in Trump v. Orr (D. Mass. No. 1:25-cv-10313), travel.state.gov issues U.S. passports only with sex assigned at birth; prior passports stay valid until expiration and name updates continue on SS-5 ($0) and DS-82/11/5504."

@@ -13,7 +13,7 @@ import 'proof_strip.dart';
 /// Complete Layer 1 (1-Card Action Pass) + Layer 2 (collapsed Packet Prep,
 /// Legal Proof Drawer & Printable Legal Cover Slip) widget backed directly by
 /// [EvaluationResult] from `packages/civicdesk_core`.
-class ActionPassCard extends StatelessWidget {
+class ActionPassCard extends StatefulWidget {
   const ActionPassCard({
     required this.workflow,
     required this.evaluation,
@@ -44,10 +44,45 @@ class ActionPassCard extends StatelessWidget {
   final String? asOfDate;
 
   @override
+  State<ActionPassCard> createState() => _ActionPassCardState();
+}
+
+class _ActionPassCardState extends State<ActionPassCard> {
+  int? _pastLeadStepOrder;
+
+  @override
+  void didUpdateWidget(covariant ActionPassCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.evaluation != widget.evaluation) {
+      _pastLeadStepOrder = null;
+    }
+  }
+
+  RuleWorkflow get workflow => widget.workflow;
+  EvaluationResult get evaluation => widget.evaluation;
+  CivicExternalLauncher get launcher => widget.launcher;
+  ValueChanged<String> get onOpenBridge => widget.onOpenBridge;
+  ValueChanged<String>? get onOpenInternalPath => widget.onOpenInternalPath;
+  String? get headingOverride => widget.headingOverride;
+  int get headingLevel => widget.headingLevel;
+  FocusNode? get headingFocusNode => widget.headingFocusNode;
+  List<String> get scenarioTrail => widget.scenarioTrail;
+  VoidCallback? get onChangeScenario => widget.onChangeScenario;
+  List<FormDefinition> get forms => widget.forms;
+  String? get asOfDate => widget.asOfDate;
+
+  @override
   Widget build(BuildContext context) {
     final palette = CivicPaletteExtension.of(context);
     final jurisdiction = JurisdictionRegistry.resolve(workflow.jurisdiction);
     final matched = evaluation.matchedCriteria;
+    final leadStepOrder = _pastLeadStepOrder;
+    final orderedMatched = leadStepOrder == null
+        ? matched
+        : [
+            ...matched.where((c) => c.actionStep.order == leadStepOrder),
+            ...matched.where((c) => c.actionStep.order != leadStepOrder),
+          ];
     final subHeadingLevel = (headingLevel + 1).clamp(1, 6);
     final seenSequenceUrls = <String>{};
     final sequenceNotes = <QuestionScopeNote>[
@@ -161,6 +196,13 @@ class ActionPassCard extends StatelessWidget {
                               ],
                             ),
                           ],
+                          const SizedBox(height: 4),
+                          Text(
+                            scenarioTrail.isNotEmpty && onChangeScenario != null
+                                ? 'Step ${scenarioTrail.length} of ${scenarioTrail.length} done · Your pass checklist: print or show at the counter.'
+                                : 'Your pass checklist: print or show at the counter.',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
                         ],
                       ),
                     ),
@@ -237,14 +279,21 @@ class ActionPassCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 6),
-                for (var i = 0; i < matched.length; i++)
+                for (var i = 0; i < orderedMatched.length; i++)
                   _stepRow(
                     context,
                     palette,
-                    matched[i],
+                    orderedMatched[i],
                     i + 1,
-                    isLast: i == matched.length - 1,
+                    isLast: i == orderedMatched.length - 1,
                     showMode: allModes.length > 1,
+                    isLeadStep:
+                        leadStepOrder != null &&
+                        orderedMatched[i].actionStep.order == leadStepOrder,
+                    isPastStep:
+                        leadStepOrder != null &&
+                        orderedMatched[i].actionStep.order == 1 &&
+                        leadStepOrder != 1,
                   ),
 
                 // Clocks & live statutory deadline calculator
@@ -270,6 +319,11 @@ class ActionPassCard extends StatelessWidget {
                           trackClocks.where((c) => c.days > 0).length,
                         ),
                         index: i,
+                        onPastLeadStepChanged: (lead) {
+                          if (_pastLeadStepOrder != lead) {
+                            setState(() => _pastLeadStepOrder = lead);
+                          }
+                        },
                       ),
                       if (i < trackClocks.length - 1)
                         const SizedBox(height: 12),
@@ -333,7 +387,7 @@ class ActionPassCard extends StatelessWidget {
                     child: Text(
                       evaluation.hasConfirmedBenefitLetter
                           ? 'With your benefit letter, you can also:'
-                          : 'Related rule & cover slip:',
+                          : 'Related legal bridge:',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ),
@@ -357,7 +411,7 @@ class ActionPassCard extends StatelessWidget {
                   ),
                 ],
 
-                // Layer 2 Collapsed Drawers: Packet & Form Prep, Printable Legal Cover Slip + Legal Proof Drawer
+                // Layer 2 Collapsed Drawers: Form Packet Prep, Printable Legal Cover Slip + Legal Proof Drawer
                 const SizedBox(height: 16),
                 const Divider(),
                 const SizedBox(height: 10),
@@ -448,6 +502,8 @@ class ActionPassCard extends StatelessWidget {
     int stepNumber, {
     required bool isLast,
     bool showMode = true,
+    bool isLeadStep = false,
+    bool isPastStep = false,
   }) {
     final followUps = c.actionStep.alsoUpdate;
     final hasPassportFollowUp =
@@ -460,10 +516,28 @@ class ActionPassCard extends StatelessWidget {
     final channelText = formatChannelsPhrase(c.actionStep.channels);
     final officialUrl = c.actionStep.officialUrl;
     final officialLabel = c.actionStep.officialLabel ?? 'Open official form';
+    final calloutNote = c.actionStep.calloutNote;
+    final isInCourt = c.decisionMode == DecisionMode.inCourt;
 
     return DecoratedBox(
+      key: Key('action-step-${c.id}'),
       decoration: BoxDecoration(
-        border: isLast
+        color: isLeadStep ? palette.judgeBg : null,
+        borderRadius: isLeadStep
+            ? const BorderRadius.horizontal(
+                right: Radius.circular(CivicDesignTokens.radiusSm),
+              )
+            : null,
+        border: isLeadStep
+            ? (palette.isHighContrast
+                  ? Border.all(color: palette.borderStrong, width: 2.0)
+                  : Border(
+                      left: BorderSide(
+                        color: palette.judgeBorder,
+                        width: CivicDesignTokens.accentBarWidth,
+                      ),
+                    ))
+            : isLast
             ? null
             : Border(
                 bottom: BorderSide(
@@ -474,10 +548,12 @@ class ActionPassCard extends StatelessWidget {
               ),
       ),
       child: Padding(
-        padding: EdgeInsets.only(
-          top: stepNumber == 1 ? 4 : 12,
-          bottom: isLast ? 4 : 12,
-        ),
+        padding: isLeadStep
+            ? const EdgeInsets.all(12)
+            : EdgeInsets.only(
+                top: stepNumber == 1 ? 4 : 12,
+                bottom: isLast ? 4 : 12,
+              ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -501,11 +577,66 @@ class ActionPassCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (isLeadStep) ...[
+                    Text(
+                      'Start here (deadline passed)',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: palette.judgeInk,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                  ],
                   Text(
                     c.actionStep.label,
                     semanticsLabel: 'Step $stepNumber: ${c.actionStep.label}',
-                    style: Theme.of(context).textTheme.titleMedium,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: isPastStep ? palette.inkSecondary : null,
+                    ),
                   ),
+                  if (calloutNote != null && calloutNote.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    DecoratedBox(
+                      key: Key('step-callout-${c.id}'),
+                      decoration: BoxDecoration(
+                        color: isInCourt ? palette.courtBg : palette.bgSubtle,
+                        borderRadius: const BorderRadius.horizontal(
+                          right: Radius.circular(CivicDesignTokens.radiusSm),
+                        ),
+                        border: palette.isHighContrast
+                            ? Border.all(
+                                color: palette.borderStrong,
+                                width: 2.0,
+                              )
+                            : Border(
+                                left: BorderSide(
+                                  color: isInCourt
+                                      ? palette.courtBorder
+                                      : palette.accentPrimary,
+                                  width: CivicDesignTokens.accentBarWidth,
+                                ),
+                              ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
+                        child: Text(
+                          calloutNote,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                fontWeight: isInCourt
+                                    ? FontWeight.w700
+                                    : FontWeight.w400,
+                                color: isInCourt
+                                    ? palette.courtInk
+                                    : palette.inkPrimary,
+                              ),
+                        ),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 4),
                   Wrap(
                     spacing: 6,
@@ -639,6 +770,16 @@ class ActionPassCard extends StatelessWidget {
         ),
         childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
         children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              'Cover slip (printed law-citation sheet to attach to your form or notice):',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
           Text(
             'Name: _____________________   Date: _______________',
             semanticsLabel: 'Blank lines for your name and date',

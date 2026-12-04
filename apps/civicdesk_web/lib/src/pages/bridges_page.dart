@@ -55,7 +55,7 @@ class BridgesPage extends StatelessComponent {
         const h1([Component.text('Reuse one benefit letter.')]),
         const p(classes: 'cd-lead', [
           Component.text(
-            'Choose a benefit letter or court order you already hold to see which repeat checks, court fees, and housing protections it unlocks. Each card includes a printable legal cover slip.',
+            'A bridge lets one document prove the same fact in another program, so you do not prove it twice. Pick a letter or order to see what it unlocks.',
           ),
         ]),
         nav(
@@ -144,6 +144,13 @@ class BridgesPage extends StatelessComponent {
           ),
           div(classes: 'cd-details-body', [
             div(classes: 'cd-cover-slip', [
+              const p(classes: 'cd-slip-heading', [
+                strong([
+                  Component.text(
+                    'Cover slip (printed law-citation sheet to attach to your form or notice):',
+                  ),
+                ]),
+              ]),
               p([Component.text(b.coverSlipText)]),
               const p(classes: 'cd-slip-blanks', [
                 Component.text(

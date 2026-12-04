@@ -82,11 +82,10 @@ class ClockStack extends StatelessComponent {
         ]),
       ]),
       const p(classes: 'cd-clock-hint cd-no-print', [
-        Component.text('Save .ics adds a 2-day-early calendar reminder.'),
+        Component.text('2-day-early calendar reminder.'),
       ]),
       for (final clk in clocks)
         div(classes: 'cd-clock-subtrack', [
-          p(classes: 'cd-section-label', [Component.text(clk.deadlineLabel)]),
           _buildTrack(clk, inputId, unifiedSubtrack: true),
           div(classes: 'cd-clock-subactions cd-no-print', [
             button(
@@ -113,6 +112,8 @@ class ClockStack extends StatelessComponent {
               'data-cd-deadline-preview': inputId,
               'data-ics-days': '${clk.days}',
               'data-ics-unit': clk.unit.wireValue,
+              'data-past-note': ?clk.pastDeadlineNote,
+              if (clk.pastLeadStep case final ls?) 'data-past-lead-step': '$ls',
               'aria-live': 'polite',
             },
             const [],
@@ -227,12 +228,14 @@ class ClockStack extends StatelessComponent {
         ]),
       ]),
       const p(classes: 'cd-clock-hint cd-no-print', [
-        Component.text('Saves a 2-day-early calendar reminder.'),
+        Component.text('2-day-early calendar reminder.'),
       ]),
       p(
         classes: 'cd-deadline-preview',
         attributes: {
           'data-cd-deadline-preview': inputId,
+          'data-past-note': ?clk.pastDeadlineNote,
+          if (clk.pastLeadStep case final ls?) 'data-past-lead-step': '$ls',
           'aria-live': 'polite',
         },
         const [],

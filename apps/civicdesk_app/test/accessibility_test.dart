@@ -397,7 +397,7 @@ void main() {
           );
           await tester.ensureVisible(pktDrawer);
           await tester.pumpAndSettle();
-          await tester.tap(find.text('Packet & form prep (optional)'));
+          await tester.tap(find.text('Form packet prep (optional)'));
           await tester.pumpAndSettle();
           await _expectAllAccessibilityGuidelines(tester);
         } finally {

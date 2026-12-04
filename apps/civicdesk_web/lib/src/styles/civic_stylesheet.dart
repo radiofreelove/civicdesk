@@ -541,6 +541,13 @@ abstract final class CivicStylesheet {
         ('font-size', 'var(--text-body)'),
         ('max-width', '62ch'),
       ]).render(),
+      const _CssBlock('.cd-chain-note', [
+        ('margin', '-0.65rem 0 1.25rem 0'),
+        ('color', 'var(--ink-secondary)'),
+        ('font-size', 'var(--text-sm)'),
+        ('max-width', '62ch'),
+      ]).render(),
+      const _CssBlock('.cd-chain-note a', [('font-weight', '700')]).render(),
 
       // Architectural Courthouse choice & topic grids (4px corners + 3px Cobalt top bar)
       const _CssBlock('.cd-tile-grid', [
@@ -723,6 +730,13 @@ abstract final class CivicStylesheet {
         ('flex-wrap', 'wrap'),
         ('align-items', 'center'),
         ('gap', '0.25rem 0.35rem'),
+      ]).render(),
+      const _CssBlock('.cd-pass-purpose', [
+        ('margin', '0.15rem 0 0 0'),
+        ('font-size', 'var(--text-sm)'),
+        ('color', 'var(--ink-secondary)'),
+        ('max-width', '62ch'),
+        ('font-variant-numeric', 'tabular-nums'),
       ]).render(),
       const _CssBlock('.cd-scenario-change', [
         ('display', 'inline-flex'),
@@ -999,6 +1013,24 @@ abstract final class CivicStylesheet {
         ('padding-block-end', '0.2rem'),
         ('border-block-end', '0'),
       ]).render(),
+      _CssBlock('.cd-step-item.is-lead-step', [
+        ('background', 'var(--judge-bg)'),
+        (
+          'border-inline-start',
+          '${CivicDesignTokens.accentBarWidth.toInt()}px solid var(--judge-border)',
+        ),
+        ('border-radius', '0 var(--radius-sm) var(--radius-sm) 0'),
+        ('padding', '0.75rem 0.85rem'),
+        ('margin-block-end', '0.35rem'),
+      ]).render(),
+      const _CssBlock('.cd-step-lead-tag', [
+        ('font-size', 'var(--text-sm)'),
+        ('font-weight', '700'),
+        ('color', 'var(--judge-ink)'),
+      ]).render(),
+      const _CssBlock('.cd-step-item.is-past-step .cd-step-title', [
+        ('color', 'var(--ink-secondary)'),
+      ]).render(),
       const _CssBlock('.cd-step-num', [
         ('flex', '0 0 auto'),
         ('min-width', '1.65rem'),
@@ -1021,6 +1053,25 @@ abstract final class CivicStylesheet {
         ('font-size', 'var(--text-body)'),
         ('font-weight', '700'),
         ('color', 'var(--ink-primary)'),
+      ]).render(),
+      _CssBlock('.cd-step-callout', [
+        ('margin', '0.1rem 0 0 0'),
+        ('padding', '0.55rem 0.75rem'),
+        ('background', 'var(--bg-subtle)'),
+        (
+          'border-inline-start',
+          '${CivicDesignTokens.accentBarWidth.toInt()}px solid var(--accent-primary)',
+        ),
+        ('border-radius', '0 var(--radius-sm) var(--radius-sm) 0'),
+        ('color', 'var(--ink-primary)'),
+        ('font-size', 'var(--text-sm)'),
+        ('max-width', '65ch'),
+      ]).render(),
+      const _CssBlock('.cd-step-callout-in_court', [
+        ('background', 'var(--court-bg)'),
+        ('border-inline-start-color', 'var(--court-border)'),
+        ('color', 'var(--court-ink)'),
+        ('font-weight', '700'),
       ]).render(),
       const _CssBlock('.cd-step-meta-line', [
         ('margin', '0'),
@@ -1762,7 +1813,7 @@ abstract final class CivicStylesheet {
       // Layer 1 Precedence: Forced Colors / OS High Contrast always wins
       const _CssAtRule('@media (forced-colors:active)', [
         _CssBlock(
-          '.cd-tile,.cd-pass,.cd-card,.cd-btn,.cd-exit-btn,.cd-details > summary,.cd-theme-trigger,.cd-theme-panel,.cd-theme-option,.cd-seg-track,.cd-seg-btn,.cd-schedule-box,.cd-clock-box,.cd-shield-box,.cd-unlock-box,.cd-toc,.cd-flyer,.cd-pkt-input,.cd-notice-print',
+          '.cd-tile,.cd-pass,.cd-card,.cd-btn,.cd-exit-btn,.cd-details > summary,.cd-theme-trigger,.cd-theme-panel,.cd-theme-option,.cd-seg-track,.cd-seg-btn,.cd-schedule-box,.cd-clock-box,.cd-shield-box,.cd-unlock-box,.cd-step-callout,.cd-step-item.is-lead-step,.cd-toc,.cd-flyer,.cd-pkt-input,.cd-notice-print',
           [('border', '2px solid ButtonText')],
         ),
         _CssBlock('.cd-auth-inline', [('padding', '0.15rem 0.45rem')]),

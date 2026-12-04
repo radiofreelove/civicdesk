@@ -16,9 +16,9 @@ effective_from: "2026-01-01"
 effective_to: null
 last_verified: "2026-12-03"
 notice_matcher:
-  title: Notice or service date
+  title: Notice date
   highlight_label: Date Delivered
-  hint: Top of notice or summons.
+  hint: Top of notice.
 triage_questions:
   - id: renter_issue
     prompt: What housing step do you face?
@@ -72,7 +72,7 @@ criteria:
     discretion: null
     verification:
       fact_ref: landlord_written_notice
-      legally_sufficient: Written 10-day (day 8+) or 13-day (day 5+) notice (+3 days if mailed alone) with OJD's ORS 105.136 eviction-help notice attached.
+      legally_sufficient: Written 10-day (day 8+) or 13-day (day 5–7) notice (+3 days if mailed alone) with OJD's ORS 105.136 eviction-help notice attached.
       proof_required:
         - id: landlord_notice
           label: Landlord notice
@@ -80,7 +80,7 @@ criteria:
         - id: mailed_envelope
           label: Mailed envelope
           icon: calendar
-      common_oververification: Nonpayment notices cannot demand late fees and must attach ORS 105.136.
+      common_oververification: Cannot demand late fees; must attach ORS 105.136.
       rule_guardrail: For-cause notices take 30 days with 14-day cure (ORS 90.392); after year 1, landlord reasons need 90 days + 1 month rent for >4 units (60d + extra month for sale, ORS 90.427).
     when:
       "==": [{ var: "renter_issue" }, "eviction_notice"]
@@ -112,7 +112,7 @@ criteria:
         - phone_711
       official_url: https://oregonlawhelp.org/
       official_label: Check notice defenses
-      cover_slip_note: Under ORS 90.394(2), 90.260(4), and 90.395(2)–(3), nonpayment notices require 10 days (day 8+) or 13 days (day 5+), +3 days if mailed alone, cannot demand late fees, must attach the ORS 105.136 notice, and dismiss on rent or rent-aid tender.
+      cover_slip_note: Under ORS 90.394(2), 90.260(4), and 90.395(2)–(3), nonpayment notices require 10 days (day 8+) or 13 days (day 5–7), +3 days if mailed alone, cannot demand late fees, must attach the ORS 105.136 notice, and dismiss on rent or rent-aid tender.
     sequence_note:
       text: Already filed in court? See
       link_label: Court summons
@@ -150,7 +150,7 @@ criteria:
       - or-court-fee-waiver
     action_step:
       order: 2
-      label: Call 211 for rent aid; save letter for fee waiver if sued
+      label: Call 211; save letter for fee waiver if sued
       fee_label: $0 aid call
       fee:
         amount_usd: 88
@@ -161,7 +161,7 @@ criteria:
         - phone_711
         - in_person
       official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
-      official_label: Preview court fee waiver form
+      official_label: Fee waiver form
       cover_slip_note: Attached is active benefit proof requesting waiver (or deferral) of the $88 residential eviction answer fee (ORS 105.130(3)) under ORS 21.682.
 
   - id: or_eviction_income_waiver
@@ -202,7 +202,7 @@ criteria:
         - phone_711
         - in_person
       official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
-      official_label: Preview income waiver form
+      official_label: Income waiver form
       cover_slip_note: Requesting waiver or deferral of the $88 residential eviction answer fee (ORS 105.130(3)) based on inability to pay under ORS 21.682.
 
   - id: or_fed_first_appearance
@@ -242,7 +242,7 @@ criteria:
     unlocks_bridges: []
     action_step:
       order: 1
-      label: Attend First Appearance to prevent default, and file Answer
+      label: Attend First Appearance and file Answer
       fee_label: $88 (or waiver)
       fee:
         amount_usd: 88
@@ -252,7 +252,7 @@ criteria:
       channels:
         - in_person
       official_url: https://www.courts.oregon.gov/forms/Pages/landlord-tenant.aspx
-      official_label: Get Answer form
+      official_label: Answer form
       cover_slip_note: Filing residential FED Answer under ORS 105.137(8). Checkbox defenses do not limit ORS Ch. 90 defenses at trial (ORS 105.137(9)), and nonpayment claims must be dismissed on missing ORS 105.136 notice, rent tender, or landlord refusal (ORS 90.395(3)).
     sequence_note:
       text: Notice only? See
@@ -301,7 +301,7 @@ criteria:
       channels:
         - in_person
       official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
-      official_label: Get waiver form
+      official_label: Waiver form
       cover_slip_note: Attached is active benefit proof requesting waiver or deferral of the $88 residential FED Answer fee (ORS 105.130(3)) under ORS 21.682.
 
   - id: or_fed_infant_ohp_hrsn_stay
@@ -337,7 +337,7 @@ criteria:
       channels:
         - in_person
       official_url: https://www.oregon.gov/oha/hsd/medicaid-policy/pages/hrsn.aspx
-      official_label: Check OHP stay
+      official_label: OHP stay
       cover_slip_note: Under Oregon Laws 2025, chapter 598 (SB 690), a parent of a child under 12 months approved for OHP HRSN housing supports is entitled to reschedule a nonpayment eviction trial 90–104 days by motion at least 3 judicial days before trial.
 
   - id: or_fed_answer_income_waiver
@@ -377,7 +377,7 @@ criteria:
       channels:
         - in_person
       official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
-      official_label: Get income waiver form
+      official_label: Income waiver form
       cover_slip_note: Requesting waiver or deferral of the $88 residential FED Answer fee (ORS 105.130(3)) based on inability to pay under ORS 21.682.
 
   - id: or_fed_4day_restitution_and_hearing
@@ -392,12 +392,12 @@ criteria:
       legally_sufficient: Notice of Restitution (and landlord's Declaration of Noncompliance if based on a stipulated agreement) plus timely ORS 105.148 Request for Hearing filed before a Writ of Execution issues.
       proof_required:
         - id: notice_of_restitution
-          label: 4-day restitution notice
+          label: Restitution notice
           icon: alert
         - id: stipulated_order
-          label: Stipulated agreement (if any)
+          label: Stipulated agreement
           icon: document
-      common_oververification: You do not have to pay a separate filing fee to submit the ORS 105.148 Request for Hearing form attached to a noncompliance notice.
+      common_oververification: No filing fee for ORS 105.148 hearing form.
       rule_guardrail: Day 4 ends 11:59 p.m. (extends past weekends/holidays, ORS 105.159(1)). Compliance hearings cannot retry original eviction defenses (ORS 105.149(2)).
     when:
       "==": [{ var: "renter_issue" }, "lockout_notice"]
@@ -405,7 +405,7 @@ criteria:
       - trigger: service_date
         start_label: Notice served
         deadline_label: 4 days (11:59 p.m.)
-        after_label: Sheriff lockout writ risk
+        after_label: Sheriff writ risk
         consequence: Move out or file ORS 105.148 hearing request before 11:59 p.m. Day 4.
         days: 4
         unit: calendar
@@ -413,7 +413,7 @@ criteria:
     unlocks_bridges: []
     action_step:
       order: 1
-      label: File ORS 105.148 hearing request before Day 4 to stop lockout
+      label: File ORS 105.148 hearing request before Day 4
       fee_label: $0 hearing form
       fee:
         amount_usd: 0
@@ -423,8 +423,12 @@ criteria:
         - in_person
         - online
       official_url: https://www.courts.oregon.gov/forms/Pages/landlord-tenant.aspx
-      official_label: Get noncompliance hearing form
+      official_label: Hearing form
       cover_slip_note: Requesting compliance hearing under ORS 105.148 before expiration of the 4-day Notice of Restitution under ORS 105.159. If disputing noncompliance, specify proof of compliance, agreed modification, or landlord breach under ORS 105.149(2).
+    sequence_note:
+      text: This page covers a court-ordered writ. If your landlord changed the locks without a court order, see
+      link_label: Lease & Safety
+      url: /or/safety-options/
 
   - id: or_fed_local_ex_parte_screening
     authority_layer: local_memo
@@ -448,7 +452,7 @@ criteria:
     unlocks_bridges: []
     action_step:
       order: 2
-      label: Give compliance notices in writing as proof at county hearing
+      label: Bring written compliance proof to hearing
       fee_label: $0
       fee:
         amount_usd: 0
@@ -458,7 +462,7 @@ criteria:
         - in_person
         - phone_711
       official_url: https://oregonlawhelp.org/
-      official_label: Contact eviction legal aid
+      official_label: Eviction legal aid
       cover_slip_note: null
 
   - id: or_eviction_set_aside_motion
@@ -624,7 +628,7 @@ criteria:
         - id: deposit_receipt
           label: Deposit receipt or lease
           icon: document
-      common_oververification: Landlords must deliver a written itemized statement, never lump-sum deposit deductions without proof.
+      common_oververification: Landlords must give a written itemized statement, not lump-sum deductions.
       rule_guardrail: No normal wear-and-tear deductions (ORS 90.300(7)). Small claims covers up to $10,000 ($57 <=$2,500; $102 >$2,500) and fits Licensed Paralegal scope (RLP 11.2(b)(1)).
     when:
       "==": [{ var: "renter_issue" }, "deposit"]
@@ -637,6 +641,8 @@ criteria:
         days: 31
         unit: calendar
         ics_title: Oregon 31-day security deposit deadline
+        past_deadline_note: The 31-day deadline passed. You are in the claim stage; start with the small-claims step below to claim 2x unpaid deposit.
+        past_lead_step: 2
     unlocks_bridges:
       - bridge_id: or-court-fee-waiver
         unlock_if:
@@ -656,7 +662,7 @@ criteria:
         - online
         - in_person
       official_url: https://www.courts.oregon.gov/forms/Pages/small-claims.aspx
-      official_label: Read Oregon small-claims guide
+      official_label: Small-claims guide
       cover_slip_note: Under ORS 90.300(12)–(16), landlords must return the security deposit or deliver a written itemized accounting within 31 days after tenancy end and return of possession, cannot deduct normal wear and tear, and owe 2x any amount wrongfully withheld.
 
   - id: or_small_claims_benefit_waiver
@@ -674,7 +680,7 @@ criteria:
       legally_sufficient: Active OHP, SNAP, TANF, SSI, or WIC letter attached to the $0 OJD fee-waiver application if filing in small claims.
       proof_required:
         - id: benefit_letter
-          label: Active benefit letter
+          label: Benefit letter
           icon: check
       common_oververification: Clerks should not request bank statements when an active benefit award letter is attached.
       rule_guardrail: null
@@ -687,7 +693,7 @@ criteria:
       - or-court-fee-waiver
     action_step:
       order: 2
-      label: After 31 days unpaid, attach benefit letter for fee waiver
+      label: After 31 days unpaid, file small claim with benefit fee waiver
       fee_label: Ask to waive $57–$102 fee
       fee:
         amount_usd: 57
@@ -729,7 +735,7 @@ criteria:
           "==": [{ var: "has_benefit_letter" }, "yes"]
     action_step:
       order: 2
-      label: If unpaid after 31 days, request income-based fee waiver
+      label: After 31 days unpaid, file small claim with income fee waiver
       fee_label: $57–$102 (or waiver form)
       fee:
         amount_usd: 57

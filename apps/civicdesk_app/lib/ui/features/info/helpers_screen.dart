@@ -45,8 +45,9 @@ class HelpersScreen extends StatelessWidget {
         Text(
           'Use ${steward.siteName} alongside patrons, tenants, or clients. '
           'Nothing is saved on the device, every Action Pass cites the '
-          'exact statute or rule, and safety-sensitive pages keep a sticky '
-          'Exit this page bar (plus Shift × 3 quick exit).',
+          'exact statute or rule, legal bridges show how one benefit letter '
+          'skips repeat checks or court fees, and safety-sensitive pages keep '
+          'a sticky Exit this page bar (plus Shift × 3 quick exit).',
           style: Theme.of(context).textTheme.bodyMedium
               ?.copyWith(color: palette.inkSecondary),
         ),
@@ -309,7 +310,7 @@ class _FlyerPreviewCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'Clear steps backed by primary law. Free. Nothing saved.',
+              'Action passes backed by primary law. Free. Nothing saved.',
               style: TextStyle(fontSize: 14, color: inkSecondary),
             ),
             const SizedBox(height: 12),
@@ -331,7 +332,7 @@ class _FlyerPreviewCard extends StatelessWidget {
                       ],
                       buildItem(
                         'spark',
-                        'Reuse one benefit letter',
+                        'Legal bridges (reuse one benefit letter)',
                         'Use an active OHP, SNAP, TANF, SSI, WIC, LIHEAP, MSP, or FAPA protective order record to skip repeat checks or waive court fees.',
                         wide: true,
                       ),
@@ -374,7 +375,7 @@ class _FlyerPreviewCard extends StatelessWidget {
                 rows.add(
                   buildItem(
                     'spark',
-                    'Reuse one benefit letter',
+                    'Legal bridges (reuse one benefit letter)',
                     'Use an active OHP, SNAP, TANF, SSI, WIC, LIHEAP, MSP, or FAPA protective order record to skip repeat checks or waive court fees.',
                     wide: true,
                   ),

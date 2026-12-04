@@ -58,6 +58,13 @@ class HomeScreen extends StatelessWidget {
             context,
           ).textTheme.bodyMedium?.copyWith(color: palette.inkSecondary),
         ),
+        const SizedBox(height: 6),
+        Text(
+          'One benefit letter unlocks bridges: skip checks, request fee waivers.',
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: palette.inkSecondary),
+        ),
         const SizedBox(height: 20),
         LayoutBuilder(
           builder: (context, constraints) {

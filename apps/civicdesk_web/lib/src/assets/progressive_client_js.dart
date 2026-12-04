@@ -378,12 +378,59 @@ var cDays=cell.getAttribute("data-ics-days");
 if(!pDays||!cDays||pDays===cDays)cell.textContent=txt;
 });
 }
+function isPastLocalToday(targetUtc){
+var now=new Date();
+var todayUtc=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+return targetUtc.getTime()<todayUtc;
+}
+function syncPastLeadStep(el,leadOrder,pastActive){
+var passEl=el&&el.closest?el.closest(".cd-pass"):null;
+if(!passEl)return;
+var ol=passEl.querySelector("ol.cd-steps");
+if(!ol)return;
+var items=Array.prototype.slice.call(ol.querySelectorAll(":scope > li.cd-step-item"));
+if(items.length<2)return;
+items.sort(function(a,b){
+return parseInt(a.getAttribute("data-cd-orig-idx")||"0",10)-parseInt(b.getAttribute("data-cd-orig-idx")||"0",10);
+});
+items.forEach(function(li){
+li.classList.remove("is-lead-step","is-past-step");
+var oldTag=li.querySelector(".cd-step-lead-tag");
+if(oldTag&&oldTag.parentNode)oldTag.parentNode.removeChild(oldTag);
+ol.appendChild(li);
+});
+if(pastActive&&leadOrder){
+var targetLi=items.filter(function(li){return li.getAttribute("data-cd-step-order")===String(leadOrder);})[0]||null;
+if(targetLi){
+ol.insertBefore(targetLi,ol.firstChild);
+targetLi.classList.add("is-lead-step");
+var body=targetLi.querySelector(".cd-step-body");
+if(body){
+var tag=document.createElement("span");
+tag.className="cd-step-lead-tag";
+tag.textContent="Start here (deadline passed)";
+body.insertBefore(tag,body.firstChild);
+}
+items.forEach(function(li){
+if(li!==targetLi&&li.getAttribute("data-cd-orig-idx")==="1")li.classList.add("is-past-step");
+});
+}
+}
+Array.prototype.slice.call(ol.querySelectorAll(":scope > li.cd-step-item")).forEach(function(li,idx){
+var numEl=li.querySelector(".cd-step-num");
+if(numEl)numEl.textContent=(idx+1)+".";
+});
+}
 function updateDeadlinePreview(inputEl){
 if(!inputEl)return null;
 var id=inputEl.id;
 var previews=getDeadlinePreviews(id);
 if(!inputEl.value){
-previews.forEach(function(previewEl){previewEl.textContent="";previewEl.classList.remove("is-warning","is-saved");});
+previews.forEach(function(previewEl){
+previewEl.textContent="";
+previewEl.classList.remove("is-warning","is-saved");
+syncPastLeadStep(previewEl,previewEl.getAttribute("data-past-lead-step"),false);
+});
 resetDeadlineCells(id);
 return null;
 }
@@ -391,19 +438,30 @@ var firstTarget=null;
 previews.forEach(function(previewEl){
 var pDays=previewEl.getAttribute("data-ics-days");
 var pUnit=previewEl.getAttribute("data-ics-unit");
+var pastNote=previewEl.getAttribute("data-past-note");
+var leadStep=previewEl.getAttribute("data-past-lead-step");
 var calc=computeTargetDate(inputEl,pDays,pUnit);
 if(calc.error==="bounds"||!calc.target){
 previewEl.classList.remove("is-saved");
 previewEl.classList.add("is-warning");
 previewEl.textContent=calc.error==="bounds"?"Check the year: enter a start date within the past year or next 5 years.":"Enter a valid start date to calculate your deadline.";
 resetDeadlineCells(id);
+syncPastLeadStep(previewEl,leadStep,false);
 return;
 }
 if(!firstTarget)firstTarget=calc.target;
 var formatted=formatReadableUtc(calc.target);
-updateDeadlineCell(id,pDays,formatted);
+var isPast=Boolean(pastNote)&&isPastLocalToday(calc.target);
+updateDeadlineCell(id,pDays,isPast?formatted+" (passed)":formatted);
 previewEl.classList.remove("is-warning","is-saved");
+if(isPast){
+previewEl.classList.add("is-warning");
+previewEl.textContent="Deadline passed: "+formatted+" (+"+calc.totalDays+" days). "+pastNote+(calc.advisory||"");
+syncPastLeadStep(previewEl,leadStep,true);
+}else{
 previewEl.textContent="Calculated deadline: "+formatted+" (+"+calc.totalDays+" days; .ics alert appears 2 days early in your calendar app)."+(calc.advisory||"");
+syncPastLeadStep(previewEl,leadStep,false);
+}
 });
 return firstTarget;
 }
