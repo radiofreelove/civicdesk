@@ -90,6 +90,7 @@ enum AuthorityLayer {
 enum DomainId {
   benefits('benefits'),
   rentersHousing('renters_housing'),
+  familyLaw('family_law'),
   courtsAndRecords('courts_and_records'),
   publicRecords('public_records'),
   disaster('disaster');
@@ -101,6 +102,7 @@ enum DomainId {
   static DomainId fromWire(String value) => switch (value) {
     'benefits' => DomainId.benefits,
     'renters_housing' => DomainId.rentersHousing,
+    'family_law' => DomainId.familyLaw,
     'courts_and_records' => DomainId.courtsAndRecords,
     'public_records' => DomainId.publicRecords,
     'disaster' => DomainId.disaster,
@@ -195,7 +197,8 @@ enum ProofToken {
   ssi('ssi', 'SSI'),
   wic('wic', 'WIC'),
   liheap('liheap', 'LIHEAP (heat)'),
-  msp('msp', 'Medicare Savings (MSP)');
+  msp('msp', 'Medicare Savings (MSP)'),
+  protectiveOrder('protective_order', 'Protective order (FAPA)');
 
   const ProofToken(this.wireValue, this.label);
 
@@ -210,6 +213,7 @@ enum ProofToken {
     ProofToken.wic,
     ProofToken.liheap,
     ProofToken.msp,
+    ProofToken.protectiveOrder,
   ];
 
   static ProofToken fromWire(String value) => switch (value) {
@@ -220,12 +224,15 @@ enum ProofToken {
     'wic' => ProofToken.wic,
     'liheap' => ProofToken.liheap,
     'msp' => ProofToken.msp,
+    'protective_order' => ProofToken.protectiveOrder,
     _ => throw FormatException('Unknown proof token: "$value"'),
   };
 }
 
 enum ClockTrigger {
   noticeDate('notice_date', 'Notice date'),
+  serviceDate('service_date', 'Date served'),
+  filingDate('filing_date', 'Filing date'),
   keyReturn('key_return', 'Key return date'),
   effectiveDate('effective_date', 'Effective date'),
   renewalCycle('renewal_cycle', 'Renewal cycle');
@@ -237,6 +244,8 @@ enum ClockTrigger {
 
   static ClockTrigger fromWire(String value) => switch (value) {
     'notice_date' => ClockTrigger.noticeDate,
+    'service_date' => ClockTrigger.serviceDate,
+    'filing_date' => ClockTrigger.filingDate,
     'key_return' => ClockTrigger.keyReturn,
     'effective_date' => ClockTrigger.effectiveDate,
     'renewal_cycle' => ClockTrigger.renewalCycle,

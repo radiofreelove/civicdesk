@@ -1,13 +1,13 @@
 concept_id: income
 label: Countable Income
-summary: Five programs serving the same Oregon household define "income" differently across tax units, deductions, and lookback windows, unless a legal proof bridge skips repeat math.
+summary: Six programs serving the same Oregon household define "income" differently across tax units, deductions, imputation rules, and lookback windows, unless a legal proof bridge skips repeat math.
 reconciliation_axes:
   - inclusions_exclusions
   - time_window
   - threshold_vs_definition
   - downstream_feedback
 divergence_type: federal_state_split
-implications_of_change: Aligning income definitions without adjusting program thresholds creates benefits cliffs; reusing an approved benefit letter (WIC income skip, HUD Safe Harbor, or ORS 21.682 fee-waiver proof) avoids repeat paperwork without changing underlying thresholds.
+implications_of_change: Aligning income definitions without adjusting program thresholds creates benefits cliffs; reusing an approved benefit letter (WIC income skip, HUD Safe Harbor, ORS 21.682 fee waiver, or ORS 25.245 support presumption) avoids repeat paperwork without changing underlying thresholds.
 programs:
   - program_id: us-or-medicaid-ohp
     jurisdiction: us-or
@@ -49,4 +49,12 @@ programs:
     window: Current monthly income and benefit enrollment on the date of filing.
     cite: ORS 21.682
     source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors021.html
-last_verified: "2026-11-30"
+  - program_id: us-or-child-support
+    jurisdiction: us-or
+    program_name: Oregon Child Support Guidelines
+    definition: Gross wages, recurring overtime, SSDI, VA disability, and UI minus $1,729/mo (2026) self-support reserve, mandatory union dues, parent health insurance, and non-joint children; excludes SNAP and child benefits; may impute unearned potential income unless disabled or incarcerated; TANF/SSI/OSIP/GA carry a $0 non-accrual rebuttable presumption.
+    household_boundary: Joint children plus legally responsible non-joint minor or 18-year-old high-school children.
+    window: Current monthly actual or imputed income (periodic review every 35 months or earlier on substantial change).
+    cite: OAR 137-050-0715; OAR 137-050-0745; ORS 25.245
+    source_url: https://secure.sos.state.or.us/oard/view.action?ruleNumber=137-050-0715
+last_verified: "2026-12-03"

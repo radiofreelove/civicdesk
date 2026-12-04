@@ -1,0 +1,220 @@
+suite_id: us-or-family-core-conformance
+workflow_id: us-or-family-core
+cases:
+  - id: OR-FAM-01
+    description: Served respondent with benefit letter gets 30-day Response clock, $301/$167 fee info, and judgment_bound ORS 21.682 waiver bridge
+    origin: baseline
+    as_of: "2026-12-03"
+    inputs:
+      family_issue: served_papers
+      has_benefit_letter: "yes"
+    expect:
+      matched_criteria_ids:
+        - or_family_30d_response
+        - or_family_response_benefit_waiver
+      step_decision_modes:
+        - rule_bound
+        - judgment_bound
+      unlocked_bridge_ids:
+        - or-court-fee-waiver
+      clock_days:
+        - 30
+      required_proof_ids:
+        - served_summons
+        - support_declaration
+        - benefit_letter
+      fee_amounts_usd:
+        - 301
+        - 0
+      has_oververification_warning: true
+      safety_sensitive: false
+
+  - id: OR-FAM-02
+    description: Served respondent WITHOUT benefit letter gets 30-day Response clock + income waiver and MUST NOT unlock benefit bridge
+    origin: algedonic_report
+    as_of: "2026-12-03"
+    inputs:
+      family_issue: served_papers
+      has_benefit_letter: "no"
+    expect:
+      matched_criteria_ids:
+        - or_family_30d_response
+        - or_family_response_income_waiver
+      step_decision_modes:
+        - rule_bound
+        - judgment_bound
+      unlocked_bridge_ids: []
+      must_not_unlock_bridge_ids:
+        - or-court-fee-waiver
+      clock_days:
+        - 30
+      fee_amounts_usd:
+        - 301
+        - 301
+
+  - id: OR-FAM-03
+    description: Parent starting divorce or custody with benefit letter gets statutory residency/parentage gates, local facilitator/class step, and ORS 21.682 + ORS 3.425(6)(b) fee waiver bridge
+    origin: baseline
+    as_of: "2026-12-03"
+    inputs:
+      family_issue: start_case
+      has_benefit_letter: "yes"
+    expect:
+      matched_criteria_ids:
+        - or_family_start_petition_gates
+        - or_family_start_local_gates
+        - or_family_start_benefit_waiver
+      step_decision_modes:
+        - rule_bound
+        - local_varies
+        - judgment_bound
+      unlocked_bridge_ids:
+        - or-court-fee-waiver
+      clock_days: []
+      required_proof_ids:
+        - family_petition_packet
+        - parentage_or_marriage
+        - parenting_class_cert
+        - benefit_letter
+      fee_amounts_usd:
+        - 301
+        - 0
+        - 0
+      has_oververification_warning: true
+      safety_sensitive: false
+
+  - id: OR-FAM-04
+    description: Parent starting divorce or custody WITHOUT benefit letter gets income waiver and MUST NOT unlock benefit-letter bridge
+    origin: algedonic_report
+    as_of: "2026-12-03"
+    inputs:
+      family_issue: start_case
+      has_benefit_letter: "no"
+    expect:
+      matched_criteria_ids:
+        - or_family_start_petition_gates
+        - or_family_start_local_gates
+        - or_family_start_income_waiver
+      step_decision_modes:
+        - rule_bound
+        - local_varies
+        - judgment_bound
+      unlocked_bridge_ids: []
+      must_not_unlock_bridge_ids:
+        - or-court-fee-waiver
+      fee_amounts_usd:
+        - 301
+        - 0
+        - 301
+
+  - id: OR-FAM-05
+    description: Parent handling child support with benefit letter gets 30-day DOJ hearing clock and unlocks or-benefits-child-support-relief ($0 fee & ORS 25.245 shield)
+    origin: baseline
+    as_of: "2026-12-03"
+    inputs:
+      family_issue: child_support
+      has_benefit_letter: "yes"
+    expect:
+      matched_criteria_ids:
+        - or_doj_child_support_30d
+        - or_child_support_benefit_shield
+      step_decision_modes:
+        - rule_bound
+        - judgment_bound
+      unlocked_bridge_ids:
+        - or-benefits-child-support-relief
+      clock_days:
+        - 30
+      required_proof_ids:
+        - doj_notice_or_order
+        - income_records
+        - benefit_letter
+      fee_amounts_usd:
+        - 0
+        - 0
+      has_oververification_warning: true
+      safety_sensitive: false
+
+  - id: OR-FAM-06
+    description: Parent handling child support WITHOUT benefit letter gets 30-day DOJ clock + 2026 $1,729 self-support reserve calculator and MUST NOT unlock benefit relief bridge
+    origin: algedonic_report
+    as_of: "2026-12-03"
+    inputs:
+      family_issue: child_support
+      has_benefit_letter: "no"
+    expect:
+      matched_criteria_ids:
+        - or_doj_child_support_30d
+        - or_child_support_standard_doj
+      step_decision_modes:
+        - rule_bound
+        - judgment_bound
+      unlocked_bridge_ids: []
+      must_not_unlock_bridge_ids:
+        - or-benefits-child-support-relief
+      clock_days:
+        - 30
+      fee_amounts_usd:
+        - 0
+        - 0
+
+  - id: OR-FAM-07
+    description: Parent modifying or enforcing an Oregon order with benefit letter gets 45-day parenting enforcement clock, $56/$167 fees, and court fee waiver bridge
+    origin: baseline
+    as_of: "2026-12-03"
+    inputs:
+      family_issue: modify_enforce
+      has_benefit_letter: "yes"
+    expect:
+      matched_criteria_ids:
+        - or_family_modify_enforce_rules
+        - or_family_mod_benefit_waiver
+      step_decision_modes:
+        - rule_bound
+        - judgment_bound
+      unlocked_bridge_ids:
+        - or-court-fee-waiver
+      clock_days:
+        - 45
+      required_proof_ids:
+        - existing_court_order
+        - benefit_letter
+      fee_amounts_usd:
+        - 56
+        - 0
+      has_oververification_warning: true
+      safety_sensitive: false
+
+  - id: OR-FAM-08
+    description: Parent modifying or enforcing WITHOUT benefit letter gets income waiver and MUST NOT unlock court fee-waiver letter bridge
+    origin: algedonic_report
+    as_of: "2026-12-03"
+    inputs:
+      family_issue: modify_enforce
+      has_benefit_letter: "no"
+    expect:
+      matched_criteria_ids:
+        - or_family_modify_enforce_rules
+        - or_family_mod_income_waiver
+      step_decision_modes:
+        - rule_bound
+        - judgment_bound
+      unlocked_bridge_ids: []
+      must_not_unlock_bridge_ids:
+        - or-court-fee-waiver
+      clock_days:
+        - 45
+      fee_amounts_usd:
+        - 56
+        - 56
+
+  - id: OR-FAM-09
+    description: Pre-2026 temporal boundary returns empty criteria and zero unlocked bridges
+    origin: baseline
+    as_of: "2025-12-31"
+    inputs:
+      family_issue: served_papers
+      has_benefit_letter: "yes"
+    expect:
+      matched_criteria_ids: []
+      unlocked_bridge_ids: []

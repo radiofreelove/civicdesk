@@ -106,13 +106,43 @@ class HelpersPage extends StatelessComponent {
             ]),
           ]),
           const article(classes: 'cd-card', [
+            h2([Component.text('Oregon court facilitators & Licensed Paralegals')]),
+            p(classes: 'cd-clock-note', [
+              Component.text(
+                'In Oregon housing and family court cases, free county ',
+              ),
+              a(
+                href:
+                    'https://www.courts.oregon.gov/programs/family/courtinfo/Pages/default.aspx',
+                [Component.text('Family Law Facilitators (ORS 3.428)')],
+              ),
+              Component.text(
+                ' check form packets without giving legal advice. For legal representation on non-FAPA family matters or residential landlord-tenant cases, refer residents to ',
+              ),
+              a(href: 'https://www.osbar.org/public/ris/', [
+                Component.text('OSB Legal Referral & Modest Means'),
+              ]),
+              Component.text(
+                ' (which includes Licensed Paralegals and lawyers) or ',
+              ),
+              a(href: 'https://oregonlawhelp.org/', [
+                Component.text('Oregon Law Help'),
+              ]),
+              Component.text(
+                '. Licensed Paralegals cannot handle FAPA restraining orders (RLP 11.1(b)(13)), out-of-state order modifications, or QDRO drafting; route those to Legal Aid or an attorney.',
+              ),
+            ]),
+          ]),
+          const article(classes: 'cd-card', [
             h2([Component.text('Shared-computer & history privacy note')]),
             p(classes: 'cd-clock-note', [
               strong([Component.text('Important for sharing links:')]),
               Component.text(' On '),
-              a(href: '/or/lease-options/', [Component.text('Lease Options')]),
+              a(href: '/or/safety-options/', [
+                Component.text('Lease & Safety'),
+              ]),
               Component.text(' and '),
-              a(href: '/or/id-records/', [Component.text('Name & ID Records')]),
+              a(href: '/or/id-records/', [Component.text('Name & ID')]),
               Component.text(
                 ', choices intentionally stay on one neutral URL so specific selections never enter browser history. When sending either page to a resident, let them know which option to choose once it opens. Both routes also include a sticky ',
               ),

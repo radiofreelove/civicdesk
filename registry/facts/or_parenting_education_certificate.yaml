@@ -1,0 +1,14 @@
+fact_id: or_parenting_education_certificate
+label: Parenting class certificate
+plain_description: Certificate of completion from a court-approved Oregon parenting education class required before judgment in cases involving minor children.
+authoritative_source:
+  agency: Oregon Circuit Court (County Family Law Program)
+  system: Mandatory Parenting Education Program (ORS 3.425)
+  url: https://www.oregonlegislature.gov/bills_laws/ors/ors003.html
+verification_mechanism: signed_credential
+volatility: permanent
+typical_validity_days: null
+correction_process:
+  summary: Ask the county provider for a fee waiver or sliding scale (ORS 3.425(6)(b) bars excluding indigent parents) and file your completion certificate with the circuit court clerk.
+  url: https://www.courts.oregon.gov/programs/family/courtinfo/Pages/default.aspx
+last_verified: "2026-12-03"

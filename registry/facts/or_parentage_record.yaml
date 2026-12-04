@@ -1,0 +1,14 @@
+fact_id: or_parentage_record
+label: Legal parentage record
+plain_description: Marital presumption, voluntary acknowledgment of parentage, DOJ administrative order, or circuit court judgment establishing parentage under ORS 109.065.
+authoritative_source:
+  agency: Oregon Judicial Department, Oregon DOJ, or OHA Vital Records
+  system: Oregon Uniform Parentage Act (ORS 109.065; 2025 c.592)
+  url: https://www.oregonlegislature.gov/bills_laws/ors/ors109.html
+verification_mechanism: court_order
+volatility: permanent
+typical_validity_days: null
+correction_process:
+  summary: Establish legal parentage through voluntary acknowledgment, Oregon DOJ Child Support Program, or a circuit court parentage petition under ORS 109.124–109.171 before seeking custody orders.
+  url: https://www.doj.state.or.us/child-support/services/establishing-parentage/
+last_verified: "2026-12-03"

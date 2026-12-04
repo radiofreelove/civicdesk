@@ -35,7 +35,7 @@ class HomePage extends StatelessComponent {
     return CivicLayout(
       title: 'Clear next steps for ${jurisdiction.name} rules',
       description:
-          '${jurisdiction.name} benefits, eviction notices, security deposits, and ID updates. See deadlines, required proof, and printable slips. Free. Nothing you enter is saved.',
+          '${jurisdiction.name} benefits, housing court, family court, safety options, and ID updates. See deadlines, required proof, and printable slips. Free. Nothing you enter is saved.',
       safetySensitive: false,
       surface: 'front-door',
       routePath: '/',

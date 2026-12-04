@@ -37,7 +37,16 @@
       "uniqueItems": true,
       "items": {
         "type": "string",
-        "enum": ["medicaid", "snap", "tanf", "ssi", "wic", "liheap", "msp"]
+        "enum": [
+          "medicaid",
+          "snap",
+          "tanf",
+          "ssi",
+          "wic",
+          "liheap",
+          "msp",
+          "protective_order"
+        ]
       }
     },
     "from_label": { "type": "string", "minLength": 2, "maxLength": 64 },

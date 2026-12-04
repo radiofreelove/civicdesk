@@ -45,7 +45,10 @@ class ActionPassBlock extends StatelessComponent {
   Component build(BuildContext context) {
     final jurisdiction = JurisdictionRegistry.resolve(workflow.jurisdiction);
     final hasNoticeClock = evaluation.clocks.any(
-      (clk) => clk.days > 0 && clk.trigger == ClockTrigger.noticeDate,
+      (clk) =>
+          clk.days > 0 &&
+          (clk.trigger == ClockTrigger.noticeDate ||
+              clk.trigger == ClockTrigger.serviceDate),
     );
     final followUps = [
       for (final c in evaluation.matchedCriteria) ...?c.actionStep.alsoUpdate,
@@ -453,7 +456,8 @@ class ActionPassBlock extends StatelessComponent {
 
   Component _buildPassFooter(JurisdictionConfig jurisdiction) {
     final helpChildren = switch ((
-      workflow.domain == DomainId.courtsAndRecords,
+      workflow.domain == DomainId.courtsAndRecords ||
+          workflow.domain == DomainId.familyLaw,
       workflow.safetySensitive,
     )) {
       (true, _) || (false, true) => <Component>[

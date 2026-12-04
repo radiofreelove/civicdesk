@@ -72,6 +72,7 @@
       "enum": [
         "benefits",
         "renters_housing",
+        "family_law",
         "courts_and_records",
         "public_records",
         "disaster"
@@ -250,7 +251,14 @@
               "properties": {
                 "trigger": {
                   "type": "string",
-                  "enum": ["notice_date", "key_return", "effective_date", "renewal_cycle"]
+                  "enum": [
+                    "notice_date",
+                    "service_date",
+                    "filing_date",
+                    "key_return",
+                    "effective_date",
+                    "renewal_cycle"
+                  ]
                 },
                 "start_label": { "type": "string", "maxLength": 32 },
                 "deadline_label": { "type": "string", "maxLength": 48 },

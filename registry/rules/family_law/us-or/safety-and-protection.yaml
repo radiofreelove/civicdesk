@@ -1,0 +1,223 @@
+workflow_id: us-or-safety-options
+extends: null
+abstract: false
+home_order: 5
+domain: family_law
+jurisdiction: us-or
+jurisdiction_label: Oregon
+slug: or/safety-options
+title: Oregon Protection Orders & Lease Options
+short_title: Lease & Safety
+home_cue: Protection, exit, locks
+summary_line: Request a $0 2-year FAPA order, end a lease in 14 days with $0 break fees, or change locks.
+icon: shield
+safety_sensitive: true
+support_line:
+  label: Talk to someone (24/7 confidential)
+  phone_display: 1-800-799-7233
+  phone_href: tel:18007997233
+  text_note: or text START to 88788
+effective_from: "2024-01-01"
+effective_to: null
+last_verified: "2026-12-03"
+notice_matcher: null
+triage_questions:
+  - id: safety_goal
+    prompt: What safety step do you need?
+    options:
+      - value: fapa_order
+        label: Get restraining order
+        cue: $0 2-year FAPA court order
+        icon: shield
+      - value: leave_lease
+        label: End lease early
+        cue: 14-day release, $0 break fee
+        icon: mail
+      - value: change_locks
+        label: Stay and change locks
+        cue: Prompt lock change on request
+        icon: key
+criteria:
+  - id: or_fapa_petition_2yr
+    authority_layer: statute
+    cite: ORS 107.710; ORS 107.718(1), (3), (8); ORS 107.725 (2023 c.140)
+    source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors107.html
+    source_retrieved: "2026-12-03"
+    decision_mode: judgment_bound
+    discretion:
+      authority_holder: Oregon Circuit Court Judge
+      bounds: Judge reviews sworn petition same day or next judicial day (ORS 107.718(1)) for abuse within 180 days, imminent danger, and credible threat; granted orders last 2 years (2023 c.140) and renew for 2 years without new abuse (ORS 107.725(2)).
+      required_record: Sworn OJD FAPA Petition filed at circuit court ($0 filing, $0 sheriff service, $0 hearing)
+    verification:
+      fact_ref: domestic_safety_verification
+      legally_sufficient: Sworn FAPA petition describing abuse within the past 180 days by a qualifying family, household, or intimate partner (ORS 107.705(4)); no police report or filing fee required.
+      proof_required:
+        - id: fapa_petition_packet
+          label: OJD FAPA petition ($0)
+          icon: shield
+      common_oververification: Courts cannot charge filing, hearing, or sheriff service fees for FAPA (ORS 107.718(8)(c)), and no police report or arrest record is required to apply.
+      rule_guardrail: Mediation is barred in FAPA cases (ORS 107.755(2)). Licensed Paralegals cannot handle FAPA (RLP 11.1(b)(13)); use free OJD forms, a confidential advocate, or Legal Aid.
+    when:
+      "==": [{ var: "safety_goal" }, "fapa_order"]
+    clocks: []
+    unlocks_bridges:
+      - or-fapa-housing-support-shield
+    action_step:
+      order: 1
+      label: File $0 FAPA petition at circuit court (valid 2 years)
+      fee_label: $0 filing & sheriff service
+      fee:
+        amount_usd: 0
+        cite: ORS 107.718(8)(c)
+        effective_from: "2024-01-01"
+      channels:
+        - in_person
+        - online
+        - phone_711
+      official_url: https://www.courts.oregon.gov/programs/family/domestic-violence/Pages/restraining.aspx
+      official_label: Get $0 Oregon FAPA forms
+      cover_slip_note: Requesting FAPA restraining order under ORS 107.710 & 107.718. Filing, hearing, sheriff service, and certified copies are $0 under ORS 107.718(8)(b)–(c). Orders and renewals last 2 years (2023 c.140), and mediation is barred (ORS 107.755(2)).
+
+  - id: or_fapa_hearing_clocks
+    authority_layer: statute
+    cite: ORS 107.716(1)–(2); ORS 107.718(10)–(11)
+    source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors107.html
+    source_retrieved: "2026-12-03"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: domestic_safety_verification
+      legally_sufficient: Served FAPA order; respondent has 30 days to request a contested hearing (held within 5 days if temporary custody is contested, or 21 days otherwise).
+      proof_required: []
+      common_oververification: null
+      rule_guardrail: If no hearing is requested in 30 days, the 2-year FAPA order is confirmed (ORS 107.718(11)); file DOJ Claim of Risk (OAR 137-055-1160) for child support privacy.
+    when:
+      "==": [{ var: "safety_goal" }, "fapa_order"]
+    clocks:
+      - trigger: service_date
+        start_label: Order served
+        deadline_label: 30 days to contest
+        after_label: 5d custody / 21d hearing
+        consequence: Respondent has 30 days after service to request a hearing (5 days if contesting temporary custody; 21 days otherwise).
+        days: 30
+        unit: calendar
+        ics_title: Oregon FAPA 30-day contested-hearing window
+    unlocks_bridges: []
+    action_step:
+      order: 2
+      label: Track the 30-day contest window (5-day hearing if custody contested)
+      fee_label: $0 hearing
+      fee:
+        amount_usd: 0
+        cite: ORS 107.718(8)(c)
+        effective_from: "2024-01-01"
+      channels:
+        - in_person
+        - phone_711
+      official_url: https://oregonlawhelp.org/
+      official_label: Find free FAPA legal aid
+      cover_slip_note: null
+
+  - id: or_ors_90_453_release
+    authority_layer: statute
+    cite: ORS 90.453(1)–(4); ORS 90.155(2) (2023 c.549)
+    source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors090.html
+    source_retrieved: "2026-12-03"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: domestic_safety_verification
+      legally_sufficient: Written 14-day release notice (+3 days if mailed alone) plus one accepted verification of domestic violence, sexual assault, bias crime, or stalking dated within 90 days (or valid FAPA order).
+      proof_required:
+        - id: written_14d_notice
+          label: 14-day written notice
+          icon: mail
+      proof_any_of:
+        - id: protective_order
+          label: Protective order
+          icon: shield
+        - id: police_report
+          label: Police report
+          icon: document
+        - id: conviction_record
+          label: Conviction record
+          icon: scale
+        - id: advocate_statement
+          label: Free advocate statement
+          icon: check
+      common_oververification: Landlords cannot charge a lease-break fee, penalty, or forfeit your deposit under ORS 90.453(4)(b).
+      rule_guardrail: Statement form is free from a qualified advocate, officer, attorney, or licensed health provider; covers domestic violence, sexual assault, bias crime, and stalking.
+    when:
+      "==": [{ var: "safety_goal" }, "leave_lease"]
+    clocks:
+      - trigger: notice_date
+        start_label: Notice delivered
+        deadline_label: "Earliest: 14 days"
+        after_label: Released ($0 break fee)
+        consequence: Earliest release date. Add 3 days if sent by first-class mail alone.
+        days: 14
+        unit: calendar
+        mail_extra_days: 3
+        ics_title: Oregon 14-day lease release date
+    unlocks_bridges:
+      - bridge_id: or-court-fee-waiver
+        unlock_if:
+          "==": [{ var: "has_benefit_letter" }, "yes"]
+    action_step:
+      order: 1
+      label: Give 14-day written lease release notice with one verification record
+      fee_label: $0 lease-break fee
+      fee:
+        amount_usd: 0
+        cite: ORS 90.453(4)(b)
+        effective_from: "2024-01-01"
+      channels:
+        - in_person
+        - mail
+      official_url: https://oregonlawhelp.org/
+      official_label: Get sample 14-day release notice
+      cover_slip_note: Notice of lease exit under ORS 90.453 (domestic violence, sexual assault, bias crime, or stalking) with ORS 90.453(1)(c) verification attached. Add 3 days if mailed alone (ORS 90.155(2)). Tenant is released with $0 break fees or deposit forfeiture (ORS 90.453(4)(b)).
+
+  - id: or_ors_90_459_locks
+    authority_layer: statute
+    cite: ORS 90.459(1)–(3) (2023 c.549)
+    source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors090.html
+    source_retrieved: "2026-12-03"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: domestic_safety_verification
+      legally_sufficient: Tenant request for a prompt lock change after domestic violence, sexual assault, bias crime, or stalking (no police report or court order required unless excluding a co-tenant on the lease).
+      proof_required:
+        - id: lock_change_request
+          label: Lock change request
+          icon: key
+      common_oververification: If the person you are excluding is not on the lease, landlords cannot demand a police report or restraining order to change locks (ORS 90.459(1)).
+      rule_guardrail: If the person IS a co-tenant on the lease, ORS 90.459(3)(a) requires giving the landlord a copy of a court exclusion order (such as a FAPA move-out order).
+    when:
+      "==": [{ var: "safety_goal" }, "change_locks"]
+    clocks:
+      - trigger: notice_date
+        start_label: Request given
+        deadline_label: Promptly (no fixed day count)
+        after_label: You may change locks & give key
+        consequence: ORS 90.459(2) sets no fixed day count; if the landlord delays, you may change locks and give them a key.
+        days: 0
+        unit: calendar
+        ics_title: Follow up on ORS 90.459 lock change request
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: Ask your landlord in writing for a prompt lock change
+      fee_label: Actual lock cost only
+      fee:
+        amount_usd: 0
+        cite: ORS 90.459(2)
+        effective_from: "2024-01-01"
+      channels:
+        - phone_711
+        - mail
+        - in_person
+      official_url: https://oregonlawhelp.org/
+      official_label: Get lock-change sample letter
+      cover_slip_note: Requesting prompt dwelling lock change under ORS 90.459 (covering domestic violence, sexual assault, bias crime, or stalking). If the landlord does not act promptly, ORS 90.459(2) permits the tenant to change locks at tenant's expense and provide a key to the landlord.

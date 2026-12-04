@@ -30,21 +30,25 @@ void main() {
   group(
     'Searchlight 4-Pillar Registry & Executable Conformance Suites (Dart 3.14)',
     () {
-      test('loads valid facts, concepts, bridges, workflows, and >=30 conformance cases', () {
-        expect(reg.facts.length, greaterThanOrEqualTo(6));
+      test('loads valid facts, concepts, bridges, workflows, and >=44 conformance cases', () {
+        expect(reg.facts.length, greaterThanOrEqualTo(11));
         expect(reg.concepts.length, greaterThanOrEqualTo(2));
         expect(
           reg.concepts['income']?.programs.length,
-          greaterThanOrEqualTo(5),
+          greaterThanOrEqualTo(6),
         );
-        expect(reg.bridges.length, equals(7));
-        expect(reg.resolvedWorkflows.length, equals(5));
-        expect(reg.suites.length, equals(4));
+        expect(
+          reg.concepts['household']?.programs.length,
+          greaterThanOrEqualTo(6),
+        );
+        expect(reg.bridges.length, equals(10));
+        expect(reg.resolvedWorkflows.length, equals(6));
+        expect(reg.suites.length, equals(5));
         final totalCases = reg.suites.fold<int>(
           0,
           (sum, s) => sum + s.cases.length,
         );
-        expect(totalCases, greaterThanOrEqualTo(30));
+        expect(totalCases, greaterThanOrEqualTo(44));
       });
 
       test(
@@ -134,6 +138,42 @@ void main() {
           equals(['or_rent_increase_cap_2027']),
         );
 
+        final sb690Active = evaluateWorkflow(
+          renters,
+          const {
+            'renter_issue': 'eviction_court',
+            'has_benefit_letter': 'yes',
+          },
+          '2027-09-27',
+          reg.bridges,
+        );
+        expect(
+          sb690Active.matchedCriteriaIds,
+          contains('or_fed_infant_ohp_hrsn_stay'),
+        );
+        expect(
+          sb690Active.unlockedBridgeIds,
+          contains('or-ohp-hrsn-eviction-stay'),
+        );
+
+        final sb690Sunset = evaluateWorkflow(
+          renters,
+          const {
+            'renter_issue': 'eviction_court',
+            'has_benefit_letter': 'yes',
+          },
+          '2027-09-28',
+          reg.bridges,
+        );
+        expect(
+          sb690Sunset.matchedCriteriaIds,
+          isNot(contains('or_fed_infant_ohp_hrsn_stay')),
+        );
+        expect(
+          sb690Sunset.unlockedBridgeIds,
+          isNot(contains('or-ohp-hrsn-eviction-stay')),
+        );
+
         final benefits = reg.resolvedWorkflows['us-or-benefits-core']!;
         final preRule = evaluateWorkflow(
           benefits,
@@ -172,6 +212,42 @@ void main() {
         );
         expect(withLetter.unlockedBridgeIds, equals(['or-court-fee-waiver']));
         expect(withLetter.potentialBridgeIds, isEmpty);
+
+        final family = reg.resolvedWorkflows['us-or-family-core']!;
+        final childSupportNoLetter = evaluateWorkflow(
+          family,
+          const {'family_issue': 'child_support', 'has_benefit_letter': 'no'},
+          '2026-11-30',
+          reg.bridges,
+        );
+        expect(childSupportNoLetter.unlockedBridgeIds, isEmpty);
+        expect(
+          childSupportNoLetter.potentialBridgeIds,
+          equals(['or-benefits-child-support-relief']),
+        );
+
+        final childSupportWithLetter = evaluateWorkflow(
+          family,
+          const {'family_issue': 'child_support', 'has_benefit_letter': 'yes'},
+          '2026-11-30',
+          reg.bridges,
+        );
+        expect(
+          childSupportWithLetter.unlockedBridgeIds,
+          equals(['or-benefits-child-support-relief']),
+        );
+
+        final safety = reg.resolvedWorkflows['us-or-safety-options']!;
+        final fapaResult = evaluateWorkflow(
+          safety,
+          const {'safety_goal': 'fapa_order'},
+          '2026-11-30',
+          reg.bridges,
+        );
+        expect(
+          fapaResult.unlockedBridgeIds,
+          equals(['or-fapa-housing-support-shield']),
+        );
       });
 
       test(
@@ -190,6 +266,40 @@ void main() {
               'fed-school-meals-summer-ebt',
               'fed-hud-hotma-safe-harbor',
             ]),
+          );
+
+          final medicaidUnlocked = findUnlockedBridgesByProofs(
+            const [ProofToken.medicaid],
+            reg.bridges.values,
+            '2026-11-30',
+          );
+          expect(
+            [for (final b in medicaidUnlocked) b.bridgeId],
+            containsAll([
+              'or-court-fee-waiver',
+              'or-ohp-hrsn-eviction-stay',
+              'or-benefits-child-support-relief',
+            ]),
+          );
+
+          final medicaidAfterSunset = findUnlockedBridgesByProofs(
+            const [ProofToken.medicaid],
+            reg.bridges.values,
+            '2027-09-28',
+          );
+          expect(
+            [for (final b in medicaidAfterSunset) b.bridgeId],
+            isNot(contains('or-ohp-hrsn-eviction-stay')),
+          );
+
+          final fapaUnlocked = findUnlockedBridgesByProofs(
+            const [ProofToken.protectiveOrder],
+            reg.bridges.values,
+            '2026-11-30',
+          );
+          expect(
+            [for (final b in fapaUnlocked) b.bridgeId],
+            equals(['or-fapa-housing-support-shield']),
           );
 
           final mspUnlocked = findUnlockedBridgesByProofs(

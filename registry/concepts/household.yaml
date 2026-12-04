@@ -40,4 +40,20 @@ programs:
     window: 12-month eligibility window before energy audit
     cite: 10 C.F.R. § 440.22
     source_url: https://www.ecfr.gov/current/title-10/chapter-II/subchapter-D/part-440/section-440.22
-last_verified: "2026-11-30"
+  - program_id: us-or-child-support-children
+    jurisdiction: us-or
+    program_name: Oregon Child Support Guidelines
+    definition: Joint children plus legally responsible non-joint minor children (or 18-year-old high-schoolers) living in the parent's household or under a support order; excludes roommates and unadopted stepchildren.
+    household_boundary: Legally responsible parent-child unit
+    window: Current custody and support order status
+    cite: OAR 137-050-0720(2)
+    source_url: https://secure.sos.state.or.us/oard/view.action?ruleNumber=137-050-0720
+  - program_id: us-or-fapa-household
+    jurisdiction: us-or
+    program_name: Oregon FAPA Restraining Orders
+    definition: Spouses, former spouses, adult relatives, current or former cohabitants, sexually intimate partners within the past 2 years, or unmarried parents of a child (even if they never lived together).
+    household_boundary: Statutory family or intimate relationship
+    window: Current or prior relationship (2-year lookback for intimate partners; 180-day abuse lookback)
+    cite: ORS 107.705(4); ORS 107.710(1)
+    source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors107.html
+last_verified: "2026-12-03"
