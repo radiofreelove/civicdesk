@@ -1,0 +1,82 @@
+form_id: or-one-renewal-transfer
+title: Oregon ONE Portal Renewal Transfer Sheet (OHP / SNAP)
+short_title: ONE portal transfer
+target_type: portal_transfer_sheet
+jurisdiction: us-or
+workflow_ids:
+  - us-or-benefits-core
+criterion_ids:
+  - or_one_renewal_channel
+  - or_one_exempt_renewal
+  - or_start_one_keystone
+bridge_ids:
+  - fed-medicaid-ex-parte
+cite: 42 C.F.R. § 435.916; OAR 410-200-0110
+source_url: https://one.oregon.gov/
+source_retrieved: "2026-12-03"
+safety_sensitive: false
+deeming_summary: "MAGI OHP renewals verify electronic income first (42 C.F.R. § 435.916) and ban asset tests (42 C.F.R. § 435.603(g)); asset and historic paystub fields stay withheld."
+required_fields:
+  - head_of_household_name
+  - mailing_or_message_address
+  - household_tax_filing_summary
+redacted_by_default_fields:
+  - asset_and_resource_balances
+  - twenty_four_month_paystubs
+fields:
+  - field_id: one_case_or_prime_id
+    label: ONE Case number or OHP Prime ID
+    portal_field_label: ONE Screen 1 - Case or Prime ID
+    input_type: text
+    fact_ref: medicaid_electronic_income
+    optional: true
+    sensitive: false
+    placeholder: Optional Case ID on renewal notice
+  - field_id: head_of_household_name
+    label: Primary applicant full name
+    portal_field_label: ONE Screen 2 - Primary Applicant Name
+    input_type: text
+    fact_ref: medicaid_electronic_income
+    optional: false
+    sensitive: false
+    placeholder: Full name matching ONE account
+  - field_id: mailing_or_message_address
+    label: Current mailing or safe message address
+    portal_field_label: ONE Screen 3 - Mailing or Safe Message Address
+    input_type: text
+    fact_ref: medicaid_electronic_income
+    optional: false
+    sensitive: false
+    placeholder: Current mailing address for ONE notices
+  - field_id: household_tax_filing_summary
+    label: Tax household size and filing status
+    portal_field_label: ONE Screen 4 - Tax Household Summary
+    input_type: text
+    fact_ref: medicaid_electronic_income
+    optional: false
+    sensitive: false
+    placeholder: Example Self plus 1 dependent
+  - field_id: current_monthly_income_change
+    label: Income or household change (if any)
+    portal_field_label: ONE Screen 5 - Current Monthly Income Change
+    input_type: text
+    fact_ref: medicaid_electronic_income
+    optional: true
+    sensitive: false
+    default_value: No change since last verification
+  - field_id: asset_and_resource_balances
+    label: Savings, retirement, or vehicle asset balances
+    portal_field_label: Asset and Resource Balances
+    input_type: currency
+    fact_ref: medicaid_electronic_income
+    optional: true
+    sensitive: true
+    deeming_reason: Not required - MAGI OHP/Medicaid bars asset tests under 42 C.F.R. § 435.603(g)
+  - field_id: twenty_four_month_paystubs
+    label: Historic multi-year paper paystub archive
+    portal_field_label: Historic Paper Paystubs
+    input_type: text
+    fact_ref: medicaid_electronic_income
+    optional: true
+    sensitive: true
+    deeming_reason: Not required - 42 C.F.R. § 435.916 uses electronic income matching first

@@ -197,3 +197,44 @@ cases:
       clock_days:
         - 30
         - 180
+
+  - id: OR-BEN-11
+    description: On Jan 2, 2027 after statutory work-rule start, expansion adults retain Mass. v. Oz in_court frailty vacatur and 12-month lookback protection
+    origin: algedonic_report
+    as_of: "2027-01-02"
+    inputs:
+      situation: renewal
+      renewal_group: expansion_19_64
+    expect:
+      matched_criteria_ids:
+        - fed_ex_parte_data_first
+        - fed_2027_community_engagement_litigation
+        - or_one_renewal_channel
+      decision_modes:
+        - rule_bound
+        - in_court
+      unlocked_bridge_ids:
+        - fed-medicaid-ex-parte
+      has_oververification_warning: true
+      safety_sensitive: false
+
+  - id: OR-BEN-12
+    description: WIC adjunct income deeming and school meal bridge remain active into 2027 with valid OHP/SNAP/TANF proof
+    origin: baseline
+    as_of: "2027-01-02"
+    inputs:
+      situation: unlock
+      has_benefit_letter: "yes"
+    expect:
+      matched_criteria_ids:
+        - or_wic_adjunct_unlock
+        - or_hud_safe_harbor_unlock
+        - or_court_fee_waiver_unlock
+      unlocked_bridge_ids:
+        - fed-wic-adjunct
+        - fed-hud-hotma-safe-harbor
+        - or-court-fee-waiver
+        - fed-school-meals-summer-ebt
+      required_proof_ids:
+        - benefit_letter
+      safety_sensitive: false

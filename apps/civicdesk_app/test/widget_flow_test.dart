@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:civicdesk_app/data/vault_memory_store.dart';
 import 'package:civicdesk_app/main.dart';
 import 'package:civicdesk_app/ui/core/theme/theme_controller.dart';
 import 'package:civicdesk_app/ui/core/widgets/external_link_launcher.dart';
@@ -517,6 +518,141 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('quick-exit-bar')), findsOneWidget);
         expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'PacketPrepSection enforces OOTS minimal disclosure, generates %PDF-1.7 offline, and wipes VaultMemoryStore on Quick Exit; OpenRulesScreen shows drift log',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(900, 900));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        VaultMemoryStore.instance.wipe();
+        addTearDown(() => VaultMemoryStore.instance.wipe());
+
+        final launchedUris = <Uri>[];
+        final themeController = CivicThemeController(observeLifecycle: false);
+        addTearDown(themeController.dispose);
+
+        await tester.pumpWidget(
+          CivicDeskApp(
+            bundle: bundle,
+            themeController: themeController,
+            launcher: CivicExternalLauncher(
+              handler: (uri) async {
+                launchedUris.add(uri);
+                return true;
+              },
+            ),
+            asOfOverride: '2026-12-03',
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Enter Family Court served_papers + benefit letter -> fee waiver packet
+        await tester.tap(find.byKey(const Key('topic-tile-us-or-family-core')));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const Key('triage-option-family_issue-served_papers')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const Key('triage-option-has_benefit_letter-yes')),
+        );
+        await tester.pumpAndSettle();
+
+        final drawer = find.byKey(const Key('packet-prep-drawer'));
+        await tester.scrollUntilVisible(
+          drawer,
+          250,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.ensureVisible(drawer);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Packet & form prep (optional)'));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const Key('withheld-field-monthly_gross_wages')),
+          findsOneWidget,
+        );
+        final nameField = find.byKey(
+          const Key('vault-input-applicant_full_name'),
+        );
+        await tester.ensureVisible(nameField);
+        await tester.enterText(nameField, 'Alex Rivera');
+        await tester.pumpAndSettle();
+        expect(
+          VaultMemoryStore.instance.facts['applicant_full_name'],
+          equals('Alex Rivera'),
+        );
+
+        final pdfBtn = find.byKey(const Key('generate-offline-pdf-btn'));
+        await tester.scrollUntilVisible(
+          pdfBtn,
+          250,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.ensureVisible(pdfBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(pdfBtn);
+        await tester.pumpAndSettle();
+        expect(find.text('Offline %PDF-1.7 packet ready'), findsOneWidget);
+        await tester.tap(find.text('Close'));
+        await tester.pumpAndSettle();
+
+        // Switch to Safety route & trigger Quick Exit -> VaultMemoryStore wiped clean
+        await tester.tap(find.byKey(const Key('brand-home-btn')));
+        await tester.pumpAndSettle();
+        final safetyTile = find.byKey(
+          const Key('topic-tile-us-or-safety-options'),
+        );
+        await tester.scrollUntilVisible(
+          safetyTile,
+          150,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.ensureVisible(safetyTile);
+        await tester.pumpAndSettle();
+        await tester.tap(safetyTile);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('quick-exit-button')));
+        await tester.pumpAndSettle();
+
+        expect(VaultMemoryStore.instance.facts, isEmpty);
+        expect(launchedUris.any((u) => u.host == 'www.weather.gov'), isTrue);
+
+        // Open Rules screen renders Verified agency & counter drift log
+        await tester.tap(find.text('Open rules'));
+        await tester.pumpAndSettle();
+        final driftHeading = find.text('Verified agency & counter drift log');
+        await tester.scrollUntilVisible(
+          driftHeading,
+          300,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.pumpAndSettle();
+        expect(driftHeading, findsOneWidget);
       },
     );
   });

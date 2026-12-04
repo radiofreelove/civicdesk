@@ -92,5 +92,28 @@ void main() {
         }
       },
     );
+
+    test(
+      'parseIsoDateUtc handles date-only YYYY-MM-DD strings without timezone off-by-one shifts across year boundaries and leap years',
+      () {
+        final dec31 = parseIsoDateUtc('2026-12-31');
+        expect(dec31, equals(DateTime.utc(2026, 12, 31)));
+        expect(formatIsoDate(dec31!), equals('2026-12-31'));
+
+        final jan1 = DeadlineCalculator.addCalendarDays(dec31, 1);
+        expect(jan1, equals(DateTime.utc(2027, 1, 1)));
+        expect(formatIsoDate(jan1), equals('2027-01-01'));
+
+        final leapDay = parseIsoDateUtc('2028-02-29');
+        expect(leapDay, equals(DateTime.utc(2028, 2, 29)));
+        expect(parseIsoDateUtc('2026-02-29'), isNull);
+
+        // Pacific evening (Dec 3 22:30 PST = Dec 4 06:30Z) resolves deterministically in UTC
+        final resolved = resolveAsOfDate(
+          nowUtc: DateTime.utc(2026, 12, 4, 6, 30),
+        );
+        expect(resolved, equals('2026-12-04'));
+      },
+    );
   });
 }

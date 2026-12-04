@@ -1,0 +1,97 @@
+form_id: or-tenant-90-453-release
+title: 14-Day Survivor Lease Release Notice (ORS 90.453)
+short_title: 14-day lease release
+target_type: printable_statutory_notice
+jurisdiction: us-or
+workflow_ids:
+  - us-or-safety-options
+criterion_ids:
+  - or_ors_90_453_release
+cite: ORS 90.453; ORS 90.456
+source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors090.html
+source_retrieved: "2026-12-03"
+safety_sensitive: true
+shared_computer_warning: Print or download only when safe on a device you trust. Forwarding address is withheld by default.
+required_fields:
+  - tenant_full_name
+  - rental_unit_address
+  - landlord_or_manager_name
+  - termination_release_date
+  - verification_document_type
+redacted_by_default_fields:
+  - forwarding_safe_address
+  - incident_narrative_details
+notice_template:
+  heading: 14-Day Notice of Lease Release (ORS 90.453)
+  statutory_recipient_label: Landlord or Property Manager
+  supports_mail_plus_days: 3
+  body_paragraphs:
+    - "Under ORS 90.453, I, {{tenant_full_name}}, give written notice releasing my tenancy at {{rental_unit_address}} effective {{termination_release_date}} (at least 14 days from delivery; add +3 calendar days if served by first-class mail under ORS 90.155)."
+    - "Attached is qualifying third-party verification ({{verification_document_type}}). Immediate family members included in this release: {{protected_household_members}}."
+    - "Pursuant to ORS 90.453(6), no early-termination fee or penalty applies, and landlord must keep this notice and verification confidential under ORS 90.453(4)."
+  signature_label: Tenant Signature
+fields:
+  - field_id: tenant_full_name
+    label: Tenant full name
+    portal_field_label: Tenant Name
+    input_type: text
+    fact_ref: domestic_safety_verification
+    optional: false
+    sensitive: false
+    placeholder: Tenant legal name on lease
+  - field_id: rental_unit_address
+    label: Rental unit street address
+    portal_field_label: Rental Property Address
+    input_type: text
+    fact_ref: domestic_safety_verification
+    optional: false
+    sensitive: false
+    placeholder: Street, unit number, city, OR
+  - field_id: landlord_or_manager_name
+    label: Landlord or property manager name
+    portal_field_label: Landlord or Manager
+    input_type: text
+    fact_ref: landlord_written_notice
+    optional: false
+    sensitive: false
+    placeholder: Person or company managing unit
+  - field_id: termination_release_date
+    label: Lease release date (14+ days out)
+    portal_field_label: Release Date
+    input_type: date
+    fact_ref: landlord_written_notice
+    optional: false
+    sensitive: false
+    placeholder: YYYY-MM-DD
+  - field_id: verification_document_type
+    label: Attached ORS 90.453(3) proof type
+    portal_field_label: Qualified Third-Party Statement or Order
+    input_type: text
+    fact_ref: domestic_safety_verification
+    optional: false
+    sensitive: false
+    default_value: Qualified Third-Party Statement (ORS 90.453(3))
+  - field_id: protected_household_members
+    label: Minor children or household members
+    portal_field_label: Protected Household Members
+    input_type: text
+    fact_ref: domestic_safety_verification
+    optional: true
+    sensitive: true
+    default_value: Minor household members residing in unit
+  - field_id: forwarding_safe_address
+    label: Confidential safe forwarding address
+    portal_field_label: Safe Forwarding Address (Deposit Return Only)
+    input_type: textarea
+    fact_ref: domestic_safety_verification
+    optional: true
+    sensitive: true
+    deeming_reason: Withheld by default for safety - use P.O. Box or confidential ACP address only
+  - field_id: incident_narrative_details
+    label: Incident narrative or police report details
+    portal_field_label: Incident Details
+    input_type: textarea
+    fact_ref: domestic_safety_verification
+    optional: true
+    sensitive: true
+    deeming_reason: Withheld by default under ORS 90.453(3) - narrative beyond verification statement is unnecessary

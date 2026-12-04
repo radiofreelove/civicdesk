@@ -76,7 +76,7 @@ triage_questions:
 criteria:
   - id: or_family_30d_response
     authority_layer: statute
-    cite: ORCP 7 C(2); ORCP 69 B(2); UTCR 8.010(4), (6); ORS 21.205(2)
+    cite: ORCP 7 C(2); ORCP 69 B(2); UTCR 8.010(4), (6); ORS 21.155; ORS 21.205(1)-(2)
     source_url: https://www.oregonlegislature.gov/bills_laws/SiteAssets/ORCP.html
     source_retrieved: "2026-12-03"
     decision_mode: rule_bound
@@ -210,7 +210,7 @@ criteria:
 
   - id: or_family_start_petition_gates
     authority_layer: statute
-    cite: ORS 107.075; ORS 107.093; ORS 109.065; ORS 109.103; ORS 109.741; UTCR 7.020(2) (2025 c.592)
+    cite: ORS 21.155; ORS 107.075; ORS 107.093; ORS 109.065; ORS 109.103; ORS 109.741; UTCR 7.020(2) (2025 c.592)
     source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors107.html
     source_retrieved: "2026-12-03"
     decision_mode: rule_bound

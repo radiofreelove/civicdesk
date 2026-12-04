@@ -14,6 +14,8 @@ class OpenRulesPage extends StatelessComponent {
     required this.workflowCount,
     required this.caseCount,
     required this.assets,
+    this.forms = const [],
+    this.driftEntries = const [],
     this.jurisdiction = JurisdictionRegistry.defaultJurisdiction,
     super.key,
   });
@@ -23,6 +25,8 @@ class OpenRulesPage extends StatelessComponent {
   final int workflowCount;
   final int caseCount;
   final AssetPaths assets;
+  final List<FormDefinition> forms;
+  final List<DriftEntry> driftEntries;
   final JurisdictionConfig jurisdiction;
 
   @override
@@ -30,7 +34,7 @@ class OpenRulesPage extends StatelessComponent {
     return CivicLayout(
       title: 'Open rules, tests & reconciliation',
       description:
-          'Open machine-readable ${jurisdiction.name} civic rules, JSON Schemas, cross-program reconciliation maps, zero-PII fact catalog, and automated conformance tests.',
+          'Open machine-readable ${jurisdiction.name} civic rules, JSON Schemas, cross-program reconciliation maps, zero-PII fact catalog, verified counter drift log, and automated conformance tests.',
       safetySensitive: false,
       surface: 'reference',
       routePath: '/open/',
@@ -40,7 +44,7 @@ class OpenRulesPage extends StatelessComponent {
         const h1([Component.text('Open rules, tests & reconciliation')]),
         p(classes: 'cd-lead', [
           Component.text(
-            '$workflowCount compiled workflows verified by $caseCount automated conformance scenarios. Free for agencies, legal aid, and AI assistants.',
+            '$workflowCount compiled workflows verified by $caseCount automated conformance scenarios (${forms.length} forms, ${driftEntries.length} logged counter/litigation checks). Free for agencies, legal aid, and AI assistants.',
           ),
         ]),
         nav(
@@ -52,6 +56,10 @@ class OpenRulesPage extends StatelessComponent {
               const li([
                 a(href: '#api', [Component.text('JSON API & schemas')]),
               ]),
+              if (driftEntries.isNotEmpty)
+                const li([
+                  a(href: '#drift', [Component.text('Verified drift log')]),
+                ]),
               for (final c in concepts)
                 li([
                   a(href: '#concept-${c.conceptId}', [
@@ -77,7 +85,9 @@ class OpenRulesPage extends StatelessComponent {
                 Component.text('JSON API'),
               ]),
               span(classes: 'cd-tile-cue', [
-                Component.text('/v1/index.json, /v1/inputs.json & schemas'),
+                Component.text(
+                  '/v1/index.json, /v1/forms.json & /v1/drift.json',
+                ),
               ]),
             ]),
             span(classes: 'cd-tile-arrow', [
@@ -99,6 +109,48 @@ class OpenRulesPage extends StatelessComponent {
             ]),
           ]),
         ]),
+        if (driftEntries.isNotEmpty)
+          section(
+            id: 'drift',
+            classes: 'cd-card cd-toc-target',
+            attributes: {'aria-label': 'Verified agency and counter drift log'},
+            [
+              const h2([Component.text('Verified agency & counter drift log')]),
+              const p(classes: 'cd-clock-note', [
+                Component.text(
+                  'Public zero-PII record linking live clerk/agency demands and federal litigation stays directly to conformance tests.',
+                ),
+              ]),
+              ul(classes: 'cd-compare-list', [
+                for (final d in driftEntries)
+                  li(classes: 'cd-compare-item', [
+                    h3([
+                      Component.text('${d.actorType.label}: ${d.actorLabel}'),
+                    ]),
+                    p(classes: 'cd-clock-note', [
+                      const strong([Component.text('Observed: ')]),
+                      Component.text(d.observedPractice),
+                    ]),
+                    p(classes: 'cd-clock-note', [
+                      const strong([Component.text('Law requires: ')]),
+                      Component.text(d.legalRequirement),
+                    ]),
+                    p(classes: 'cd-clock-note', [
+                      const strong([Component.text('Status: ')]),
+                      Component.text('${d.resolutionStatus.label} (${d.observedDate}) - '),
+                      Component.text('${d.resolutionSummary} '),
+                      code([Component.text(d.conformanceTestCase)]),
+                      const Component.text(' \u00B7 '),
+                      a(href: d.sourceUrl, [
+                        Component.text(
+                          '${d.cite} (${sourceHostLabel(d.sourceUrl)})',
+                        ),
+                      ]),
+                    ]),
+                  ]),
+              ]),
+            ],
+          ),
         section(
           classes: 'cd-card-stack',
           attributes: {'aria-label': 'Cross-program reconciliation maps'},

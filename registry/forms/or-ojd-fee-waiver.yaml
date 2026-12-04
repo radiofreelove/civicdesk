@@ -1,0 +1,98 @@
+form_id: or-ojd-fee-waiver
+title: Oregon Court Fee Deferral or Waiver Packet (ORS 21.682)
+short_title: Court fee waiver
+target_type: official_acroform_pdf
+jurisdiction: us-or
+workflow_ids:
+  - us-or-id-records-core
+  - us-or-family-core
+  - us-or-renters-core
+bridge_ids:
+  - or-court-fee-waiver
+cite: ORS 21.682; ORS 21.685
+source_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
+source_retrieved: "2026-12-03"
+form_revision_date: "2025-01"
+official_pdf_url: https://www.courts.oregon.gov/forms/Documents/Gen-FeeWaiver-Applic-Decl.pdf
+bundled_pdf_asset: /assets/forms/Gen-FeeWaiver-Applic-Decl.pdf
+bundled_pdf_sha256: da6483363ee0e4f116cfbf1fb6bcb66d44d9c9364301f823477f374d49886bc8
+safety_sensitive: false
+deeming_summary: "Active OHP, SNAP, TANF, SSI, or WIC proof establishes inability to pay under ORS 21.682; detailed wage and bank lines are withheld."
+shared_computer_warning: null
+required_fields:
+  - applicant_full_name
+  - county_circuit_court
+  - case_or_filing_type
+redacted_by_default_fields: []
+fields:
+  - field_id: applicant_full_name
+    label: Applicant full name
+    portal_field_label: Applicant Name
+    input_type: text
+    fact_ref: legal_identity_and_name_order
+    optional: false
+    sensitive: false
+    placeholder: Full legal name on court filing
+  - field_id: county_circuit_court
+    label: Oregon Circuit Court county
+    portal_field_label: County Circuit Court
+    input_type: text
+    fact_ref: legal_identity_and_name_order
+    optional: false
+    sensitive: false
+    placeholder: Example Multnomah County
+  - field_id: case_or_filing_type
+    label: Case number or filing type
+    portal_field_label: Case or Petition Type
+    input_type: text
+    fact_ref: legal_identity_and_name_order
+    optional: false
+    sensitive: false
+    placeholder: New petition or case number
+  - field_id: benefit_program_enrolled
+    label: Active benefit program proof
+    portal_field_label: Public Assistance Program (OHP/SNAP/TANF/SSI)
+    input_type: text
+    fact_ref: active_means_tested_benefit
+    optional: true
+    sensitive: false
+    placeholder: OHP, SNAP, TANF, SSI, or WIC
+  - field_id: monthly_gross_wages
+    label: Monthly household gross wages
+    portal_field_label: Monthly Gross Income
+    input_type: currency
+    fact_ref: active_means_tested_benefit
+    optional: true
+    sensitive: true
+    placeholder: Optional when benefit letter absent
+    deemed_not_required_when:
+      "==":
+        - var: active_means_tested_benefit
+        - true
+    deeming_reason: Not required - withheld under ORS 21.682 benefit deeming
+  - field_id: bank_account_balances
+    label: Cash and bank account balances
+    portal_field_label: Checking and Savings Balance
+    input_type: currency
+    fact_ref: active_means_tested_benefit
+    optional: true
+    sensitive: true
+    placeholder: Optional when benefit letter absent
+    deemed_not_required_when:
+      "==":
+        - var: active_means_tested_benefit
+        - true
+    deeming_reason: Not required - withheld under ORS 21.682 benefit deeming
+  - field_id: monthly_household_expenses
+    label: Monthly housing and living costs
+    portal_field_label: Monthly Household Expenses
+    input_type: currency
+    fact_ref: active_means_tested_benefit
+    optional: true
+    sensitive: true
+    placeholder: Optional when benefit letter absent
+    deemed_not_required_when:
+      "==":
+        - var: active_means_tested_benefit
+        - true
+    deeming_reason: Not required - withheld under ORS 21.682 benefit deeming

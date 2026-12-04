@@ -2,8 +2,10 @@ import 'dart:convert';
 
 import '../engine/evaluator.dart';
 import '../models/bridge.dart';
+import '../models/drift.dart';
 import '../models/enums.dart';
 import '../models/fact.dart';
+import '../models/form_definition.dart';
 import '../models/rule.dart';
 
 /// Ensures `common_oververification` / `oververification_warning` text describes
@@ -153,5 +155,111 @@ void validateResolvedWorkflow(
 
   if (!resolved.isAbstract) {
     assertQuestionProtocol(resolved, bridges, asOf);
+  }
+}
+
+/// Validates cross-pillar references and OOTS/checksum invariants for a [FormDefinition].
+void validateFormDefinition(
+  FormDefinition form, {
+  required Map<String, RuleWorkflow> workflows,
+  required Map<String, FactEntry> facts,
+  required Map<String, LegalBridge> bridges,
+}) {
+  final formId = form.formId;
+  final referencedWorkflows = <RuleWorkflow>[];
+  for (final wfId in form.workflowIds) {
+    final wf = workflows[wfId];
+    if (wf == null || wf.isAbstract) {
+      throw StateError(
+        'Form "$formId" references missing or abstract workflow "$wfId"',
+      );
+    }
+    referencedWorkflows.add(wf);
+  }
+
+  final knownCriteria = <String>{
+    for (final wf in referencedWorkflows)
+      for (final c in wf.criteria) c.id,
+  };
+  for (final critId in form.criterionIds) {
+    if (!knownCriteria.contains(critId)) {
+      throw StateError(
+        'Form "$formId" references unknown criterion_id "$critId"',
+      );
+    }
+  }
+
+  for (final bId in form.bridgeIds) {
+    if (!bridges.containsKey(bId)) {
+      throw StateError('Form "$formId" references unknown bridge_id "$bId"');
+    }
+  }
+
+  final fieldIds = <String>{};
+  for (final field in form.fields) {
+    if (!fieldIds.add(field.fieldId)) {
+      throw StateError(
+        'Form "$formId" defines duplicate field_id "${field.fieldId}"',
+      );
+    }
+    if (!facts.containsKey(field.factRef)) {
+      throw StateError(
+        'Form "$formId" field "${field.fieldId}" references unknown fact_ref "${field.factRef}"',
+      );
+    }
+  }
+
+  for (final reqId in form.requiredFields) {
+    if (!fieldIds.contains(reqId)) {
+      throw StateError(
+        'Form "$formId" required_fields entry "$reqId" is not defined in fields',
+      );
+    }
+  }
+  for (final redId in form.redactedByDefaultFields) {
+    if (!fieldIds.contains(redId)) {
+      throw StateError(
+        'Form "$formId" redacted_by_default_fields entry "$redId" is not defined in fields',
+      );
+    }
+  }
+
+  if ((form.bundledPdfAsset == null) != (form.bundledPdfSha256 == null)) {
+    throw StateError(
+      'Form "$formId" must declare both bundled_pdf_asset and bundled_pdf_sha256 together',
+    );
+  }
+
+  if (form.targetType == FormTargetType.printableStatutoryNotice &&
+      form.noticeTemplate == null) {
+    throw StateError(
+      'Form "$formId" with target_type printable_statutory_notice must declare notice_template',
+    );
+  }
+}
+
+/// Validates that a [DriftEntry] links to a resolved criterion and an executable conformance case.
+void validateDriftEntry(
+  DriftEntry entry, {
+  required Map<String, RuleWorkflow> workflows,
+  required Set<String> caseIds,
+}) {
+  final driftId = entry.driftId;
+  final wf = workflows[entry.workflowId];
+  if (wf == null || wf.isAbstract) {
+    throw StateError(
+      'Drift entry "$driftId" targets missing or abstract workflow "${entry.workflowId}"',
+    );
+  }
+  final hasCriterion = wf.criteria.any((c) => c.id == entry.criterionId);
+  if (!hasCriterion) {
+    throw StateError(
+      'Drift entry "$driftId" references unknown criterion "${entry.criterionId}" on "${entry.workflowId}"',
+    );
+  }
+  if (!caseIds.contains(entry.conformanceTestCase)) {
+    throw StateError(
+      'Drift entry "$driftId" references missing conformance test "${entry.conformanceTestCase}"',
+    );
   }
 }

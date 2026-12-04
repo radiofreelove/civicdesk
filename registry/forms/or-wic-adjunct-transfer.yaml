@@ -1,0 +1,86 @@
+form_id: or-wic-adjunct-transfer
+title: Oregon WIC Adjunctive Eligibility Transfer Sheet (7 C.F.R. § 246.7)
+short_title: WIC adjunct sheet
+target_type: portal_transfer_sheet
+jurisdiction: us-or
+workflow_ids:
+  - us-or-benefits-core
+criterion_ids:
+  - or_wic_adjunct_unlock
+bridge_ids:
+  - fed-wic-adjunct
+cite: 7 C.F.R. § 246.7(d)(2)(vi)
+source_url: https://www.oregon.gov/oha/ph/healthypeoplefamilies/wic/pages/interest-form.aspx
+source_retrieved: "2026-12-03"
+safety_sensitive: false
+deeming_summary: Active OHP, SNAP, or TANF confers automatic WIC income eligibility under 7 C.F.R. § 246.7(d)(2)(vi); paystubs and tax returns are withheld.
+required_fields:
+  - applicant_or_parent_name
+  - county_or_zip_code
+  - adjunctive_program_type
+redacted_by_default_fields: []
+fields:
+  - field_id: applicant_or_parent_name
+    label: Parent or applicant full name
+    portal_field_label: WIC Intake 1 - Applicant or Parent Name
+    input_type: text
+    fact_ref: active_means_tested_benefit
+    optional: false
+    sensitive: false
+    placeholder: Full name of applicant, parent, or guardian
+  - field_id: county_or_zip_code
+    label: Oregon county or ZIP code
+    portal_field_label: WIC Intake 2 - Oregon County or ZIP
+    input_type: text
+    fact_ref: active_means_tested_benefit
+    optional: false
+    sensitive: false
+    placeholder: Example Lane County or 97401
+  - field_id: preferred_phone_or_relay
+    label: Safe phone number (optional)
+    portal_field_label: WIC Intake 3 - Preferred Phone or 711 Relay
+    input_type: text
+    fact_ref: active_means_tested_benefit
+    optional: true
+    sensitive: false
+    placeholder: Phone for local WIC clinic scheduling
+  - field_id: adjunctive_program_type
+    label: Active qualifying program (OHP / SNAP / TANF)
+    portal_field_label: WIC Intake 4 - Adjunctive Program Proof (7 C.F.R. § 246.7)
+    input_type: text
+    fact_ref: active_means_tested_benefit
+    optional: false
+    sensitive: false
+    default_value: Active OHP / Medicaid, SNAP, or TANF award notice
+  - field_id: oregon_residency_document
+    label: Oregon address or residency proof type
+    portal_field_label: WIC Intake 5 - Residency Proof Type
+    input_type: text
+    fact_ref: active_means_tested_benefit
+    optional: true
+    sensitive: false
+    placeholder: Utility bill, lease, or self-attestation if unhoused
+  - field_id: paystubs_and_tax_returns
+    label: Household paystubs or federal tax returns
+    portal_field_label: Paystubs and Tax Returns
+    input_type: text
+    fact_ref: active_means_tested_benefit
+    optional: true
+    sensitive: true
+    deemed_not_required_when:
+      "==":
+        - var: active_means_tested_benefit
+        - true
+    deeming_reason: Not required - withheld under 7 C.F.R. § 246.7(d)(2)(vi) adjunctive WIC eligibility
+  - field_id: employer_wage_verification
+    label: Employer wage letter or gross monthly earnings
+    portal_field_label: Employer Wage Letter
+    input_type: currency
+    fact_ref: active_means_tested_benefit
+    optional: true
+    sensitive: true
+    deemed_not_required_when:
+      "==":
+        - var: active_means_tested_benefit
+        - true
+    deeming_reason: Not required - withheld under 7 C.F.R. § 246.7(d)(2)(vi) adjunctive WIC eligibility

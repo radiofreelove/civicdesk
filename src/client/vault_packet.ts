@@ -1,0 +1,1169 @@
+import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+
+export const BUNDLE_FORMAT = "civicbundle-v1";
+export const BUNDLE_VERSION = 1;
+export const PBKDF2_ITERATIONS = 600_000;
+export const SALT_BYTES = 16;
+export const IV_BYTES = 12;
+
+export interface FormFieldSpec {
+  field_id: string;
+  label: string;
+  portal_field_label: string;
+  input_type: "text" | "date" | "checkbox" | "currency" | "textarea";
+  fact_ref: string;
+  optional?: boolean;
+  sensitive?: boolean;
+  placeholder?: string | null;
+  help_note?: string | null;
+  default_value?: string | null;
+  deemed_not_required_when?: Record<string, unknown> | null;
+  deeming_reason?: string | null;
+}
+
+export interface NoticeTemplateSpec {
+  heading: string;
+  statutory_recipient_label: string;
+  supports_mail_plus_days?: number | null;
+  body_paragraphs: string[];
+  signature_label: string;
+}
+
+export interface FormDefinition {
+  form_id: string;
+  title: string;
+  short_title: string;
+  target_type:
+    | "official_acroform_pdf"
+    | "printable_statutory_notice"
+    | "portal_transfer_sheet";
+  jurisdiction: string;
+  workflow_ids: string[];
+  cite: string;
+  source_url: string;
+  source_retrieved: string;
+  form_revision_date?: string | null;
+  official_pdf_url?: string | null;
+  bundled_pdf_asset?: string | null;
+  bundled_pdf_sha256?: string | null;
+  safety_sensitive: boolean;
+  deeming_summary?: string | null;
+  shared_computer_warning?: string | null;
+  required_fields: string[];
+  redacted_by_default_fields: string[];
+  notice_template?: NoticeTemplateSpec | null;
+  fields: FormFieldSpec[];
+}
+
+export interface EncryptedCivicBundle {
+  format: typeof BUNDLE_FORMAT;
+  version: number;
+  kdf: "PBKDF2-SHA256";
+  iterations: number;
+  cipher: "AES-256-GCM";
+  salt_b64: string;
+  iv_b64: string;
+  ciphertext_b64: string;
+}
+
+export interface DisclosedItem {
+  field: FormFieldSpec;
+  isRequired: boolean;
+  included: boolean;
+  value: string;
+}
+
+export interface WithheldItem {
+  field: FormFieldSpec;
+  reason: string;
+  statutoryDeeming: boolean;
+}
+
+export interface DisclosurePreview {
+  benefitDeemingActive: boolean;
+  disclosed: DisclosedItem[];
+  withheld: WithheldItem[];
+  exportable: DisclosedItem[];
+}
+
+interface MountedPanelHandle {
+  refreshFromVault: () => void;
+  setStatus: (msg: string, isError?: boolean) => void;
+}
+
+// Volatile in-memory closure vault (never writes to Web Storage, cookies, or IndexedDB).
+const vaultFacts = new Map<string, string>();
+const omittedOptional = new Set<string>();
+const formCache = new Map<string, FormDefinition>();
+const mountedPanels = new Set<MountedPanelHandle>();
+let benefitDeemingOverride: boolean | null = null;
+let mountCounter = 0;
+
+function toAb(bytes: Uint8Array): ArrayBuffer {
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  return copy.buffer;
+}
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) {
+    bin += String.fromCharCode(bytes[i]);
+  }
+  return btoa(bin);
+}
+
+function base64ToBytes(b64: string): Uint8Array {
+  const bin = atob(b64.trim());
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) {
+    out[i] = bin.charCodeAt(i);
+  }
+  return out;
+}
+
+export async function sha256Hex(bytes: Uint8Array): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", toAb(bytes));
+  return Array.from(new Uint8Array(digest), (b) =>
+    b.toString(16).padStart(2, "0")
+  ).join("");
+}
+
+function evalSimpleJsonLogic(
+  rule: Record<string, unknown>,
+  data: Record<string, unknown>
+): boolean {
+  if ("==" in rule && Array.isArray(rule["=="])) {
+    const [left, right] = rule["=="] as [unknown, unknown];
+    const resolve = (node: unknown): unknown => {
+      if (node && typeof node === "object" && "var" in node) {
+        const key = (node as { var: unknown }).var;
+        return typeof key === "string" ? data[key] : undefined;
+      }
+      return node;
+    };
+    return resolve(left) === resolve(right);
+  }
+  if ("and" in rule && Array.isArray(rule.and)) {
+    return rule.and.every(
+      (item) =>
+        typeof item === "object" &&
+        item !== null &&
+        evalSimpleJsonLogic(item as Record<string, unknown>, data)
+    );
+  }
+  if ("or" in rule && Array.isArray(rule.or)) {
+    return rule.or.some(
+      (item) =>
+        typeof item === "object" &&
+        item !== null &&
+        evalSimpleJsonLogic(item as Record<string, unknown>, data)
+    );
+  }
+  return false;
+}
+
+export function evaluateFormDisclosure(
+  form: FormDefinition,
+  hasBenefitDeeming: boolean,
+  factsMap: ReadonlyMap<string, string> = vaultFacts,
+  omittedSet: ReadonlySet<string> = omittedOptional
+): DisclosurePreview {
+  const requiredSet = new Set(form.required_fields);
+  const redactedSet = new Set(form.redacted_by_default_fields);
+  const ctx: Record<string, unknown> = {
+    active_means_tested_benefit: hasBenefitDeeming,
+  };
+  factsMap.forEach((v, k) => {
+    ctx[k] = v;
+  });
+
+  const disclosed: DisclosedItem[] = [];
+  const withheld: WithheldItem[] = [];
+
+  for (const field of form.fields) {
+    const deemedOut =
+      field.deemed_not_required_when != null &&
+      evalSimpleJsonLogic(field.deemed_not_required_when, ctx);
+
+    if (deemedOut) {
+      withheld.push({
+        field,
+        reason:
+          field.deeming_reason ??
+          "Not required - withheld under statutory deeming",
+        statutoryDeeming: true,
+      });
+      continue;
+    }
+
+    if (redactedSet.has(field.field_id) && !requiredSet.has(field.field_id)) {
+      withheld.push({
+        field,
+        reason:
+          field.deeming_reason ??
+          "Withheld by default to protect privacy unless needed",
+        statutoryDeeming: false,
+      });
+      continue;
+    }
+
+    const isReq = requiredSet.has(field.field_id) && !field.optional;
+    const included = isReq || !omittedSet.has(field.field_id);
+    const val = factsMap.get(field.field_id) ?? field.default_value ?? "";
+    disclosed.push({
+      field,
+      isRequired: isReq,
+      included,
+      value: val,
+    });
+  }
+
+  return {
+    benefitDeemingActive: hasBenefitDeeming,
+    disclosed,
+    withheld,
+    exportable: disclosed.filter((d) => d.included),
+  };
+}
+
+export async function exportCivicBundle(
+  passphrase: string,
+  extraMeta?: { benefitDeeming?: boolean | null }
+): Promise<EncryptedCivicBundle> {
+  if (passphrase.trim().length < 8) {
+    throw new Error("Passphrase must be at least 8 characters.");
+  }
+  const encoder = new TextEncoder();
+  const salt = crypto.getRandomValues(new Uint8Array(SALT_BYTES));
+  const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
+  const passBytes = encoder.encode(passphrase);
+  const payloadObj: Record<string, string> = {};
+  vaultFacts.forEach((val, key) => {
+    if (val.length > 0) payloadObj[key] = val;
+  });
+  const plainBytes = encoder.encode(
+    JSON.stringify({
+      format: BUNDLE_FORMAT,
+      facts: payloadObj,
+      omitted: Array.from(omittedOptional),
+      benefit_deeming: extraMeta?.benefitDeeming ?? benefitDeemingOverride,
+    })
+  );
+
+  try {
+    const baseKey = await crypto.subtle.importKey(
+      "raw",
+      toAb(passBytes),
+      "PBKDF2",
+      false,
+      ["deriveKey"]
+    );
+    const aesKey = await crypto.subtle.deriveKey(
+      {
+        name: "PBKDF2",
+        hash: "SHA-256",
+        salt: toAb(salt),
+        iterations: PBKDF2_ITERATIONS,
+      },
+      baseKey,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt"]
+    );
+    const cipherBuf = await crypto.subtle.encrypt(
+      { name: "AES-GCM", iv: toAb(iv), tagLength: 128 },
+      aesKey,
+      toAb(plainBytes)
+    );
+    return {
+      format: BUNDLE_FORMAT,
+      version: BUNDLE_VERSION,
+      kdf: "PBKDF2-SHA256",
+      iterations: PBKDF2_ITERATIONS,
+      cipher: "AES-256-GCM",
+      salt_b64: bytesToBase64(salt),
+      iv_b64: bytesToBase64(iv),
+      ciphertext_b64: bytesToBase64(new Uint8Array(cipherBuf)),
+    };
+  } finally {
+    passBytes.fill(0);
+    plainBytes.fill(0);
+  }
+}
+
+export async function importCivicBundle(
+  bundleJson: string,
+  passphrase: string
+): Promise<number> {
+  if (!passphrase) {
+    throw new Error("Enter the passphrase to unlock this bundle.");
+  }
+  let parsed: EncryptedCivicBundle;
+  try {
+    parsed = JSON.parse(bundleJson) as EncryptedCivicBundle;
+  } catch {
+    throw new Error("Invalid .civicbundle JSON file.");
+  }
+  if (
+    !parsed ||
+    parsed.format !== BUNDLE_FORMAT ||
+    parsed.kdf !== "PBKDF2-SHA256" ||
+    parsed.cipher !== "AES-256-GCM" ||
+    typeof parsed.iterations !== "number" ||
+    parsed.iterations < PBKDF2_ITERATIONS
+  ) {
+    throw new Error("Unsupported or downgraded .civicbundle parameters.");
+  }
+
+  const salt = base64ToBytes(parsed.salt_b64);
+  const iv = base64ToBytes(parsed.iv_b64);
+  const ciphertext = base64ToBytes(parsed.ciphertext_b64);
+  if (salt.byteLength !== SALT_BYTES || iv.byteLength !== IV_BYTES) {
+    throw new Error("Corrupted .civicbundle salt or IV length.");
+  }
+
+  const encoder = new TextEncoder();
+  const passBytes = encoder.encode(passphrase);
+  let decryptedBytes: Uint8Array | null = null;
+  try {
+    const baseKey = await crypto.subtle.importKey(
+      "raw",
+      toAb(passBytes),
+      "PBKDF2",
+      false,
+      ["deriveKey"]
+    );
+    const aesKey = await crypto.subtle.deriveKey(
+      {
+        name: "PBKDF2",
+        hash: "SHA-256",
+        salt: toAb(salt),
+        iterations: parsed.iterations,
+      },
+      baseKey,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["decrypt"]
+    );
+    const plainBuf = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: toAb(iv), tagLength: 128 },
+      aesKey,
+      toAb(ciphertext)
+    );
+    decryptedBytes = new Uint8Array(plainBuf);
+    const decoded = JSON.parse(new TextDecoder().decode(decryptedBytes)) as {
+      format?: string;
+      facts?: Record<string, string>;
+      omitted?: string[];
+      benefit_deeming?: boolean | null;
+    };
+    if (decoded.format !== BUNDLE_FORMAT || typeof decoded.facts !== "object") {
+      throw new Error("Invalid inner .civicbundle structure.");
+    }
+    vaultFacts.clear();
+    omittedOptional.clear();
+    let count = 0;
+    for (const [k, v] of Object.entries(decoded.facts ?? {})) {
+      if (typeof v === "string") {
+        vaultFacts.set(k, v);
+        count++;
+      }
+    }
+    for (const o of decoded.omitted ?? []) {
+      if (typeof o === "string") omittedOptional.add(o);
+    }
+    if (typeof decoded.benefit_deeming === "boolean") {
+      benefitDeemingOverride = decoded.benefit_deeming;
+    }
+    mountedPanels.forEach((h) => h.refreshFromVault());
+    return count;
+  } finally {
+    passBytes.fill(0);
+    if (decryptedBytes) decryptedBytes.fill(0);
+  }
+}
+
+export function wipeVaultMemory(): void {
+  vaultFacts.clear();
+  omittedOptional.clear();
+  benefitDeemingOverride = null;
+  mountedPanels.forEach((h) => {
+    h.refreshFromVault();
+    h.setStatus("Entered facts wiped from browser memory.");
+  });
+}
+
+(window as unknown as { __cdVaultWipe?: () => void }).__cdVaultWipe =
+  wipeVaultMemory;
+
+function asciiSafe(text: string): string {
+  return text
+    .replace(/\u2013|\u2014/g, "-")
+    .replace(/\u2018|\u2019/g, "'")
+    .replace(/\u201C|\u201D/g, '"')
+    .replace(/\u00A7/g, "Sec. ")
+    .replace(/[^\x20-\x7E\n]/g, " ");
+}
+
+function wrapLines(text: string, maxChars: number): string[] {
+  const safe = asciiSafe(text);
+  const lines: string[] = [];
+  for (const para of safe.split("\n")) {
+    const trimmed = para.trim();
+    if (!trimmed) {
+      lines.push("");
+      continue;
+    }
+    let current = "";
+    for (const word of trimmed.split(/\s+/)) {
+      if (!current) {
+        current = word;
+      } else if (current.length + 1 + word.length <= maxChars) {
+        current += " " + word;
+      } else {
+        lines.push(current);
+        current = word;
+      }
+    }
+    if (current) lines.push(current);
+  }
+  return lines;
+}
+
+function interpolateNotice(
+  template: string,
+  values: Map<string, string>
+): string {
+  return template.replace(/\{\{([a-z0-9_]+)\}\}/g, (_m, key: string) => {
+    const v = (values.get(key) ?? "").trim();
+    return v.length > 0 ? v : "________________";
+  });
+}
+
+async function generatePacketPdfBytes(
+  form: FormDefinition,
+  preview: DisclosurePreview,
+  servedByMail: boolean
+): Promise<Uint8Array> {
+  const pdfDoc = await PDFDocument.create();
+  const fontRegular = await pdfDoc.embedFont(StandardFonts.Helvetica);
+  const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+  const acroForm = pdfDoc.getForm();
+
+  const width = 612;
+  const height = 792;
+  const margin = 52;
+  const maxWidth = width - margin * 2;
+  let page = pdfDoc.addPage([width, height]);
+  let y = height - margin;
+
+  const ensureSpace = (needed: number) => {
+    if (y - needed < margin) {
+      page = pdfDoc.addPage([width, height]);
+      y = height - margin;
+    }
+  };
+
+  const drawTextLines = (
+    text: string,
+    opts: { size: number; bold?: boolean; gap?: number }
+  ) => {
+    const font = opts.bold ? fontBold : fontRegular;
+    const maxChars = Math.max(30, Math.floor(maxWidth / (opts.size * 0.52)));
+    const lines = wrapLines(text, maxChars);
+    const lineH = opts.size + (opts.gap ?? 3);
+    ensureSpace(lines.length * lineH + 4);
+    for (const line of lines) {
+      y -= opts.size;
+      page.drawText(line, {
+        x: margin,
+        y,
+        size: opts.size,
+        font,
+        color: rgb(0.08, 0.11, 0.16),
+      });
+      y -= opts.gap ?? 3;
+    }
+  };
+
+  const subtitle =
+    form.target_type === "official_acroform_pdf"
+      ? "CIVICDESK FILING & STATUTORY DEEMING COVER SHEET"
+      : form.target_type === "printable_statutory_notice"
+        ? "OREGON STATUTORY NOTICE - PRINT, SIGN & SERVE"
+        : "CIVICDESK PORTAL TRANSFER & MINIMAL-DISCLOSURE SHEET";
+
+  drawTextLines(subtitle, { size: 9, bold: true });
+  drawTextLines(form.title, { size: 14, bold: true, gap: 4 });
+  drawTextLines(
+    `Authority: ${form.cite} | Prepared UTC: ${new Date().toISOString().slice(0, 10)}`,
+    { size: 9, gap: 6 }
+  );
+
+  if (preview.benefitDeemingActive && form.deeming_summary) {
+    drawTextLines(`STATUTORY DEEMING ACTIVE: ${form.deeming_summary}`, {
+      size: 9.5,
+      bold: true,
+      gap: 4,
+    });
+  }
+
+  const valuesMap = new Map<string, string>();
+  for (const item of preview.exportable) {
+    valuesMap.set(item.field.field_id, item.value);
+  }
+
+  if (form.notice_template) {
+    const nt = form.notice_template;
+    drawTextLines(`Recipient: ${nt.statutory_recipient_label}`, {
+      size: 10,
+      bold: true,
+      gap: 4,
+    });
+    if (servedByMail && nt.supports_mail_plus_days != null) {
+      drawTextLines(
+        `First-class mail service selected: add +${nt.supports_mail_plus_days} calendar days under ORS 90.155.`,
+        { size: 10, bold: true, gap: 4 }
+      );
+    }
+    for (const para of nt.body_paragraphs) {
+      drawTextLines(interpolateNotice(para, valuesMap), { size: 10, gap: 5 });
+    }
+    y -= 4;
+  }
+
+  drawTextLines(
+    `INCLUDED FIELDS (${preview.exportable.length} of ${form.fields.length})`,
+    { size: 10, bold: true, gap: 4 }
+  );
+
+  for (const item of preview.exportable) {
+    const isTextarea = item.field.input_type === "textarea";
+    const fieldH = isTextarea ? 38 : 22;
+    ensureSpace(fieldH + 22);
+    drawTextLines(item.field.portal_field_label, {
+      size: 9,
+      bold: true,
+      gap: 2,
+    });
+    const boxY = y - fieldH;
+    const tf = acroForm.createTextField(item.field.field_id);
+    if (isTextarea) tf.enableMultiline();
+    tf.setText(asciiSafe(item.value));
+    tf.addToPage(page, {
+      x: margin,
+      y: boxY,
+      width: maxWidth,
+      height: fieldH,
+      borderWidth: 1,
+      borderColor: rgb(0.35, 0.42, 0.52),
+      backgroundColor: rgb(0.98, 0.99, 1),
+    });
+    y = boxY - 8;
+  }
+
+  if (preview.withheld.length > 0) {
+    y -= 4;
+    drawTextLines(
+      `WITHHELD FIELDS (${preview.withheld.length} - OOTS MINIMAL DISCLOSURE)`,
+      { size: 10, bold: true, gap: 3 }
+    );
+    for (const w of preview.withheld) {
+      drawTextLines(`[WITHHELD] ${w.field.portal_field_label}: ${w.reason}`, {
+        size: 9,
+        gap: 3,
+      });
+    }
+  }
+
+  if (form.notice_template) {
+    y -= 10;
+    drawTextLines(
+      `${form.notice_template.signature_label}: ______________________________  Date: ______________`,
+      { size: 10, gap: 4 }
+    );
+  }
+
+  if (form.bundled_pdf_asset && form.bundled_pdf_sha256) {
+    const res = await fetch(form.bundled_pdf_asset, { credentials: "same-origin" });
+    if (!res.ok) {
+      throw new Error(`Could not load official form PDF (${res.status}).`);
+    }
+    const officialBytes = new Uint8Array(await res.arrayBuffer());
+    const actualHash = await sha256Hex(officialBytes);
+    if (actualHash !== form.bundled_pdf_sha256) {
+      throw new Error(
+        `SHA-256 verification failed for ${form.bundled_pdf_asset} (expected ${form.bundled_pdf_sha256}, got ${actualHash}).`
+      );
+    }
+    const officialDoc = await PDFDocument.load(officialBytes, {
+      ignoreEncryption: true,
+    });
+    const copiedPages = await pdfDoc.copyPages(
+      officialDoc,
+      officialDoc.getPageIndices()
+    );
+    for (const p of copiedPages) {
+      pdfDoc.addPage(p);
+    }
+  }
+
+  return await pdfDoc.save();
+}
+
+function triggerDownload(
+  bytes: Uint8Array | string,
+  filename: string,
+  mimeType: string
+): void {
+  const blob =
+    typeof bytes === "string"
+      ? new Blob([bytes], { type: mimeType })
+      : new Blob([toAb(bytes)], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.style.display = "none";
+  document.body.appendChild(anchor);
+  anchor.click();
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+    anchor.remove();
+  }, 1000);
+}
+
+async function fetchFormDefinition(formId: string): Promise<FormDefinition> {
+  const cached = formCache.get(formId);
+  if (cached) return cached;
+  const res = await fetch(`/v1/forms/${formId}.json`, {
+    credentials: "same-origin",
+  });
+  if (!res.ok) {
+    throw new Error(`Unable to load form metadata (${formId}: ${res.status}).`);
+  }
+  const json = (await res.json()) as FormDefinition;
+  formCache.set(formId, json);
+  return json;
+}
+
+export async function mountPacketPanel(detailsEl: HTMLDetailsElement): Promise<void> {
+  if (detailsEl.dataset.cdPacketMounted === "true") return;
+  const mountNode = detailsEl.querySelector<HTMLElement>("[data-cd-packet-mount]");
+  if (!mountNode) return;
+  detailsEl.dataset.cdPacketMounted = "true";
+
+  const formIds = (detailsEl.dataset.formIds ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (formIds.length === 0) return;
+
+  const uid = `cdp-${++mountCounter}-`;
+  const statusEl = document.createElement("p");
+  statusEl.className = "cd-copy-status";
+  statusEl.setAttribute("aria-live", "polite");
+
+  const setStatus = (msg: string, isError = false) => {
+    statusEl.textContent = msg;
+    statusEl.dataset.cdError = isError ? "true" : "false";
+  };
+
+  mountNode.textContent = "Loading form rules from self...";
+  let forms: FormDefinition[];
+  try {
+    forms = await Promise.all(formIds.map(fetchFormDefinition));
+  } catch (err) {
+    mountNode.textContent = "";
+    setStatus(
+      err instanceof Error ? err.message : "Could not load form prep module.",
+      true
+    );
+    mountNode.appendChild(statusEl);
+    return;
+  }
+
+  let selectedForm = forms[0];
+  const initialDeeming = detailsEl.dataset.benefitDeeming === "true";
+  let mailPlusSelected = false;
+  let cryptoDrawerOpen = false;
+
+  const root = document.createElement("div");
+  root.className = "cd-pkt-box";
+
+  const renderPanel = () => {
+    const activeDeeming =
+      benefitDeemingOverride !== null ? benefitDeemingOverride : initialDeeming;
+    const preview = evaluateFormDisclosure(selectedForm, activeDeeming);
+    root.replaceChildren();
+
+    if (selectedForm.safety_sensitive || detailsEl.dataset.safety === "true") {
+      const warn = document.createElement("div");
+      warn.className = "cd-shield-box";
+      const strongEl = document.createElement("strong");
+      strongEl.textContent = "Personal device safety note: ";
+      warn.appendChild(strongEl);
+      warn.appendChild(
+        document.createTextNode(
+          selectedForm.shared_computer_warning ??
+            "Only download PDFs or encrypted bundles on a personal device you control."
+        )
+      );
+      root.appendChild(warn);
+    }
+
+    if (forms.length > 1) {
+      const selBar = document.createElement("div");
+      selBar.className = "cd-tools-row";
+      for (const f of forms) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className =
+          f.form_id === selectedForm.form_id
+            ? "cd-btn"
+            : "cd-btn cd-btn-secondary";
+        btn.textContent = f.short_title;
+        btn.setAttribute(
+          "aria-pressed",
+          f.form_id === selectedForm.form_id ? "true" : "false"
+        );
+        btn.addEventListener("click", () => {
+          selectedForm = f;
+          renderPanel();
+        });
+        selBar.appendChild(btn);
+      }
+      root.appendChild(selBar);
+    }
+
+    const heading = document.createElement("p");
+    heading.className = "cd-section-label";
+    heading.textContent = `${selectedForm.title} (${selectedForm.cite})`;
+    root.appendChild(heading);
+
+    // Benefit deeming toggle
+    const deemRow = document.createElement("div");
+    deemRow.className = "cd-pkt-check-row";
+    const deemChk = document.createElement("input");
+    deemChk.type = "checkbox";
+    deemChk.id = `${uid}deem`;
+    deemChk.checked = activeDeeming;
+    deemChk.addEventListener("change", () => {
+      benefitDeemingOverride = deemChk.checked;
+      mountedPanels.forEach((h) => h.refreshFromVault());
+    });
+    const deemLbl = document.createElement("label");
+    deemLbl.htmlFor = deemChk.id;
+    deemLbl.textContent =
+      "Active OHP, SNAP, TANF, SSI, or WIC proof (hides unnecessary income/asset fields)";
+    deemRow.append(deemChk, deemLbl);
+    root.appendChild(deemRow);
+
+    // Minimal-Disclosure Preview Box
+    const previewBox = document.createElement("div");
+    previewBox.className = "cd-unlock-box";
+    previewBox.dataset.cdDisclosurePreview = "true";
+
+    const incTitle = document.createElement("p");
+    incTitle.className = "cd-section-label";
+    incTitle.textContent = `Minimal-Disclosure Preview (${preview.exportable.length} included, ${preview.withheld.length} withheld)`;
+    previewBox.appendChild(incTitle);
+
+    const chipsList = document.createElement("div");
+    chipsList.className = "cd-pkt-chips";
+    chipsList.dataset.cdIncludedChips = "true";
+    for (const item of preview.disclosed) {
+      if (item.isRequired) {
+        const chip = document.createElement("span");
+        chip.className = "cd-pkt-chip";
+        chip.textContent = `${item.field.label} (required)`;
+        chipsList.appendChild(chip);
+      } else {
+        const wrap = document.createElement("span");
+        wrap.className = "cd-pkt-chip cd-pkt-chip-opt";
+        const chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.id = `${uid}opt-${item.field.field_id}`;
+        chk.checked = item.included;
+        chk.addEventListener("change", () => {
+          if (chk.checked) {
+            omittedOptional.delete(item.field.field_id);
+          } else {
+            omittedOptional.add(item.field.field_id);
+          }
+          renderPanel();
+        });
+        const lbl = document.createElement("label");
+        lbl.htmlFor = chk.id;
+        lbl.textContent = item.field.label;
+        wrap.append(chk, lbl);
+        chipsList.appendChild(wrap);
+      }
+    }
+    previewBox.appendChild(chipsList);
+
+    if (preview.withheld.length > 0) {
+      const wList = document.createElement("ul");
+      wList.className = "cd-pkt-withheld";
+      wList.dataset.cdWithheldList = "true";
+      for (const w of preview.withheld) {
+        const li = document.createElement("li");
+        const st = document.createElement("strong");
+        st.textContent = `${w.field.label}: `;
+        li.append(st, document.createTextNode(w.reason));
+        wList.appendChild(li);
+      }
+      previewBox.appendChild(wList);
+    }
+    root.appendChild(previewBox);
+
+    // Volatile RAM input fields
+    const formEl = document.createElement("form");
+    formEl.className = "cd-pkt-grid";
+    formEl.noValidate = true;
+    formEl.addEventListener("submit", (ev) => ev.preventDefault());
+
+    for (const item of preview.exportable) {
+      const group = document.createElement("div");
+      group.className = "cd-pkt-field";
+      const lbl = document.createElement("label");
+      const inputId = `${uid}f-${item.field.field_id}`;
+      lbl.htmlFor = inputId;
+      lbl.textContent = `${item.field.label}${item.isRequired ? " *" : ""}`;
+
+      const input =
+        item.field.input_type === "textarea"
+          ? document.createElement("textarea")
+          : document.createElement("input");
+      input.id = inputId;
+      input.name = item.field.field_id;
+      input.className = "cd-pkt-input";
+      input.setAttribute("autocomplete", "off");
+      input.dataset.cdVaultField = item.field.field_id;
+      if (input instanceof HTMLInputElement) {
+        input.type = item.field.input_type === "date" ? "date" : "text";
+      } else {
+        input.rows = 2;
+      }
+      if (item.field.placeholder) {
+        input.placeholder = item.field.placeholder;
+      }
+      input.value = vaultFacts.get(item.field.field_id) ?? item.field.default_value ?? "";
+      input.addEventListener("input", () => {
+        vaultFacts.set(item.field.field_id, input.value);
+        updateDynamicPreviews();
+      });
+      group.append(lbl, input);
+      formEl.appendChild(group);
+    }
+    root.appendChild(formEl);
+
+    // Target-specific output blocks (Notice Preview or Portal Transfer List)
+    const dynamicContainer = document.createElement("div");
+    root.appendChild(dynamicContainer);
+
+    const updateDynamicPreviews = () => {
+      const currentDeeming =
+        benefitDeemingOverride !== null ? benefitDeemingOverride : initialDeeming;
+      const curPreview = evaluateFormDisclosure(selectedForm, currentDeeming);
+      const valMap = new Map<string, string>();
+      for (const item of curPreview.exportable) {
+        valMap.set(item.field.field_id, item.value);
+      }
+      dynamicContainer.replaceChildren();
+
+      if (selectedForm.notice_template) {
+        const nt = selectedForm.notice_template;
+        if (nt.supports_mail_plus_days != null) {
+          const mailRow = document.createElement("div");
+          mailRow.className = "cd-pkt-check-row";
+          const mChk = document.createElement("input");
+          mChk.type = "checkbox";
+          mChk.id = `${uid}mail`;
+          mChk.checked = mailPlusSelected;
+          mChk.addEventListener("change", () => {
+            mailPlusSelected = mChk.checked;
+            updateDynamicPreviews();
+          });
+          const mLbl = document.createElement("label");
+          mLbl.htmlFor = mChk.id;
+          mLbl.textContent = `Served by first-class mail (+${nt.supports_mail_plus_days} calendar days under ORS 90.155)`;
+          mailRow.append(mChk, mLbl);
+          dynamicContainer.appendChild(mailRow);
+        }
+        const noticeBox = document.createElement("div");
+        noticeBox.className = "cd-notice-print";
+        noticeBox.dataset.cdNoticePreview = "true";
+        const nHead = document.createElement("p");
+        const nStrong = document.createElement("strong");
+        nStrong.textContent = nt.heading;
+        nHead.appendChild(nStrong);
+        noticeBox.appendChild(nHead);
+        const recP = document.createElement("p");
+        recP.textContent = `To: ${nt.statutory_recipient_label}`;
+        noticeBox.appendChild(recP);
+        if (mailPlusSelected && nt.supports_mail_plus_days != null) {
+          const mailP = document.createElement("p");
+          mailP.textContent = `First-class mail service applied (+${nt.supports_mail_plus_days} days per ORS 90.155).`;
+          noticeBox.appendChild(mailP);
+        }
+        for (const para of nt.body_paragraphs) {
+          const p = document.createElement("p");
+          p.textContent = interpolateNotice(para, valMap);
+          noticeBox.appendChild(p);
+        }
+        const sigP = document.createElement("p");
+        sigP.textContent = `${nt.signature_label}: ________________________  Date: ______________`;
+        noticeBox.appendChild(sigP);
+        dynamicContainer.appendChild(noticeBox);
+      }
+
+      if (selectedForm.target_type === "portal_transfer_sheet") {
+        const list = document.createElement("ul");
+        list.className = "cd-proof-list cd-pkt-transfer";
+        list.dataset.cdTransferList = "true";
+        for (const item of curPreview.exportable) {
+          const li = document.createElement("li");
+          li.className = "cd-pkt-row";
+          const txt = document.createElement("span");
+          const lblSt = document.createElement("strong");
+          lblSt.textContent = `${item.field.portal_field_label}: `;
+          txt.append(
+            lblSt,
+            document.createTextNode(item.value || "(enter above)")
+          );
+          const cpBtn = document.createElement("button");
+          cpBtn.type = "button";
+          cpBtn.className = "cd-btn cd-btn-secondary";
+          cpBtn.textContent = "Copy";
+          cpBtn.setAttribute("aria-label", `Copy ${item.field.portal_field_label}`);
+          cpBtn.addEventListener("click", async () => {
+            if (navigator.clipboard && item.value) {
+              await navigator.clipboard.writeText(item.value);
+              setStatus(`Copied ${item.field.label}.`);
+            } else {
+              setStatus("Enter a value first to copy.", true);
+            }
+          });
+          li.append(txt, cpBtn);
+          list.appendChild(li);
+        }
+        dynamicContainer.appendChild(list);
+      }
+    };
+
+    updateDynamicPreviews();
+
+    // Primary export & print buttons
+    const actionsRow = document.createElement("div");
+    actionsRow.className = "cd-tools-row";
+
+    const pdfBtn = document.createElement("button");
+    pdfBtn.type = "button";
+    pdfBtn.className = "cd-btn";
+    pdfBtn.dataset.cdDownloadPdf = "true";
+    pdfBtn.textContent =
+      selectedForm.target_type === "official_acroform_pdf"
+        ? "Download prefilled PDF packet"
+        : selectedForm.target_type === "printable_statutory_notice"
+          ? "Download fillable notice PDF"
+          : "Download PDF summary";
+    pdfBtn.addEventListener("click", async () => {
+      try {
+        setStatus("Building packet PDF locally in browser RAM...");
+        const currentDeeming =
+          benefitDeemingOverride !== null ? benefitDeemingOverride : initialDeeming;
+        const curPreview = evaluateFormDisclosure(selectedForm, currentDeeming);
+        const bytes = await generatePacketPdfBytes(
+          selectedForm,
+          curPreview,
+          mailPlusSelected
+        );
+        triggerDownload(
+          bytes,
+          `${selectedForm.form_id}-packet.pdf`,
+          "application/pdf"
+        );
+        setStatus(`Prepared ${selectedForm.form_id}-packet.pdf (${bytes.byteLength} bytes).`);
+      } catch (err) {
+        setStatus(
+          err instanceof Error ? err.message : "Could not generate PDF.",
+          true
+        );
+      }
+    });
+    actionsRow.appendChild(pdfBtn);
+
+    if (selectedForm.target_type === "printable_statutory_notice") {
+      const printBtn = document.createElement("button");
+      printBtn.type = "button";
+      printBtn.className = "cd-btn cd-btn-secondary";
+      printBtn.dataset.cdPrintNotice = "true";
+      printBtn.textContent = "Print notice";
+      printBtn.addEventListener("click", () => {
+        document.body.dataset.cdPrintingNotice = "true";
+        const cleanup = () => {
+          delete document.body.dataset.cdPrintingNotice;
+          window.removeEventListener("afterprint", cleanup);
+        };
+        window.addEventListener("afterprint", cleanup);
+        window.print();
+        setTimeout(cleanup, 1500);
+      });
+      actionsRow.appendChild(printBtn);
+    }
+
+    if (selectedForm.target_type === "portal_transfer_sheet") {
+      const copyAllBtn = document.createElement("button");
+      copyAllBtn.type = "button";
+      copyAllBtn.className = "cd-btn cd-btn-secondary";
+      copyAllBtn.dataset.cdCopyAllTransfer = "true";
+      copyAllBtn.textContent = "Copy all portal lines";
+      copyAllBtn.addEventListener("click", async () => {
+        const currentDeeming =
+          benefitDeemingOverride !== null ? benefitDeemingOverride : initialDeeming;
+        const curPreview = evaluateFormDisclosure(selectedForm, currentDeeming);
+        const lines = curPreview.exportable.map(
+          (it) => `${it.field.portal_field_label}: ${it.value}`
+        );
+        if (navigator.clipboard) {
+          await navigator.clipboard.writeText(lines.join("\n"));
+          setStatus(`Copied ${lines.length} portal lines.`);
+        }
+      });
+      actionsRow.appendChild(copyAllBtn);
+    }
+
+    const wipeBtn = document.createElement("button");
+    wipeBtn.type = "button";
+    wipeBtn.className = "cd-btn cd-btn-secondary";
+    wipeBtn.dataset.cdWipeVault = "true";
+    wipeBtn.textContent = "Wipe entered facts";
+    wipeBtn.addEventListener("click", wipeVaultMemory);
+    actionsRow.appendChild(wipeBtn);
+
+    root.appendChild(actionsRow);
+
+    // Optional AES-GCM .civicbundle vault export / import drawer
+    const cryptoDetails = document.createElement("details");
+    cryptoDetails.className = "cd-details";
+    cryptoDetails.open = cryptoDrawerOpen;
+    cryptoDetails.addEventListener("toggle", () => {
+      cryptoDrawerOpen = cryptoDetails.open;
+    });
+    const cryptoSum = document.createElement("summary");
+    cryptoSum.textContent =
+      "Save or load encrypted .civicbundle (personal device only)";
+    cryptoDetails.appendChild(cryptoSum);
+
+    const cryptoBody = document.createElement("div");
+    cryptoBody.className = "cd-details-body";
+
+    const passWrap = document.createElement("div");
+    passWrap.className = "cd-pkt-field";
+    const passLbl = document.createElement("label");
+    passLbl.htmlFor = `${uid}pass`;
+    passLbl.textContent = "Bundle passphrase (min 8 characters)";
+    const passRow = document.createElement("div");
+    passRow.className = "cd-tools-row";
+    const passInput = document.createElement("input");
+    passInput.id = `${uid}pass`;
+    passInput.type = "password";
+    passInput.minLength = 8;
+    passInput.className = "cd-pkt-input";
+    passInput.setAttribute("autocomplete", "new-password");
+    passInput.dataset.cdBundlePassphrase = "true";
+    const togglePassBtn = document.createElement("button");
+    togglePassBtn.type = "button";
+    togglePassBtn.className = "cd-btn cd-btn-secondary";
+    togglePassBtn.textContent = "Show";
+    togglePassBtn.setAttribute("aria-pressed", "false");
+    togglePassBtn.setAttribute("aria-label", "Show passphrase");
+    togglePassBtn.addEventListener("click", () => {
+      const showing = passInput.type === "text";
+      passInput.type = showing ? "password" : "text";
+      togglePassBtn.textContent = showing ? "Show" : "Hide";
+      togglePassBtn.setAttribute("aria-pressed", showing ? "false" : "true");
+    });
+    passRow.append(passInput, togglePassBtn);
+    passWrap.append(passLbl, passRow);
+    cryptoBody.appendChild(passWrap);
+
+    const cryptoActions = document.createElement("div");
+    cryptoActions.className = "cd-tools-row";
+    const exportBtn = document.createElement("button");
+    exportBtn.type = "button";
+    exportBtn.className = "cd-btn cd-btn-secondary";
+    exportBtn.dataset.cdExportBundle = "true";
+    exportBtn.textContent = "Save encrypted .civicbundle";
+    exportBtn.addEventListener("click", async () => {
+      try {
+        const bundle = await exportCivicBundle(passInput.value, {
+          benefitDeeming: benefitDeemingOverride ?? initialDeeming,
+        });
+        passInput.value = "";
+        triggerDownload(
+          JSON.stringify(bundle, null, 2),
+          "civicdesk-vault.civicbundle",
+          "application/json"
+        );
+        setStatus("Saved AES-256-GCM .civicbundle (600,000 PBKDF2 iterations).");
+      } catch (err) {
+        setStatus(
+          err instanceof Error ? err.message : "Could not encrypt .civicbundle.",
+          true
+        );
+      }
+    });
+
+    const fileBtn = document.createElement("button");
+    fileBtn.type = "button";
+    fileBtn.className = "cd-btn cd-btn-secondary";
+    fileBtn.textContent = "Load encrypted .civicbundle";
+    const fileInput = document.createElement("input");
+    fileInput.id = `${uid}file`;
+    fileInput.type = "file";
+    fileInput.accept = ".civicbundle,application/json";
+    fileInput.hidden = true;
+    fileInput.tabIndex = -1;
+    fileInput.setAttribute("aria-label", "Select .civicbundle file");
+    fileInput.dataset.cdImportBundle = "true";
+    fileBtn.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", async () => {
+      const file = fileInput.files?.[0];
+      if (!file) return;
+      try {
+        const raw = await file.text();
+        const count = await importCivicBundle(raw, passInput.value);
+        passInput.value = "";
+        fileInput.value = "";
+        setStatus(`Unlocked .civicbundle in RAM (${count} fields loaded).`);
+      } catch (err) {
+        passInput.value = "";
+        fileInput.value = "";
+        setStatus(
+          err instanceof Error
+            ? `Unlock failed: ${err.message}`
+            : "Unlock failed: wrong passphrase or tampered bundle.",
+          true
+        );
+      }
+    });
+
+    cryptoActions.append(exportBtn, fileBtn, fileInput);
+    cryptoBody.appendChild(cryptoActions);
+    cryptoDetails.appendChild(cryptoBody);
+    root.appendChild(cryptoDetails);
+    root.appendChild(statusEl);
+  };
+
+  mountedPanels.add({
+    refreshFromVault: renderPanel,
+    setStatus,
+  });
+
+  mountNode.textContent = "";
+  mountNode.appendChild(root);
+  renderPanel();
+}

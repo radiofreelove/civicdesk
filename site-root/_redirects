@@ -5,9 +5,13 @@
 /start / 301
 /start/ / 301
 /medicaid /or/benefits/ 301
+/medicaid/ /or/benefits/ 301
 /id-records /or/id-records/ 301
+/id-records/ /or/id-records/ 301
 /or/safety-lease /or/safety-options/ 301
+/or/safety-lease/ /or/safety-options/ 301
 /or/lease-options /or/safety-options/ 301
+/or/lease-options/ /or/safety-options/ 301
 /or/benefits/renewal/yes /or/benefits/renewal/expansion_19_64/ 301
 /or/benefits/renewal/yes/ /or/benefits/renewal/expansion_19_64/ 301
 /or/benefits/renewal/no /or/benefits/renewal/expansion_19_64/ 301

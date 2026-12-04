@@ -126,6 +126,20 @@ async function main() {
     runOrFail(dartBin, ["pub", "get"], env);
   }
 
+  const esbuildBin = path.join(ROOT, "node_modules", ".bin", "esbuild");
+  if (fs.existsSync(esbuildBin)) {
+    const outBundle = path.join(ROOT, ".dart_tool", "civicdesk", "vault-packet.js");
+    fs.mkdirSync(path.dirname(outBundle), { recursive: true });
+    runOrFail(esbuildBin, [
+      "src/client/vault_packet.ts",
+      "--bundle",
+      "--format=esm",
+      "--target=es2022",
+      "--minify",
+      `--outfile=${outBundle}`,
+    ]);
+  }
+
   runOrFail(dartBin, ["run", "packages/civicdesk_compiler/bin/build.dart", ...EXTRA_ARGS], env);
 }
 

@@ -221,3 +221,61 @@ cases:
     expect:
       matched_criteria_ids: []
       unlocked_bridge_ids: []
+
+  - id: OR-FAM-10
+    description: 2027 dissolution/custody served response preserves ORS 21.155 $301 fee and ORS 21.682 benefit-letter waiver
+    origin: baseline
+    as_of: "2027-01-02"
+    inputs:
+      family_issue: served_papers
+      has_benefit_letter: "yes"
+    expect:
+      matched_criteria_ids:
+        - or_family_30d_response
+        - or_family_response_benefit_waiver
+      unlocked_bridge_ids:
+        - or-court-fee-waiver
+      clock_days:
+        - 30
+      fee_amounts_usd:
+        - 301
+        - 0
+      safety_sensitive: false
+
+  - id: OR-FAM-11
+    description: 2027 child support review without OHP/TANF/SSI letter preserves $0-upfront DOJ channel and 30-day objection clock
+    origin: baseline
+    as_of: "2027-01-02"
+    inputs:
+      family_issue: child_support
+      has_support_benefit_letter: "no"
+    expect:
+      matched_criteria_ids:
+        - or_doj_child_support_30d
+        - or_child_support_standard_doj
+      unlocked_bridge_ids: []
+      must_not_unlock_bridge_ids:
+        - or-benefits-child-support-relief
+      clock_days:
+        - 30
+      safety_sensitive: false
+
+  - id: OR-FAM-12
+    description: 2027 post-judgment parenting modification or enforcement preserves ORS 21.205 $167/$56 fee citations and 45-day hearing clock
+    origin: baseline
+    as_of: "2027-01-02"
+    inputs:
+      family_issue: modify_enforce
+      has_benefit_letter: "yes"
+    expect:
+      matched_criteria_ids:
+        - or_family_modify_enforce_rules
+        - or_family_mod_benefit_waiver
+      unlocked_bridge_ids:
+        - or-court-fee-waiver
+      clock_days:
+        - 45
+      fee_amounts_usd:
+        - 56
+        - 0
+      safety_sensitive: false

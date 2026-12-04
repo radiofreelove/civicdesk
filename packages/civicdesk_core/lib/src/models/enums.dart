@@ -302,3 +302,85 @@ enum ThemePreference {
   final String wireValue;
   final String label;
 }
+
+enum FormTargetType {
+  officialAcroformPdf('official_acroform_pdf', 'Official court/agency PDF packet'),
+  printableStatutoryNotice(
+    'printable_statutory_notice',
+    'Printable statutory notice',
+  ),
+  portalTransferSheet('portal_transfer_sheet', '1-to-1 portal transfer sheet');
+
+  const FormTargetType(this.wireValue, this.label);
+
+  final String wireValue;
+  final String label;
+
+  static FormTargetType fromWire(String value) => switch (value) {
+    'official_acroform_pdf' => FormTargetType.officialAcroformPdf,
+    'printable_statutory_notice' => FormTargetType.printableStatutoryNotice,
+    'portal_transfer_sheet' => FormTargetType.portalTransferSheet,
+    _ => throw FormatException('Unknown form target_type: "$value"'),
+  };
+}
+
+enum FormFieldInputType {
+  text('text'),
+  date('date'),
+  checkbox('checkbox'),
+  currency('currency'),
+  textarea('textarea');
+
+  const FormFieldInputType(this.wireValue);
+
+  final String wireValue;
+
+  static FormFieldInputType fromWire(String value) => switch (value) {
+    'text' => FormFieldInputType.text,
+    'date' => FormFieldInputType.date,
+    'checkbox' => FormFieldInputType.checkbox,
+    'currency' => FormFieldInputType.currency,
+    'textarea' => FormFieldInputType.textarea,
+    _ => throw FormatException('Unknown form field input_type: "$value"'),
+  };
+}
+
+enum DriftActorType {
+  agency('agency', 'Agency desk'),
+  courtClerk('court_clerk', 'Court clerk'),
+  landlord('landlord', 'Landlord notice'),
+  portal('portal', 'Online portal'),
+  federalLitigation('federal_litigation', 'Federal litigation');
+
+  const DriftActorType(this.wireValue, this.label);
+
+  final String wireValue;
+  final String label;
+
+  static DriftActorType fromWire(String value) => switch (value) {
+    'agency' => DriftActorType.agency,
+    'court_clerk' => DriftActorType.courtClerk,
+    'landlord' => DriftActorType.landlord,
+    'portal' => DriftActorType.portal,
+    'federal_litigation' => DriftActorType.federalLitigation,
+    _ => throw FormatException('Unknown drift actor_type: "$value"'),
+  };
+}
+
+enum DriftResolutionStatus {
+  resolvedInRules('resolved_in_rules', 'Resolved in open rules'),
+  monitoringInCourt('monitoring_in_court', 'In-court / monitored'),
+  guidanceUpdated('guidance_updated', 'Agency guidance updated');
+
+  const DriftResolutionStatus(this.wireValue, this.label);
+
+  final String wireValue;
+  final String label;
+
+  static DriftResolutionStatus fromWire(String value) => switch (value) {
+    'resolved_in_rules' => DriftResolutionStatus.resolvedInRules,
+    'monitoring_in_court' => DriftResolutionStatus.monitoringInCourt,
+    'guidance_updated' => DriftResolutionStatus.guidanceUpdated,
+    _ => throw FormatException('Unknown drift resolution_status: "$value"'),
+  };
+}

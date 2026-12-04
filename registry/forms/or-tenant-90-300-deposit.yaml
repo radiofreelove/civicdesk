@@ -1,0 +1,96 @@
+form_id: or-tenant-90-300-deposit
+title: 31-Day Security Deposit Refund Demand (ORS 90.300)
+short_title: Deposit refund demand
+target_type: printable_statutory_notice
+jurisdiction: us-or
+workflow_ids:
+  - us-or-renters-core
+criterion_ids:
+  - or_security_deposit_31_day
+cite: ORS 90.300(13); ORS 90.300(16)
+source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors090.html
+source_retrieved: "2026-12-03"
+safety_sensitive: false
+required_fields:
+  - tenant_full_name
+  - former_rental_address
+  - landlord_or_manager_name
+  - possession_surrender_date
+  - deposit_amount_paid
+  - forwarding_mailing_address
+redacted_by_default_fields:
+  - tenant_bank_routing_number
+notice_template:
+  heading: 31-Day Security Deposit Accounting & Refund Demand (ORS 90.300)
+  statutory_recipient_label: Landlord or Property Manager
+  supports_mail_plus_days: 3
+  body_paragraphs:
+    - "Under ORS 90.300(13), I, {{tenant_full_name}}, surrendered possession of {{former_rental_address}} on {{possession_surrender_date}} after paying a ${{deposit_amount_paid}} security deposit."
+    - "Over 31 days have passed without a full refund or timely written accounting. Disputed deductions or balance details: {{disputed_deductions_note}}. Under ORS 90.300(16), wrongful retention makes the landlord liable for twice the amount wrongfully withheld."
+    - "Mail the refund and written accounting to: {{forwarding_mailing_address}}."
+  signature_label: Former Tenant Signature
+fields:
+  - field_id: tenant_full_name
+    label: Former tenant full name
+    portal_field_label: Former Tenant Name
+    input_type: text
+    fact_ref: landlord_written_notice
+    optional: false
+    sensitive: false
+    placeholder: Full name on lease
+  - field_id: former_rental_address
+    label: Former rental address
+    portal_field_label: Former Rental Property Address
+    input_type: text
+    fact_ref: landlord_written_notice
+    optional: false
+    sensitive: false
+    placeholder: Street, unit, city, OR
+  - field_id: landlord_or_manager_name
+    label: Landlord or property manager name
+    portal_field_label: Landlord or Property Manager
+    input_type: text
+    fact_ref: landlord_written_notice
+    optional: false
+    sensitive: false
+    placeholder: Person or company holding deposit
+  - field_id: possession_surrender_date
+    label: Date keys returned / possession surrendered
+    portal_field_label: Possession Surrender Date
+    input_type: date
+    fact_ref: landlord_written_notice
+    optional: false
+    sensitive: false
+    placeholder: YYYY-MM-DD
+  - field_id: deposit_amount_paid
+    label: Security deposit paid (USD)
+    portal_field_label: Security Deposit Amount (USD)
+    input_type: currency
+    fact_ref: landlord_written_notice
+    optional: false
+    sensitive: false
+    placeholder: Example 1500
+  - field_id: forwarding_mailing_address
+    label: Mailing address for deposit refund check
+    portal_field_label: Forwarding Mailing Address
+    input_type: textarea
+    fact_ref: landlord_written_notice
+    optional: false
+    sensitive: false
+    placeholder: Street or P.O. Box, city, state, ZIP
+  - field_id: disputed_deductions_note
+    label: Disputed deductions note (optional)
+    portal_field_label: Disputed Deductions Summary
+    input_type: textarea
+    fact_ref: landlord_written_notice
+    optional: true
+    sensitive: false
+    default_value: Full deposit refund requested under ORS 90.300(13)-(16)
+  - field_id: tenant_bank_routing_number
+    label: Personal bank account or routing number
+    portal_field_label: Bank Routing Number
+    input_type: text
+    fact_ref: active_means_tested_benefit
+    optional: true
+    sensitive: true
+    deeming_reason: Withheld by default to protect financial privacy - request mailed check instead

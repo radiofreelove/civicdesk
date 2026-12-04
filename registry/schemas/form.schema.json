@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://civicdesk.net/v1/schemas/form.schema.json",
+  "title": "CivicDesk Declarative Form, OOTS Disclosure & Portal Transfer Spec",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "form_id",
+    "title",
+    "short_title",
+    "target_type",
+    "jurisdiction",
+    "workflow_ids",
+    "cite",
+    "source_url",
+    "source_retrieved",
+    "safety_sensitive",
+    "required_fields",
+    "redacted_by_default_fields",
+    "fields"
+  ],
+  "properties": {
+    "form_id": { "type": "string", "pattern": "^[a-z0-9_-]+$" },
+    "title": { "type": "string", "minLength": 4, "maxLength": 96 },
+    "short_title": { "type": "string", "minLength": 2, "maxLength": 48 },
+    "target_type": {
+      "type": "string",
+      "enum": [
+        "official_acroform_pdf",
+        "printable_statutory_notice",
+        "portal_transfer_sheet"
+      ]
+    },
+    "jurisdiction": { "type": "string", "pattern": "^[a-z]{2}(-[a-z0-9]+)*$" },
+    "workflow_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z0-9_-]+$" }
+    },
+    "criterion_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z0-9_]+$" }
+    },
+    "bridge_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z0-9_-]+$" }
+    },
+    "cite": { "type": "string", "minLength": 2 },
+    "source_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://([a-z0-9-]+\\.)+(gov|state\\.[a-z]{2}\\.us)(/|$)"
+    },
+    "source_retrieved": { "type": "string", "format": "date" },
+    "form_revision_date": { "type": ["string", "null"], "minLength": 4, "maxLength": 32 },
+    "official_pdf_url": {
+      "type": ["string", "null"],
+      "format": "uri",
+      "pattern": "^https://([a-z0-9-]+\\.)+(gov|state\\.[a-z]{2}\\.us)(/|$)"
+    },
+    "bundled_pdf_asset": { "type": ["string", "null"], "pattern": "^/assets/forms/[A-Za-z0-9._-]+\\.pdf$" },
+    "bundled_pdf_sha256": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
+    "safety_sensitive": { "type": "boolean" },
+    "deeming_summary": { "type": ["string", "null"], "maxLength": 220 },
+    "shared_computer_warning": { "type": ["string", "null"], "maxLength": 220 },
+    "required_fields": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z0-9_]+$" }
+    },
+    "redacted_by_default_fields": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z0-9_]+$" }
+    },
+    "notice_template": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["heading", "statutory_recipient_label", "body_paragraphs", "signature_label"],
+      "properties": {
+        "heading": { "type": "string", "minLength": 4, "maxLength": 96 },
+        "statutory_recipient_label": { "type": "string", "minLength": 3, "maxLength": 64 },
+        "supports_mail_plus_days": { "type": ["integer", "null"], "minimum": 0, "maximum": 14 },
+        "body_paragraphs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 10, "maxLength": 420 }
+        },
+        "signature_label": { "type": "string", "minLength": 3, "maxLength": 64 }
+      }
+    },
+    "fields": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "field_id",
+          "label",
+          "portal_field_label",
+          "input_type",
+          "fact_ref"
+        ],
+        "properties": {
+          "field_id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "label": { "type": "string", "minLength": 2, "maxLength": 64 },
+          "portal_field_label": { "type": "string", "minLength": 2, "maxLength": 84 },
+          "input_type": {
+            "type": "string",
+            "enum": ["text", "date", "checkbox", "currency", "textarea"]
+          },
+          "fact_ref": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "optional": { "type": "boolean" },
+          "sensitive": { "type": "boolean" },
+          "placeholder": { "type": ["string", "null"], "maxLength": 80 },
+          "help_note": { "type": ["string", "null"], "maxLength": 180 },
+          "default_value": { "type": ["string", "null"], "maxLength": 120 },
+          "deemed_not_required_when": { "type": ["object", "null"] },
+          "deeming_reason": { "type": ["string", "null"], "maxLength": 180 }
+        }
+      }
+    }
+  }
+}

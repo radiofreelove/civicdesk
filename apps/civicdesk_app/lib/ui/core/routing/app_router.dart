@@ -1,6 +1,7 @@
 import 'package:civicdesk_core/civicdesk_core.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../data/vault_memory_store.dart';
 import '../../features/bridges/bridges_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/info/about_screen.dart';
@@ -63,13 +64,15 @@ GoRouter buildCivicRouter({
                 return SafetyWorkflowScreen(
                   workflow: wf,
                   bridgesById: bundle.bridgesById,
+                  forms: bundle.forms,
                   launcher: launcher,
                   asOfOverride: asOfOverride,
                   onBackToTopics: () => context.go('/'),
                   onOpenBridge: (bridgeId) =>
                       context.go('/bridges?highlight=$bridgeId'),
                   onQuickExit: () {
-                    // Wipe RAM navigation back to neutral front door and open weather.gov
+                    // Wipe RAM vault + navigation back to neutral front door and open weather.gov
+                    VaultMemoryStore.instance.wipe();
                     context.go('/');
                     // Fire-and-forget external launch so UI exits immediately.
                     launcher.openUrl(context, defaultQuickExitUri.toString());
@@ -79,6 +82,7 @@ GoRouter buildCivicRouter({
               return TriageScreen(
                 workflow: wf,
                 bridgesById: bundle.bridgesById,
+                forms: bundle.forms,
                 launcher: launcher,
                 asOfOverride: asOfOverride,
                 onBackToTopics: () => context.go('/'),

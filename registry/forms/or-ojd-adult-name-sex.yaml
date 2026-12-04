@@ -1,0 +1,83 @@
+form_id: or-ojd-adult-name-sex
+title: Oregon Adult Name & Sex Change Petition Packet (ORS 33.410)
+short_title: Adult name/sex petition
+target_type: official_acroform_pdf
+jurisdiction: us-or
+workflow_ids:
+  - us-or-id-records-core
+criterion_ids:
+  - or_court_name_sex_petition
+cite: ORS 33.410; ORS 33.460; ORS 21.145
+source_url: https://www.courts.oregon.gov/programs/family/forms/pages/name-sex-change.aspx
+source_retrieved: "2026-12-03"
+form_revision_date: "2025-01"
+official_pdf_url: https://www.courts.oregon.gov/forms/Documents/Name-and-Sex-Change-Packet-Adult.pdf
+bundled_pdf_asset: /assets/forms/Name-and-Sex-Change-Packet-Adult.pdf
+bundled_pdf_sha256: 23b05b61e734cce722d4b259b6bf3f4ef49e5b7337bce0e826b451fd34e013cb
+safety_sensitive: true
+deeming_summary: null
+shared_computer_warning: Only download or save encrypted files on a personal device you control. Close this tab or use Exit when done.
+required_fields:
+  - current_legal_name
+  - requested_new_name
+  - county_of_residence
+redacted_by_default_fields:
+  - medical_transition_records
+  - newspaper_publication_proof
+fields:
+  - field_id: current_legal_name
+    label: Current legal name
+    portal_field_label: Petitioner Current Full Legal Name
+    input_type: text
+    fact_ref: legal_identity_and_name_order
+    optional: false
+    sensitive: false
+    placeholder: Exact current legal name
+  - field_id: requested_new_name
+    label: Requested new legal name
+    portal_field_label: Requested New Full Legal Name
+    input_type: text
+    fact_ref: legal_identity_and_name_order
+    optional: false
+    sensitive: false
+    placeholder: Desired full legal name
+  - field_id: county_of_residence
+    label: Oregon county of residence
+    portal_field_label: Circuit Court County (Residence)
+    input_type: text
+    fact_ref: legal_identity_and_name_order
+    optional: false
+    sensitive: false
+    placeholder: County where you currently live
+  - field_id: requested_sex_marker
+    label: Requested sex marker (if changing)
+    portal_field_label: Requested Sex Designation (Male, Female, or Nonbinary)
+    input_type: text
+    fact_ref: legal_identity_and_name_order
+    optional: true
+    sensitive: false
+    placeholder: Male, Female, Nonbinary, or leave blank
+  - field_id: request_sealed_record_note
+    label: Seal request note (if safety applies)
+    portal_field_label: Sealed Record Request (ORS 33.420/33.460)
+    input_type: text
+    fact_ref: domestic_safety_verification
+    optional: true
+    sensitive: true
+    placeholder: Optional note requesting sealed record access
+  - field_id: medical_transition_records
+    label: Medical or surgical transition records
+    portal_field_label: Medical Records
+    input_type: text
+    fact_ref: legal_identity_and_name_order
+    optional: true
+    sensitive: true
+    deeming_reason: Not required - withheld under ORS 33.460(3) (no medical proof required)
+  - field_id: newspaper_publication_proof
+    label: Newspaper publication affidavit
+    portal_field_label: Newspaper Notice
+    input_type: text
+    fact_ref: legal_identity_and_name_order
+    optional: true
+    sensitive: true
+    deeming_reason: Not required - withheld under ORS 33.420 (no publication required)

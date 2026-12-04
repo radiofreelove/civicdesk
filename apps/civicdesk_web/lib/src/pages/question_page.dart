@@ -48,6 +48,7 @@ class QuestionPage extends StatelessComponent {
       surface: 'question',
       routePath: routePath,
       assets: assets,
+      workflowId: workflow.workflowId,
       jurisdiction: jurisdiction,
       children: [
         div(classes: 'cd-step-meta', [

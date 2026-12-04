@@ -3,22 +3,70 @@ import fs from "node:fs";
 import path from "node:path";
 import { parse as parseYaml } from "yaml";
 
-interface WatcherCheckResult {
-  branch: "compiled_law" | "state_law" | "bills" | "litigation" | "staleness";
+export type WatcherStatus =
+  | "ok"
+  | "drift_detected"
+  | "stale"
+  | "SKIPPED_NO_API_KEY"
+  | "error";
+
+export interface WatcherCheckResult {
+  branch:
+    | "compiled_law"
+    | "state_law"
+    | "bills"
+    | "litigation"
+    | "forms"
+    | "staleness";
   source: string;
   cites?: string[];
-  status: "ok" | "drift_detected" | "stale" | "skipped_missing_key" | "error";
+  status: WatcherStatus;
   hash?: string;
   detail: string;
   checked_at: string;
 }
 
-interface BaselineFile {
+export interface BaselineFile {
   updated_at: string;
   hashes: Record<string, string>;
 }
 
-const STALE_DAYS_THRESHOLD = 90;
+export interface WatcherReport {
+  checked_at: string;
+  offline_mode: boolean;
+  drift_detected: boolean;
+  stale_count: number;
+  watched_urls: number;
+  results: WatcherCheckResult[];
+}
+
+export const STALE_DAYS_THRESHOLD = 90;
+
+export const MONITORED_ORS_CHAPTERS = [
+  "021",
+  "025",
+  "033",
+  "090",
+  "105",
+  "107",
+  "432",
+  "807",
+] as const;
+
+export const MONITORED_COURTLISTENER_DOCKETS = [
+  {
+    docketNumber: "1:26-cv-12962",
+    court: "mad",
+    label: "Commonwealth of Massachusetts v. Oz (D. Mass.)",
+    cite: "42 C.F.R. § 435.554",
+  },
+  {
+    docketNumber: "1:25-cv-10313",
+    court: "mad",
+    label: "Orr v. Trump (D. Mass. / U.S. 25A319)",
+    cite: "EO 14168; Trump v. Orr",
+  },
+] as const;
 
 function walkYamlFiles(dir: string): string[] {
   if (!fs.existsSync(dir)) return [];
@@ -34,14 +82,184 @@ function walkYamlFiles(dir: string): string[] {
   return results.sort();
 }
 
-async function fetchJson(
+export function sha256Text(input: string): string {
+  return crypto.createHash("sha256").update(input, "utf8").digest("hex");
+}
+
+export function normalizeHtmlForHash(raw: string): string {
+  return raw
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/JSESSIONID[_A-Z]*=[^"'\s;>&]+/gi, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function extractOrsSessionLawNotes(html: string): {
+  noteCount: number;
+  markers: string[];
+  sha256: string;
+} {
+  const plain = html
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const noteRe =
+    /(?:Note:\s*[^.]+\.|20\d{2}\s+c\.\d+(?:\s+§\s*\d+)?)/gi;
+  const markers: string[] = [];
+  let match: RegExpExecArray | null;
+  while ((match = noteRe.exec(plain)) !== null && markers.length < 40) {
+    markers.push(match[0].trim());
+  }
+  return {
+    noteCount: markers.length,
+    markers,
+    sha256: sha256Text(markers.join("\n") || plain),
+  };
+}
+
+export function extractDasRentCaps(html: string): {
+  capsByYear: Record<string, string>;
+  manufacturedCap: string | null;
+  sha256: string;
+} {
+  const plain = html
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const capsByYear: Record<string, string> = {};
+  const yearCapRe = /\b(202[4-9]|203[0-9])\b[^%]{0,80}?(\d{1,2}\.\d%)/g;
+  let m: RegExpExecArray | null;
+  while ((m = yearCapRe.exec(plain)) !== null) {
+    capsByYear[m[1]] = m[2];
+  }
+  const mfgMatch = plain.match(
+    /(?:manufactured|floating\s+home|marina)[^%]{0,90}?(\d{1,2}\.\d%)/i
+  );
+  return {
+    capsByYear,
+    manufacturedCap: mfgMatch ? mfgMatch[1] : null,
+    sha256: sha256Text(
+      JSON.stringify({
+        capsByYear,
+        manufacturedCap: mfgMatch ? mfgMatch[1] : null,
+      })
+    ),
+  };
+}
+
+export function parseCourtListenerDockets(
+  payload: unknown,
+  caseLabel: string,
+  docketNumber: string,
+  baselineHash?: string,
+  checkedAt = new Date().toISOString()
+): WatcherCheckResult {
+  const data = payload as {
+    count?: number;
+    results?: Array<{
+      docket_number?: string;
+      case_name?: string;
+      date_modified?: string;
+      date_last_filing?: string;
+      absolute_url?: string;
+    }>;
+  };
+  const top = data.results?.[0];
+  if (!top) {
+    return {
+      branch: "litigation",
+      source: `CourtListener v4.7 (${docketNumber})`,
+      status: "ok",
+      detail: `${caseLabel}: no matching public docket results returned (count=${data.count ?? 0})`,
+      checked_at: checkedAt,
+    };
+  }
+  const signature = JSON.stringify({
+    docket: top.docket_number ?? docketNumber,
+    case_name: top.case_name ?? caseLabel,
+    date_last_filing: top.date_last_filing ?? null,
+    date_modified: top.date_modified ?? null,
+  });
+  const hash = sha256Text(signature);
+  const changed = Boolean(baselineHash && baselineHash !== hash);
+  return {
+    branch: "litigation",
+    source: `CourtListener v4.7 (${docketNumber})`,
+    status: changed ? "drift_detected" : "ok",
+    hash,
+    detail: changed
+      ? `${top.case_name ?? caseLabel} docket activity changed (last filing ${top.date_last_filing ?? "unknown"}, modified ${top.date_modified ?? "unknown"})`
+      : `${top.case_name ?? caseLabel} last filing ${top.date_last_filing ?? top.date_modified ?? "verified"} (count=${data.count ?? 1})`,
+    checked_at: checkedAt,
+  };
+}
+
+export function verifyBundledFormChecksums(
+  rootDir: string,
+  checkedAt = new Date().toISOString()
+): WatcherCheckResult[] {
+  const formsDir = path.join(rootDir, "registry", "forms");
+  const out: WatcherCheckResult[] = [];
+  for (const file of walkYamlFiles(formsDir)) {
+    const form = parseYaml(fs.readFileSync(file, "utf8")) as {
+      form_id: string;
+      cite?: string;
+      bundled_pdf_asset?: string | null;
+      bundled_pdf_sha256?: string | null;
+    };
+    if (!form.bundled_pdf_asset || !form.bundled_pdf_sha256) continue;
+    const relPath = form.bundled_pdf_asset.replace(/^\/+/, "");
+    const absPath = path.join(rootDir, "site-root", ...relPath.split("/"));
+    if (!fs.existsSync(absPath)) {
+      out.push({
+        branch: "forms",
+        source: form.bundled_pdf_asset,
+        cites: form.cite ? [form.cite] : undefined,
+        status: "drift_detected",
+        detail: `Missing bundled official PDF for ${form.form_id} at ${absPath}`,
+        checked_at: checkedAt,
+      });
+      continue;
+    }
+    const actualSha = crypto
+      .createHash("sha256")
+      .update(fs.readFileSync(absPath))
+      .digest("hex");
+    if (actualSha !== form.bundled_pdf_sha256) {
+      out.push({
+        branch: "forms",
+        source: form.bundled_pdf_asset,
+        cites: form.cite ? [form.cite] : undefined,
+        status: "drift_detected",
+        hash: actualSha,
+        detail: `SHA-256 mismatch for ${form.form_id}: expected ${form.bundled_pdf_sha256}, got ${actualSha}`,
+        checked_at: checkedAt,
+      });
+    } else {
+      out.push({
+        branch: "forms",
+        source: form.bundled_pdf_asset,
+        cites: form.cite ? [form.cite] : undefined,
+        status: "ok",
+        hash: actualSha,
+        detail: `Bundled official PDF ${form.form_id} SHA-256 verified (${actualSha.slice(0, 12)})`,
+        checked_at: checkedAt,
+      });
+    }
+  }
+  return out;
+}
+
+export async function fetchJson(
   url: string,
   headers: Record<string, string> = {}
 ): Promise<unknown> {
   const res = await fetch(url, {
     headers: {
       "User-Agent":
-        "CivicDesk-Watcher/1.1 (https://github.com/radiofreelove/civicdesk)",
+        "CivicDesk-Watcher/2.0 (https://github.com/radiofreelove/civicdesk)",
       Accept: "application/json",
       ...headers,
     },
@@ -53,11 +271,11 @@ async function fetchJson(
   return res.json();
 }
 
-async function fetchNormalizedTextHash(url: string): Promise<string> {
+async function fetchText(url: string): Promise<string> {
   const res = await fetch(url, {
     headers: {
       "User-Agent":
-        "CivicDesk-Watcher/1.1 (https://github.com/radiofreelove/civicdesk)",
+        "CivicDesk-Watcher/2.0 (https://github.com/radiofreelove/civicdesk)",
       Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
     },
     signal: AbortSignal.timeout(15_000),
@@ -65,17 +283,10 @@ async function fetchNormalizedTextHash(url: string): Promise<string> {
   if (!res.ok) {
     throw new Error(`HTTP ${res.status} from ${url}`);
   }
-  const raw = await res.text();
-  // Strip volatile script nonces, session IDs, and excess whitespace before hashing
-  const normalized = raw
-    .replace(/<script[\s\S]*?<\/script>/gi, "")
-    .replace(/JSESSIONID[_A-Z]*=[^"'\s;>&]+/gi, "")
-    .replace(/\s+/g, " ")
-    .trim();
-  return crypto.createHash("sha256").update(normalized, "utf8").digest("hex");
+  return res.text();
 }
 
-function collectRegistryCitations(rootDir: string): {
+export function collectRegistryCitations(rootDir: string): {
   urlToCites: Map<string, Set<string>>;
   staleEntries: Array<{ id: string; retrieved: string; ageDays: number }>;
 } {
@@ -85,7 +296,8 @@ function collectRegistryCitations(rootDir: string): {
     [];
   const nowMs = Date.now();
 
-  const addCite = (url: string, cite: string) => {
+  const addCite = (url: string | undefined, cite: string | undefined) => {
+    if (!url || !cite) return;
     let set = urlToCites.get(url);
     if (!set) {
       set = new Set<string>();
@@ -137,6 +349,16 @@ function collectRegistryCitations(rootDir: string): {
     }
   }
 
+  for (const file of walkYamlFiles(path.join(regDir, "forms"))) {
+    const f = parseYaml(fs.readFileSync(file, "utf8")) as {
+      source_url: string;
+      cite: string;
+      source_retrieved?: string;
+      form_id: string;
+    };
+    addCite(f.source_url, f.cite);
+  }
+
   return { urlToCites, staleEntries };
 }
 
@@ -157,7 +379,20 @@ async function checkRegistryCitationHashes(
     const branch = isState ? "state_law" : "compiled_law";
 
     try {
-      const hash = await fetchNormalizedTextHash(url);
+      const html = await fetchText(url);
+      let hash = sha256Text(normalizeHtmlForHash(html));
+      let extraDetail = "";
+
+      if (url.includes("/bills_laws/ors/ors")) {
+        const parsedNotes = extractOrsSessionLawNotes(html);
+        hash = parsedNotes.sha256;
+        extraDetail = ` (${parsedNotes.noteCount} session-law/Note markers)`;
+      } else if (url.includes("rent-stabilization")) {
+        const rentCaps = extractDasRentCaps(html);
+        hash = rentCaps.sha256;
+        extraDetail = ` (caps=${JSON.stringify(rentCaps.capsByYear)}, mfg=${rentCaps.manufacturedCap ?? "n/a"})`;
+      }
+
       nextHashes[url] = hash;
       const prev = baseline[url];
       if (prev && prev !== hash) {
@@ -167,7 +402,7 @@ async function checkRegistryCitationHashes(
           cites,
           status: "drift_detected",
           hash,
-          detail: `Upstream text hash changed from ${prev.slice(0, 12)} to ${hash.slice(0, 12)} for ${cites.join("; ")}`,
+          detail: `Upstream content hash changed from ${prev.slice(0, 12)} to ${hash.slice(0, 12)} for ${cites.join("; ")}${extraDetail}`,
           checked_at: now,
         });
       } else {
@@ -177,12 +412,12 @@ async function checkRegistryCitationHashes(
           cites,
           status: "ok",
           hash,
-          detail: `SHA-256 ${hash.slice(0, 12)} verified (${cites.join("; ")})`,
+          detail: `SHA-256 ${hash.slice(0, 12)} verified (${cites.join("; ")})${extraDetail}`,
           checked_at: now,
         });
       }
     } catch (err) {
-      if ( baseline[url] ) nextHashes[url] = baseline[url];
+      if (baseline[url]) nextHashes[url] = baseline[url];
       out.push({
         branch,
         source: url,
@@ -205,14 +440,14 @@ async function checkCompiledFederalApis(): Promise<WatcherCheckResult[]> {
     const titlesData = (await fetchJson(
       "https://www.ecfr.gov/api/versioner/v1/titles.json"
     )) as { titles?: Array<{ number: number; up_to_date_as_of: string }> };
-    const watched = [7, 10, 20, 24, 42];
+    const watched = [7, 10, 20, 22, 24, 42];
     const summary = (titlesData.titles ?? [])
       .filter((t) => watched.includes(t.number))
       .map((t) => `Title ${t.number}: ${t.up_to_date_as_of}`)
       .join(", ");
     out.push({
       branch: "compiled_law",
-      source: "eCFR v1 Titles (7, 10, 20, 24, 42)",
+      source: "eCFR v1 Titles (7, 10, 20, 22, 24, 42)",
       status: "ok",
       detail: summary || "No watched titles returned",
       checked_at: now,
@@ -255,22 +490,25 @@ async function checkCompiledFederalApis(): Promise<WatcherCheckResult[]> {
   return out;
 }
 
-async function checkLegiScan(): Promise<WatcherCheckResult> {
+export async function checkLegiScan(
+  env: Record<string, string | undefined> = process.env,
+  jsonFetcher: typeof fetchJson = fetchJson
+): Promise<WatcherCheckResult> {
   const now = new Date().toISOString();
-  const key = process.env.LEGISCAN_API_KEY;
+  const key = env.LEGISCAN_API_KEY?.trim();
   if (!key) {
     return {
       branch: "bills",
       source: "LegiScan API (OR & US)",
-      status: "skipped_missing_key",
+      status: "SKIPPED_NO_API_KEY",
       detail:
-        "Set LEGISCAN_API_KEY repository secret (free tier) to monitor pending bills.",
+        "SKIPPED_NO_API_KEY: Set LEGISCAN_API_KEY secret (free tier) to watch Oregon & federal bills.",
       checked_at: now,
     };
   }
   try {
     const url = `https://api.legiscan.com/?key=${encodeURIComponent(key)}&op=getSessionList&state=OR`;
-    const data = (await fetchJson(url)) as {
+    const data = (await jsonFetcher(url)) as {
       status?: string;
       sessions?: Array<{ session_name: string }>;
     };
@@ -293,53 +531,157 @@ async function checkLegiScan(): Promise<WatcherCheckResult> {
   }
 }
 
-async function checkCourtListener(): Promise<WatcherCheckResult> {
+export async function checkCourtListener(
+  env: Record<string, string | undefined> = process.env,
+  jsonFetcher: typeof fetchJson = fetchJson,
+  baselineHashes: Record<string, string> = {},
+  nextHashes: Record<string, string> = {}
+): Promise<WatcherCheckResult[]> {
   const now = new Date().toISOString();
-  const token = process.env.COURTLISTENER_API_TOKEN;
-  if (!token) {
-    return {
-      branch: "litigation",
-      source: "CourtListener REST API v4.7 (Mass. v. Oz)",
-      status: "skipped_missing_key",
-      detail:
-        "Set COURTLISTENER_API_TOKEN repository secret (free tier, 125 req/day) to watch active court dockets.",
-      checked_at: now,
-    };
+  const token = env.COURTLISTENER_API_TOKEN?.trim();
+  const out: WatcherCheckResult[] = [];
+
+  for (const target of MONITORED_COURTLISTENER_DOCKETS) {
+    const key = `courtlistener:${target.court}:${target.docketNumber}`;
+    if (!token) {
+      out.push({
+        branch: "litigation",
+        source: `CourtListener v4.7 (${target.docketNumber})`,
+        cites: [target.cite],
+        status: "SKIPPED_NO_API_KEY",
+        detail: `SKIPPED_NO_API_KEY: Set COURTLISTENER_API_TOKEN for ${target.label}.`,
+        checked_at: now,
+      });
+      continue;
+    }
+    try {
+      const url = `https://www.courtlistener.com/api/rest/v4/dockets/?court=${target.court}&docket_number=${encodeURIComponent(target.docketNumber)}`;
+      const data = await jsonFetcher(url, { Authorization: `Token ${token}` });
+      const res = parseCourtListenerDockets(
+        data,
+        target.label,
+        target.docketNumber,
+        baselineHashes[key],
+        now
+      );
+      res.cites = [target.cite];
+      if (res.hash) nextHashes[key] = res.hash;
+      out.push(res);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg.includes("HTTP 401") || msg.includes("HTTP 403")) {
+        out.push({
+          branch: "litigation",
+          source: `CourtListener v4.7 (${target.docketNumber})`,
+          cites: [target.cite],
+          status: "SKIPPED_NO_API_KEY",
+          detail: `SKIPPED_NO_API_KEY (${msg})`,
+          checked_at: now,
+        });
+      } else {
+        out.push({
+          branch: "litigation",
+          source: `CourtListener v4.7 (${target.docketNumber})`,
+          cites: [target.cite],
+          status: "error",
+          detail: msg,
+          checked_at: now,
+        });
+      }
+    }
   }
+  return out;
+}
+
+export function buildRadarMarkdown(report: WatcherReport): string {
+  const lines = [
+    "# CivicDesk Policy Radar Summary",
+    "",
+    `- Checked at (UTC): \`${report.checked_at}\``,
+    `- Mode: \`${report.offline_mode ? "offline-check" : "live-three-branch"}\``,
+    `- Drift or staleness detected: \`${report.drift_detected}\``,
+    `- Monitored primary URLs: ${report.watched_urls}`,
+    "",
+    "| Branch | Source | Status | Detail |",
+    "| --- | --- | --- | --- |",
+    ...report.results.map(
+      (r) =>
+        `| ${r.branch} | \`${r.source}\` | \`${r.status}\` | ${r.detail.replace(/\|/g, "/")} |`
+    ),
+    "",
+  ];
+  return lines.join("\n");
+}
+
+async function maybeAppendGeminiCandidateDiff(
+  report: WatcherReport,
+  markdown: string
+): Promise<string> {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (process.env.CI !== "true" || !apiKey || !report.drift_detected) {
+    return markdown;
+  }
+  const drifted = report.results.filter(
+    (r) => r.status === "drift_detected" || r.status === "stale"
+  );
   try {
-    const url =
-      "https://www.courtlistener.com/api/rest/v4/dockets/?court=mad&docket_number=1:26-cv-12962";
-    const data = (await fetchJson(url, {
-      Authorization: `Token ${token}`,
-    })) as {
-      count?: number;
-      results?: Array<{ case_name?: string; date_modified?: string }>;
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [
+                {
+                  text:
+                    "Summarize possible Searchlight YAML & conformance test updates for these statutory/court watcher findings. Keep concise bullet points:\n" +
+                    JSON.stringify(drifted, null, 2),
+                },
+              ],
+            },
+          ],
+        }),
+        signal: AbortSignal.timeout(15_000),
+      }
+    );
+    if (!res.ok) return markdown;
+    const data = (await res.json()) as {
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
     };
-    const top = data.results?.[0];
-    return {
-      branch: "litigation",
-      source: "CourtListener REST API v4.7 (Mass. v. Oz)",
-      status: "ok",
-      detail: top
-        ? `${top.case_name ?? "1:26-cv-12962"} last modified ${top.date_modified ?? "unknown"}`
-        : `Query succeeded (count=${data.count ?? 0})`,
-      checked_at: now,
-    };
-  } catch (err) {
-    return {
-      branch: "litigation",
-      source: "CourtListener REST API v4.7",
-      status: "error",
-      detail: err instanceof Error ? err.message : String(err),
-      checked_at: now,
-    };
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+    if (!text) return markdown;
+    return [
+      markdown,
+      "## UNTRUSTED CANDIDATE DIFF (REQUIRES HUMAN REVIEW & CONFORMANCE PASS)",
+      "",
+      "```markdown",
+      text,
+      "```",
+      "",
+    ].join("\n");
+  } catch {
+    return markdown;
   }
 }
 
-async function main(): Promise<void> {
+export async function main(argv = process.argv.slice(2)): Promise<void> {
   const rootDir = process.cwd();
-  const writeBaseline = process.argv.includes("--write-baseline");
-  const baselinePath = path.join(rootDir, "registry", "watcher-baseline.json");
+  const offlineCheck = argv.includes("--offline-check");
+  const writeBaseline = argv.includes("--write-baseline");
+  const primaryBaseline = path.join(
+    rootDir,
+    "registry",
+    "watchers",
+    "baseline.json"
+  );
+  const legacyBaseline = path.join(rootDir, "registry", "watcher-baseline.json");
+  const baselinePath = fs.existsSync(primaryBaseline)
+    ? primaryBaseline
+    : fs.existsSync(legacyBaseline)
+      ? legacyBaseline
+      : primaryBaseline;
 
   let baselineHashes: Record<string, string> = {};
   if (fs.existsSync(baselinePath)) {
@@ -350,7 +692,7 @@ async function main(): Promise<void> {
   }
 
   const { urlToCites, staleEntries } = collectRegistryCitations(rootDir);
-  const nextHashes: Record<string, string> = {};
+  const nextHashes: Record<string, string> = { ...baselineHashes };
   const now = new Date().toISOString();
 
   const stalenessResults: WatcherCheckResult[] =
@@ -372,25 +714,31 @@ async function main(): Promise<void> {
           checked_at: now,
         }));
 
-  const results: WatcherCheckResult[] = [
-    ...stalenessResults,
-    ...(await checkCompiledFederalApis()),
-    ...(await checkRegistryCitationHashes(
-      urlToCites,
-      baselineHashes,
-      nextHashes
-    )),
-    await checkLegiScan(),
-    await checkCourtListener(),
-  ];
+  const formChecks = verifyBundledFormChecksums(rootDir, now);
+
+  const results: WatcherCheckResult[] = offlineCheck
+    ? [...stalenessResults, ...formChecks]
+    : [
+        ...stalenessResults,
+        ...formChecks,
+        ...(await checkCompiledFederalApis()),
+        ...(await checkRegistryCitationHashes(
+          urlToCites,
+          baselineHashes,
+          nextHashes
+        )),
+        await checkLegiScan(),
+        ...(await checkCourtListener(process.env, fetchJson, baselineHashes, nextHashes)),
+      ];
 
   if (writeBaseline) {
+    fs.mkdirSync(path.dirname(primaryBaseline), { recursive: true });
     const outBaseline: BaselineFile = {
       updated_at: now,
       hashes: nextHashes,
     };
     fs.writeFileSync(
-      baselinePath,
+      primaryBaseline,
       JSON.stringify(outBaseline, null, 2) + "\n",
       "utf8"
     );
@@ -399,26 +747,32 @@ async function main(): Promise<void> {
   const driftDetected = results.some(
     (r) => r.status === "drift_detected" || r.status === "stale"
   );
+  const report: WatcherReport = {
+    checked_at: now,
+    offline_mode: offlineCheck,
+    drift_detected: driftDetected,
+    stale_count: staleEntries.length,
+    watched_urls: urlToCites.size,
+    results,
+  };
+
   const outPath = path.resolve(rootDir, "watcher-report.json");
-  fs.writeFileSync(
-    outPath,
-    JSON.stringify(
-      {
-        checked_at: now,
-        drift_detected: driftDetected,
-        stale_count: staleEntries.length,
-        watched_urls: urlToCites.size,
-        results,
-      },
-      null,
-      2
-    ) + "\n",
-    "utf8"
+  fs.writeFileSync(outPath, JSON.stringify(report, null, 2) + "\n", "utf8");
+
+  const radarMd = await maybeAppendGeminiCandidateDiff(
+    report,
+    buildRadarMarkdown(report)
   );
+  fs.writeFileSync(path.resolve(rootDir, ".radar-report.md"), radarMd, "utf8");
 
   for (const r of results) {
-    console.log(`[${r.branch}] ${r.source}: ${r.status} — ${r.detail}`);
+    console.log(`[${r.branch}] ${r.source}: ${r.status} - ${r.detail}`);
   }
 }
 
-main();
+if (import.meta.url === `file://${process.argv[1]}`) {
+  main().catch((err) => {
+    console.error(err instanceof Error ? err.message : String(err));
+    process.exit(1);
+  });
+}

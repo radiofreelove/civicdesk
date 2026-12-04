@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { PDFDocument } from "pdf-lib";
 
 interface IndexManifest {
   build_id?: string;
@@ -562,7 +563,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(
       page.getByText(/Also update: passport & birth record/i).first()
     ).toBeVisible();
-    await expect(page.getByText(/Form SS-5/i).first()).toBeVisible();
+    await expect(page.getByText(/\(SS-5\)/i).first()).toBeVisible();
 
     // Keyboard ArrowRight switches primary selection in RAM and replaces letter toggle with explanation note on DMV option
     await primaryRadios.nth(0).focus();
@@ -583,8 +584,8 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(page.locator('[data-cd-branch-item="2"]')).toContainText(
       "Also update: Oregon birth record"
     );
-    await expect(page.locator('[data-cd-branch-item="2"]')).not.toContainText(
-      "passport"
+    await expect(page.locator('[data-cd-branch-item="2"]')).toContainText(
+      "Rule in court"
     );
 
     // Switch back to Court name or sex change and select No benefit letter
@@ -850,12 +851,12 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(page.locator(".cd-back-link")).toContainText("Back");
     await expect(page.locator(".cd-chip-reset")).toContainText("Start over");
 
-    // ID records steps 3 & 4 show Free, $30 card fee, and 1-2 business day SSA wait
+    // ID records steps 3 & 4 show Free, $30 license / $40 ID, and 1-2 day SSA wait
     await page.goto("/or/id-records/", { waitUntil: "networkidle" });
     await expect(page.locator(".cd-pass").first()).toContainText(/Free/i);
-    await expect(page.locator(".cd-pass").first()).toContainText("$30 card fee");
+    await expect(page.locator(".cd-pass").first()).toContainText("$30 license / $40 ID");
     await expect(page.locator(".cd-pass").first()).toContainText(
-      /1–2 business days after SSA/i
+      /Wait 1–2 days/i
     );
 
     // Home page: single "Helping someone?" link (footer only)
@@ -1358,5 +1359,216 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       expect(bodyText, `${route} body spaced en-dash`).not.toContain(" \u2013 ");
     }
   });
+
+  test("Workstream 0 & Phase 2 E2E: /v1/, redirects, 404, Algedonic prefill, Drift Log, safety notice pageshow wipe & portal transfer", async ({
+    page,
+    context,
+  }) => {
+    // 1. /v1, /v1/, /v1/forms.json, /v1/drift.json and all _redirects
+    for (const [src, dest] of [
+      ["/v1", "/v1/index.json"],
+      ["/v1/", "/v1/index.json"],
+      ["/start", "/"],
+      ["/medicaid/", "/or/benefits/"],
+      ["/id-records/", "/or/id-records/"],
+      ["/or/safety-lease", "/or/safety-options/"],
+      ["/or/lease-options", "/or/safety-options/"],
+    ] as const) {
+      const noFollow = await page.request.get(src, { maxRedirects: 0 });
+      expect(noFollow.status(), `${src} redirect status`).toBe(301);
+      expect(noFollow.headers().location, `${src} redirect target`).toBe(dest);
+    }
+
+    const v1Index = await page.request.get("/v1/");
+    expect(v1Index.status()).toBe(200);
+    const v1Json = (await v1Index.json()) as { drift_log_count?: number; forms?: unknown[] };
+    expect(v1Json.drift_log_count).toBeGreaterThanOrEqual(4);
+    expect((v1Json.forms ?? []).length).toBeGreaterThanOrEqual(7);
+
+    const driftRes = await page.request.get("/v1/drift.json");
+    expect(driftRes.status()).toBe(200);
+    const driftJson = (await driftRes.json()) as { drift_entries?: unknown[] };
+    expect((driftJson.drift_entries ?? []).length).toBeGreaterThanOrEqual(4);
+
+    // 2. Root and nested 404 pages render cleanly with HTTP 404 and valid CSS link
+    for (const missingRoute of ["/missing-page", "/or/missing-page"]) {
+      const resp = await page.goto(missingRoute, { waitUntil: "networkidle" });
+      expect(resp?.status(), `${missingRoute} HTTP status`).toBe(404);
+      await expect(page.locator("h1")).toContainText("Page not found");
+      const cssBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+      expect(cssBg).not.toBe("rgba(0, 0, 0, 0)");
+    }
+
+    // 3. Open Rules Drift Log renders all 4 entries and links to /v1/drift.json
+    await page.goto("/open/", { waitUntil: "networkidle" });
+    await expect(page.locator("#drift")).toContainText("Verified agency & counter drift log");
+    await expect(page.locator("#drift")).toContainText("OR-FAM-01");
+    await expect(page.locator("#drift")).toContainText("OR-RENT-14");
+
+    // 4. Algedonic issue prefill URL on safety page contains canonical workflow_id & zero PII
+    await page.goto("/or/id-records/", { waitUntil: "networkidle" });
+    const proofDrawer = page.locator('[data-cd-branch-item="0"] .cd-details').last();
+    await proofDrawer.locator("summary").click();
+    const issueHref = await proofDrawer.locator('a:has-text("report on GitHub")').getAttribute("href");
+    expect(issueHref).toContain("workflow=us-or-id-records-core");
+    expect(issueHref).toContain("Rule+mismatch%3A+us-or-id-records-core");
+
+    // 5. Safety notice +3d ORS 90.155 toggle, forwarding address withheld, and pageshow persisted wipe
+    await page.goto("/or/safety-options/", { waitUntil: "networkidle" });
+    await page.locator('.cd-seg-btn[role="radio"]', { hasText: "End lease early" }).click();
+    const leasePkt = page.locator('[data-cd-branch-item="1"] [data-cd-packet="true"]');
+    await leasePkt.locator("summary").click();
+    await expect(leasePkt.locator('[data-cd-withheld-list="true"]')).toContainText("Withheld");
+    await leasePkt.locator('input[data-cd-vault-field="tenant_full_name"]').fill("Jordan Lee");
+    await leasePkt.locator('input[id$="mail"]').check();
+    await expect(leasePkt.locator('[data-cd-notice-preview="true"]')).toContainText("ORS 90.155");
+
+    // Trigger persisted pageshow restore -> wipes both DOM field and RAM Vault
+    await page.evaluate(() => {
+      window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    });
+    await expect(
+      leasePkt.locator('input[data-cd-vault-field="tenant_full_name"]')
+    ).toHaveValue("");
+
+    // 6. Portal Transfer Sheet 1-to-1 copy on OHP renewal
+    await page.goto("/or/benefits/renewal/expansion_19_64/", { waitUntil: "networkidle" });
+    const portalPkt = page.locator('[data-cd-packet="true"]');
+    await portalPkt.locator("summary").click();
+    await expect(portalPkt.locator('[data-cd-transfer-list="true"]')).toContainText("ONE Screen 1");
+
+    // 7. Verify zero cookies, Web Storage, or IndexedDB written across route & safety flows
+    expect(await context.cookies()).toEqual([]);
+    const clientStorageAudit = await page.evaluate(async () => {
+      const dbs = typeof indexedDB.databases === "function" ? await indexedDB.databases() : [];
+      return {
+        localLen: window.localStorage.length,
+        sessionLen: window.sessionStorage.length,
+        dbCount: dbs.length,
+      };
+    });
+    expect(clientStorageAudit).toEqual({ localLen: 0, sessionLen: 0, dbCount: 0 });
+  });
+
+  test("Phase 2 E2E: lazy vault-packet load, open-drawer Axe WCAG, OOTS PDF prefill & Web Crypto .civicbundle", async ({
+    page,
+    context,
+  }) => {
+    // Lazy-load vault-packet module on demand + OOTS Minimal-Disclosure + real %PDF- + Web Crypto .civicbundle
+    const fetchedUrls: string[] = [];
+    page.on("request", (req) => fetchedUrls.push(new URL(req.url()).pathname));
+
+    await page.goto("/or/family/served_papers/yes/", { waitUntil: "networkidle" });
+    expect(fetchedUrls.some((u) => u.includes("vault-packet"))).toBe(false);
+
+    const pktDetails = page.locator('[data-cd-packet="true"]').first();
+    await pktDetails.locator("summary").click();
+    await expect(pktDetails.locator('[data-cd-disclosure-preview="true"]')).toBeVisible();
+    expect(fetchedUrls.some((u) => u.includes("vault-packet"))).toBe(true);
+
+    const openPktAxe = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .withRules(["color-contrast-enhanced"])
+      .analyze();
+    expect(openPktAxe.violations).toEqual([]);
+
+    // Deemed wage fields must be withheld under ORS 21.682 benefit deeming
+    await expect(pktDetails.locator('[data-cd-withheld-list="true"]')).toContainText(
+      "ORS 21.682"
+    );
+    await pktDetails.locator('input[data-cd-vault-field="applicant_full_name"]').fill("Alex Rivera");
+    await pktDetails.locator('input[data-cd-vault-field="county_circuit_court"]').fill("Multnomah");
+    await pktDetails.locator('input[data-cd-vault-field="case_or_filing_type"]').fill("26DR00123");
+
+    // Real pdf-lib AcroForm + verified OJD official PDF merge download
+    const [pdfDownload] = await Promise.all([
+      page.waitForEvent("download"),
+      pktDetails.locator('[data-cd-download-pdf="true"]').click(),
+    ]);
+    const pdfPath = await pdfDownload.path();
+    expect(pdfPath).toBeTruthy();
+    const pdfBytes = fs.readFileSync(pdfPath!);
+    expect(pdfBytes.subarray(0, 5).toString("latin1")).toBe("%PDF-");
+    const parsedPdf = await PDFDocument.load(pdfBytes);
+    expect(parsedPdf.getPageCount()).toBeGreaterThan(1);
+    const pdfForm = parsedPdf.getForm();
+    expect(pdfForm.getTextField("applicant_full_name").getText()).toBe("Alex Rivera");
+    expect(pdfForm.getFields().some((f) => f.getName() === "monthly_gross_wages")).toBe(false);
+
+    // Web Crypto PBKDF2-SHA256 600,000-iter AES-256-GCM .civicbundle export -> wrong pass -> tampered -> valid unlock
+    await pktDetails.locator('summary:has-text(".civicbundle")').click();
+    await pktDetails.locator('input[data-cd-bundle-passphrase="true"]').fill("correct-horse-2026");
+    const [bundleDownload] = await Promise.all([
+      page.waitForEvent("download"),
+      pktDetails.locator('[data-cd-export-bundle="true"]').click(),
+    ]);
+    const bundlePath = await bundleDownload.path();
+    const bundleText = fs.readFileSync(bundlePath!, "utf8");
+    const bundleJson = JSON.parse(bundleText) as {
+      format: string;
+      kdf: string;
+      iterations: number;
+      cipher: string;
+      ciphertext_b64: string;
+    };
+    expect(bundleJson.format).toBe("civicbundle-v1");
+    expect(bundleJson.kdf).toBe("PBKDF2-SHA256");
+    expect(bundleJson.iterations).toBe(600000);
+    expect(bundleJson.cipher).toBe("AES-256-GCM");
+
+    // Wipe vault RAM & verify input clears
+    await pktDetails.locator('[data-cd-wipe-vault="true"]').click();
+    await expect(
+      pktDetails.locator('input[data-cd-vault-field="applicant_full_name"]')
+    ).toHaveValue("");
+
+    // Wrong passphrase must fail cleanly
+    await pktDetails.locator('input[data-cd-bundle-passphrase="true"]').fill("wrong-passphrase-1");
+    await pktDetails.locator('input[data-cd-import-bundle="true"]').setInputFiles(bundlePath!);
+    await expect(pktDetails.locator(".cd-copy-status").first()).toContainText(/Unlock failed/i);
+
+    // Tampered ciphertext must fail cleanly
+    const tamperedPath = `${bundlePath}.tampered.civicbundle`;
+    const tampered = { ...bundleJson, ciphertext_b64: "AAAA" + bundleJson.ciphertext_b64.slice(4) };
+    fs.writeFileSync(tamperedPath, JSON.stringify(tampered), "utf8");
+    await pktDetails.locator('input[data-cd-bundle-passphrase="true"]').fill("correct-horse-2026");
+    await pktDetails.locator('input[data-cd-import-bundle="true"]').setInputFiles(tamperedPath);
+    await expect(pktDetails.locator(".cd-copy-status").first()).toContainText(/Unlock failed/i);
+    fs.rmSync(tamperedPath, { force: true });
+
+    // Correct passphrase restores RAM facts into inputs
+    await pktDetails.locator('input[data-cd-bundle-passphrase="true"]').fill("correct-horse-2026");
+    await pktDetails.locator('input[data-cd-import-bundle="true"]').setInputFiles(bundlePath!);
+    await expect(
+      pktDetails.locator('input[data-cd-vault-field="applicant_full_name"]')
+    ).toHaveValue("Alex Rivera");
+
+    // Verify zero cookies, Web Storage, or IndexedDB written during PDF/crypto operations
+    expect(await context.cookies()).toEqual([]);
+    const clientStorageAudit = await page.evaluate(async () => {
+      const dbs = typeof indexedDB.databases === "function" ? await indexedDB.databases() : [];
+      return {
+        localLen: window.localStorage.length,
+        sessionLen: window.sessionStorage.length,
+        dbCount: dbs.length,
+      };
+    });
+    expect(clientStorageAudit).toEqual({ localLen: 0, sessionLen: 0, dbCount: 0 });
+  });
+
+  test("no-JS fallback inside Packet & form prep exposes blank PDF links and OOTS summary", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("/or/family/served_papers/yes/", { waitUntil: "domcontentloaded" });
+    const pkt = page.locator('[data-cd-packet="true"]');
+    await pkt.locator("summary").click();
+    await expect(pkt).toContainText("withheld under law/privacy");
+    const pdfLink = pkt.locator('a[href="/assets/forms/Gen-FeeWaiver-Applic-Decl.pdf"]');
+    await expect(pdfLink).toBeVisible();
+    await context.close();
+  });
 });
+
 

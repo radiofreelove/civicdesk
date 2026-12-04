@@ -1648,6 +1648,86 @@ abstract final class CivicStylesheet {
         ('padding', '0.8rem 0.95rem'),
       ]).render(),
 
+      // Phase 2 Packet Prep & Minimal-Disclosure Preview (lazy-mounted inside Layer 2 <details>)
+      const _CssBlock('.cd-pkt-box', [
+        ('display', 'flex'),
+        ('flex-direction', 'column'),
+        ('gap', '0.7rem'),
+        ('padding-block-start', '0.5rem'),
+        ('border-block-start', '1px solid var(--border-subtle)'),
+      ]).render(),
+      const _CssBlock('.cd-pkt-chips', [
+        ('display', 'flex'),
+        ('flex-wrap', 'wrap'),
+        ('gap', '0.4rem'),
+      ]).render(),
+      const _CssBlock('.cd-pkt-chip', [
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('gap', '0.4rem'),
+        ('min-height', '44px'),
+        ('padding', '0.35rem 0.7rem'),
+        ('background', 'var(--bg-surface)'),
+        ('border', '1.5px solid var(--border-default)'),
+        ('border-radius', 'var(--radius-sm)'),
+        ('font-weight', '700'),
+      ]).render(),
+      const _CssBlock('.cd-pkt-chip-opt input', [
+        ('width', '1.5rem'),
+        ('height', '1.5rem'),
+        ('accent-color', 'var(--accent-primary)'),
+      ]).render(),
+      const _CssBlock('.cd-pkt-withheld', [
+        ('margin', '0.25rem 0 0'),
+        ('padding-inline-start', '1.15rem'),
+        ('color', 'var(--ink-secondary)'),
+      ]).render(),
+      const _CssBlock('.cd-pkt-grid', [
+        ('display', 'grid'),
+        ('grid-template-columns', 'repeat(auto-fit,minmax(220px,1fr))'),
+        ('gap', '0.65rem'),
+      ]).render(),
+      const _CssBlock('.cd-pkt-field', [
+        ('display', 'flex'),
+        ('flex-direction', 'column'),
+        ('gap', '0.25rem'),
+      ]).render(),
+      const _CssBlock('.cd-pkt-field label', [('font-weight', '700')]).render(),
+      const _CssBlock('.cd-pkt-input', [
+        ('min-height', '44px'),
+        ('padding', '0.5rem 0.65rem'),
+        ('font', 'inherit'),
+        ('font-size', 'max(1rem,1em)'),
+        ('color', 'var(--ink-primary)'),
+        ('background', 'var(--bg-surface)'),
+        ('border', '1.5px solid var(--border-default)'),
+        ('border-radius', 'var(--radius-sm)'),
+      ]).render(),
+      const _CssBlock('.cd-pkt-check-row', [
+        ('display', 'flex'),
+        ('align-items', 'center'),
+        ('gap', '0.5rem'),
+        ('min-height', '44px'),
+      ]).render(),
+      const _CssBlock('.cd-pkt-check-row input', [
+        ('width', '1.2rem'),
+        ('height', '1.2rem'),
+        ('accent-color', 'var(--accent-primary)'),
+      ]).render(),
+      const _CssBlock('.cd-pkt-row', [
+        ('display', 'flex'),
+        ('flex-wrap', 'wrap'),
+        ('align-items', 'center'),
+        ('justify-content', 'space-between'),
+        ('gap', '0.5rem'),
+      ]).render(),
+      const _CssBlock('.cd-notice-print', [
+        ('padding', '0.85rem'),
+        ('background', 'var(--bg-subtle)'),
+        ('border', '1.5px solid var(--border-default)'),
+        ('border-radius', 'var(--radius-sm)'),
+      ]).render(),
+
       // Footer
       const _CssBlock('.cd-footer', [
         ('margin-block-start', '2.25rem'),
@@ -1680,7 +1760,7 @@ abstract final class CivicStylesheet {
       // Layer 1 Precedence: Forced Colors / OS High Contrast always wins
       const _CssAtRule('@media (forced-colors:active)', [
         _CssBlock(
-          '.cd-tile,.cd-pass,.cd-card,.cd-btn,.cd-exit-btn,.cd-details > summary,.cd-theme-trigger,.cd-theme-panel,.cd-theme-option,.cd-seg-track,.cd-seg-btn,.cd-schedule-box,.cd-clock-box,.cd-shield-box,.cd-unlock-box,.cd-toc,.cd-flyer',
+          '.cd-tile,.cd-pass,.cd-card,.cd-btn,.cd-exit-btn,.cd-details > summary,.cd-theme-trigger,.cd-theme-panel,.cd-theme-option,.cd-seg-track,.cd-seg-btn,.cd-schedule-box,.cd-clock-box,.cd-shield-box,.cd-unlock-box,.cd-toc,.cd-flyer,.cd-pkt-chip,.cd-pkt-input,.cd-notice-print',
           [('border', '2px solid ButtonText')],
         ),
         _CssBlock('.cd-auth-inline', [('padding', '0.15rem 0.45rem')]),
@@ -1725,6 +1805,9 @@ abstract final class CivicStylesheet {
           '.cd-header,.cd-nav,.cd-theme-menu,.cd-exit-bar,.cd-back-link,.cd-tools-row,.cd-clock-subactions,.cd-seg-stack,.cd-seg-track-standalone,.cd-scenario-change,.cd-filter-nav,.cd-footer,.cd-no-print',
           [('display', 'none !important')],
         ),
+        const _CssBlock('body[data-cd-printing-notice="true"] [data-cd-packet="true"]', [
+          ('display', 'block !important'),
+        ]),
         const _CssBlock('.cd-official-link', [
           ('border', '0'),
           ('padding', '0'),
@@ -1738,7 +1821,7 @@ abstract final class CivicStylesheet {
           ('font-size', '9.5pt'),
           ('word-break', 'break-all'),
         ]),
-        const _CssBlock('.cd-pass,.cd-cover-slip,.cd-flyer', [
+        const _CssBlock('.cd-pass,.cd-cover-slip,.cd-flyer,.cd-notice-print', [
           ('border', '2px solid #000000'),
           ('box-shadow', 'none'),
           ('break-inside', 'avoid'),

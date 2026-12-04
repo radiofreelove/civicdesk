@@ -120,3 +120,39 @@ cases:
       matched_criteria_ids: []
       unlocked_bridge_ids: []
       safety_sensitive: true
+
+  - id: OR-SAFE-08
+    description: 2027 FAPA 2-year order and 30-day hearing clock preserve $0 fees, housing shield bridge, and safety_sensitive true
+    origin: baseline
+    as_of: "2027-01-02"
+    inputs:
+      safety_goal: fapa_order
+    expect:
+      matched_criteria_ids:
+        - or_fapa_petition_2yr
+        - or_fapa_hearing_clocks
+      unlocked_bridge_ids:
+        - or-fapa-housing-support-shield
+      clock_days:
+        - 30
+      fee_amounts_usd:
+        - 0
+        - 0
+      safety_sensitive: true
+
+  - id: OR-SAFE-09
+    description: 2027 ORS 90.453 14-day lease release without benefit letter preserves $0 break-fee rule and must not unlock fee waiver bridge
+    origin: algedonic_report
+    as_of: "2027-01-02"
+    inputs:
+      safety_goal: leave_lease
+      has_benefit_letter: "no"
+    expect:
+      matched_criteria_ids:
+        - or_ors_90_453_release
+      unlocked_bridge_ids: []
+      must_not_unlock_bridge_ids:
+        - or-court-fee-waiver
+      clock_days:
+        - 14
+      safety_sensitive: true

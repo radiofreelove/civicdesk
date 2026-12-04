@@ -1,0 +1,13 @@
+drift_id: fed-medicaid-mass-v-oz-vacatur
+workflow_id: us-or-benefits-core
+criterion_id: fed_2027_community_engagement_litigation
+observed_date: "2026-10-30"
+actor_type: federal_litigation
+actor_label: CMS Medicaid Interim Rule (42 C.F.R. § 435.554)
+observed_practice: Interim final rule added an extra requirement that medical frailty must significantly impair ability to work for expansion exemption eligibility.
+legal_requirement: On Oct. 29, 2026 in Commonwealth of Massachusetts v. Oz (No. 1:26-cv-12962, D. Mass.), the court vacated 42 C.F.R. § 435.554(c)(5)(i) while leaving five frailty categories and 12-month claims lookback intact.
+cite: Commonwealth of Massachusetts v. Oz, No. 1:26-cv-12962 (D. Mass. Oct. 29, 2026); 42 C.F.R. § 435.554
+source_url: https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-G/section-435.554
+resolution_status: monitoring_in_court
+resolution_summary: Marked community-engagement criterion Rule in court with Mass. v. Oz vacatur details, plus automated CourtListener docket 1:26-cv-12962 tracking.
+conformance_test_case: OR-BEN-11

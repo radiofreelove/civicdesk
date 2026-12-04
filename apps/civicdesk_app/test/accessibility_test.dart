@@ -346,5 +346,64 @@ void main() {
         }
       },
     );
+
+    testWidgets(
+      'PacketPrepSection expanded drawer and OpenRulesScreen drift log satisfy WCAG target and contrast guidelines',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(900, 900));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        final semantics = tester.ensureSemantics();
+        try {
+          final themeController = CivicThemeController(observeLifecycle: false);
+          addTearDown(themeController.dispose);
+
+          await tester.pumpWidget(
+            CivicDeskApp(
+              bundle: bundle,
+              themeController: themeController,
+              launcher: CivicExternalLauncher(handler: (_) async => true),
+              asOfOverride: '2026-12-03',
+              initialLocation: '/open',
+            ),
+          );
+          await tester.pumpAndSettle();
+          await _expectAllAccessibilityGuidelines(tester);
+
+          await tester.tap(find.byKey(const Key('brand-home-btn')));
+          await tester.pumpAndSettle();
+          await tester.tap(
+            find.byKey(const Key('topic-tile-us-or-safety-options')),
+          );
+          await tester.pumpAndSettle();
+
+          final endLeaseSegment = find.descendant(
+            of: find.byKey(const Key('safety-segment-safety_goal')),
+            matching: find.text('End lease early'),
+          );
+          await tester.tap(endLeaseSegment);
+          await tester.pumpAndSettle();
+
+          final pktDrawer = find.byKey(const Key('packet-prep-drawer'));
+          await tester.scrollUntilVisible(
+            pktDrawer,
+            250,
+            scrollable: find
+                .descendant(
+                  of: find.byType(ListView),
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+          );
+          await tester.ensureVisible(pktDrawer);
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Packet & form prep (optional)'));
+          await tester.pumpAndSettle();
+          await _expectAllAccessibilityGuidelines(tester);
+        } finally {
+          semantics.dispose();
+        }
+      },
+    );
   });
 }

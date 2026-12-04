@@ -4,6 +4,7 @@ class const AssetPaths({
   required final String cssHref,
   required final String themeInitJsHref,
   required final String jsHref,
+  final String? vaultPacketJsHref,
   final String? buildStamp,
 });
 
@@ -19,6 +20,7 @@ class const SafetyPassBranch({
   required final EvaluationResult evaluation,
   final List<String> scenarioChips = const [],
   final Map<String, String> answers = const {},
+  final List<FormDefinition> forms = const [],
 });
 
 enum NavKey { topics, bridges, open, about, none }
@@ -56,19 +58,19 @@ String buildMismatchUrl({
   String? citation,
   SiteStewardConfig steward = JurisdictionRegistry.steward,
 }) {
+  final cleanSlug = routePath == '/'
+      ? 'home'
+      : routePath.replaceAll(RegExp(r'^/+|/+$'), '');
+  final canonicalId = workflowId ?? cleanSlug;
   final params = <String, String>{
     'template': 'rule-mismatch.yml',
-    'title': workflowId != null
-        ? 'Rule mismatch: $workflowId'
-        : 'Rule mismatch: $routePath',
-    'workflow': workflowId != null
-        ? '$workflowId ($routePath${lastVerified != null ? ', verified $lastVerified' : ''})'
-        : routePath,
+    'title': 'Rule mismatch: $canonicalId',
+    'workflow': workflowId ?? routePath,
     'citation': ?citation,
   };
-  return Uri.parse('${steward.repoUrl}/issues/new')
-      .replace(queryParameters: params)
-      .toString();
+  return Uri.parse(
+    '${steward.repoUrl}/issues/new',
+  ).replace(queryParameters: params).toString();
 }
 
 String buildEmailMismatchUrl({

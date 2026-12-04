@@ -14,6 +14,7 @@ class ActionPassPage extends StatelessComponent {
     required this.passId,
     required this.routePath,
     required this.assets,
+    this.forms = const [],
     this.showBackToTopics = false,
     super.key,
   });
@@ -24,6 +25,7 @@ class ActionPassPage extends StatelessComponent {
   final String passId;
   final String routePath;
   final AssetPaths assets;
+  final List<FormDefinition> forms;
   final bool showBackToTopics;
 
   @override
@@ -42,6 +44,7 @@ class ActionPassPage extends StatelessComponent {
       surface: 'action-pass',
       routePath: routePath,
       assets: assets,
+      workflowId: workflow.workflowId,
       jurisdiction: jurisdiction,
       children: [
         ActionPassBlock(
@@ -51,6 +54,7 @@ class ActionPassPage extends StatelessComponent {
           passId: passId,
           standalone: true,
           routePath: routePath,
+          forms: forms,
           showBackToTopics: showBackToTopics,
         ),
       ],
