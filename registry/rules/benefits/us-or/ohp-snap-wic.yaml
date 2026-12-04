@@ -331,7 +331,7 @@ criteria:
     action_step:
       order: 3
       label: Attach letter for court fee waiver
-      fee_label: $0 application
+      fee_label: $0
       fee:
         amount_usd: 0
         waiver_eligible: true
@@ -342,7 +342,7 @@ criteria:
         - mail
         - in_person
       official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
-      official_label: Fee waiver forms
+      official_label: Waiver forms
       cover_slip_note: Requesting waiver (or deferral) of civil court fees under ORS 21.682 with active benefit proof attached.
 
   - id: or_start_one_keystone

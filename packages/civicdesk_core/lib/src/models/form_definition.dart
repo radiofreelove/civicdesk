@@ -175,4 +175,38 @@ class const FormDefinition({
     if (noticeTemplate != null) 'notice_template': noticeTemplate!.toJson(),
     'fields': [for (final f in fields) f.toJson()],
   };
+
+  static final RegExp _trailingCiteSuffix = RegExp(
+    r'\s*\((?:[^()]|\([^()]*\))*(?:ORS|OAR|C\.F\.R\.|U\.S\.C\.)(?:[^()]|\([^()]*\))*\)\s*$',
+  );
+
+  /// Whether any field on this form is conditionally deemed unnecessary when
+  /// the resident holds an active means-tested benefit proof letter.
+  bool get usesBenefitDeeming {
+    bool mentionsBenefitVar(Object? node) => switch (node) {
+      final List<Object?> items => items.any(mentionsBenefitVar),
+      final Map<String, Object?> map =>
+        map['var'] == 'active_means_tested_benefit' ||
+            map.values.any(mentionsBenefitVar),
+      _ => false,
+    };
+    return fields.any(
+      (f) =>
+          f.deemedNotRequiredWhen != null &&
+          mentionsBenefitVar(f.deemedNotRequiredWhen),
+    );
+  }
+
+  /// Form title with any redundant trailing statutory citation stripped so
+  /// appending `($cite)` never renders duplicate back-to-back citations.
+  String get cleanTitle {
+    final trimmed = title.trim();
+    if (trimmed.endsWith('($cite)')) {
+      return trimmed.substring(0, trimmed.length - cite.length - 2).trimRight();
+    }
+    return trimmed.replaceFirst(_trailingCiteSuffix, '').trimRight();
+  }
+
+  /// Canonical single-citation heading (`<Title> (<cite>)`).
+  String get displayHeading => '$cleanTitle ($cite)';
 }

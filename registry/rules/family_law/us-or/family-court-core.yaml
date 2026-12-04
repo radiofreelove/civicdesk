@@ -285,7 +285,7 @@ criteria:
     action_step:
       order: 2
       label: Check forms with free Facilitator; finish parenting class
-      fee_label: $0 facilitator
+      fee_label: $0
       fee:
         amount_usd: 0
         cite: ORS 3.428
@@ -325,7 +325,7 @@ criteria:
     action_step:
       order: 3
       label: Attach benefit letter for $301, sheriff & class waivers
-      fee_label: $0 form
+      fee_label: $0
       fee:
         amount_usd: 0
         waiver_eligible: true

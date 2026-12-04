@@ -214,5 +214,73 @@ void main() {
         expect(pdfText, isNot(contains('999 SECRET SAFE AVE')));
       },
     );
+
+    test(
+      'DecisionMode.mixedHeaderLabel and mixedSublineFor preserve canonical labels and order',
+      () {
+        expect(DecisionMode.ruleBound.label, equals('Set by law'));
+        expect(
+          DecisionMode.ruleBound.shortMeaning,
+          equals('Applies if you meet rules.'),
+        );
+        expect(DecisionMode.judgmentBound.label, equals('Case-by-case'));
+        expect(
+          DecisionMode.judgmentBound.shortMeaning,
+          equals('Judge or worker decides.'),
+        );
+        expect(DecisionMode.inCourt.label, equals('Challenged in court'));
+        expect(
+          DecisionMode.inCourt.shortMeaning,
+          equals('Active lawsuit affects rule.'),
+        );
+        expect(DecisionMode.localVaries.label, equals('Varies locally'));
+        expect(
+          DecisionMode.localVaries.shortMeaning,
+          equals('Depends on local office.'),
+        );
+
+        expect(DecisionMode.mixedHeaderLabel, equals('Mixed rule types'));
+        expect(DecisionMode.mixedSublineFor(const []), isEmpty);
+        expect(
+          DecisionMode.mixedSublineFor(const [
+            DecisionMode.ruleBound,
+            DecisionMode.ruleBound,
+          ]),
+          equals('Applies if you meet rules.'),
+        );
+        expect(
+          DecisionMode.mixedSublineFor(const [
+            DecisionMode.ruleBound,
+            DecisionMode.inCourt,
+            DecisionMode.judgmentBound,
+            DecisionMode.inCourt,
+          ]),
+          equals(
+            'Steps below: Challenged in court \u00B7 Case-by-case \u00B7 Set by law.',
+          ),
+        );
+      },
+    );
+
+    test(
+      'FormDefinition scopes usesBenefitDeeming and deduplicates displayHeading citations',
+      () {
+        expect(feeWaiverForm.usesBenefitDeeming, isTrue);
+        expect(noticeForm.usesBenefitDeeming, isFalse);
+        expect(
+          noticeForm.displayHeading,
+          equals('14-Day Lease Release Notice (ORS 90.453)'),
+        );
+        final multiCiteForm = FormDefinition.fromJson({
+          ...noticeForm.toJson(),
+          'title': '14-Day Survivor Lease Release Notice (ORS 90.453)',
+          'cite': 'ORS 90.453; ORS 90.456',
+        });
+        expect(
+          multiCiteForm.displayHeading,
+          equals('14-Day Survivor Lease Release Notice (ORS 90.453; ORS 90.456)'),
+        );
+      },
+    );
   });
 }

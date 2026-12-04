@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "build_id": "9761a2da",
+  "build_id": "70aad625",
   "conformance_cases_passed": 58,
   "workflows": [
     {
@@ -657,7 +657,7 @@
           "action_step": {
             "order": 3,
             "label": "Attach letter for court fee waiver",
-            "fee_label": "$0 application",
+            "fee_label": "$0",
             "fee": {
               "amount_usd": 0,
               "waiver_eligible": true,
@@ -670,7 +670,7 @@
               "in_person"
             ],
             "official_url": "https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx",
-            "official_label": "Fee waiver forms",
+            "official_label": "Waiver forms",
             "cover_slip_note": "Requesting waiver (or deferral) of civil court fees under ORS 21.682 with active benefit proof attached."
           }
         },
@@ -2356,7 +2356,7 @@
           "action_step": {
             "order": 2,
             "label": "Check forms with free Facilitator; finish parenting class",
-            "fee_label": "$0 facilitator",
+            "fee_label": "$0",
             "fee": {
               "amount_usd": 0,
               "cite": "ORS 3.428",
@@ -2420,7 +2420,7 @@
           "action_step": {
             "order": 3,
             "label": "Attach benefit letter for $301, sheriff & class waivers",
-            "fee_label": "$0 form",
+            "fee_label": "$0",
             "fee": {
               "amount_usd": 0,
               "waiver_eligible": true,
@@ -3005,7 +3005,7 @@
                 "icon": "id_card"
               }
             ],
-            "common_oververification": "No doctor letter or newspaper notice needed.",
+            "common_oververification": "No doctor letter or newspaper notice.",
             "rule_guardrail": "Request 2+ certified copies. Oregon-born adults amending gender identity on birth records may use notarized Form OHA 2673 (ORS 432.235) with no court order."
           },
           "when": {
@@ -3088,7 +3088,7 @@
           ],
           "action_step": {
             "order": 2,
-            "label": "Attach letter for waiver",
+            "label": "Attach waiver letter",
             "fee_label": "$0",
             "fee": {
               "amount_usd": 0,
@@ -3379,7 +3379,7 @@
             ],
             "official_url": "https://travel.state.gov/content/travel/en/passports/have-passport/change-correct.html",
             "official_label": "Travel.State.gov",
-            "callout_note": "Do not mail one for name update during stay; use SS-5/DS forms.",
+            "callout_note": "Do not mail passport during stay; use SS-5/DS forms.",
             "cover_slip_note": "Under EO 14168 and the Nov. 6, 2025 stay in Trump v. Orr (D. Mass. No. 1:25-cv-10313), travel.state.gov issues U.S. passports only with sex assigned at birth; prior passports stay valid until expiration and name updates continue on SS-5 ($0) and DS-82/11/5504."
           }
         }
@@ -4378,7 +4378,7 @@
   "forms": [
     {
       "form_id": "or-ojd-adult-name-sex",
-      "title": "Oregon Adult Name & Sex Change Petition Packet (ORS 33.410)",
+      "title": "Oregon Adult Name & Sex Change Petition Packet",
       "short_title": "Adult name/sex petition",
       "target_type": "official_acroform_pdf",
       "jurisdiction": "us-or",
@@ -4481,7 +4481,7 @@
     },
     {
       "form_id": "or-ojd-fee-waiver",
-      "title": "Oregon Court Fee Deferral or Waiver Packet (ORS 21.682)",
+      "title": "Oregon Court Fee Deferral or Waiver Packet",
       "short_title": "Court fee waiver",
       "target_type": "official_acroform_pdf",
       "jurisdiction": "us-or",
@@ -4610,7 +4610,7 @@
     },
     {
       "form_id": "or-one-renewal-transfer",
-      "title": "Oregon ONE Portal Renewal Transfer Sheet (OHP / SNAP)",
+      "title": "Oregon OHP & SNAP ONE Portal Renewal Transfer Sheet",
       "short_title": "ONE portal transfer",
       "target_type": "portal_transfer_sheet",
       "jurisdiction": "us-or",
@@ -4714,7 +4714,7 @@
     },
     {
       "form_id": "or-tenant-90-300-deposit",
-      "title": "31-Day Security Deposit Refund Demand (ORS 90.300)",
+      "title": "31-Day Security Deposit Refund Demand",
       "short_title": "Deposit refund demand",
       "target_type": "printable_statutory_notice",
       "jurisdiction": "us-or",
@@ -4835,7 +4835,7 @@
     },
     {
       "form_id": "or-tenant-90-453-release",
-      "title": "14-Day Survivor Lease Release Notice (ORS 90.453)",
+      "title": "14-Day Survivor Lease Release Notice",
       "short_title": "14-day lease release",
       "target_type": "printable_statutory_notice",
       "jurisdiction": "us-or",
@@ -4957,7 +4957,7 @@
     },
     {
       "form_id": "or-tenant-90-459-locks",
-      "title": "Prompt Lock-Change Request Notice (ORS 90.459)",
+      "title": "Prompt Lock-Change Request Notice",
       "short_title": "Lock-change request",
       "target_type": "printable_statutory_notice",
       "jurisdiction": "us-or",
@@ -5055,7 +5055,7 @@
     },
     {
       "form_id": "or-wic-adjunct-transfer",
-      "title": "Oregon WIC Adjunctive Eligibility Transfer Sheet (7 C.F.R. § 246.7)",
+      "title": "Oregon WIC Adjunctive Eligibility Transfer Sheet",
       "short_title": "WIC adjunct sheet",
       "target_type": "portal_transfer_sheet",
       "jurisdiction": "us-or",

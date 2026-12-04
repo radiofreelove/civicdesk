@@ -41,7 +41,7 @@ class AuthorityPill extends StatelessWidget {
       ink = palette.inkPrimary;
       borderColor = palette.borderDefault;
       iconName = 'scale';
-      label = 'Varies by step';
+      label = DecisionMode.mixedHeaderLabel;
       borderStyle = _PillBorderStyle.solid;
     } else {
       final colors = palette.decisionColors(mode!);

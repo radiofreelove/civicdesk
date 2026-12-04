@@ -457,6 +457,88 @@ void main() {
           equals(jsonEncode([for (final d in reg.driftEntries) d.toJson()])),
         );
       });
+
+      test(
+        'resolveCommitShortSha checks WORKERS_CI_COMMIT_SHA and CF_PAGES_COMMIT_SHA before git rev-parse',
+        () {
+          expect(
+            CivicSiteBuilder.resolveCommitShortSha(
+              rootDir: root,
+              environment: const {
+                'WORKERS_CI_COMMIT_SHA':
+                    '43BE1AF90123456789ABCDEF0123456789ABCDEF',
+                'CF_PAGES_COMMIT_SHA':
+                    'deadbeef0123456789abcdef0123456789abcdef',
+              },
+              allowGitFallback: false,
+              fallbackHash: 'fallback',
+            ),
+            equals('43be1af9'),
+          );
+          expect(
+            CivicSiteBuilder.resolveCommitShortSha(
+              rootDir: root,
+              environment: const {
+                'WORKERS_CI_COMMIT_SHA': '',
+                'CF_PAGES_COMMIT_SHA':
+                    'deadbeef0123456789abcdef0123456789abcdef',
+              },
+              allowGitFallback: false,
+              fallbackHash: 'fallback',
+            ),
+            equals('deadbeef'),
+          );
+          final gitResolved = CivicSiteBuilder.resolveCommitShortSha(
+            rootDir: root,
+            environment: const {},
+            fallbackHash: 'fallback',
+          );
+          expect(RegExp(r'^[0-9a-f]{7,8}$').hasMatch(gitResolved), isTrue);
+          expect(gitResolved, isNot(equals('fallback')));
+          expect(
+            CivicSiteBuilder.resolveCommitShortSha(
+              rootDir: root,
+              environment: const {'WORKERS_CI_COMMIT_SHA': 'not-a-sha'},
+              allowGitFallback: false,
+              fallbackHash: 'f00dbabe',
+            ),
+            equals('f00dbabe'),
+          );
+        },
+      );
+
+      test(
+        'registry forms scope benefit deeming strictly and avoid duplicate statutory citations in titles',
+        () {
+          final deemingFormIds = [
+            for (final f in reg.forms.values)
+              if (f.usesBenefitDeeming) f.formId,
+          ]..sort();
+          expect(
+            deemingFormIds,
+            equals(['or-ojd-fee-waiver', 'or-wic-adjunct-transfer']),
+          );
+          final duplicateCiteRe = RegExp(
+            r'\((?:[^()]|\([^()]*\))*(?:ORS|OAR|C\.F\.R\.|U\.S\.C\.)(?:[^()]|\([^()]*\))*\)\s*\(',
+          );
+          for (final form in reg.forms.values) {
+            expect(
+              duplicateCiteRe.hasMatch(form.displayHeading),
+              isFalse,
+              reason:
+                  '${form.formId} has duplicate citation in "${form.displayHeading}"',
+            );
+            expect(
+              RegExp(
+                r'\((?:[^()]|\([^()]*\))*(?:ORS|OAR|C\.F\.R\.|U\.S\.C\.)(?:[^()]|\([^()]*\))*\)',
+              ).hasMatch(form.title),
+              isFalse,
+              reason:
+                  '${form.formId} title "${form.title}" should omit citation already carried in cite "${form.cite}"',
+            );
+          }
+        },
+      );
     },
   );
 }

@@ -85,7 +85,7 @@ class _TriageScreenState extends State<TriageScreen> {
     final qState = _viewModel.currentQuestionState;
     _liveAnnouncement = qState != null
         ? (qState.stepNumber > 1 && qState.totalSteps > 1
-              ? 'Step ${qState.stepNumber} of ${qState.totalSteps}: ${qState.question.prompt}'
+              ? 'Question ${qState.stepNumber} of ${qState.totalSteps}: ${qState.question.prompt}'
               : qState.question.prompt)
         : 'Action Pass ready: ${widget.workflow.title}';
 
@@ -214,7 +214,7 @@ class _TriageScreenState extends State<TriageScreen> {
         if (showStep) ...[
           const SizedBox(height: 6),
           Text(
-            'Step ${state.stepNumber} of ${state.totalSteps}',
+            'Question ${state.stepNumber} of ${state.totalSteps}',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               fontWeight: FontWeight.w700,
               fontFeatures: const [FontFeature.tabularFigures()],

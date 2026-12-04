@@ -59,6 +59,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('quick-exit-bar')), findsNothing);
+        expect(find.text('Question 1 of 2'), findsNothing);
         expect(find.text('Step 1 of 2'), findsNothing);
 
         // Step 2: Unpaid rent notice -> Yes, have letter
@@ -66,7 +67,8 @@ void main() {
           find.byKey(const Key('triage-option-renter_issue-eviction_notice')),
         );
         await tester.pumpAndSettle();
-        expect(find.text('Step 2 of 2'), findsOneWidget);
+        expect(find.text('Question 2 of 2'), findsOneWidget);
+        expect(find.text('Step 2 of 2'), findsNothing);
 
         await tester.tap(
           find.byKey(const Key('triage-option-has_benefit_letter-yes')),
@@ -696,13 +698,19 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('triage-option-renter_issue-deposit')));
         await tester.pumpAndSettle();
-        expect(find.text('Step 2 of 2'), findsOneWidget);
+        expect(find.text('Question 2 of 2'), findsOneWidget);
         await tester.tap(find.byKey(const Key('triage-option-has_benefit_letter-yes')));
         await tester.pumpAndSettle();
 
-        // Item 2 & 3: pass purpose and step completion indicator visible
+        // Item 2: unified pass purpose line (no "Step 2 of 2 done" prefix) + mixed rule types subline
         expect(
-          find.textContaining('Step 2 of 2 done'),
+          find.text('Your pass checklist: print or show at the counter.'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Step 2 of 2 done'), findsNothing);
+        expect(find.text('Mixed rule types'), findsOneWidget);
+        expect(
+          find.text('Steps below: Case-by-case · Set by law.'),
           findsOneWidget,
         );
 
@@ -724,7 +732,7 @@ void main() {
         expect(find.textContaining('Deadline passed:'), findsOneWidget);
         expect(find.text('Start here (deadline passed)'), findsOneWidget);
 
-        // Item 16: tapping Change rewinds to Step 2 gate, not Step 1 topic index
+        // Item 16: tapping Change rewinds to Question 2 gate, not topic index
         final changeBtn = find.byKey(const Key('scenario-change-btn'));
         await tester.scrollUntilVisible(
           changeBtn,
@@ -741,7 +749,156 @@ void main() {
         await tester.tap(changeBtn);
         await tester.pumpAndSettle();
 
-        expect(find.text('Step 2 of 2'), findsOneWidget);
+        expect(find.text('Question 2 of 2'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'QC continuity & parity: PacketPrepSection scopes benefit-deeming toggle, deduplicates citations, renders fields once, and lib/ contains zero retired/RAM-jargon copy',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(1024, 900));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        VaultMemoryStore.instance.wipe();
+        addTearDown(() => VaultMemoryStore.instance.wipe());
+
+        final themeController = CivicThemeController(observeLifecycle: false);
+        addTearDown(themeController.dispose);
+
+        await tester.pumpWidget(
+          CivicDeskApp(
+            bundle: bundle,
+            themeController: themeController,
+            launcher: CivicExternalLauncher(handler: (_) async => true),
+            asOfOverride: '2026-12-04',
+            initialLocation: '/workflow/us-or-safety-options',
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Select End lease early -> or-tenant-90-453-release
+        await tester.tap(
+          find.descendant(
+            of: find.byKey(const Key('safety-segment-safety_goal')),
+            matching: find.text('End lease early'),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.textContaining('Clears when app closes'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('RAM only'), findsNothing);
+
+        final pktDrawer = find.byKey(const Key('packet-prep-drawer'));
+        await tester.scrollUntilVisible(
+          pktDrawer,
+          250,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.ensureVisible(pktDrawer);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Form packet prep (optional)'));
+        await tester.pumpAndSettle();
+
+        // No benefit-deeming checkbox on ORS 90.453 tenant notice; single citation heading
+        expect(find.byKey(const Key('packet-deeming-toggle')), findsNothing);
+        expect(
+          find.text('14-Day Survivor Lease Release Notice (ORS 90.453; ORS 90.456)'),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('optional-field-protected_household_members')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('vault-input-protected_household_members')),
+          findsOneWidget,
+        );
+
+        // Unchecking optional Include toggle removes input while keeping toggle row
+        final optToggle = find.byKey(
+          const Key('optional-field-protected_household_members'),
+        );
+        await tester.scrollUntilVisible(
+          optToggle,
+          200,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.ensureVisible(optToggle);
+        await tester.pumpAndSettle();
+        await tester.tap(optToggle);
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('vault-input-protected_household_members')),
+          findsNothing,
+        );
+        expect(optToggle, findsOneWidget);
+
+        // Family Court fee waiver (or-ojd-fee-waiver) DOES render benefit-deeming toggle & single citation
+        await tester.tap(find.byKey(const Key('brand-home-btn')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('topic-tile-us-or-family-core')));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const Key('triage-option-family_issue-served_papers')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const Key('triage-option-has_benefit_letter-yes')),
+        );
+        await tester.pumpAndSettle();
+
+        final famPkt = find.byKey(const Key('packet-prep-drawer'));
+        await tester.scrollUntilVisible(
+          famPkt,
+          250,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.ensureVisible(famPkt);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Form packet prep (optional)'));
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('packet-deeming-toggle')), findsOneWidget);
+        expect(
+          find.text(
+            'Oregon Court Fee Deferral or Waiver Packet (ORS 21.682; ORS 21.685)',
+          ),
+          findsOneWidget,
+        );
+
+        // Source-level guarantee across apps/civicdesk_app/lib: zero retired authority or RAM-jargon strings
+        final libFiles = Directory('lib')
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.dart'));
+        for (final file in libFiles) {
+          final src = file.readAsStringSync();
+          expect(src, isNot(contains('Varies by step')), reason: file.path);
+          expect(
+            src,
+            isNot(contains('Look at the label on each step below')),
+            reason: file.path,
+          );
+          expect(src, isNot(contains('RAM only')), reason: file.path);
+          expect(src, isNot(contains('browser RAM')), reason: file.path);
+        }
       },
     );
   });

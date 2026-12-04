@@ -72,7 +72,13 @@ class HelpersPage extends StatelessComponent {
                 Component.text(' Select '),
                 em([Component.text('Change')]),
                 Component.text(
-                  ' below the pass heading to pick a different option.',
+                  ' below the pass heading to pick a different option; on single-page privacy topics (',
+                ),
+                em([Component.text('Name & ID')]),
+                Component.text(' and '),
+                em([Component.text('Lease & Safety')]),
+                Component.text(
+                  '), use the buttons directly above the pass so choices stay out of browser history.',
                 ),
               ]),
               li([
@@ -82,7 +88,7 @@ class HelpersPage extends StatelessComponent {
                 Component.text(
                   ' to print a clerk-facing citation sheet or tap ',
                 ),
-                em([Component.text('Copy text')]),
+                em([Component.text('Copy cover slip')]),
                 Component.text(
                   ' to paste into an online portal message or email.',
                 ),

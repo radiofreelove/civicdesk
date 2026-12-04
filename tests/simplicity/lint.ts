@@ -284,6 +284,20 @@ function auditVaultPanelCopy(errors: string[]): VaultPanelReport | null {
       maxPanelWords = words;
       maxPanelForm = form.form_id;
     }
+    if (
+      /\((?:[^()]|\([^()]*\))*(?:ORS|OAR|C\.F\.R\.|U\.S\.C\.)(?:[^()]|\([^()]*\))*\)\s*\(/.test(
+        `${form.title} (${form.cite})`
+      )
+    ) {
+      errors.push(
+        `registry/forms (${form.form_id}): duplicate citation in "${form.title} (${form.cite})"`
+      );
+    }
+  }
+  if (/\bbrowser RAM\b|\bRAM only\b/i.test(panelSrc)) {
+    errors.push(
+      'src/client/vault_packet.ts: user-facing packet panel copy must not contain "browser RAM" or "RAM only"'
+    );
   }
   if (chromeWords > LAYER1_MAX_WORDS) {
     errors.push(
@@ -507,6 +521,21 @@ function main(): void {
     for (const pat of doubleNegPatterns) {
       if (pat.test(visibleText)) {
         errors.push(`${route}: double negative matched (${pat}) in visible copy`);
+      }
+    }
+
+    // Check retired authority/progress/RAM jargon across all rendered HTML (including Layer 2 drawers)
+    const fullHtmlText = stripTags(html);
+    for (const [label, pat] of [
+      ["Varies by step", /\bVaries by step\b/i],
+      ["See each step below", /\bSee each step below\b/i],
+      ["Look at the label on each step below", /\bLook at the label on each step below\b/i],
+      ["Step X of Y done", /\bStep \d+ of \d+ done\b/i],
+      ["browser RAM", /\bbrowser RAM\b/i],
+      ["RAM only", /\bRAM only\b/i],
+    ] as const) {
+      if (pat.test(fullHtmlText)) {
+        errors.push(`${route}: retired copy "${label}" found in compiled HTML`);
       }
     }
 

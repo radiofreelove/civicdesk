@@ -63,7 +63,7 @@ criteria:
         - id: photo_id
           label: Photo ID
           icon: id_card
-      common_oververification: No doctor letter or newspaper notice needed.
+      common_oververification: No doctor letter or newspaper notice.
       rule_guardrail: Request 2+ certified copies. Oregon-born adults amending gender identity on birth records may use notarized Form OHA 2673 (ORS 432.235) with no court order.
     when:
       "==": [{ var: "id_goal" }, "court_order"]
@@ -114,7 +114,7 @@ criteria:
       - or-court-fee-waiver
     action_step:
       order: 2
-      label: Attach letter for waiver
+      label: Attach waiver letter
       fee_label: $0
       fee:
         amount_usd: 0
@@ -312,5 +312,5 @@ criteria:
         - online
       official_url: https://travel.state.gov/content/travel/en/passports/have-passport/change-correct.html
       official_label: Travel.State.gov
-      callout_note: "Do not mail one for name update during stay; use SS-5/DS forms."
+      callout_note: "Do not mail passport during stay; use SS-5/DS forms."
       cover_slip_note: "Under EO 14168 and the Nov. 6, 2025 stay in Trump v. Orr (D. Mass. No. 1:25-cv-10313), travel.state.gov issues U.S. passports only with sex assigned at birth; prior passports stay valid until expiration and name updates continue on SS-5 ($0) and DS-82/11/5504."
