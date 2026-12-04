@@ -172,8 +172,12 @@ class CivicLayout extends StatelessComponent {
               const a(href: '/llms.txt', [
                 Component.text('AI rules (llms.txt)'),
               ]),
-              a(href: footerEmailUrl, [Component.text(footerEmailLabel)]),
-              a(href: footerMismatchUrl, [Component.text(footerMismatchLabel)]),
+              if (routePath != '/about/') ...[
+                a(href: footerEmailUrl, [Component.text(footerEmailLabel)]),
+                a(href: footerMismatchUrl, [
+                  Component.text(footerMismatchLabel),
+                ]),
+              ],
             ]),
           ]),
         ]),

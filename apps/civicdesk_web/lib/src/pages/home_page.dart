@@ -51,6 +51,7 @@ class HomePage extends StatelessComponent {
         TopicTileGrid(
           workflows: workflows,
           bridgesCue: 'Skip repeat checks, fees',
+          includeBridgesTile: false,
         ),
         const div(classes: 'cd-helper-callout', [
           span([Component.text('Helping someone?')]),

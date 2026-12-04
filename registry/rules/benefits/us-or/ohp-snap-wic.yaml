@@ -61,7 +61,9 @@ triage_questions:
     show_if:
       "==": [{ var: "situation" }, "unlock"]
     scope_note:
-      text: An active benefit letter skips WIC income math and helps waive court filing fees.
+      text: OHP, SNAP, and TANF count for all three skips; see
+      link_label: Reuse one benefit letter
+      url: /bridges/
     options:
       - value: yes
         label: Have benefit letter
@@ -94,7 +96,7 @@ criteria:
         start_label: Renewal starts
         deadline_label: Every 6 months
         after_label: Next review
-        consequence: 6-month renewals start in 2027 for adults 19–64.
+        consequence: 6-month renewals start in 2027 (ages 19–64).
         days: 180
         unit: calendar
         ics_title: Oregon Health Plan 6-month renewal check
@@ -115,7 +117,7 @@ criteria:
         - online
         - phone_711
       official_url: https://one.oregon.gov/
-      official_label: Confirm address in Oregon ONE
+      official_label: Confirm address online
       cover_slip_note: null
 
   - id: or_one_exempt_renewal
@@ -150,7 +152,7 @@ criteria:
         - online
         - phone_711
       official_url: https://one.oregon.gov/
-      official_label: Confirm address in Oregon ONE
+      official_label: Confirm address online
       cover_slip_note: Under P.L. 119-21 § 71119 and OAR 410-200-0110, exempt members are excluded from community-engagement reporting.
 
   - id: or_oha_hearing_route
@@ -172,7 +174,7 @@ criteria:
         - id: case_number
           label: Case number
           icon: document
-      common_oververification: You can ask for an OHP or SNAP hearing by phone without mailing extra papers or hiring a lawyer first.
+      common_oververification: Ask for a hearing by phone; no extra papers or lawyer required.
       rule_guardrail: Service denials have 60 days from an OHA notice (120 days after a CCO appeal decision).
     when:
       "==": [{ var: "situation" }, "denial"]

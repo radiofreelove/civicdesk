@@ -17,6 +17,7 @@ class TriageScreen extends StatefulWidget {
     required this.launcher,
     required this.onBackToTopics,
     required this.onOpenBridge,
+    this.onOpenInternalPath,
     this.asOfOverride,
     super.key,
   });
@@ -26,6 +27,7 @@ class TriageScreen extends StatefulWidget {
   final CivicExternalLauncher launcher;
   final VoidCallback onBackToTopics;
   final ValueChanged<String> onOpenBridge;
+  final ValueChanged<String>? onOpenInternalPath;
   final String? asOfOverride;
 
   @override
@@ -230,9 +232,16 @@ class _TriageScreenState extends State<TriageScreen> {
               ),
               if (scopeNote.url case final url?)
                 TextButton.icon(
-                  onPressed: () => widget.launcher.openUrl(context, url),
+                  onPressed: () {
+                    if (url.startsWith('/') &&
+                        widget.onOpenInternalPath != null) {
+                      widget.onOpenInternalPath!(url);
+                    } else {
+                      widget.launcher.openUrl(context, url);
+                    }
+                  },
                   icon: CivicIcon(
-                    'external',
+                    url.startsWith('/') ? 'arrow_right' : 'external',
                     size: 15,
                     color: palette.accentPrimary,
                   ),
@@ -279,6 +288,7 @@ class _TriageScreenState extends State<TriageScreen> {
           evaluation: eval,
           launcher: widget.launcher,
           onOpenBridge: widget.onOpenBridge,
+          onOpenInternalPath: widget.onOpenInternalPath,
           headingLevel: 1,
           headingFocusNode: _headingFocusNode,
           scenarioTrail: [for (final step in history) step.optionLabel],

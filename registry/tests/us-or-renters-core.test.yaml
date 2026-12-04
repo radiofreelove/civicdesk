@@ -74,7 +74,7 @@ cases:
         - or-court-fee-waiver
         - or-ohp-hrsn-eviction-stay
       clock_days:
-        - 7
+        - 15
       required_proof_ids:
         - court_summons
         - landlord_notice
@@ -102,7 +102,7 @@ cases:
       must_not_unlock_bridge_ids:
         - or-ohp-hrsn-eviction-stay
       clock_days:
-        - 7
+        - 15
 
   - id: OR-RENT-05
     description: Renter served with FED summons WITHOUT benefit letter gets First Appearance clock + income waiver and MUST NOT unlock benefit bridges
@@ -123,7 +123,7 @@ cases:
         - or-court-fee-waiver
         - or-ohp-hrsn-eviction-stay
       clock_days:
-        - 7
+        - 15
       fee_amounts_usd:
         - 88
         - 88

@@ -216,7 +216,10 @@ void main() {
         final family = reg.resolvedWorkflows['us-or-family-core']!;
         final childSupportNoLetter = evaluateWorkflow(
           family,
-          const {'family_issue': 'child_support', 'has_benefit_letter': 'no'},
+          const {
+            'family_issue': 'child_support',
+            'has_support_benefit_letter': 'no',
+          },
           '2026-11-30',
           reg.bridges,
         );
@@ -228,7 +231,10 @@ void main() {
 
         final childSupportWithLetter = evaluateWorkflow(
           family,
-          const {'family_issue': 'child_support', 'has_benefit_letter': 'yes'},
+          const {
+            'family_issue': 'child_support',
+            'has_support_benefit_letter': 'yes',
+          },
           '2026-11-30',
           reg.bridges,
         );

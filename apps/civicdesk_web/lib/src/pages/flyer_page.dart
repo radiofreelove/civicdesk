@@ -97,7 +97,7 @@ class FlyerPage extends StatelessComponent {
                 h2([Component.text('Reuse one benefit letter')]),
                 p([
                   Component.text(
-                    'Use an active OHP, SNAP, TANF, SSI, or LIHEAP letter to skip repeat income checks or ask to waive court fees.',
+                    'Use an active OHP, SNAP, TANF, SSI, WIC, LIHEAP, MSP, or FAPA protective order record to skip repeat checks or ask to waive court fees.',
                   ),
                 ]),
               ]),

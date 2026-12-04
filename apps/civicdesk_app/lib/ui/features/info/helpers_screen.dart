@@ -332,7 +332,7 @@ class _FlyerPreviewCard extends StatelessWidget {
                       buildItem(
                         'spark',
                         'Reuse one benefit letter',
-                        'Use an active OHP, SNAP, TANF, SSI, LIHEAP, or FAPA protective order to skip repeat checks or waive court fees.',
+                        'Use an active OHP, SNAP, TANF, SSI, WIC, LIHEAP, MSP, or FAPA protective order record to skip repeat checks or waive court fees.',
                         wide: true,
                       ),
                     ],
@@ -375,7 +375,7 @@ class _FlyerPreviewCard extends StatelessWidget {
                   buildItem(
                     'spark',
                     'Reuse one benefit letter',
-                    'Use an active OHP, SNAP, TANF, SSI, LIHEAP, or FAPA protective order to skip repeat checks or waive court fees.',
+                    'Use an active OHP, SNAP, TANF, SSI, WIC, LIHEAP, MSP, or FAPA protective order record to skip repeat checks or waive court fees.',
                     wide: true,
                   ),
                 );

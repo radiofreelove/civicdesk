@@ -355,9 +355,11 @@ function getDeadlineCells(id){
 return id?Array.prototype.slice.call(document.querySelectorAll('[data-cd-deadline-cell="'+id+'"]')):[];
 }
 function resetDeadlineCells(id){
+var sel=id?document.querySelector('[data-cd-days-select="'+id+'"]'):null;
+var altLabel=sel&&sel.selectedIndex>0?sel.options[sel.selectedIndex].text:null;
 getDeadlineCells(id).forEach(function(cell){
 var def=cell.getAttribute("data-default-label");
-if(def!==null)cell.textContent=def;
+if(altLabel){cell.textContent=altLabel;}else if(def!==null){cell.textContent=def;}
 });
 }
 function updateDeadlineCell(id,pDays,txt){
