@@ -64,14 +64,12 @@ class AboutPage extends StatelessComponent {
               ),
             ]),
           ]),
-          article(classes: 'cd-card', [
-            const h2([Component.text('Privacy & transparency')]),
+          const article(classes: 'cd-card', [
+            h2([Component.text('Privacy & transparency')]),
             p(classes: 'cd-clock-note', [
-              const Component.text(
-                'We save nothing you enter: zero cookies, zero analytics, zero third-party scripts, and outgoing links never tell other sites you came from here. Code is MIT-licensed and rules are CC BY 4.0 on ',
+              Component.text(
+                'We save nothing you enter: zero cookies, zero analytics, zero third-party scripts, and outgoing links never tell other sites you came from here. Code is MIT-licensed and rules are CC BY 4.0.',
               ),
-              a(href: steward.repoUrl, const [Component.text('GitHub')]),
-              const Component.text('.'),
             ]),
           ]),
           article(classes: 'cd-card', [
@@ -79,15 +77,11 @@ class AboutPage extends StatelessComponent {
             p(classes: 'cd-clock-note', [
               Component.text('${steward.siteName} is maintained by '),
               strong([Component.text(steward.stewardName)]),
-              const Component.text(' ('),
+              const Component.text('. Spot an outdated deadline, fee, or agency mismatch? Email '),
               a(href: emailUrl, [Component.text(steward.stewardEmail)]),
-              const Component.text(
-                '). Spot an outdated deadline, fee, or agency mismatch? Email ',
-              ),
-              a(href: emailUrl, [Component.text(steward.stewardEmail)]),
-              const Component.text(' or open an issue on '),
+              const Component.text(' or '),
               a(href: '${steward.repoUrl}/issues', const [
-                Component.text('GitHub'),
+                Component.text('open a GitHub issue'),
               ]),
               const Component.text(
                 ', and never include personal, medical, or case details. Every verified error is checked against primary ',
@@ -102,7 +96,7 @@ class AboutPage extends StatelessComponent {
                 'Helping residents as a 211 navigator, librarian, legal aid worker, or community partner? See the ',
               ),
               a(href: '/helpers/', [
-                Component.text('Helper guide & printable flyer'),
+                Component.text('Helper guide & flyer'),
               ]),
               Component.text('.'),
             ]),

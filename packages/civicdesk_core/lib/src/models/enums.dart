@@ -2,16 +2,48 @@
 library;
 
 enum DecisionMode {
-  ruleBound('rule_bound', 'Written rule', 'book'),
-  judgmentBound('judgment_bound', 'Court/agency decides', 'badge'),
-  inCourt('in_court', 'Rule in court', 'gavel'),
-  localVaries('local_varies', 'Local varies', 'compass');
+  ruleBound(
+    'rule_bound',
+    'Set by law',
+    'book',
+    'Applies if you meet rules.',
+    'Applies when you meet the listed legal requirements.',
+  ),
+  judgmentBound(
+    'judgment_bound',
+    'Case-by-case',
+    'badge',
+    'Judge or worker decides.',
+    'A judge or agency worker reviews your request and decides.',
+  ),
+  inCourt(
+    'in_court',
+    'Challenged in court',
+    'gavel',
+    'Active lawsuit affects rule.',
+    'An active court case pauses or limits part of this rule.',
+  ),
+  localVaries(
+    'local_varies',
+    'Varies locally',
+    'compass',
+    'Depends on local office.',
+    'Depends on county policy, housing authority plan, or local funding.',
+  );
 
-  const DecisionMode(this.wireValue, this.label, this.iconName);
+  const DecisionMode(
+    this.wireValue,
+    this.label,
+    this.iconName,
+    this.shortMeaning,
+    this.meaning,
+  );
 
   final String wireValue;
   final String label;
   final String iconName;
+  final String shortMeaning;
+  final String meaning;
 
   static const List<DecisionMode> priorityOrder = [
     DecisionMode.inCourt,
@@ -237,7 +269,11 @@ enum FactVolatility {
 
   final String wireValue;
 
-  String get displayLabel => wireValue.replaceAll('_', ' ');
+  String get displayLabel => switch (this) {
+    FactVolatility.permanent => 'Permanent record (does not expire)',
+    FactVolatility.pointInTime =>
+      'Point in time (can change; may need current proof)',
+  };
 
   static FactVolatility fromWire(String value) => switch (value) {
     'permanent' => FactVolatility.permanent,

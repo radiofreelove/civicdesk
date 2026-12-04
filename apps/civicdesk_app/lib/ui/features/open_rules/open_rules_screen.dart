@@ -56,7 +56,7 @@ class OpenRulesScreen extends StatelessWidget {
                 size: 17,
                 color: palette.accentPrimary,
               ),
-              label: const Text('Static JSON API'),
+              label: const Text('JSON API'),
             ),
             OutlinedButton.icon(
               onPressed: () => launcher.openUrl(context, steward.repoUrl),

@@ -153,6 +153,8 @@ class SafetySinglePage extends StatelessComponent {
       payload.add({
         'id': q.id,
         'prompt': q.prompt,
+        'scopeNote': ?q.scopeNote?.text,
+        'hiddenNote': ?q.hiddenNote,
         'visibleWhen': ?visibleWhen,
         'options': [
           for (final opt in q.options) {'value': opt.value, 'label': opt.label},

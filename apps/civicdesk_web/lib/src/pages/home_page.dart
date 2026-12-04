@@ -56,7 +56,7 @@ class HomePage extends StatelessComponent {
           span([Component.text('Helping someone?')]),
           a(href: '/helpers/', [
             IconSvg('users', small: true),
-            span([Component.text('Helper guide, flyer')]),
+            span([Component.text('Helper guide & flyer')]),
           ]),
         ]),
       ],

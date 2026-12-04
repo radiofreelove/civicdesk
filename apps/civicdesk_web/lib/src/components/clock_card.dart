@@ -35,6 +35,7 @@ class ClockStack extends StatelessComponent {
         computable.length > 1 &&
         computable.every(
           (c) =>
+              c.days > 0 &&
               c.trigger == computable.first.trigger &&
               c.alternateDays == null &&
               (c.mailExtraDays ?? 0) == 0,
@@ -61,27 +62,32 @@ class ClockStack extends StatelessComponent {
     final baseLabel = clocks.first.trigger.baseDateLabel;
 
     return div(classes: 'cd-clock-box cd-clock-box-unified', [
-      div(classes: 'cd-tools-row cd-no-print', [
+      div(classes: 'cd-clock-field cd-no-print', [
         label(htmlFor: inputId, classes: 'cd-date-label', [
           Component.text(baseLabel),
         ]),
-        input(
-          id: inputId,
-          type: InputType.date,
-          classes: 'cd-date-input',
-          attributes: {'data-cd-date-input': 'true'},
-        ),
-        button(
-          type: ButtonType.button,
-          classes: 'cd-btn cd-btn-secondary cd-btn-compact',
-          attributes: {'data-cd-use-today': inputId},
-          const [Component.text('Today')],
-        ),
+        div(classes: 'cd-tools-row', [
+          input(
+            id: inputId,
+            type: InputType.date,
+            classes: 'cd-date-input',
+            attributes: {'data-cd-date-input': 'true'},
+          ),
+          button(
+            type: ButtonType.button,
+            classes: 'cd-btn cd-btn-secondary cd-btn-compact',
+            attributes: {'data-cd-use-today': inputId},
+            const [Component.text('Today')],
+          ),
+        ]),
+      ]),
+      const p(classes: 'cd-clock-hint cd-no-print', [
+        Component.text('Save .ics adds a 2-day-early calendar reminder.'),
       ]),
       for (final clk in clocks)
         div(classes: 'cd-clock-subtrack', [
           p(classes: 'cd-section-label', [Component.text(clk.deadlineLabel)]),
-          _buildTrack(clk),
+          _buildTrack(clk, inputId, unifiedSubtrack: true),
           div(classes: 'cd-clock-subactions cd-no-print', [
             button(
               type: ButtonType.button,
@@ -115,14 +121,25 @@ class ClockStack extends StatelessComponent {
     ]);
   }
 
-  Component _buildTrack(RuleClock clk) => ol(classes: 'cd-clock-track', [
+  Component _buildTrack(
+    RuleClock clk,
+    String inputId, {
+    bool unifiedSubtrack = false,
+  }) => ol(classes: 'cd-clock-track', [
     li(classes: 'cd-clock-node', [
       const strong([Component.text('Start')]),
       Component.text(clk.startLabel),
     ]),
     li(classes: 'cd-clock-node', [
       const strong([Component.text('Deadline')]),
-      Component.text(clk.deadlineLabel),
+      span(
+        attributes: {
+          'data-cd-deadline-cell': inputId,
+          'data-default-label': clk.deadlineLabel,
+          if (unifiedSubtrack) 'data-ics-days': '${clk.days}',
+        },
+        [Component.text(clk.deadlineLabel)],
+      ),
     ]),
     li(classes: 'cd-clock-node', [
       const strong([Component.text('After')]),
@@ -132,73 +149,85 @@ class ClockStack extends StatelessComponent {
 
   Component _buildComputableClock(RuleClock clk, int idx, bool multiClock) {
     final inputId = 'cd-date-$passId-$idx';
+    if (clk.days <= 0) {
+      return div(classes: 'cd-clock-box', [
+        _buildTrack(clk, inputId),
+      ]);
+    }
     final baseLabel = clk.trigger.baseDateLabel;
     final dateLabel = multiClock ? '$baseLabel (${clk.days}d)' : baseLabel;
 
     return div(classes: 'cd-clock-box', [
       if (multiClock)
         p(classes: 'cd-section-label', [Component.text(clk.deadlineLabel)]),
-      _buildTrack(clk),
-      div(classes: 'cd-tools-row cd-no-print', [
+      _buildTrack(clk, inputId),
+      div(classes: 'cd-clock-field cd-no-print', [
         label(htmlFor: inputId, classes: 'cd-date-label', [
           Component.text(dateLabel),
         ]),
-        input(
-          id: inputId,
-          type: InputType.date,
-          classes: 'cd-date-input',
-          attributes: {
-            'data-cd-date-input': 'true',
-            'data-ics-days': '${clk.days}',
-            'data-ics-unit': clk.unit.wireValue,
-          },
-        ),
-        if (clk.alternateDays case final alt?)
-          select(
-            classes: 'cd-inline-select',
+        div(classes: 'cd-tools-row', [
+          input(
+            id: inputId,
+            type: InputType.date,
+            classes: 'cd-date-input',
             attributes: {
-              'aria-label': 'Notice period',
-              'data-cd-days-select': inputId,
+              'data-cd-date-input': 'true',
+              'data-ics-days': '${clk.days}',
+              'data-ics-unit': clk.unit.wireValue,
             },
-            [
-              option(value: '${clk.days}', [Component.text('${clk.days}-day')]),
-              option(value: '${alt.days}', [Component.text(alt.label)]),
+          ),
+          if (clk.alternateDays case final alt?)
+            select(
+              classes: 'cd-inline-select',
+              attributes: {
+                'aria-label': 'Notice period',
+                'data-cd-days-select': inputId,
+              },
+              [
+                option(value: '${clk.days}', [
+                  Component.text(clk.baseOptionLabel ?? '${clk.days}-day'),
+                ]),
+                option(value: '${alt.days}', [Component.text(alt.label)]),
+              ],
+            ),
+          if (clk.mailExtraDays case final mailExtra? when mailExtra > 0)
+            label(classes: 'cd-inline-check', [
+              input(
+                type: InputType.checkbox,
+                attributes: {
+                  'data-cd-mail-extra-for': inputId,
+                  'data-mail-days': '$mailExtra',
+                },
+              ),
+              span([Component.text('Mailed (+${mailExtra}d)')]),
+            ]),
+          button(
+            type: ButtonType.button,
+            classes: 'cd-btn cd-btn-secondary cd-btn-compact',
+            attributes: {'data-cd-use-today': inputId},
+            const [Component.text('Today')],
+          ),
+          button(
+            type: ButtonType.button,
+            classes: 'cd-btn cd-btn-secondary cd-btn-compact',
+            attributes: {
+              'data-cd-ics-btn': 'true',
+              'data-date-input': inputId,
+              'data-ics-slug': workflowId,
+              'data-ics-title': clk.icsTitle,
+              'data-ics-days': '${clk.days}',
+              'data-ics-unit': clk.unit.wireValue,
+              'data-ics-note': clk.consequence,
+            },
+            const [
+              IconSvg('calendar', small: true),
+              span([Component.text('Save .ics')]),
             ],
           ),
-        if (clk.mailExtraDays case final mailExtra? when mailExtra > 0)
-          label(classes: 'cd-inline-check', [
-            input(
-              type: InputType.checkbox,
-              attributes: {
-                'data-cd-mail-extra-for': inputId,
-                'data-mail-days': '$mailExtra',
-              },
-            ),
-            span([Component.text('Mailed (+${mailExtra}d)')]),
-          ]),
-        button(
-          type: ButtonType.button,
-          classes: 'cd-btn cd-btn-secondary cd-btn-compact',
-          attributes: {'data-cd-use-today': inputId},
-          const [Component.text('Today')],
-        ),
-        button(
-          type: ButtonType.button,
-          classes: 'cd-btn cd-btn-secondary cd-btn-compact',
-          attributes: {
-            'data-cd-ics-btn': 'true',
-            'data-date-input': inputId,
-            'data-ics-slug': workflowId,
-            'data-ics-title': clk.icsTitle,
-            'data-ics-days': '${clk.days}',
-            'data-ics-unit': clk.unit.wireValue,
-            'data-ics-note': clk.consequence,
-          },
-          const [
-            IconSvg('calendar', small: true),
-            span([Component.text('Save .ics')]),
-          ],
-        ),
+        ]),
+      ]),
+      const p(classes: 'cd-clock-hint cd-no-print', [
+        Component.text('Saves a 2-day-early calendar reminder.'),
       ]),
       p(
         classes: 'cd-deadline-preview',

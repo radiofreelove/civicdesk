@@ -18,7 +18,7 @@ last_verified: "2026-12-01"
 notice_matcher:
   title: Notice date
   highlight_label: Notice Date
-  hint: Top right of ONE letter.
+  hint: Top right of letter.
 triage_questions:
   - id: situation
     prompt: What do you need help with?
@@ -60,6 +60,8 @@ triage_questions:
     prompt: Do you have an OHP, SNAP, or TANF letter?
     show_if:
       "==": [{ var: "situation" }, "unlock"]
+    scope_note:
+      text: An active benefit letter skips WIC income math and helps waive court filing fees.
     options:
       - value: yes
         label: Have benefit letter
@@ -92,7 +94,7 @@ criteria:
         start_label: Renewal starts
         deadline_label: Every 6 months
         after_label: Next review
-        consequence: Expansion adults 19–64 renew every 6 months starting 2027.
+        consequence: 6-month renewals start in 2027 for adults 19–64.
         days: 180
         unit: calendar
         ics_title: Oregon Health Plan 6-month renewal check
@@ -103,7 +105,7 @@ criteria:
           "==": [{ var: "has_benefit_letter" }, "yes"]
     action_step:
       order: 3
-      label: Confirm your address in Oregon ONE for 6-month checks
+      label: Confirm your address in Oregon ONE
       fee_label: $0 free
       fee:
         amount_usd: 0

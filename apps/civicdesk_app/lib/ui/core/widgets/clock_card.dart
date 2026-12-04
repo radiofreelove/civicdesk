@@ -100,7 +100,7 @@ class _ClockCardState extends State<ClockCard> {
       unit: widget.clock.unit,
     );
 
-    final readable = _formatReadableUtc(calc.targetDateUtc);
+    final readable = formatHumanWeekdayDate(calc.targetDateUtc);
     final advisory = calc.advisoryNote != null ? ' ${calc.advisoryNote}' : '';
 
     setState(() {
@@ -108,7 +108,7 @@ class _ClockCardState extends State<ClockCard> {
       _isWarning = false;
       _errorText = null;
       _statusMessage =
-          'Calculated deadline: $readable (+${calc.totalDays} days; reminder alerts 2 days early).$advisory';
+          'Calculated deadline: $readable (+${calc.totalDays} days; calendar reminder alerts 2 days early in your calendar app).$advisory';
     });
   }
 
@@ -158,7 +158,7 @@ class _ClockCardState extends State<ClockCard> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Copied RFC 5545 .ics reminder for ${_formatReadableUtc(calc.targetDateUtc)}.',
+          'Copied RFC 5545 .ics reminder for ${formatHumanWeekdayDate(calc.targetDateUtc)} (alerts 2 days early in your calendar app).',
         ),
       ),
     );
@@ -171,6 +171,9 @@ class _ClockCardState extends State<ClockCard> {
     final alt = clock.alternateDays;
     final mailExtra = clock.mailExtraDays;
     final textScale = MediaQuery.textScalerOf(context).scale(14.0) / 14.0;
+    final deadlineDisplay = _calculation != null
+        ? formatHumanWeekdayDate(_calculation!.targetDateUtc)
+        : clock.deadlineLabel;
 
     return ClipRRect(
       borderRadius: palette.isHighContrast
@@ -205,9 +208,9 @@ class _ClockCardState extends State<ClockCard> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${clock.startLabel} → ${clock.deadlineLabel}',
+                          '${clock.startLabel} → $deadlineDisplay',
                           semanticsLabel:
-                              '${clock.startLabel} to ${clock.deadlineLabel}',
+                              '${clock.startLabel} to $deadlineDisplay',
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         const SizedBox(height: 2),
@@ -289,7 +292,10 @@ class _ClockCardState extends State<ClockCard> {
                               segments: [
                                 ButtonSegment<int>(
                                   value: clock.days,
-                                  label: Text('${clock.days} days'),
+                                  label: Text(
+                                    clock.baseOptionLabel ??
+                                        '${clock.days} days',
+                                  ),
                                 ),
                                 ButtonSegment<int>(
                                   value: alt.days,
@@ -396,6 +402,11 @@ class _ClockCardState extends State<ClockCard> {
                     label: const Text('Copy .ics reminder'),
                   ),
                 ),
+                const SizedBox(height: 4),
+                Text(
+                  'Copies a calendar reminder (.ics) that alerts 2 days early in your calendar app.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
                 Semantics(
                   container: true,
                   liveRegion: true,
@@ -487,37 +498,6 @@ class _ClockCardState extends State<ClockCard> {
     final dt = DateTime.utc(y, m, d);
     if (dt.year != y || dt.month != m || dt.day != d) return null;
     return dt;
-  }
-
-  static const List<String> _weekdays = [
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-    'Sunday',
-  ];
-
-  static const List<String> _months = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ];
-
-  static String _formatReadableUtc(DateTime d) {
-    final wd = _weekdays[d.weekday - 1];
-    final mo = _months[d.month - 1];
-    return '$wd, $mo ${d.day}, ${d.year}';
   }
 }
 
@@ -619,10 +599,10 @@ class _UnifiedClockCardState extends State<UnifiedClockCard> {
         unit: clk.unit,
       );
       calcs.add(calc);
-      final readable = _ClockCardState._formatReadableUtc(calc.targetDateUtc);
+      final readable = formatHumanWeekdayDate(calc.targetDateUtc);
       final advisory = calc.advisoryNote != null ? ' ${calc.advisoryNote}' : '';
       statuses.add(
-        'Calculated deadline: $readable (+${calc.totalDays} days; reminder alerts 2 days early).$advisory',
+        'Calculated deadline: $readable (+${calc.totalDays} days; calendar reminder alerts 2 days early in your calendar app).$advisory',
       );
     }
 
@@ -686,7 +666,7 @@ class _UnifiedClockCardState extends State<UnifiedClockCard> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Copied RFC 5545 ${clk.days}-day .ics reminder for ${_ClockCardState._formatReadableUtc(calc.targetDateUtc)}.',
+          'Copied RFC 5545 ${clk.days}-day .ics reminder for ${formatHumanWeekdayDate(calc.targetDateUtc)} (alerts 2 days early in your calendar app).',
         ),
       ),
     );
@@ -766,6 +746,11 @@ class _UnifiedClockCardState extends State<UnifiedClockCard> {
                   ),
                 ],
               ),
+              const SizedBox(height: 6),
+              Text(
+                'Copy .ics adds a calendar reminder that alerts 2 days early in your calendar app.',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
               if (_isWarning && _sharedWarning != null) ...[
                 const SizedBox(height: 10),
                 DecoratedBox(
@@ -810,21 +795,31 @@ class _UnifiedClockCardState extends State<UnifiedClockCard> {
                     CivicIcon('clock', size: 20, color: palette.accentPrimary),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${widget.clocks[i].startLabel} → ${widget.clocks[i].deadlineLabel}',
-                            semanticsLabel:
-                                '${widget.clocks[i].startLabel} to ${widget.clocks[i].deadlineLabel}',
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${widget.clocks[i].afterLabel}: ${widget.clocks[i].consequence}',
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                        ],
+                      child: Builder(
+                        builder: (context) {
+                          final deadlineDisplay =
+                              _calculations != null && i < _calculations!.length
+                              ? formatHumanWeekdayDate(
+                                  _calculations![i].targetDateUtc,
+                                )
+                              : widget.clocks[i].deadlineLabel;
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '${widget.clocks[i].startLabel} → $deadlineDisplay',
+                                semanticsLabel:
+                                    '${widget.clocks[i].startLabel} to $deadlineDisplay',
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${widget.clocks[i].afterLabel}: ${widget.clocks[i].consequence}',
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ],
+                          );
+                        },
                       ),
                     ),
                   ],

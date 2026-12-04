@@ -65,57 +65,44 @@ class ProofStrip extends StatelessWidget {
           ),
         ],
         for (final group in anyOfGroups) ...[
-          const SizedBox(height: 12),
-          ClipRRect(
-            borderRadius: palette.isHighContrast
-                ? BorderRadius.circular(CivicDesignTokens.radiusSm)
-                : const BorderRadius.horizontal(
-                    right: Radius.circular(CivicDesignTokens.radiusSm),
+          const SizedBox(height: 10),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                header: true,
+                headingLevel: requiredProofs.isNotEmpty
+                    ? nestedHeadingLevel
+                    : headingLevel,
+                child: Text(
+                  'Plus 1 of:',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: palette.inkSecondary,
                   ),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: palette.bgSubtle,
-                border: palette.isHighContrast
-                    ? Border.all(color: palette.borderStrong, width: 2.0)
-                    : Border(
-                        left: BorderSide(
-                          color: palette.borderDefault,
-                          width: CivicDesignTokens.tileTopRuleWidth,
-                        ),
-                      ),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Semantics(
-                      header: true,
-                      headingLevel: requiredProofs.isNotEmpty
-                          ? nestedHeadingLevel
-                          : headingLevel,
-                      child: Text(
-                        'Bring any 1 of these:',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: palette.inkPrimary,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 14,
-                      runSpacing: 8,
-                      children: [
-                        for (final chip in group)
-                          _proofChip(palette, chip, onSubtle: true),
-                      ],
-                    ),
-                  ],
                 ),
               ),
-            ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  for (var i = 0; i < group.length; i++) ...[
+                    if (i > 0)
+                      Text(
+                        'or',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: palette.inkSecondary,
+                        ),
+                      ),
+                    _proofChip(palette, group[i]),
+                  ],
+                ],
+              ),
+            ],
           ),
         ],
         if (oververifications.isNotEmpty) ...[

@@ -24,8 +24,13 @@ class ProofStrip extends StatelessComponent {
     return div(classes: 'cd-pass-section', [
       const p(classes: 'cd-section-label', [Component.text('Required proof')]),
       div(classes: 'cd-proof-row', [
-        for (final p in proofRequired) _chip(p),
-        for (final group in proofChoiceGroups)
+        for (var i = 0; i < proofRequired.length; i++) ...[
+          if (i > 0) const span(classes: 'cd-or-sep', [RawText('&middot;')]),
+          _chip(proofRequired[i]),
+        ],
+        for (var g = 0; g < proofChoiceGroups.length; g++) ...[
+          if (proofRequired.isNotEmpty || g > 0)
+            const span(classes: 'cd-or-sep', [Component.text('Plus 1 of:')]),
           div(
             classes: 'cd-proof-choice-group',
             attributes: {
@@ -33,13 +38,14 @@ class ProofStrip extends StatelessComponent {
               'aria-label': 'Choose one acceptable proof',
             },
             [
-              for (var i = 0; i < group.length; i++) ...[
+              for (var i = 0; i < proofChoiceGroups[g].length; i++) ...[
                 if (i > 0)
                   const span(classes: 'cd-or-sep', [Component.text('or')]),
-                _chip(group[i]),
+                _chip(proofChoiceGroups[g][i]),
               ],
             ],
           ),
+        ],
       ]),
     ]);
   }

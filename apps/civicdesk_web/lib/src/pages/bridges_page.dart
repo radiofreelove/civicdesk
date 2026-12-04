@@ -55,29 +55,29 @@ class BridgesPage extends StatelessComponent {
         const h1([Component.text('Reuse one benefit letter.')]),
         const p(classes: 'cd-lead', [
           Component.text(
-            'Choose a benefit letter you already hold to see which repeat income checks and fees it can help skip.',
+            'Choose a benefit letter you already hold to see which repeat income checks and fees it can help skip. Each card includes a cover slip (a short rule note to print or copy for staff).',
           ),
         ]),
         nav(
           classes: 'cd-filter-nav cd-no-print',
           attributes: {'aria-label': 'Filter by benefit letter'},
           [
-            const p(classes: 'cd-filter-title', [
+            const p(classes: 'cd-seg-prompt', [
               Component.text('Letters you already hold'),
             ]),
-            div(classes: 'cd-check-grid', [
+            div(classes: 'cd-seg-track cd-seg-track-wrap', [
               a(
                 href: '/bridges/',
-                classes: 'cd-filter-pill',
+                classes: 'cd-seg-btn',
                 attributes: activeProof == null
                     ? const {'aria-current': 'page'}
                     : null,
-                [Component.text('All letters (${allBridges.length})')],
+                [Component.text('All (${allBridges.length})')],
               ),
               for (final tok in availableProofs)
                 a(
                   href: '/bridges/${tok.wireValue}/',
-                  classes: 'cd-filter-pill',
+                  classes: 'cd-seg-btn',
                   attributes: activeProof == tok
                       ? const {'aria-current': 'page'}
                       : null,
@@ -110,7 +110,7 @@ class BridgesPage extends StatelessComponent {
     return article(id: b.bridgeId, classes: 'cd-card', [
       div(classes: 'cd-pass-head', [
         h2([Component.text(b.toLabel)]),
-        AuthorityPill(b.decisionMode),
+        PassHeaderAuthority(modes: [b.decisionMode], primary: b.decisionMode),
       ]),
       p(classes: 'cd-clock-note', [
         strong([Component.text('$skipType:')]),

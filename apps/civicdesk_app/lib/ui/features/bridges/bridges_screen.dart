@@ -93,32 +93,47 @@ class _BridgesScreenState extends State<BridgesScreen> {
         const SizedBox(height: 6),
         Text(
           'Pick a benefit letter you already have to see which other programs '
-          'must accept it under federal or state law.',
+          'must accept it under federal or state law, and open any step for a '
+          'short legal cover slip (a 1-page handout naming the rule and '
+          'official proof standard for workers).',
           style: Theme.of(
             context,
           ).textTheme.bodyMedium?.copyWith(color: palette.inkSecondary),
         ),
         const SizedBox(height: 14),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            _proofFilterButton(
-              palette: palette,
-              key: const Key('bridge-filter-all'),
-              label: 'All (${allBridges.length})',
-              selected: _selectedProof == null,
-              onTap: () => setState(() => _selectedProof = null),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: palette.bgSubtle,
+            borderRadius: BorderRadius.circular(CivicDesignTokens.radiusMd),
+            border: Border.all(
+              color: palette.interactiveBorder,
+              width: palette.interactiveBorderWidth,
             ),
-            for (final token in availableProofs)
-              _proofFilterButton(
-                palette: palette,
-                key: Key('bridge-filter-${token.wireValue}'),
-                label: token.label,
-                selected: _selectedProof == token,
-                onTap: () => setState(() => _selectedProof = token),
-              ),
-          ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(4),
+            child: Wrap(
+              spacing: 4,
+              runSpacing: 4,
+              children: [
+                _proofFilterButton(
+                  palette: palette,
+                  key: const Key('bridge-filter-all'),
+                  label: 'All (${allBridges.length})',
+                  selected: _selectedProof == null,
+                  onTap: () => setState(() => _selectedProof = null),
+                ),
+                for (final token in availableProofs)
+                  _proofFilterButton(
+                    palette: palette,
+                    key: Key('bridge-filter-${token.wireValue}'),
+                    label: token.label,
+                    selected: _selectedProof == token,
+                    onTap: () => setState(() => _selectedProof = token),
+                  ),
+              ],
+            ),
+          ),
         ),
         const SizedBox(height: 12),
         Semantics(
@@ -162,19 +177,23 @@ class _BridgesScreenState extends State<BridgesScreen> {
     return MergeSemantics(
       child: Semantics(
         selected: selected,
-        child: OutlinedButton(
+        child: TextButton(
           key: key,
           onPressed: onTap,
           style:
-              OutlinedButton.styleFrom(
+              TextButton.styleFrom(
                 minimumSize: const Size(48, 48),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 backgroundColor: selected
-                    ? palette.accentSoft
-                    : palette.bgSurface,
+                    ? palette.bgSurface
+                    : Colors.transparent,
                 foregroundColor: fg,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(
-                    CivicDesignTokens.radiusMd,
+                    CivicDesignTokens.radiusSm,
                   ),
                 ),
               ).copyWith(
@@ -182,11 +201,15 @@ class _BridgesScreenState extends State<BridgesScreen> {
                   if (states.contains(WidgetState.focused)) {
                     return BorderSide(color: palette.focusRing, width: 2.5);
                   }
-                  return BorderSide(
-                    color: selected
-                        ? palette.selectedBorder
-                        : palette.interactiveBorder,
-                    width: selected ? 2.0 : palette.interactiveBorderWidth,
+                  if (selected) {
+                    return BorderSide(
+                      color: palette.selectedBorder,
+                      width: 2.0,
+                    );
+                  }
+                  return const BorderSide(
+                    color: Colors.transparent,
+                    width: 1.5,
                   );
                 }),
               ),
@@ -271,7 +294,18 @@ class _BridgesScreenState extends State<BridgesScreen> {
                     ),
                   ),
                 ),
-                AuthorityPill(mode: bridge.decisionMode, compact: true),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AuthorityPill(mode: bridge.decisionMode, compact: true),
+                    const SizedBox(height: 2),
+                    Text(
+                      bridge.decisionMode.shortMeaning,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
               ],
             ),
             const SizedBox(height: 8),

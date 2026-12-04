@@ -43,21 +43,22 @@ class ActionPassCard extends StatelessWidget {
     final matched = evaluation.matchedCriteria;
     final subHeadingLevel = (headingLevel + 1).clamp(1, 6);
 
-    final computableClocks = [
+    final trackClocks = [
       for (final c in evaluation.clocks)
-        if (c.days > 0) c,
+        if (c.trigger != ClockTrigger.renewalCycle) c,
     ];
     final canUnifyClocks =
-        computableClocks.length > 1 &&
-        computableClocks.every(
+        trackClocks.length > 1 &&
+        trackClocks.every(
           (c) =>
-              c.trigger == computableClocks.first.trigger &&
+              c.days > 0 &&
+              c.trigger == trackClocks.first.trigger &&
               c.alternateDays == null &&
               (c.mailExtraDays ?? 0) == 0,
         );
     final scheduleClocks = [
       for (final c in evaluation.clocks)
-        if (c.days <= 0) c,
+        if (c.trigger == ClockTrigger.renewalCycle) c,
     ];
 
     final allModes = {for (final c in matched) c.decisionMode};
@@ -143,9 +144,31 @@ class ActionPassCard extends StatelessWidget {
                       ),
                     ),
                     if (allModes.length == 1)
-                      AuthorityPill(mode: allModes.first)
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          AuthorityPill(mode: allModes.first),
+                          const SizedBox(height: 2),
+                          Text(
+                            allModes.first.shortMeaning,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      )
                     else if (allModes.length > 1)
-                      const AuthorityPill.mixed(),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const AuthorityPill.mixed(),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Look at the label on each step below',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
                   ],
                 ),
                 const SizedBox(height: 14),
@@ -169,33 +192,34 @@ class ActionPassCard extends StatelessWidget {
                     matched[i],
                     i + 1,
                     isLast: i == matched.length - 1,
+                    showMode: allModes.length > 1,
                   ),
 
                 // Clocks & live statutory deadline calculator
-                if (computableClocks.isNotEmpty) ...[
+                if (trackClocks.isNotEmpty) ...[
                   const SizedBox(height: 16),
                   const Divider(),
                   const SizedBox(height: 14),
                   if (canUnifyClocks)
                     UnifiedClockCard(
-                      clocks: computableClocks,
+                      clocks: trackClocks,
                       workflowTitle: workflow.shortTitle,
                       workflowId: workflow.workflowId,
-                      dateLabel: computableClocks.first.trigger.baseDateLabel,
+                      dateLabel: trackClocks.first.trigger.baseDateLabel,
                     )
                   else
-                    for (var i = 0; i < computableClocks.length; i++) ...[
+                    for (var i = 0; i < trackClocks.length; i++) ...[
                       ClockCard(
-                        clock: computableClocks[i],
+                        clock: trackClocks[i],
                         workflowTitle: workflow.shortTitle,
                         workflowId: workflow.workflowId,
                         dateLabel: _clockDateLabel(
-                          computableClocks[i],
-                          computableClocks.length,
+                          trackClocks[i],
+                          trackClocks.where((c) => c.days > 0).length,
                         ),
                         index: i,
                       ),
-                      if (i < computableClocks.length - 1)
+                      if (i < trackClocks.length - 1)
                         const SizedBox(height: 12),
                     ],
                 ],
@@ -349,6 +373,7 @@ class ActionPassCard extends StatelessWidget {
     RuleCriterion c,
     int stepNumber, {
     required bool isLast,
+    bool showMode = true,
   }) {
     final followUps = c.actionStep.alsoUpdate;
     final feeText = normalizeFeeLabel(c.actionStep.feeLabel);
@@ -423,12 +448,14 @@ class ActionPassCard extends StatelessWidget {
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ],
-                      if (feeText.isNotEmpty || channelText.isNotEmpty)
-                        Text(
-                          '·',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      AuthorityPill(mode: c.decisionMode, compact: true),
+                      if (showMode) ...[
+                        if (feeText.isNotEmpty || channelText.isNotEmpty)
+                          Text(
+                            '·',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        AuthorityPill(mode: c.decisionMode, compact: true),
+                      ],
                     ],
                   ),
                   if (followUps != null && followUps.isNotEmpty) ...[
@@ -588,6 +615,29 @@ class ActionPassCard extends StatelessWidget {
         ),
         childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
         children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'What the status labels mean',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                for (final mode in DecisionMode.values)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 2),
+                    child: Text(
+                      '${mode.label}: ${mode.meaning}',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+              ],
+            ),
+          ),
           for (final c in matched)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),

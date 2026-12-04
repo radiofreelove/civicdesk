@@ -80,6 +80,16 @@ String formatHumanDate(String iso) {
   return '${_shortMonths[mIdx]} $d, $y';
 }
 
+const List<String> _shortWeekdays = [
+  'Mon',
+  'Tue',
+  'Wed',
+  'Thu',
+  'Fri',
+  'Sat',
+  'Sun',
+];
+
 /// Formats `YYYY-MM-DD` as `Nov 2026`.
 String formatMonthYear(String iso) {
   final match = _isoDateRe.firstMatch(iso);
@@ -88,4 +98,11 @@ String formatMonthYear(String iso) {
   final mIdx = int.parse(match.group(2)!) - 1;
   if (mIdx < 0 || mIdx >= _shortMonths.length) return iso;
   return '${_shortMonths[mIdx]} $y';
+}
+
+/// Formats a UTC [DateTime] consistently as `Sat, Dec 19, 2026`.
+String formatHumanWeekdayDate(DateTime date) {
+  final wd = _shortWeekdays[date.weekday - 1];
+  final mo = _shortMonths[date.month - 1];
+  return '$wd, $mo ${date.day}, ${date.year}';
 }

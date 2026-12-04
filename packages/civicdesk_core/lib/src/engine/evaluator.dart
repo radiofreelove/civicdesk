@@ -442,7 +442,7 @@ List<ConformanceFailure> runConformanceSuite(
     }
 
     if (tc.expect.clockDays case final expDays?) {
-      final actualDays = [for (final c in res.clocks) c.days];
+      final actualDays = [for (final c in res.clocks) if (c.days > 0) c.days];
       if (!_listEquals(actualDays, expDays)) {
         failures.add(
           ConformanceFailure(

@@ -223,6 +223,15 @@ class _SafetyWorkflowScreenState extends State<SafetyWorkflowScreen> {
                         color: palette.inkPrimary,
                       ),
                     ),
+                    if (q.scopeNote case final scopeNote?) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        scopeNote.text,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: palette.inkSecondary,
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 6),
                     SegmentedButton<String>(
                       key: Key('safety-segment-${q.id}'),
@@ -251,6 +260,23 @@ class _SafetyWorkflowScreenState extends State<SafetyWorkflowScreen> {
                     ),
                     const SizedBox(height: 12),
                   ],
+                  for (final q in widget.workflow.triageQuestions)
+                    if (!state.visibleQuestions.any((v) => v.id == q.id) &&
+                        q.hiddenNote != null)
+                      Semantics(
+                        container: true,
+                        liveRegion: true,
+                        child: Padding(
+                          key: Key('safety-hidden-note-${q.id}'),
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: Text(
+                            q.hiddenNote!,
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: palette.inkSecondary,
+                            ),
+                          ),
+                        ),
+                      ),
                 ],
               );
             },

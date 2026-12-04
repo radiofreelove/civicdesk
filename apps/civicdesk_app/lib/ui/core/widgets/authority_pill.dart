@@ -10,10 +10,10 @@ enum _PillBorderStyle { solid, dashed, doubleLine, dotted }
 
 /// Triple-encoded authority badge matching CivicDesk Web's WCAG 1.4.1 &
 /// forced-colors contract:
-/// - `rule_bound`: solid 2px border + check icon + "Written rule"
-/// - `judgment_bound`: dashed 2px border + scales icon + "Court/agency decides"
-/// - `in_court`: double border + alert icon + "Rule in court"
-/// - `local_varies`: dotted 2px border + map-pin icon + "Varies by city/county"
+/// - `rule_bound`: solid 2px border + check icon + "Set by law"
+/// - `judgment_bound`: dashed 2px border + scales icon + "Case-by-case"
+/// - `in_court`: double border + alert icon + "Challenged in court"
+/// - `local_varies`: dotted 2px border + map-pin icon + "Varies locally"
 class AuthorityPill extends StatelessWidget {
   const AuthorityPill({required this.mode, this.compact = false, super.key})
     : isMixed = false;

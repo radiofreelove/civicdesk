@@ -33,6 +33,9 @@ triage_questions:
     prompt: Do you have an OHP, SNAP, TANF, SSI, or WIC letter?
     show_if:
       "==": [{ var: "id_goal" }, "court_order"]
+    scope_note:
+      text: An active benefit letter can help waive the $124 court filing fee.
+    hidden_note: No court petition needed for DMV sex markers; Oregon DMV charges a standard $30 card fee with no benefit-letter waiver.
     options:
       - value: yes
         label: Have benefit letter

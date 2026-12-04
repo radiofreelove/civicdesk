@@ -84,7 +84,6 @@ class HomeScreen extends StatelessWidget {
                     iconName: 'spark',
                     title: 'Reuse one benefit letter',
                     cue: 'Unlock up to ${bundle.bridges.length} programs',
-                    highlighted: true,
                     onTap: onOpenBridges,
                   ),
                 ],
@@ -133,7 +132,6 @@ class HomeScreen extends StatelessWidget {
                 iconName: 'spark',
                 title: 'Reuse one benefit letter',
                 cue: 'Unlock up to ${bundle.bridges.length} programs',
-                highlighted: true,
                 onTap: onOpenBridges,
               ),
             );
@@ -174,7 +172,7 @@ class HomeScreen extends StatelessWidget {
                     size: 17,
                     color: palette.accentPrimary,
                   ),
-                  label: const Text('Helper guide & QR'),
+                  label: const Text('Helper guide & flyer'),
                 ),
               ],
             ),
@@ -191,7 +189,6 @@ class _TopicTile extends StatefulWidget {
     required this.title,
     required this.cue,
     required this.onTap,
-    this.highlighted = false,
     super.key,
   });
 
@@ -199,7 +196,6 @@ class _TopicTile extends StatefulWidget {
   final String title;
   final String cue;
   final VoidCallback onTap;
-  final bool highlighted;
 
   @override
   State<_TopicTile> createState() => _TopicTileState();
@@ -211,23 +207,11 @@ class _TopicTileState extends State<_TopicTile> {
   @override
   Widget build(BuildContext context) {
     final palette = CivicPaletteExtension.of(context);
-    final bg = widget.highlighted ? palette.accentSoft : palette.bgSurface;
-    final border = _focused
-        ? palette.focusRing
-        : widget.highlighted
-        ? palette.selectedBorder
-        : palette.interactiveBorder;
-    final borderWidth = _focused
-        ? 2.5
-        : widget.highlighted
-        ? (palette.isHighContrast ? 2.0 : 1.5)
-        : palette.interactiveBorderWidth;
-    final titleColor = widget.highlighted
-        ? palette.ruleInk
-        : palette.inkPrimary;
-    final cueColor = widget.highlighted
-        ? palette.ruleInk
-        : palette.inkSecondary;
+    final bg = palette.bgSurface;
+    final border = _focused ? palette.focusRing : palette.interactiveBorder;
+    final borderWidth = _focused ? 2.5 : palette.interactiveBorderWidth;
+    final titleColor = palette.inkPrimary;
+    final cueColor = palette.inkSecondary;
 
     return Semantics(
       container: true,
@@ -246,11 +230,10 @@ class _TopicTileState extends State<_TopicTile> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (!widget.highlighted)
-                Container(
-                  height: CivicDesignTokens.tileTopRuleWidth,
-                  color: palette.accentPrimary,
-                ),
+              Container(
+                height: CivicDesignTokens.tileTopRuleWidth,
+                color: palette.accentPrimary,
+              ),
               ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 72),
                 child: Padding(
@@ -259,9 +242,7 @@ class _TopicTileState extends State<_TopicTile> {
                     vertical: 14,
                   ),
                   child: Row(
-                    crossAxisAlignment: widget.highlighted
-                        ? CrossAxisAlignment.center
-                        : CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
