@@ -108,12 +108,75 @@ void main() {
         expect(leapDay, equals(DateTime.utc(2028, 2, 29)));
         expect(parseIsoDateUtc('2026-02-29'), isNull);
 
-        // Pacific evening (Dec 3 22:30 PST = Dec 4 06:30Z) resolves deterministically in UTC
+        // Pacific evening (Dec 3 22:30 PST = Dec 4 06:30Z) resolves to the
+        // Oregon civil date, not the UTC date.
         final resolved = resolveAsOfDate(
           nowUtc: DateTime.utc(2026, 12, 4, 6, 30),
         );
-        expect(resolved, equals('2026-12-04'));
+        expect(resolved, equals('2026-12-03'));
       },
     );
+
+    group('America/Los_Angeles as_of fallback (audit P1)', () {
+      test('audit exact case: 2026-12-04T01:00Z resolves to 2026-12-03', () {
+        expect(
+          resolveAsOfDate(nowUtc: DateTime.utc(2026, 12, 4, 1)),
+          equals('2026-12-03'),
+        );
+        expect(
+          resolveAsOfDate(nowUtc: DateTime.utc(2026, 12, 4, 8)),
+          equals('2026-12-04'),
+        );
+      });
+
+      test('PST/PDT boundaries follow the US second-Sunday-March / '
+          'first-Sunday-November rule', () {
+        // 2026 DST: Mar 8 10:00Z → Nov 1 09:00Z.
+        expect(
+          toPacificWallClock(DateTime.utc(2026, 3, 8, 9, 59)).hour,
+          equals(1),
+        ); // 01:59 PST
+        expect(
+          toPacificWallClock(DateTime.utc(2026, 3, 8, 10)).hour,
+          equals(3),
+        ); // 03:00 PDT
+        expect(
+          toPacificWallClock(DateTime.utc(2026, 11, 1, 8, 59)).hour,
+          equals(1),
+        ); // 01:59 PDT
+        expect(
+          toPacificWallClock(DateTime.utc(2026, 11, 1, 9)).hour,
+          equals(1),
+        ); // 01:00 PST (repeated hour)
+        // Summer evening: Jul 4 06:30Z = Jul 3 23:30 PDT.
+        expect(
+          resolveAsOfDate(nowUtc: DateTime.utc(2026, 7, 4, 6, 30)),
+          equals('2026-07-03'),
+        );
+        expect(
+          resolveAsOfDate(nowUtc: DateTime.utc(2026, 7, 4, 7)),
+          equals('2026-07-04'),
+        );
+      });
+
+      test('floorDate clamp and explicit overrides still win', () {
+        expect(
+          resolveAsOfDate(
+            nowUtc: DateTime.utc(2026, 12, 4, 1),
+            floorDate: '2026-12-10',
+          ),
+          equals('2026-12-10'),
+        );
+        expect(
+          resolveAsOfDate(
+            envAsOf: '2027-01-01',
+            nowUtc: DateTime.utc(2026, 12, 4, 1),
+          ),
+          equals('2027-01-01'),
+        );
+        expect(asOfTimeZoneLabel, equals('PT'));
+        expect(asOfTimeZoneId, equals('America/Los_Angeles'));
+      });
+    });
   });
 }

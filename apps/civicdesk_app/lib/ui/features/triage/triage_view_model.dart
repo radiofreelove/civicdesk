@@ -18,7 +18,7 @@ class AnsweredStep {
 
 /// Pure MVVM ViewModel driving a 1-decision-per-screen triage workflow using
 /// `packages/civicdesk_core` (`isQuestionVisible`, `maxRemainingSteps`, and
-/// `evaluateWorkflow` with live UTC `resolveAsOfDate()`).
+/// `evaluateWorkflow` with live America/Los_Angeles `resolveAsOfDate()`).
 ///
 /// Holds all answers strictly in RAM (zero disk writes, zero PII persistence).
 class TriageViewModel extends ChangeNotifier {
