@@ -151,11 +151,11 @@ class _PacketPrepSectionState extends State<PacketPrepSection> {
         collapsedShape: const Border(),
         leading: CivicIcon('document', size: 20, color: palette.accentPrimary),
         title: const Text(
-          'Packet & form prep (optional)',
+          'Form packet prep (optional)',
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
         ),
         subtitle: Text(
-          '${widget.forms.length} minimal-disclosure form(s) · RAM only',
+          'Optional filled forms and notices (${widget.forms.length}) · RAM only',
           style: Theme.of(context).textTheme.bodySmall,
         ),
         childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
@@ -322,14 +322,31 @@ class _PacketPrepSectionState extends State<PacketPrepSection> {
             ),
             const SizedBox(height: 8),
           ],
-          if (form.targetType == FormTargetType.portalTransferSheet) ...[
+          if (form.targetType == FormTargetType.portalTransferSheet ||
+              form.targetType == FormTargetType.officialAcroformPdf) ...[
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                form.targetType == FormTargetType.portalTransferSheet
+                    ? 'Portal transfer values'
+                    : 'Packet preview (included fields only)',
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+            ),
+            const SizedBox(height: 4),
             for (final item in preview.exportableFields)
               ListTile(
+                key: Key('packet-preview-${item.field.fieldId}'),
                 contentPadding: EdgeInsets.zero,
-                title: Text(item.field.portalFieldLabel),
+                title: Text(
+                  form.targetType == FormTargetType.portalTransferSheet
+                      ? item.field.portalFieldLabel
+                      : item.field.label,
+                ),
                 subtitle: Text(item.value.isEmpty ? '(enter above)' : item.value),
                 trailing: IconButton(
-                  tooltip: 'Copy ${item.field.portalFieldLabel}',
+                  tooltip:
+                      'Copy ${form.targetType == FormTargetType.portalTransferSheet ? item.field.portalFieldLabel : item.field.label}',
                   onPressed: item.value.isEmpty
                       ? null
                       : () async {

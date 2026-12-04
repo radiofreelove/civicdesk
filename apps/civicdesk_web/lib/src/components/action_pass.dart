@@ -126,7 +126,7 @@ class ActionPassBlock extends StatelessComponent {
                     Component.text(chips[i].label),
                   ],
                   const RawText(' &middot; '),
-                  a(href: chips.first.editHref, classes: 'cd-scenario-change', [
+                  a(href: chips.last.editHref, classes: 'cd-scenario-change', [
                     const Component.text('Change'),
                   ]),
                 ])
@@ -137,6 +137,17 @@ class ActionPassBlock extends StatelessComponent {
                     Component.text(scenarioChips[i]),
                   ],
                 ]),
+              p(classes: 'cd-pass-purpose', [
+                if (standalone && chips.isNotEmpty) ...[
+                  Component.text(
+                    'Step ${chips.length} of ${chips.length} done',
+                  ),
+                  const RawText(' &middot; '),
+                ],
+                const Component.text(
+                  'Your pass checklist: print or show at the counter.',
+                ),
+              ]),
             ]),
             PassHeaderAuthority(
               modes: evaluation.decisionModes,
@@ -180,7 +191,7 @@ class ActionPassBlock extends StatelessComponent {
                 Component.text(
                   evaluation.hasConfirmedBenefitLetter
                       ? 'With your benefit letter, you can also:'
-                      : 'Related rule & cover slip:',
+                      : 'Related legal bridge:',
                 ),
               ]),
               div(classes: 'cd-unlock-list', [
@@ -234,7 +245,7 @@ class ActionPassBlock extends StatelessComponent {
                     const p(classes: 'cd-slip-heading', [
                       strong([
                         Component.text(
-                          'Attach this slip to your notice or form:',
+                          'Cover slip (printed law-citation sheet to attach to your form or notice):',
                         ),
                       ]),
                     ]),
@@ -312,19 +323,25 @@ class ActionPassBlock extends StatelessComponent {
       [
         const DetailsSummary(
           iconName: 'document',
-          label: 'Packet & form prep (optional)',
+          label: 'Form packet prep (optional)',
         ),
         div(classes: 'cd-details-body', [
           const p(classes: 'cd-clock-note', [
-            strong([Component.text('Minimal-disclosure forms: ')]),
+            strong([Component.text('Form packet: ')]),
             Component.text(
-              'Stay strictly in browser RAM while filling, copying, or downloading.',
+              'Optional filled forms and notices; stays strictly in browser RAM.',
             ),
           ]),
-          ul(classes: 'cd-proof-list', [
-            for (final f in forms)
-              _buildNoJsFormSummaryItem(f, benefitDeeming: benefitDeeming),
-          ]),
+          div(
+            classes: 'cd-pkt-fallback',
+            attributes: {'data-cd-packet-fallback': 'true'},
+            [
+              ul(classes: 'cd-proof-list', [
+                for (final f in forms)
+                  _buildNoJsFormSummaryItem(f, benefitDeeming: benefitDeeming),
+              ]),
+            ],
+          ),
           const div(
             classes: 'cd-pkt-mount',
             attributes: {'data-cd-packet-mount': 'true'},
@@ -385,34 +402,47 @@ class ActionPassBlock extends StatelessComponent {
     final officialUrl = c.actionStep.officialUrl;
     final officialLabel = c.actionStep.officialLabel ?? 'Open official page';
 
-    return li(classes: 'cd-step-item', [
-      span(
-        classes: 'cd-step-num',
-        attributes: {'aria-hidden': 'true'},
-        [Component.text('$num.')],
-      ),
-      div(classes: 'cd-step-body', [
-        p(classes: 'cd-step-title', [Component.text(c.actionStep.label)]),
-        p(classes: 'cd-step-meta-line', [
-          Component.text(feeText),
-          if (channelText.isNotEmpty) ...[
-            const RawText(' &middot; '),
-            Component.text(channelText),
-          ],
-          if (showStepAuthority) ...[
-            const RawText(' &middot; '),
-            AuthorityPill(c.decisionMode, compact: true),
-          ],
-        ]),
-        if (officialUrl != null)
-          div(classes: 'cd-meta-row', [
-            a(href: officialUrl, classes: 'cd-official-link', [
-              const IconSvg('external', small: true),
-              span([Component.text(officialLabel)]),
-            ]),
+    return li(
+      classes: 'cd-step-item',
+      attributes: {
+        'data-cd-step-order': '${c.actionStep.order}',
+        'data-cd-orig-idx': '$num',
+      },
+      [
+        span(
+          classes: 'cd-step-num',
+          attributes: {'aria-hidden': 'true'},
+          [Component.text('$num.')],
+        ),
+        div(classes: 'cd-step-body', [
+          p(classes: 'cd-step-title', [Component.text(c.actionStep.label)]),
+          if (c.actionStep.calloutNote case final callout?)
+            p(
+              classes:
+                  'cd-step-callout cd-step-callout-${c.decisionMode.wireValue}',
+              [Component.text(callout)],
+            ),
+          p(classes: 'cd-step-meta-line', [
+            Component.text(feeText),
+            if (channelText.isNotEmpty) ...[
+              const RawText(' &middot; '),
+              Component.text(channelText),
+            ],
+            if (showStepAuthority) ...[
+              const RawText(' &middot; '),
+              AuthorityPill(c.decisionMode, compact: true),
+            ],
           ]),
-      ]),
-    ]);
+          if (officialUrl != null)
+            div(classes: 'cd-meta-row', [
+              a(href: officialUrl, classes: 'cd-official-link', [
+                const IconSvg('external', small: true),
+                span([Component.text(officialLabel)]),
+              ]),
+            ]),
+        ]),
+      ],
+    );
   }
 
   Component _buildProofDrawer({
@@ -487,7 +517,7 @@ class ActionPassBlock extends StatelessComponent {
           ]),
           if (showFoldedBridges)
             p([
-              const strong([Component.text('Benefit-letter bridge slip:')]),
+              const strong([Component.text('Legal bridge:')]),
               const Component.text(' '),
               for (var i = 0; i < evaluation.unlockedBridges.length; i++) ...[
                 if (i > 0) const Component.text(', '),

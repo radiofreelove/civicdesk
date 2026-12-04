@@ -670,17 +670,18 @@ export async function mountPacketPanel(detailsEl: HTMLDetailsElement): Promise<v
     statusEl.dataset.cdError = isError ? "true" : "false";
   };
 
-  mountNode.textContent = "Loading form rules from self...";
+  const fallbackNode = detailsEl.querySelector<HTMLElement>("[data-cd-packet-fallback]");
+  detailsEl.setAttribute("aria-busy", "true");
   let forms: FormDefinition[];
   try {
     forms = await Promise.all(formIds.map(fetchFormDefinition));
   } catch (err) {
-    mountNode.textContent = "";
+    detailsEl.removeAttribute("aria-busy");
     setStatus(
       err instanceof Error ? err.message : "Could not load form prep module.",
       true
     );
-    mountNode.appendChild(statusEl);
+    mountNode.replaceChildren(statusEl);
     return;
   }
 
@@ -865,7 +866,7 @@ export async function mountPacketPanel(detailsEl: HTMLDetailsElement): Promise<v
     }
     root.appendChild(formEl);
 
-    // Target-specific output blocks (Notice Preview or Portal Transfer List)
+    // Target-specific output blocks (Notice Preview or Per-Line Packet Preview)
     const dynamicContainer = document.createElement("div");
     root.appendChild(dynamicContainer);
 
@@ -925,16 +926,34 @@ export async function mountPacketPanel(detailsEl: HTMLDetailsElement): Promise<v
         dynamicContainer.appendChild(noticeBox);
       }
 
-      if (selectedForm.target_type === "portal_transfer_sheet") {
+      if (
+        selectedForm.target_type === "portal_transfer_sheet" ||
+        selectedForm.target_type === "official_acroform_pdf"
+      ) {
+        const isPortal = selectedForm.target_type === "portal_transfer_sheet";
+        const previewHead = document.createElement("p");
+        previewHead.className = "cd-section-label";
+        previewHead.textContent = isPortal
+          ? "Portal transfer values"
+          : "Packet preview (included fields only)";
+        dynamicContainer.appendChild(previewHead);
+
         const list = document.createElement("ul");
         list.className = "cd-proof-list cd-pkt-transfer";
-        list.dataset.cdTransferList = "true";
+        list.dataset.cdPacketPreview = "true";
+        if (isPortal) {
+          list.dataset.cdTransferList = "true";
+        }
         for (const item of curPreview.exportable) {
           const li = document.createElement("li");
           li.className = "cd-pkt-row";
+          li.dataset.cdPreviewField = item.field.field_id;
+          const lineLabel = isPortal
+            ? item.field.portal_field_label
+            : item.field.label;
           const txt = document.createElement("span");
           const lblSt = document.createElement("strong");
-          lblSt.textContent = `${item.field.portal_field_label}: `;
+          lblSt.textContent = `${lineLabel}: `;
           txt.append(
             lblSt,
             document.createTextNode(item.value || "(enter above)")
@@ -943,7 +962,7 @@ export async function mountPacketPanel(detailsEl: HTMLDetailsElement): Promise<v
           cpBtn.type = "button";
           cpBtn.className = "cd-btn cd-btn-secondary";
           cpBtn.textContent = "Copy";
-          cpBtn.setAttribute("aria-label", `Copy ${item.field.portal_field_label}`);
+          cpBtn.setAttribute("aria-label", `Copy ${lineLabel}`);
           cpBtn.addEventListener("click", async () => {
             if (navigator.clipboard && item.value) {
               await navigator.clipboard.writeText(item.value);
@@ -1020,22 +1039,29 @@ export async function mountPacketPanel(detailsEl: HTMLDetailsElement): Promise<v
       actionsRow.appendChild(printBtn);
     }
 
-    if (selectedForm.target_type === "portal_transfer_sheet") {
+    if (
+      selectedForm.target_type === "portal_transfer_sheet" ||
+      selectedForm.target_type === "official_acroform_pdf"
+    ) {
+      const isPortal = selectedForm.target_type === "portal_transfer_sheet";
       const copyAllBtn = document.createElement("button");
       copyAllBtn.type = "button";
       copyAllBtn.className = "cd-btn cd-btn-secondary";
       copyAllBtn.dataset.cdCopyAllTransfer = "true";
-      copyAllBtn.textContent = "Copy all portal lines";
+      copyAllBtn.textContent = isPortal
+        ? "Copy all portal lines"
+        : "Copy all packet values";
       copyAllBtn.addEventListener("click", async () => {
         const currentDeeming =
           benefitDeemingOverride !== null ? benefitDeemingOverride : initialDeeming;
         const curPreview = evaluateFormDisclosure(selectedForm, currentDeeming);
         const lines = curPreview.exportable.map(
-          (it) => `${it.field.portal_field_label}: ${it.value}`
+          (it) =>
+            `${isPortal ? it.field.portal_field_label : it.field.label}: ${it.value}`
         );
         if (navigator.clipboard) {
           await navigator.clipboard.writeText(lines.join("\n"));
-          setStatus(`Copied ${lines.length} portal lines.`);
+          setStatus(`Copied ${lines.length} packet lines.`);
         }
       });
       actionsRow.appendChild(copyAllBtn);
@@ -1066,6 +1092,14 @@ export async function mountPacketPanel(detailsEl: HTMLDetailsElement): Promise<v
     const cryptoBody = document.createElement("div");
     cryptoBody.className = "cd-details-body";
 
+    const cryptoHelp = document.createElement("p");
+    cryptoHelp.id = `${uid}bundle-help`;
+    cryptoHelp.className = "cd-clock-hint";
+    cryptoHelp.dataset.cdBundleHelp = "true";
+    cryptoHelp.textContent =
+      "A .civicbundle file holds your entered form facts, encrypted on this device with your passphrase. Save downloads a file only you can reopen with that passphrase; CivicDesk never sees or stores it.";
+    cryptoBody.appendChild(cryptoHelp);
+
     const passWrap = document.createElement("div");
     passWrap.className = "cd-pkt-field";
     const passLbl = document.createElement("label");
@@ -1079,6 +1113,7 @@ export async function mountPacketPanel(detailsEl: HTMLDetailsElement): Promise<v
     passInput.minLength = 8;
     passInput.className = "cd-pkt-input";
     passInput.setAttribute("autocomplete", "new-password");
+    passInput.setAttribute("aria-describedby", cryptoHelp.id);
     passInput.dataset.cdBundlePassphrase = "true";
     const togglePassBtn = document.createElement("button");
     togglePassBtn.type = "button";
@@ -1169,7 +1204,9 @@ export async function mountPacketPanel(detailsEl: HTMLDetailsElement): Promise<v
     setStatus,
   });
 
-  mountNode.textContent = "";
-  mountNode.appendChild(root);
   renderPanel();
+  mountNode.replaceChildren();
+  mountNode.appendChild(root);
+  detailsEl.removeAttribute("aria-busy");
+  if (fallbackNode) fallbackNode.hidden = true;
 }

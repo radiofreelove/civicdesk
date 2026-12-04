@@ -55,7 +55,7 @@ criteria:
         - id: fapa_petition_packet
           label: OJD FAPA petition ($0)
           icon: shield
-      common_oververification: Courts cannot charge filing, hearing, or sheriff service fees for FAPA (ORS 107.718(8)(c)), and no police report or arrest record is required to apply.
+      common_oververification: FAPA filing, hearing, and sheriff fees are $0; no police report required.
       rule_guardrail: Mediation is barred in FAPA cases (ORS 107.755(2)). Licensed Paralegals cannot handle FAPA (RLP 11.1(b)(13)); use free OJD forms, a confidential advocate, or Legal Aid.
     when:
       "==": [{ var: "safety_goal" }, "fapa_order"]
@@ -177,6 +177,10 @@ criteria:
       official_url: https://oregonlawhelp.org/
       official_label: Get sample 14-day release notice
       cover_slip_note: Notice of lease exit under ORS 90.453 (domestic violence, sexual assault, bias crime, or stalking) with ORS 90.453(1)(c) verification attached. Add 3 days if mailed alone (ORS 90.155(2)). Tenant is released with $0 break fees or deposit forfeiture (ORS 90.453(4)(b)).
+    sequence_note:
+      text: "After move-out, track your deposit:"
+      link_label: Security deposit
+      url: /or/renters/deposit/
 
   - id: or_ors_90_459_locks
     authority_layer: statute

@@ -308,7 +308,7 @@ class _TriageScreenState extends State<TriageScreen> {
           forms: matchedForms,
           asOfDate: widget.asOfOverride,
           onChangeScenario: history.isNotEmpty
-              ? () => _viewModel.rewindToStep(0)
+              ? () => _viewModel.rewindToStep(history.length - 1)
               : null,
         ),
       ],

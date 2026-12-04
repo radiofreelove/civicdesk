@@ -75,7 +75,7 @@ class FlyerPage extends StatelessComponent {
                 ]),
                 const p(classes: 'cd-clock-note', [
                   Component.text(
-                    'Deadlines, required proof, and printable cover slips, backed by open law. Free. No account. Nothing you enter is saved.',
+                    'Action passes with deadlines, required proof, and printable cover slips. Free. No account. Nothing entered is saved.',
                   ),
                 ]),
                 p(classes: 'cd-flyer-url', [Component.text(steward.siteHost)]),
@@ -94,7 +94,7 @@ class FlyerPage extends StatelessComponent {
                   p([Component.text(w.summaryLine)]),
                 ]),
               const li(classes: 'cd-flyer-item cd-flyer-item-wide', [
-                h2([Component.text('Reuse one benefit letter')]),
+                h2([Component.text('Legal bridges (reuse one benefit letter)')]),
                 p([
                   Component.text(
                     'Use an active OHP, SNAP, TANF, SSI, WIC, LIHEAP, MSP, or FAPA protective order record to skip repeat checks or ask to waive court fees.',

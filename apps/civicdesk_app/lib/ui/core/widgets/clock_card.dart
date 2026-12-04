@@ -16,6 +16,7 @@ class ClockCard extends StatefulWidget {
     required this.workflowId,
     required this.dateLabel,
     required this.index,
+    this.onPastLeadStepChanged,
     super.key,
   });
 
@@ -24,6 +25,7 @@ class ClockCard extends StatefulWidget {
   final String workflowId;
   final String dateLabel;
   final int index;
+  final ValueChanged<int?>? onPastLeadStepChanged;
 
   @override
   State<ClockCard> createState() => _ClockCardState();
@@ -37,6 +39,7 @@ class _ClockCardState extends State<ClockCard> {
   String? _statusMessage;
   String? _errorText;
   bool _isWarning = false;
+  bool _isPastDeadline = false;
   DeadlineCalculation? _calculation;
 
   @override
@@ -59,7 +62,9 @@ class _ClockCardState extends State<ClockCard> {
         _statusMessage = null;
         _errorText = null;
         _isWarning = false;
+        _isPastDeadline = false;
       });
+      widget.onPastLeadStepChanged?.call(null);
       return;
     }
 
@@ -69,17 +74,21 @@ class _ClockCardState extends State<ClockCard> {
         setState(() {
           _calculation = null;
           _isWarning = false;
+          _isPastDeadline = false;
           _errorText = null;
           _statusMessage = null;
         });
+        widget.onPastLeadStepChanged?.call(null);
         return;
       }
       setState(() {
         _calculation = null;
         _isWarning = true;
+        _isPastDeadline = false;
         _errorText = 'Use YYYY-MM-DD (for example 2026-12-01)';
         _statusMessage = 'Warning: Enter a valid date as YYYY-MM-DD (for example 2026-12-01).';
       });
+      widget.onPastLeadStepChanged?.call(null);
       return;
     }
 
@@ -87,9 +96,11 @@ class _ClockCardState extends State<ClockCard> {
       setState(() {
         _calculation = null;
         _isWarning = true;
+        _isPastDeadline = false;
         _errorText = 'Must be within the past year or next 5 years';
         _statusMessage = 'Warning: Check the year: enter a start date within the past year or next 5 years.';
       });
+      widget.onPastLeadStepChanged?.call(null);
       return;
     }
 
@@ -102,14 +113,23 @@ class _ClockCardState extends State<ClockCard> {
 
     final readable = formatHumanWeekdayDate(calc.targetDateUtc);
     final advisory = calc.advisoryNote != null ? ' ${calc.advisoryNote}' : '';
+    final now = DateTime.now();
+    final todayUtc = DateTime.utc(now.year, now.month, now.day);
+    final pastNote = widget.clock.pastDeadlineNote;
+    final isPast = pastNote != null && calc.targetDateUtc.isBefore(todayUtc);
 
     setState(() {
       _calculation = calc;
-      _isWarning = false;
+      _isWarning = isPast;
+      _isPastDeadline = isPast;
       _errorText = null;
-      _statusMessage =
-          'Calculated deadline: $readable (+${calc.totalDays} days; calendar reminder alerts 2 days early in your calendar app).$advisory';
+      _statusMessage = isPast
+          ? 'Deadline passed: $readable (+${calc.totalDays} days). $pastNote$advisory'
+          : 'Calculated deadline: $readable (+${calc.totalDays} days; calendar reminder alerts 2 days early in your calendar app).$advisory';
     });
+    widget.onPastLeadStepChanged?.call(
+      isPast ? widget.clock.pastLeadStep : null,
+    );
   }
 
   Future<void> _pickDate() async {
@@ -177,7 +197,9 @@ class _ClockCardState extends State<ClockCard> {
     final defaultDeadlineLabel =
         alt != null && _selectedDays == alt.days ? alt.label : clock.deadlineLabel;
     final deadlineDisplay = _calculation != null
-        ? formatHumanWeekdayDate(_calculation!.targetDateUtc)
+        ? (_isPastDeadline
+              ? '${formatHumanWeekdayDate(_calculation!.targetDateUtc)} (passed)'
+              : formatHumanWeekdayDate(_calculation!.targetDateUtc))
         : defaultDeadlineLabel;
 
     return ClipRRect(

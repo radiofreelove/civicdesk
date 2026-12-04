@@ -574,7 +574,7 @@ void main() {
         );
         await tester.ensureVisible(drawer);
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Packet & form prep (optional)'));
+        await tester.tap(find.text('Form packet prep (optional)'));
         await tester.pumpAndSettle();
 
         expect(
@@ -590,6 +590,15 @@ void main() {
         expect(
           VaultMemoryStore.instance.facts['applicant_full_name'],
           equals('Alex Rivera'),
+        );
+        // Item 15: official AcroForm PDF shows live per-line preview respecting withholding
+        expect(
+          find.byKey(const Key('packet-preview-applicant_full_name')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('packet-preview-monthly_gross_wages')),
+          findsNothing,
         );
 
         final pdfBtn = find.byKey(const Key('generate-offline-pdf-btn'));
@@ -653,6 +662,86 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(driftHeading, findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Deposit past deadline promotes small-claims lead step and Change returns to Step-2 gate',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(1024, 900));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        final themeController = CivicThemeController(observeLifecycle: false);
+        addTearDown(themeController.dispose);
+
+        await tester.pumpWidget(
+          CivicDeskApp(
+            bundle: bundle,
+            themeController: themeController,
+            launcher: CivicExternalLauncher(
+              handler: (_) async => true,
+            ),
+            asOfOverride: '2026-12-04',
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Item 4: chain line visible on HomeScreen
+        expect(
+          find.textContaining('One benefit letter unlocks bridges'),
+          findsOneWidget,
+        );
+
+        // Navigate Housing Court -> Security deposit -> Have benefit letter
+        await tester.tap(find.byKey(const Key('topic-tile-us-or-renters-core')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('triage-option-renter_issue-deposit')));
+        await tester.pumpAndSettle();
+        expect(find.text('Step 2 of 2'), findsOneWidget);
+        await tester.tap(find.byKey(const Key('triage-option-has_benefit_letter-yes')));
+        await tester.pumpAndSettle();
+
+        // Item 2 & 3: pass purpose and step completion indicator visible
+        expect(
+          find.textContaining('Step 2 of 2 done'),
+          findsOneWidget,
+        );
+
+        // Item 6: entering keys-returned date > 31 days ago flags past deadline & promotes Step 2
+        final dateField = find.byKey(const Key('clock-date-input-0'));
+        await tester.scrollUntilVisible(
+          dateField,
+          200,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.enterText(dateField, '2026-10-01');
+        await tester.pumpAndSettle();
+
+        expect(find.textContaining('Deadline passed:'), findsOneWidget);
+        expect(find.text('Start here (deadline passed)'), findsOneWidget);
+
+        // Item 16: tapping Change rewinds to Step 2 gate, not Step 1 topic index
+        final changeBtn = find.byKey(const Key('scenario-change-btn'));
+        await tester.scrollUntilVisible(
+          changeBtn,
+          -250,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.ensureVisible(changeBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(changeBtn);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Step 2 of 2'), findsOneWidget);
       },
     );
   });

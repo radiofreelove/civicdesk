@@ -791,7 +791,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       4
     );
 
-    // Renewal expansion pass: single primary button + "Related rule & cover slip:" + background refs inside accordion
+    // Renewal expansion pass: single primary button + "Related legal bridge:" + background refs inside accordion
     await page.goto("/or/benefits/renewal/expansion_19_64/", {
       waitUntil: "networkidle",
     });
@@ -801,7 +801,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       /Confirm address online/i
     );
     await expect(page.locator(".cd-unlock-box .cd-section-label")).toHaveText(
-      "Related rule & cover slip:"
+      "Related legal bridge:"
     );
     await page.getByText(/Law, dates & official links/i).click();
     const renewalLaw = page.locator(".cd-details-body").last();
@@ -1604,6 +1604,110 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     const pdfLink = pkt.locator('a[href="/assets/forms/Gen-FeeWaiver-Applic-Decl.pdf"]');
     await expect(pdfLink).toBeVisible();
     await context.close();
+  });
+
+  test("QC comprehension, journey, and packet polish checks (Items 1-4, 6, 8, 9, 11-16)", async ({
+    page,
+  }) => {
+    // Item 4: benefit letter -> bridges -> fee waivers chain on home & benefits index
+    await page.goto("/", { waitUntil: "networkidle" });
+    await expect(page.locator(".cd-chain-note")).toContainText(
+      /One benefit letter unlocks bridges: skip checks, request fee waivers\./i
+    );
+    await page.goto("/or/benefits/", { waitUntil: "networkidle" });
+    await expect(page.locator(".cd-scope-note")).toContainText(
+      /One benefit letter unlocks bridges: skip checks, request fee waivers\./i
+    );
+
+    // Item 1: bridge defined on /bridges/, bridges mentioned on /helpers/ & /helpers/flyer/
+    await page.goto("/bridges/", { waitUntil: "networkidle" });
+    await expect(page.locator(".cd-lead")).toContainText(
+      /A bridge lets one document prove the same fact/i
+    );
+    await page.goto("/helpers/", { waitUntil: "networkidle" });
+    await expect(page.locator("main")).toContainText(/legal bridges/i);
+    await page.goto("/helpers/flyer/", { waitUntil: "networkidle" });
+    await expect(page.locator("main")).toContainText(/Legal bridges/i);
+    await expect(page.locator("main")).toContainText(/Action passes/i);
+
+    // Items 2, 3, 13, 14, 15, 16 on eviction_notice/yes
+    await page.goto("/or/renters/eviction_notice/yes/", { waitUntil: "networkidle" });
+    await expect(page.locator(".cd-pass-purpose")).toHaveText(
+      /Step 2 of 2 done.*Your pass checklist: print or show at the counter\./
+    );
+    // Item 13: unified day 5-7 across calculator, cover slip, and legal drawer
+    const evicHtml = await page.content();
+    expect(evicHtml).toContain("day 5\u20137");
+    expect(evicHtml).not.toContain("day 5+");
+
+    // Item 14, 15, 9: Form packet prep shows no empty loading message, renders per-line preview respecting withholding, and explains .civicbundle
+    const pkt = page.locator('[data-cd-packet="true"]');
+    await expect(pkt.locator("summary")).toContainText("Form packet prep (optional)");
+    await pkt.locator("summary").click();
+    await expect(pkt).not.toContainText("Loading form rules from self");
+    await pkt.locator('input[data-cd-vault-field="applicant_full_name"]').fill("Jordan Lee");
+    const previewList = pkt.locator('[data-cd-packet-preview="true"]');
+    await expect(previewList).toContainText("Jordan Lee");
+    await expect(previewList.locator('[data-cd-preview-field="monthly_gross_wages"]')).toHaveCount(0);
+    await pkt.locator('summary:has-text(".civicbundle")').click();
+    await expect(pkt.locator('[data-cd-bundle-help="true"]')).toContainText(
+      /encrypted on this device.*CivicDesk never sees or stores it/i
+    );
+    const passDescribedBy = await pkt
+      .locator('input[data-cd-bundle-passphrase="true"]')
+      .getAttribute("aria-describedby");
+    expect(passDescribedBy).toBeTruthy();
+
+    // Item 16: Change returns to Step-2 gate (/or/renters/eviction_notice/), not topic index
+    await page.locator(".cd-scenario-change").click();
+    await expect(page).toHaveURL(/\/or\/renters\/eviction_notice\/$/);
+    await expect(page.locator(".cd-step-progress")).toHaveText("Step 2 of 2");
+
+    // Item 6: Security deposit pass flags past deadline and promotes Step 2 to lead
+    await page.goto("/or/renters/deposit/yes/", { waitUntil: "networkidle" });
+    await expect(page.locator("ol.cd-steps > li").first()).toHaveAttribute("data-cd-step-order", "1");
+    await page.locator("[data-cd-date-input]").fill("2026-10-01");
+    await expect(page.locator("[data-cd-deadline-preview]")).toHaveClass(/is-warning/);
+    await expect(page.locator("[data-cd-deadline-preview]")).toContainText(/Deadline passed:/i);
+    await expect(page.locator("[data-cd-deadline-preview]")).toContainText(/claim stage/i);
+    const leadStep = page.locator("ol.cd-steps > li").first();
+    await expect(leadStep).toHaveAttribute("data-cd-step-order", "2");
+    await expect(leadStep).toHaveClass(/is-lead-step/);
+    await expect(leadStep).toContainText(/Start here \(deadline passed\)/i);
+    // Clearing date restores original step order
+    await page.locator("[data-cd-date-input]").fill("");
+    await expect(page.locator("ol.cd-steps > li").first()).toHaveAttribute("data-cd-step-order", "1");
+
+    // Item 8: Passport stay guidance surfaced prominently on /or/id-records/ court-tier pass
+    await page.goto("/or/id-records/", { waitUntil: "networkidle" });
+    const visiblePass = page.locator(".cd-branch-details[open] .cd-pass");
+    await expect(visiblePass).toContainText(/Existing updated\/X passports stay valid until expiration/i);
+    await expect(visiblePass.locator(".cd-step-callout-in_court")).toContainText(/Do not mail.*SS-5\/DS forms/i);
+
+    // Item 11: Child support yes-pass explains no separate court fee-waiver form is needed
+    await page.goto("/or/family/child_support/yes/", { waitUntil: "networkidle" });
+    await expect(page.locator(".cd-shield-box")).toContainText(
+      /No court fee-waiver form or \$301 fee needed: Oregon DOJ handles support administratively/i
+    );
+    await expect(page.locator(".cd-steps")).toContainText(/no separate waiver form/i);
+
+    // Item 12 & Item 3: Exempt renewal has fallback submit step + next-stage appeal link
+    await page.goto("/or/benefits/renewal/exempt_or_other/", { waitUntil: "networkidle" });
+    await expect(page.locator(".cd-steps")).toContainText(/If not auto-renewed, submit renewal/i);
+    await expect(page.locator('.cd-sequence-note a[href="/or/benefits/denial/"]')).toHaveText("Appeal denial");
+
+    // Item 5: lockout_notice disambiguates court-ordered writ from landlord lockouts without implicating writ halt
+    await page.goto("/or/renters/lockout_notice/", { waitUntil: "networkidle" });
+    await expect(page.locator(".cd-sequence-note")).toContainText(
+      /This page covers a court-ordered writ\. If your landlord changed the locks without a court order, see/i
+    );
+    await expect(
+      page.locator('.cd-sequence-note a[href="/or/safety-options/"]')
+    ).toHaveText("Lease & Safety");
+
+    // Item 3: unlock/no names next stage (unlock/yes)
+    await page.goto("/or/benefits/unlock/no/", { waitUntil: "networkidle" });
+    await expect(page.locator('.cd-sequence-note a[href="/or/benefits/unlock/yes/"]')).toBeVisible();
   });
 });
 

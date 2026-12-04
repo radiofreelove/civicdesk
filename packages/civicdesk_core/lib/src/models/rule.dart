@@ -42,6 +42,8 @@ class const RuleClock({
   final int? mailExtraDays,
   final String? baseOptionLabel,
   final AlternateClockDays? alternateDays,
+  final String? pastDeadlineNote,
+  final int? pastLeadStep,
   required final String icsTitle,
 }) {
   factory fromJson(Map<String, Object?> json) => RuleClock(
@@ -59,6 +61,8 @@ class const RuleClock({
         : AlternateClockDays.fromJson(
             json['alternate_days'] as Map<String, Object?>,
           ),
+    pastDeadlineNote: json['past_deadline_note'] as String?,
+    pastLeadStep: (json['past_lead_step'] as num?)?.toInt(),
     icsTitle: json['ics_title'] as String,
   );
 
@@ -73,6 +77,8 @@ class const RuleClock({
     if (mailExtraDays != null) 'mail_extra_days': mailExtraDays,
     if (baseOptionLabel != null) 'base_option_label': baseOptionLabel,
     if (alternateDays != null) 'alternate_days': alternateDays!.toJson(),
+    if (pastDeadlineNote != null) 'past_deadline_note': pastDeadlineNote,
+    if (pastLeadStep != null) 'past_lead_step': pastLeadStep,
     'ics_title': icsTitle,
   };
 }
@@ -215,6 +221,7 @@ class const ActionStep({
   required final List<ChannelId> channels,
   final String? officialUrl,
   final String? officialLabel,
+  final String? calloutNote,
   final String? coverSlipNote,
   final List<FollowUpUpdateItem>? alsoUpdate,
 }) {
@@ -231,6 +238,7 @@ class const ActionStep({
     ],
     officialUrl: json['official_url'] as String?,
     officialLabel: json['official_label'] as String?,
+    calloutNote: json['callout_note'] as String?,
     coverSlipNote: json['cover_slip_note'] as String?,
     alsoUpdate: json['also_update'] == null
         ? null
@@ -248,6 +256,7 @@ class const ActionStep({
     'channels': [for (final ch in channels) ch.wireValue],
     'official_url': officialUrl,
     if (officialLabel != null) 'official_label': officialLabel,
+    if (calloutNote != null) 'callout_note': calloutNote,
     if (coverSlipNote != null) 'cover_slip_note': coverSlipNote,
     if (alsoUpdate != null)
       'also_update': [for (final item in alsoUpdate!) item.toJson()],

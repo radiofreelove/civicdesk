@@ -88,11 +88,19 @@ class HelpersPage extends StatelessComponent {
                 ),
               ]),
               li([
+                strong([Component.text('Use legal bridges:')]),
+                Component.text(' Open '),
+                a(href: '/bridges/', [Component.text('Bridges')]),
+                Component.text(
+                  ' to reuse one benefit letter to skip repeat checks or request fee waivers.',
+                ),
+              ]),
+              li([
                 strong([Component.text('Save a local deadline alarm:')]),
                 Component.text(' Enter the notice date and tap '),
                 em([Component.text('Save .ics')]),
                 Component.text(
-                  ' to download a reminder file directly to the device. Nothing is sent to a server.',
+                  ' to save a local calendar reminder. Nothing is sent to a server.',
                 ),
               ]),
               li([
