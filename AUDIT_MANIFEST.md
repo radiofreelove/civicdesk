@@ -142,3 +142,20 @@ Validated in `civicdesk_compiler` (`registry_validation.dart`), compiled to `/v1
 | `npm run check` → `test:a11y` (Playwright) | **121/121 passed** |
 | `flutter analyze --fatal-infos` | No issues |
 | `flutter test` | **30/30 passed** |
+
+## Layer 2 Packet Panel & Jurisdiction Civil Time (2026-12-04, branch `feature/layer2-panel-and-jurisdiction-tz`)
+
+| Item | Change | Gate / tests |
+| --- | --- | --- |
+| Packet panel reclassified as **Layer 2 form workspace** | `tests/simplicity/lint.ts`: `VAULT_PANEL_RATCHET_WORDS = 266` replaced by two fixed gates: **static panel chrome ≤ 150 words** (measured 92) and **every `registry/forms/*.yaml` field `label` / `portal_field_label` ≤ 12 words** (50 fields, max 11). Per-form rendered totals are reported for information only (max 242, `or-wic-adjunct-transfer`). | `npm run test:simplicity` |
+| No duplicate field names | `src/client/vault_packet.ts`: the top strip appears only when facts are withheld (shielded facts with no input below). The "included" chips are gone. Each disclosed field renders once. Optional fields get a visible **Include** checkbox on the label row (screen readers hear "Include ‹field label›"; WCAG 2.5.3 label in name, 3.3.2 labels). The target is ≥44×44 px (`.cd-pkt-include`). An omitted field keeps its row so it can be re-included, and focus returns to its checkbox. | Playwright Phase 2 E2E: zero chips, one row per field, `Include …` accessible name, ≥44 px box, omit → input removed / row kept / checkbox focused, re-include → input restored, plus Axe on the open drawer |
+| Phase 3 timezone readiness | New `CivilTimeRule` (`standardUtcOffsetHours`, `observesUsDst`, `label`, `ianaId`) with `pacific` (−8/−7, PT) and `mountain` (−7/−6, MT) presets, as `JurisdictionConfig.civilTime` (Oregon → `pacific`). `toCivilWallClock(instant, rule)` derives the US DST transitions from the standard offset. `resolveAsOfDate(jurisdiction:)` defaults to the default jurisdiction. `toPacificWallClock` is kept as a wrapper. | `calendar_test.dart`: Oregon PT and IANA ID match, MT (Utah stub) DST boundaries and dates, PT vs MT `as_of` for the same instant, non-DST (Arizona-style) rule |
+
+### Verification (2026-12-04)
+
+| Command | Result |
+| --- | --- |
+| `dart run packages/civicdesk_compiler/bin/build.dart --sync-app-bundle` | **58/58 conformance cases**, 50 routes |
+| `npx tsc --noEmit` | 0 errors |
+| `npm run check` | analyze clean; **39/39 Dart tests**; html-validate clean; simplicity (max wire **45.9 KB**, no-store 2/2, chrome 92/150, label max 11/12); **121/121 Playwright** |
+| `flutter analyze --fatal-infos` / `flutter test` | No issues / **30/30** |

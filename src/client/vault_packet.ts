@@ -760,50 +760,18 @@ export async function mountPacketPanel(detailsEl: HTMLDetailsElement): Promise<v
     deemRow.append(deemChk, deemLbl);
     root.appendChild(deemRow);
 
-    // Minimal-Disclosure Preview Box
-    const previewBox = document.createElement("div");
-    previewBox.className = "cd-unlock-box";
-    previewBox.dataset.cdDisclosurePreview = "true";
-
-    const incTitle = document.createElement("p");
-    incTitle.className = "cd-section-label";
-    incTitle.textContent = `Minimal-Disclosure Preview (${preview.exportable.length} included, ${preview.withheld.length} withheld)`;
-    previewBox.appendChild(incTitle);
-
-    const chipsList = document.createElement("div");
-    chipsList.className = "cd-pkt-chips";
-    chipsList.dataset.cdIncludedChips = "true";
-    for (const item of preview.disclosed) {
-      if (item.isRequired) {
-        const chip = document.createElement("span");
-        chip.className = "cd-pkt-chip";
-        chip.textContent = `${item.field.label} (required)`;
-        chipsList.appendChild(chip);
-      } else {
-        const wrap = document.createElement("span");
-        wrap.className = "cd-pkt-chip cd-pkt-chip-opt";
-        const chk = document.createElement("input");
-        chk.type = "checkbox";
-        chk.id = `${uid}opt-${item.field.field_id}`;
-        chk.checked = item.included;
-        chk.addEventListener("change", () => {
-          if (chk.checked) {
-            omittedOptional.delete(item.field.field_id);
-          } else {
-            omittedOptional.add(item.field.field_id);
-          }
-          renderPanel();
-        });
-        const lbl = document.createElement("label");
-        lbl.htmlFor = chk.id;
-        lbl.textContent = item.field.label;
-        wrap.append(chk, lbl);
-        chipsList.appendChild(wrap);
-      }
-    }
-    previewBox.appendChild(chipsList);
-
+    // Shielded-facts strip (Layer 2 form workspace): ONLY withheld facts that
+    // have no input box below. Included fields render once, in the form grid.
     if (preview.withheld.length > 0) {
+      const previewBox = document.createElement("div");
+      previewBox.className = "cd-unlock-box";
+      previewBox.dataset.cdDisclosurePreview = "true";
+
+      const incTitle = document.createElement("p");
+      incTitle.className = "cd-section-label";
+      incTitle.textContent = `Shielded: ${preview.withheld.length} not sent, ${preview.exportable.length} included below`;
+      previewBox.appendChild(incTitle);
+
       const wList = document.createElement("ul");
       wList.className = "cd-pkt-withheld";
       wList.dataset.cdWithheldList = "true";
@@ -815,46 +783,84 @@ export async function mountPacketPanel(detailsEl: HTMLDetailsElement): Promise<v
         wList.appendChild(li);
       }
       previewBox.appendChild(wList);
+      root.appendChild(previewBox);
     }
-    root.appendChild(previewBox);
 
-    // Volatile RAM input fields
+    // Volatile RAM input fields (one row per disclosed field; optional fields
+    // carry their include/omit checkbox on the label row)
     const formEl = document.createElement("form");
     formEl.className = "cd-pkt-grid";
     formEl.noValidate = true;
     formEl.addEventListener("submit", (ev) => ev.preventDefault());
 
-    for (const item of preview.exportable) {
+    for (const item of preview.disclosed) {
       const group = document.createElement("div");
       group.className = "cd-pkt-field";
-      const lbl = document.createElement("label");
+      group.dataset.cdPktFieldRow = item.field.field_id;
       const inputId = `${uid}f-${item.field.field_id}`;
-      lbl.htmlFor = inputId;
-      lbl.textContent = `${item.field.label}${item.isRequired ? " *" : ""}`;
 
-      const input =
-        item.field.input_type === "textarea"
-          ? document.createElement("textarea")
-          : document.createElement("input");
-      input.id = inputId;
-      input.name = item.field.field_id;
-      input.className = "cd-pkt-input";
-      input.setAttribute("autocomplete", "off");
-      input.dataset.cdVaultField = item.field.field_id;
-      if (input instanceof HTMLInputElement) {
-        input.type = item.field.input_type === "date" ? "date" : "text";
-      } else {
-        input.rows = 2;
+      const labelRow = document.createElement("div");
+      labelRow.className = "cd-pkt-label-row";
+      const lbl = document.createElement(item.included ? "label" : "span");
+      lbl.id = `${inputId}-lbl`;
+      lbl.className = "cd-pkt-label";
+      if (lbl instanceof HTMLLabelElement) lbl.htmlFor = inputId;
+      lbl.textContent = `${item.field.label}${item.isRequired ? " *" : ""}`;
+      labelRow.appendChild(lbl);
+
+      if (!item.isRequired) {
+        const incWrap = document.createElement("label");
+        incWrap.className = "cd-pkt-include";
+        const chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.id = `${uid}${item.field.field_id}-include`;
+        chk.dataset.cdPktInclude = item.field.field_id;
+        chk.checked = item.included;
+        incWrap.htmlFor = chk.id;
+        const incText = document.createElement("span");
+        incText.id = `${chk.id}-txt`;
+        incText.textContent = "Include";
+        chk.setAttribute("aria-labelledby", `${incText.id} ${lbl.id}`);
+        chk.addEventListener("change", () => {
+          if (chk.checked) {
+            omittedOptional.delete(item.field.field_id);
+          } else {
+            omittedOptional.add(item.field.field_id);
+          }
+          const chkId = chk.id;
+          renderPanel();
+          document.getElementById(chkId)?.focus();
+        });
+        incWrap.append(chk, incText);
+        labelRow.appendChild(incWrap);
       }
-      if (item.field.placeholder) {
-        input.placeholder = item.field.placeholder;
+      group.appendChild(labelRow);
+
+      if (item.included) {
+        const input =
+          item.field.input_type === "textarea"
+            ? document.createElement("textarea")
+            : document.createElement("input");
+        input.id = inputId;
+        input.name = item.field.field_id;
+        input.className = "cd-pkt-input";
+        input.setAttribute("autocomplete", "off");
+        input.dataset.cdVaultField = item.field.field_id;
+        if (input instanceof HTMLInputElement) {
+          input.type = item.field.input_type === "date" ? "date" : "text";
+        } else {
+          input.rows = 2;
+        }
+        if (item.field.placeholder) {
+          input.placeholder = item.field.placeholder;
+        }
+        input.value = vaultFacts.get(item.field.field_id) ?? item.field.default_value ?? "";
+        input.addEventListener("input", () => {
+          vaultFacts.set(item.field.field_id, input.value);
+          updateDynamicPreviews();
+        });
+        group.appendChild(input);
       }
-      input.value = vaultFacts.get(item.field.field_id) ?? item.field.default_value ?? "";
-      input.addEventListener("input", () => {
-        vaultFacts.set(item.field.field_id, input.value);
-        updateDynamicPreviews();
-      });
-      group.append(lbl, input);
       formEl.appendChild(group);
     }
     root.appendChild(formEl);

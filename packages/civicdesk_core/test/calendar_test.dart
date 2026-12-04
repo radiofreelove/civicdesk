@@ -178,5 +178,98 @@ void main() {
         expect(asOfTimeZoneId, equals('America/Los_Angeles'));
       });
     });
+
+    group('JurisdictionConfig civil-time rule (Phase 3 readiness)', () {
+      const utahStub = JurisdictionConfig(
+        code: 'us-ut',
+        name: 'Utah',
+        allTopicsLabel: 'All Utah topics',
+        contextPrefix: 'Utah',
+        helplineHeading: 'Talk to a person in Utah:',
+        helplinePurpose: 'Local help',
+        helplineShortPhone: '211',
+        helplineTollFreeDisplay: '211',
+        helplineTollFreeHref: 'tel:211',
+        helplineSmsCode: '898211',
+        helplineSmsNote: 'text your ZIP code to 898211',
+        legalAidName: 'Utah Legal Help',
+        legalAidPurpose: 'Legal aid',
+        legalAidDirectoryUrl: 'https://www.utahlegalhelp.org',
+        legalAidDisplayHost: 'utahlegalhelp.org',
+        defaultTimeZone: 'America/Denver',
+        civilTime: CivilTimeRule.mountain,
+        solarCentroid: SolarCoordinates(
+          latitude: 40.7608,
+          longitude: -111.8910,
+          label: 'Utah',
+        ),
+        statutoryCalendarId: 'us-ut-stub',
+      );
+
+      test('Oregon declares PT (-8/-7) consistent with defaultTimeZone', () {
+        const or = JurisdictionRegistry.oregon;
+        expect(identical(or.civilTime, CivilTimeRule.pacific), isTrue);
+        expect(or.civilTime.standardUtcOffsetHours, equals(-8));
+        expect(or.civilTime.observesUsDst, isTrue);
+        expect(or.civilTime.label, equals('PT'));
+        expect(or.civilTime.ianaId, equals(or.defaultTimeZone));
+      });
+
+      test('Mountain rule (Utah) uses MST -7 / MDT -6 boundaries', () {
+        const mt = CivilTimeRule.mountain;
+        expect(mt.label, equals('MT'));
+        // 2026 MDT: Mar 8 09:00Z -> Nov 1 08:00Z.
+        expect(toCivilWallClock(DateTime.utc(2026, 3, 8, 8, 59), mt).hour, 1);
+        expect(toCivilWallClock(DateTime.utc(2026, 3, 8, 9), mt).hour, 3);
+        expect(toCivilWallClock(DateTime.utc(2026, 11, 1, 7, 59), mt).hour, 1);
+        expect(toCivilWallClock(DateTime.utc(2026, 11, 1, 8), mt).hour, 1);
+        expect(
+          formatIsoDate(toCivilWallClock(DateTime.utc(2026, 12, 4, 6, 30), mt)),
+          equals('2026-12-03'),
+        );
+        expect(
+          formatIsoDate(toCivilWallClock(DateTime.utc(2026, 12, 4, 7), mt)),
+          equals('2026-12-04'),
+        );
+      });
+
+      test('resolveAsOfDate follows the jurisdiction rule (PT vs MT)', () {
+        final instant = DateTime.utc(2026, 12, 4, 7, 30);
+        expect(resolveAsOfDate(nowUtc: instant), equals('2026-12-03'));
+        expect(
+          resolveAsOfDate(
+            nowUtc: instant,
+            jurisdiction: JurisdictionRegistry.oregon,
+          ),
+          equals('2026-12-03'),
+        );
+        expect(
+          resolveAsOfDate(nowUtc: instant, jurisdiction: utahStub),
+          equals('2026-12-04'),
+        );
+      });
+
+      test('non-DST rule (e.g. Arizona MST) never shifts in summer', () {
+        const mstOnly = CivilTimeRule(
+          standardUtcOffsetHours: -7,
+          observesUsDst: false,
+          label: 'MST',
+          ianaId: 'America/Phoenix',
+        );
+        final julyInstant = DateTime.utc(2026, 7, 4, 6, 30);
+        expect(
+          formatIsoDate(toCivilWallClock(julyInstant, mstOnly)),
+          equals('2026-07-03'),
+        );
+        expect(
+          formatIsoDate(toCivilWallClock(julyInstant, CivilTimeRule.mountain)),
+          equals('2026-07-04'),
+        );
+        expect(
+          toPacificWallClock(julyInstant),
+          equals(toCivilWallClock(julyInstant, CivilTimeRule.pacific)),
+        );
+      });
+    });
   });
 }

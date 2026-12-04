@@ -1656,23 +1656,25 @@ abstract final class CivicStylesheet {
         ('padding-block-start', '0.5rem'),
         ('border-block-start', '1px solid var(--border-subtle)'),
       ]).render(),
-      const _CssBlock('.cd-pkt-chips', [
+      const _CssBlock('.cd-pkt-label-row', [
         ('display', 'flex'),
         ('flex-wrap', 'wrap'),
-        ('gap', '0.4rem'),
+        ('align-items', 'center'),
+        ('justify-content', 'space-between'),
+        ('gap', '0.25rem 0.75rem'),
       ]).render(),
-      const _CssBlock('.cd-pkt-chip', [
+      const _CssBlock('.cd-pkt-label', [('font-weight', '700')]).render(),
+      const _CssBlock('.cd-pkt-field .cd-pkt-include', [
         ('display', 'inline-flex'),
         ('align-items', 'center'),
         ('gap', '0.4rem'),
         ('min-height', '44px'),
-        ('padding', '0.35rem 0.7rem'),
-        ('background', 'var(--bg-surface)'),
-        ('border', '1.5px solid var(--border-default)'),
-        ('border-radius', 'var(--radius-sm)'),
-        ('font-weight', '700'),
+        ('min-width', '44px'),
+        ('padding-inline', '0.25rem'),
+        ('font-weight', '400'),
+        ('cursor', 'pointer'),
       ]).render(),
-      const _CssBlock('.cd-pkt-chip-opt input', [
+      const _CssBlock('.cd-pkt-include input', [
         ('width', '1.5rem'),
         ('height', '1.5rem'),
         ('accent-color', 'var(--accent-primary)'),
@@ -1760,7 +1762,7 @@ abstract final class CivicStylesheet {
       // Layer 1 Precedence: Forced Colors / OS High Contrast always wins
       const _CssAtRule('@media (forced-colors:active)', [
         _CssBlock(
-          '.cd-tile,.cd-pass,.cd-card,.cd-btn,.cd-exit-btn,.cd-details > summary,.cd-theme-trigger,.cd-theme-panel,.cd-theme-option,.cd-seg-track,.cd-seg-btn,.cd-schedule-box,.cd-clock-box,.cd-shield-box,.cd-unlock-box,.cd-toc,.cd-flyer,.cd-pkt-chip,.cd-pkt-input,.cd-notice-print',
+          '.cd-tile,.cd-pass,.cd-card,.cd-btn,.cd-exit-btn,.cd-details > summary,.cd-theme-trigger,.cd-theme-panel,.cd-theme-option,.cd-seg-track,.cd-seg-btn,.cd-schedule-box,.cd-clock-box,.cd-shield-box,.cd-unlock-box,.cd-toc,.cd-flyer,.cd-pkt-input,.cd-notice-print',
           [('border', '2px solid ButtonText')],
         ),
         _CssBlock('.cd-auth-inline', [('padding', '0.15rem 0.45rem')]),
