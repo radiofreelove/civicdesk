@@ -111,10 +111,19 @@ void main() {
         final notFoundHtml = await JasprStaticRenderer.renderDocument(
           const NotFoundPage(workflows: [sampleWorkflow], assets: assets),
         );
+        final aboutHtml = await JasprStaticRenderer.renderDocument(
+          const AboutPage(assets: assets),
+        );
         expect(homeHtml, contains('href="/or/sample/"'));
         expect(notFoundHtml, contains('href="/or/sample/"'));
         expect(homeHtml, contains('Reuse one benefit letter'));
-        expect(notFoundHtml, contains('Reuse one benefit letter'));
+        expect(homeHtml, isNot(contains('Skip repeat checks, fees')));
+        expect(notFoundHtml, contains('Skip repeat checks and fees'));
+        expect(aboutHtml, contains('>rocicorp@muse.ai</a>'));
+        expect(
+          aboutHtml,
+          isNot(contains('Email rule error (rocicorp@muse.ai)')),
+        );
       },
     );
   });

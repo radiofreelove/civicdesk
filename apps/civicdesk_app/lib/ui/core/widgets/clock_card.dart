@@ -171,9 +171,11 @@ class _ClockCardState extends State<ClockCard> {
     final alt = clock.alternateDays;
     final mailExtra = clock.mailExtraDays;
     final textScale = MediaQuery.textScalerOf(context).scale(14.0) / 14.0;
+    final defaultDeadlineLabel =
+        alt != null && _selectedDays == alt.days ? alt.label : clock.deadlineLabel;
     final deadlineDisplay = _calculation != null
         ? formatHumanWeekdayDate(_calculation!.targetDateUtc)
-        : clock.deadlineLabel;
+        : defaultDeadlineLabel;
 
     return ClipRRect(
       borderRadius: palette.isHighContrast

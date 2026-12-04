@@ -70,7 +70,8 @@ cases:
         - judgment_bound
       unlocked_bridge_ids:
         - or-court-fee-waiver
-      clock_days: []
+      clock_days:
+        - 63
       required_proof_ids:
         - family_petition_packet
         - parentage_or_marriage
@@ -102,18 +103,20 @@ cases:
       unlocked_bridge_ids: []
       must_not_unlock_bridge_ids:
         - or-court-fee-waiver
+      clock_days:
+        - 63
       fee_amounts_usd:
         - 301
         - 0
         - 301
 
   - id: OR-FAM-05
-    description: Parent handling child support with benefit letter gets 30-day DOJ hearing clock and unlocks or-benefits-child-support-relief ($0 fee & ORS 25.245 shield)
+    description: Parent handling child support with OHP/TANF/SSI letter gets 30-day DOJ hearing clock and unlocks or-benefits-child-support-relief ($0 fee & ORS 25.245 shield)
     origin: baseline
     as_of: "2026-12-03"
     inputs:
       family_issue: child_support
-      has_benefit_letter: "yes"
+      has_support_benefit_letter: "yes"
     expect:
       matched_criteria_ids:
         - or_doj_child_support_30d
@@ -136,12 +139,12 @@ cases:
       safety_sensitive: false
 
   - id: OR-FAM-06
-    description: Parent handling child support WITHOUT benefit letter gets 30-day DOJ clock + 2026 $1,729 self-support reserve calculator and MUST NOT unlock benefit relief bridge
+    description: Parent handling child support WITHOUT OHP/TANF/SSI letter gets 30-day DOJ clock + 2026 $1,729 self-support reserve calculator and MUST NOT unlock benefit relief bridge
     origin: algedonic_report
     as_of: "2026-12-03"
     inputs:
       family_issue: child_support
-      has_benefit_letter: "no"
+      has_support_benefit_letter: "no"
     expect:
       matched_criteria_ids:
         - or_doj_child_support_30d

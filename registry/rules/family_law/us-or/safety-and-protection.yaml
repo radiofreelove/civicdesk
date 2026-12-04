@@ -6,7 +6,7 @@ domain: family_law
 jurisdiction: us-or
 jurisdiction_label: Oregon
 slug: or/safety-options
-title: Oregon Protection Orders & Lease Options
+title: Oregon Protection Orders & Lease Safety
 short_title: Lease & Safety
 home_cue: Protection, exit, locks
 summary_line: Request a $0 2-year FAPA order, end a lease in 14 days with $0 break fees, or change locks.
@@ -199,7 +199,7 @@ criteria:
     clocks:
       - trigger: notice_date
         start_label: Request given
-        deadline_label: Promptly (no fixed day count)
+        deadline_label: Promptly (the law sets no fixed day count)
         after_label: You may change locks & give key
         consequence: ORS 90.459(2) sets no fixed day count; if the landlord delays, you may change locks and give them a key.
         days: 0

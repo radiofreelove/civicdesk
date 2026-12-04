@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "build_id": "92ea4026",
+  "build_id": "da61b64c",
   "conformance_cases_passed": 44,
   "workflows": [
     {
@@ -99,7 +99,9 @@
             ]
           },
           "scope_note": {
-            "text": "An active benefit letter skips WIC income math and helps waive court filing fees."
+            "text": "OHP, SNAP, and TANF count for all three skips; see",
+            "link_label": "Reuse one benefit letter",
+            "url": "/bridges/"
           },
           "options": [
             {
@@ -291,7 +293,7 @@
               "start_label": "Renewal starts",
               "deadline_label": "Every 6 months",
               "after_label": "Next review",
-              "consequence": "6-month renewals start in 2027 for adults 19–64.",
+              "consequence": "6-month renewals start in 2027 (ages 19–64).",
               "days": 180,
               "unit": "calendar",
               "ics_title": "Oregon Health Plan 6-month renewal check"
@@ -325,7 +327,7 @@
               "phone_711"
             ],
             "official_url": "https://one.oregon.gov/",
-            "official_label": "Confirm address in Oregon ONE"
+            "official_label": "Confirm address online"
           }
         },
         {
@@ -381,7 +383,7 @@
               "phone_711"
             ],
             "official_url": "https://one.oregon.gov/",
-            "official_label": "Confirm address in Oregon ONE",
+            "official_label": "Confirm address online",
             "cover_slip_note": "Under P.L. 119-21 § 71119 and OAR 410-200-0110, exempt members are excluded from community-engagement reporting."
           }
         },
@@ -410,7 +412,7 @@
                 "icon": "document"
               }
             ],
-            "common_oververification": "You can ask for an OHP or SNAP hearing by phone without mailing extra papers or hiring a lawyer first.",
+            "common_oververification": "Ask for a hearing by phone; no extra papers or lawyer required.",
             "rule_guardrail": "Service denials have 60 days from an OHA notice (120 days after a CCO appeal decision)."
           },
           "when": {
@@ -839,7 +841,7 @@
             ]
           },
           "scope_note": {
-            "text": "An active benefit letter helps waive court fees and may delay trial for new OHP parents."
+            "text": "Any of these five helps waive court fees; OHP with HRSN approval can also delay a new parent's eviction trial."
           },
           "options": [
             {
@@ -928,6 +930,11 @@
             "official_label": "Check notice defenses",
             "cover_slip_note": "Under ORS 90.394(2), 90.260(4), and 90.395(2)–(3), nonpayment notices require 10 days (day 8+) or 13 days (day 5+), +3 days if mailed alone, cannot demand late fees, must attach the ORS 105.136 notice, and dismiss on rent or rent-aid tender."
           },
+          "sequence_note": {
+            "text": "Already filed in court? See",
+            "link_label": "Court summons",
+            "url": "/or/renters/eviction_court/"
+          },
           "background_reference": {
             "label": "Oregon Legal Referral & Licensed Paralegals",
             "url": "https://www.osbar.org/public/ris/",
@@ -985,8 +992,8 @@
           ],
           "action_step": {
             "order": 2,
-            "label": "Call 211; use benefit letter for $88 waiver",
-            "fee_label": "$88 (ask to waive)",
+            "label": "Call 211 for rent aid; save letter for fee waiver if sued",
+            "fee_label": "$0 aid call",
             "fee": {
               "amount_usd": 88,
               "waiver_eligible": true,
@@ -998,7 +1005,7 @@
               "in_person"
             ],
             "official_url": "https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx",
-            "official_label": "Get fee waiver form",
+            "official_label": "Preview court fee waiver form",
             "cover_slip_note": "Attached is active benefit proof requesting waiver (or deferral) of the $88 residential eviction answer fee (ORS 105.130(3)) under ORS 21.682."
           }
         },
@@ -1057,8 +1064,8 @@
           ],
           "action_step": {
             "order": 2,
-            "label": "Call 211; use $0 income waiver form if sued",
-            "fee_label": "$88 (or waiver)",
+            "label": "Call 211 for rent aid; income waiver form applies if sued",
+            "fee_label": "$0 aid call",
             "fee": {
               "amount_usd": 88,
               "waiver_eligible": true,
@@ -1070,7 +1077,7 @@
               "in_person"
             ],
             "official_url": "https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx",
-            "official_label": "Get income waiver form",
+            "official_label": "Preview income waiver form",
             "cover_slip_note": "Requesting waiver or deferral of the $88 residential eviction answer fee (ORS 105.130(3)) based on inability to pay under ORS 21.682."
           }
         },
@@ -1097,7 +1104,7 @@
                 "icon": "mail"
               }
             ],
-            "common_oververification": "No lawyer needed for Answer form; unpaid fees cannot block dismissal.",
+            "common_oververification": "Unpaid Answer fees cannot block dismissal; no lawyer needed.",
             "rule_guardrail": "Missing First Appearance risks default eviction; stipulated agreements allow instant eviction on breach (ORS 105.146). Trial is set 15–30d later (<=15d other)."
           },
           "when": {
@@ -1112,15 +1119,15 @@
             {
               "trigger": "service_date",
               "start_label": "Summons filed",
-              "deadline_label": "7 or 15 days",
+              "deadline_label": "15 days (nonpayment)",
               "after_label": "Default risk",
-              "consequence": "Show up at First Appearance or risk default. Nonpayment FEDs set 15 days out; other FEDs set 7 days out.",
-              "days": 7,
+              "consequence": "Attend First Appearance or risk default (15d nonpayment; 7d other).",
+              "days": 15,
               "unit": "calendar",
-              "base_option_label": "Other (7d)",
+              "base_option_label": "Nonpayment (15d)",
               "alternate_days": {
-                "days": 15,
-                "label": "Nonpayment (15d)"
+                "days": 7,
+                "label": "Other cause (7d)"
               },
               "ics_title": "Oregon eviction court First Appearance"
             }
@@ -1128,7 +1135,7 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "Attend First Appearance and file Answer",
+            "label": "Attend First Appearance to prevent default, and file Answer",
             "fee_label": "$88 (or waiver)",
             "fee": {
               "amount_usd": 88,
@@ -1142,6 +1149,11 @@
             "official_url": "https://www.courts.oregon.gov/forms/Pages/landlord-tenant.aspx",
             "official_label": "Get Answer form",
             "cover_slip_note": "Filing residential FED Answer under ORS 105.137(8). Checkbox defenses do not limit ORS Ch. 90 defenses at trial (ORS 105.137(9)), and nonpayment claims must be dismissed on missing ORS 105.136 notice, rent tender, or landlord refusal (ORS 90.395(3))."
+          },
+          "sequence_note": {
+            "text": "Notice only? See",
+            "link_label": "Eviction notice",
+            "url": "/or/renters/eviction_notice/"
           },
           "background_reference": {
             "label": "Oregon Legal Aid & OSB Legal Referral (LPs)",
@@ -1385,7 +1397,7 @@
               "start_label": "Notice served",
               "deadline_label": "4 days (11:59 p.m.)",
               "after_label": "Sheriff lockout writ risk",
-              "consequence": "Move out or file ORS 105.148 Request for Hearing before 11:59 p.m. on Day 4 (extends if Day 4 is weekend/holiday).",
+              "consequence": "Move out or file ORS 105.148 hearing request before 11:59 p.m. Day 4.",
               "days": 4,
               "unit": "calendar",
               "ics_title": "Oregon 4-day Notice of Restitution deadline"
@@ -1394,7 +1406,7 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "File ORS 105.148 Request for Hearing before Day 4 ends",
+            "label": "File ORS 105.148 hearing request before Day 4 to stop lockout",
             "fee_label": "$0 hearing form",
             "fee": {
               "amount_usd": 0,
@@ -1441,7 +1453,7 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 2,
-            "label": "Check county ex parte counter rules and call Legal Aid",
+            "label": "Give compliance notices in writing as proof at county hearing",
             "fee_label": "$0",
             "fee": {
               "amount_usd": 0,
@@ -1453,7 +1465,7 @@
               "phone_711"
             ],
             "official_url": "https://oregonlawhelp.org/",
-            "official_label": "Contact Oregon eviction legal aid"
+            "official_label": "Contact eviction legal aid"
           }
         },
         {
@@ -1474,8 +1486,8 @@
                 "icon": "document"
               }
             ],
-            "common_oververification": "Courts cannot charge a filing fee for an ORS 105.163 eviction set-aside motion ($0 by statute under ORS 105.163(4)).",
-            "rule_guardrail": "Courts auto-seal eligible dismissals (>=12m) and judgments (>=5y) each December (ORS 105.164); file the $0 motion now if renting soon. Sealed records let you answer \"no\"."
+            "common_oververification": "Courts cannot charge a filing fee for an ORS 105.163 eviction set-aside motion.",
+            "rule_guardrail": "Courts auto-seal eligible dismissals (>=12m) and judgments (>=5y) each December (ORS 105.164); file a motion now if renting soon. Sealed records let you answer \"no\"."
           },
           "when": {
             "==": [
@@ -1500,8 +1512,8 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "File $0 Motion to Set Aside Eviction and serve former landlord",
-            "fee_label": "$0 free (ORS 105.163(4))",
+            "label": "File Motion to Set Aside Eviction to clear tenant-screening checks",
+            "fee_label": "$0 filing fee",
             "fee": {
               "amount_usd": 0,
               "cite": "ORS 105.163(4)",
@@ -1513,7 +1525,7 @@
               "in_person"
             ],
             "official_url": "https://www.courts.oregon.gov/forms/Pages/evictionsetasides.aspx",
-            "official_label": "Get $0 eviction sealing forms",
+            "official_label": "Get eviction sealing forms",
             "cover_slip_note": "Filing Motion to Set Aside Residential Eviction Judgment under ORS 105.163. Under ORS 105.163(4), no filing fee may be charged for this motion, and upon sealing the judgment is deemed not to have been entered (ORS 105.163(3))."
           },
           "background_reference": {
@@ -1908,31 +1920,33 @@
           "id": "family_issue",
           "prompt": "What family court step do you face?",
           "scope_note": {
-            "text": "For abuse protection, open Lease & Safety."
+            "text": "For abuse protection, open",
+            "link_label": "Lease & Safety",
+            "url": "/or/safety-options/"
           },
           "options": [
             {
               "value": "served_papers",
               "label": "Served court papers",
-              "cue": "30-day response & fee waiver",
+              "cue": "Respond before default",
               "icon": "alert"
             },
             {
               "value": "start_case",
               "label": "Start divorce or custody",
-              "cue": "Parentage, $301 fee, required class",
+              "cue": "Divorce, custody, or parentage",
               "icon": "scale"
             },
             {
               "value": "child_support",
               "label": "Child support",
-              "cue": "$0-upfront DOJ review or hearing",
+              "cue": "Set, change, or contest support",
               "icon": "document"
             },
             {
               "value": "modify_enforce",
               "label": "Change or enforce order",
-              "cue": "$167 change, 45-day parenting hearing",
+              "cue": "Update custody or enforce parenting time",
               "icon": "calendar"
             }
           ]
@@ -1940,20 +1954,61 @@
         {
           "id": "has_benefit_letter",
           "prompt": "Do you have an OHP, SNAP, TANF, SSI, or WIC letter?",
+          "show_if": {
+            "in": [
+              {
+                "var": "family_issue"
+              },
+              [
+                "served_papers",
+                "start_case",
+                "modify_enforce"
+              ]
+            ]
+          },
           "scope_note": {
-            "text": "Active benefits help waive $301/$167/$56 court fees, parenting classes, or child support accrual."
+            "text": "Any of these five letters helps waive $301, $167, or $56 court, sheriff, and class fees."
           },
           "options": [
             {
               "value": "yes",
               "label": "Have benefit letter",
-              "cue": "Supports fee waiver & support relief",
+              "cue": "Waives court, sheriff & class fees",
               "icon": "check"
             },
             {
               "value": "no",
               "label": "No benefit letter",
               "cue": "Standard rules & income waiver",
+              "icon": "document"
+            }
+          ]
+        },
+        {
+          "id": "has_support_benefit_letter",
+          "prompt": "Do you have an OHP, TANF, or SSI letter?",
+          "show_if": {
+            "==": [
+              {
+                "var": "family_issue"
+              },
+              "child_support"
+            ]
+          },
+          "scope_note": {
+            "text": "Only OHP, TANF, or SSI waives the DOJ fee or pauses child support (SNAP and WIC do not)."
+          },
+          "options": [
+            {
+              "value": "yes",
+              "label": "Have benefit letter",
+              "cue": "OHP, TANF, or SSI waives fee or pauses support",
+              "icon": "check"
+            },
+            {
+              "value": "no",
+              "label": "None of those three",
+              "cue": "$0-upfront DOJ & 2026 guidelines",
               "icon": "document"
             }
           ]
@@ -2082,7 +2137,7 @@
           ],
           "action_step": {
             "order": 2,
-            "label": "Attach benefit letter for fee waiver",
+            "label": "Submit waiver form with Response so clerk files it without $301 fee",
             "fee_label": "$0 form",
             "fee": {
               "amount_usd": 0,
@@ -2095,7 +2150,7 @@
               "online"
             ],
             "official_url": "https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx",
-            "official_label": "Get waiver form",
+            "official_label": "Get $301/$167 fee waiver form",
             "cover_slip_note": "Attached is active benefit proof requesting waiver or deferral of the family court response fee under ORS 21.682 (application fee is $0 under ORS 21.685)."
           }
         },
@@ -2154,7 +2209,7 @@
           ],
           "action_step": {
             "order": 2,
-            "label": "File $0 income waiver with Response",
+            "label": "Submit income waiver form with Response if you cannot pay $301",
             "fee_label": "$0 form (or $301/$167)",
             "fee": {
               "amount_usd": 301,
@@ -2167,14 +2222,14 @@
               "online"
             ],
             "official_url": "https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx",
-            "official_label": "Get income waiver form",
+            "official_label": "Get $301/$167 fee waiver form",
             "cover_slip_note": "Requesting waiver or deferral of family court response fees based on inability to pay under ORS 21.682."
           }
         },
         {
           "id": "or_family_start_petition_gates",
           "authority_layer": "statute",
-          "cite": "ORS 107.075; ORS 107.093; ORS 109.065; ORS 109.103; ORS 109.741 (2025 c.592)",
+          "cite": "ORS 107.075; ORS 107.093; ORS 109.065; ORS 109.103; ORS 109.741; UTCR 7.020(2) (2025 c.592)",
           "source_url": "https://www.oregonlegislature.gov/bills_laws/ors/ors107.html",
           "source_retrieved": "2026-12-03",
           "decision_mode": "rule_bound",
@@ -2205,11 +2260,22 @@
               "start_case"
             ]
           },
-          "clocks": [],
+          "clocks": [
+            {
+              "trigger": "filing_date",
+              "start_label": "Petition filed",
+              "deadline_label": "63 calendar days",
+              "after_label": "Dismissal notice",
+              "consequence": "File proof of service within 63 days of filing or the court sends a 28-day dismissal notice (UTCR 7.020(2)).",
+              "days": 63,
+              "unit": "calendar",
+              "ics_title": "Oregon family court 63-day proof-of-service deadline"
+            }
+          ],
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "File petition, serve papers, take parenting class",
+            "label": "File petition and formally serve other party so court can act",
             "fee_label": "$301 (or waiver)",
             "fee": {
               "amount_usd": 301,
@@ -2268,7 +2334,7 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 2,
-            "label": "Use free county Facilitator and parenting class",
+            "label": "Use free Facilitator to check forms and finish parenting class",
             "fee_label": "$0 facilitator",
             "fee": {
               "amount_usd": 0,
@@ -2332,7 +2398,7 @@
           ],
           "action_step": {
             "order": 3,
-            "label": "Attach benefit letter for $301 & class waiver",
+            "label": "Attach benefit letter to waive $301, sheriff, and class fees",
             "fee_label": "$0 form",
             "fee": {
               "amount_usd": 0,
@@ -2344,7 +2410,7 @@
               "in_person"
             ],
             "official_url": "https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx",
-            "official_label": "Get waiver form",
+            "official_label": "Get $301 fee waiver form",
             "cover_slip_note": "Attached is active benefit proof requesting waiver or deferral of the $301 petition fee and sheriff service fees under ORS 21.682 and ORS 21.300(1)(a), plus indigent parenting-class access under ORS 3.425(6)(b)."
           }
         },
@@ -2414,7 +2480,7 @@
               "in_person"
             ],
             "official_url": "https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx",
-            "official_label": "Get income waiver form",
+            "official_label": "Get $301 fee waiver form",
             "cover_slip_note": "Requesting waiver or deferral of the $301 petition fee and sheriff service fees based on inability to pay under ORS 21.682 and ORS 21.300(1)(a)."
           }
         },
@@ -2467,7 +2533,7 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "Apply, modify, or request hearing in 30 days via DOJ",
+            "label": "Use Oregon DOJ to set, change, or contest support without court fees",
             "fee_label": "$0 upfront",
             "fee": {
               "amount_usd": 0,
@@ -2479,7 +2545,7 @@
               "phone_711"
             ],
             "official_url": "https://www.doj.state.or.us/child-support/services/modify-an-existing-support-order/",
-            "official_label": "Open Oregon DOJ",
+            "official_label": "Open Oregon DOJ Child Support",
             "cover_slip_note": "Requesting Oregon DOJ Child Support enrollment, modification (effective 1st of month after service, OAR 137-055-3440), or administrative hearing within 30 days (ORS 25.511(2)(g); 25.527(4)(b)). Enrollment is $0 upfront ($0 for TANF/OHP) under OAR 137-055-1080."
           }
         },
@@ -2501,7 +2567,7 @@
             "proof_required": [
               {
                 "id": "benefit_letter",
-                "label": "Benefit letter",
+                "label": "OHP, TANF, or SSI letter",
                 "icon": "check"
               }
             ],
@@ -2521,7 +2587,7 @@
               {
                 "==": [
                   {
-                    "var": "has_benefit_letter"
+                    "var": "has_support_benefit_letter"
                   },
                   "yes"
                 ]
@@ -2534,7 +2600,7 @@
           ],
           "action_step": {
             "order": 2,
-            "label": "Send OHP, TANF, or SSI letter to DOJ",
+            "label": "Send OHP, TANF, or SSI letter to DOJ to waive fees or pause support",
             "fee_label": "$0",
             "fee": {
               "amount_usd": 0,
@@ -2581,7 +2647,7 @@
               {
                 "==": [
                   {
-                    "var": "has_benefit_letter"
+                    "var": "has_support_benefit_letter"
                   },
                   "no"
                 ]
@@ -2595,7 +2661,7 @@
               "unlock_if": {
                 "==": [
                   {
-                    "var": "has_benefit_letter"
+                    "var": "has_support_benefit_letter"
                   },
                   "yes"
                 ]
@@ -2651,9 +2717,9 @@
           "clocks": [
             {
               "trigger": "filing_date",
-              "start_label": "Filed",
-              "deadline_label": "Within 45 days",
-              "after_label": "Parenting hearing",
+              "start_label": "Motion filed",
+              "deadline_label": "Latest: 45 calendar days",
+              "after_label": "Parenting hearing held",
               "consequence": "Expedited parenting-time enforcement hearings under ORS 107.434 must be held within 45 days of filing.",
               "days": 45,
               "unit": "calendar",
@@ -2663,7 +2729,7 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "File $167 modify or $56 enforcement motion",
+            "label": "File in Circuit Court to change custody or enforce parenting time (DOJ cannot)",
             "fee_label": "$56–$167 (or waiver)",
             "fee": {
               "amount_usd": 56,
@@ -2677,7 +2743,7 @@
               "in_person"
             ],
             "official_url": "https://www.courts.oregon.gov/programs/family/forms/Pages/default.aspx",
-            "official_label": "Get modify forms",
+            "official_label": "Get Circuit Court motion forms",
             "cover_slip_note": "Filing Oregon post-judgment motion for modification ($167 under ORS 21.205(1)), expedited parenting-time enforcement ($56 under ORS 21.205(3); 45-day hearing under ORS 107.434), or remedial contempt ($56 under ORS 21.135(4))."
           },
           "background_reference": {
@@ -2736,7 +2802,7 @@
           ],
           "action_step": {
             "order": 2,
-            "label": "Attach benefit letter for fee waiver",
+            "label": "Attach benefit letter to waive $56–$167 court and sheriff fees",
             "fee_label": "$0 form",
             "fee": {
               "amount_usd": 0,
@@ -2748,7 +2814,7 @@
               "in_person"
             ],
             "official_url": "https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx",
-            "official_label": "Get waiver form",
+            "official_label": "Get $56–$167 fee waiver form",
             "cover_slip_note": "Attached is active benefit proof requesting waiver or deferral of $167 modification or $56 enforcement/contempt fees and sheriff service fees under ORS 21.682 and ORS 21.300(1)(a)."
           }
         },
@@ -2819,7 +2885,7 @@
               "in_person"
             ],
             "official_url": "https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx",
-            "official_label": "Get income waiver form",
+            "official_label": "Get $56–$167 fee waiver form",
             "cover_slip_note": "Requesting waiver or deferral of $167 modification or $56 enforcement/contempt fees and sheriff service fees based on inability to pay under ORS 21.682."
           }
         }
@@ -3263,7 +3329,7 @@
       "jurisdiction": "us-or",
       "jurisdiction_label": "Oregon",
       "slug": "or/safety-options",
-      "title": "Oregon Protection Orders & Lease Options",
+      "title": "Oregon Protection Orders & Lease Safety",
       "short_title": "Lease & Safety",
       "home_cue": "Protection, exit, locks",
       "summary_line": "Request a $0 2-year FAPA order, end a lease in 14 days with $0 break fees, or change locks.",
@@ -3543,7 +3609,7 @@
             {
               "trigger": "notice_date",
               "start_label": "Request given",
-              "deadline_label": "Promptly (no fixed day count)",
+              "deadline_label": "Promptly (the law sets no fixed day count)",
               "after_label": "You may change locks & give key",
               "consequence": "ORS 90.459(2) sets no fixed day count; if the landlord delays, you may change locks and give them a key.",
               "days": 0,

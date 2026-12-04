@@ -271,6 +271,7 @@ class const RuleCriterion({
   final List<RuleClock>? clocks,
   final List<BridgeUnlockEntry>? unlocksBridges,
   required final ActionStep actionStep,
+  final QuestionScopeNote? sequenceNote,
   final BackgroundReference? backgroundReference,
 }) {
   factory fromJson(Map<String, Object?> json) => RuleCriterion(
@@ -306,6 +307,11 @@ class const RuleCriterion({
     actionStep: ActionStep.fromJson(
       json['action_step'] as Map<String, Object?>,
     ),
+    sequenceNote: json['sequence_note'] == null
+        ? null
+        : QuestionScopeNote.fromJson(
+            json['sequence_note'] as Map<String, Object?>,
+          ),
     backgroundReference: json['background_reference'] == null
         ? null
         : BackgroundReference.fromJson(
@@ -330,6 +336,7 @@ class const RuleCriterion({
     if (unlocksBridges != null)
       'unlocks_bridges': [for (final u in unlocksBridges!) u.toJson()],
     'action_step': actionStep.toJson(),
+    if (sequenceNote != null) 'sequence_note': sequenceNote!.toJson(),
     if (backgroundReference != null)
       'background_reference': backgroundReference!.toJson(),
   };
@@ -355,6 +362,7 @@ class const RuleCriterion({
     clocks: clocks,
     unlocksBridges: unlocksBridges,
     actionStep: actionStep,
+    sequenceNote: sequenceNote,
     backgroundReference: backgroundReference,
   );
 }

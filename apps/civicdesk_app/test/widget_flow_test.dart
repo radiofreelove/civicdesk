@@ -73,15 +73,15 @@ void main() {
         await tester.pumpAndSettle();
 
         // Action Pass assertions
-        expect(find.textContaining(r'$88 (ask to waive)'), findsOneWidget);
         expect(
-          find.byKey(const Key('unlock-bridge-or-court-fee-waiver')),
+          find.textContaining('save letter for fee waiver if sued'),
           findsOneWidget,
         );
+        expect(find.text('Court summons'), findsOneWidget);
         expect(find.byKey(const Key('scenario-change-btn')), findsOneWidget);
         expect(
           find.text('With your benefit letter, you can also:'),
-          findsOneWidget,
+          findsNothing,
         );
 
         // ORS 174.120 Friday-after-Thanksgiving advisory (2026-11-17 + 10d = Fri Nov 27, 2026)
@@ -122,7 +122,7 @@ void main() {
         );
         expect(find.textContaining('USPS'), findsOneWidget);
 
-        // Expand Layer 2 Legal Proof Drawer and verify ORS 90.394(2) citation
+        // Expand Layer 2 Legal Proof Drawer and verify ORS 90.394(2) citation + folded bridge button
         final legalDrawer = find.byKey(const Key('legal-proof-drawer'));
         await tester.scrollUntilVisible(
           legalDrawer,
@@ -140,6 +140,10 @@ void main() {
         await tester.tap(legalDrawer);
         await tester.pumpAndSettle();
         expect(find.textContaining('ORS 90.394(2)'), findsWidgets);
+        expect(
+          find.byKey(const Key('unlock-bridge-or-court-fee-waiver')),
+          findsOneWidget,
+        );
       },
     );
 
@@ -202,7 +206,7 @@ void main() {
         );
         expect(
           find.text(
-            'Request given → Promptly (no fixed day count)',
+            'Request given → Promptly (the law sets no fixed day count)',
           ),
           findsOneWidget,
         );
@@ -245,6 +249,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('quick-exit-bar')), findsNothing);
+        expect(find.text('Lease & Safety'), findsOneWidget);
 
         await tester.tap(
           find.byKey(const Key('triage-option-family_issue-served_papers')),
@@ -259,6 +264,19 @@ void main() {
           find.textContaining('File Response in 30 days'),
           findsOneWidget,
         );
+        expect(
+          find.textContaining('Submit waiver form with Response'),
+          findsOneWidget,
+        );
+        expect(
+          find.text('With your benefit letter, you can also:'),
+          findsNothing,
+        );
+        final legalDrawer = find.byKey(const Key('legal-proof-drawer'));
+        await tester.ensureVisible(legalDrawer);
+        await tester.pumpAndSettle();
+        await tester.tap(legalDrawer);
+        await tester.pumpAndSettle();
         expect(
           find.byKey(const Key('unlock-bridge-or-court-fee-waiver')),
           findsOneWidget,

@@ -52,7 +52,7 @@ triage_questions:
     show_if:
       in: [{ var: "renter_issue" }, ["eviction_notice", "eviction_court", "deposit"]]
     scope_note:
-      text: An active benefit letter helps waive court fees and may delay trial for new OHP parents.
+      text: Any of these five helps waive court fees; OHP with HRSN approval can also delay a new parent's eviction trial.
     options:
       - value: yes
         label: Have benefit letter
@@ -113,6 +113,10 @@ criteria:
       official_url: https://oregonlawhelp.org/
       official_label: Check notice defenses
       cover_slip_note: Under ORS 90.394(2), 90.260(4), and 90.395(2)–(3), nonpayment notices require 10 days (day 8+) or 13 days (day 5+), +3 days if mailed alone, cannot demand late fees, must attach the ORS 105.136 notice, and dismiss on rent or rent-aid tender.
+    sequence_note:
+      text: Already filed in court? See
+      link_label: Court summons
+      url: /or/renters/eviction_court/
     background_reference:
       label: Oregon Legal Referral & Licensed Paralegals
       url: https://www.osbar.org/public/ris/
@@ -146,8 +150,8 @@ criteria:
       - or-court-fee-waiver
     action_step:
       order: 2
-      label: Call 211; use benefit letter for $88 waiver
-      fee_label: $88 (ask to waive)
+      label: Call 211 for rent aid; save letter for fee waiver if sued
+      fee_label: $0 aid call
       fee:
         amount_usd: 88
         waiver_eligible: true
@@ -157,7 +161,7 @@ criteria:
         - phone_711
         - in_person
       official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
-      official_label: Get fee waiver form
+      official_label: Preview court fee waiver form
       cover_slip_note: Attached is active benefit proof requesting waiver (or deferral) of the $88 residential eviction answer fee (ORS 105.130(3)) under ORS 21.682.
 
   - id: or_eviction_income_waiver
@@ -187,8 +191,8 @@ criteria:
           "==": [{ var: "has_benefit_letter" }, "yes"]
     action_step:
       order: 2
-      label: Call 211; use $0 income waiver form if sued
-      fee_label: $88 (or waiver)
+      label: Call 211 for rent aid; income waiver form applies if sued
+      fee_label: $0 aid call
       fee:
         amount_usd: 88
         waiver_eligible: true
@@ -198,7 +202,7 @@ criteria:
         - phone_711
         - in_person
       official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
-      official_label: Get income waiver form
+      official_label: Preview income waiver form
       cover_slip_note: Requesting waiver or deferral of the $88 residential eviction answer fee (ORS 105.130(3)) based on inability to pay under ORS 21.682.
 
   - id: or_fed_first_appearance
@@ -218,27 +222,27 @@ criteria:
         - id: landlord_notice
           label: Notice
           icon: mail
-      common_oververification: No lawyer needed for Answer form; unpaid fees cannot block dismissal.
+      common_oververification: Unpaid Answer fees cannot block dismissal; no lawyer needed.
       rule_guardrail: Missing First Appearance risks default eviction; stipulated agreements allow instant eviction on breach (ORS 105.146). Trial is set 15–30d later (<=15d other).
     when:
       "==": [{ var: "renter_issue" }, "eviction_court"]
     clocks:
       - trigger: service_date
         start_label: Summons filed
-        deadline_label: 7 or 15 days
+        deadline_label: 15 days (nonpayment)
         after_label: Default risk
-        consequence: Show up at First Appearance or risk default. Nonpayment FEDs set 15 days out; other FEDs set 7 days out.
-        days: 7
+        consequence: Attend First Appearance or risk default (15d nonpayment; 7d other).
+        days: 15
         unit: calendar
-        base_option_label: Other (7d)
+        base_option_label: Nonpayment (15d)
         alternate_days:
-          days: 15
-          label: Nonpayment (15d)
+          days: 7
+          label: Other cause (7d)
         ics_title: Oregon eviction court First Appearance
     unlocks_bridges: []
     action_step:
       order: 1
-      label: Attend First Appearance and file Answer
+      label: Attend First Appearance to prevent default, and file Answer
       fee_label: $88 (or waiver)
       fee:
         amount_usd: 88
@@ -250,6 +254,10 @@ criteria:
       official_url: https://www.courts.oregon.gov/forms/Pages/landlord-tenant.aspx
       official_label: Get Answer form
       cover_slip_note: Filing residential FED Answer under ORS 105.137(8). Checkbox defenses do not limit ORS Ch. 90 defenses at trial (ORS 105.137(9)), and nonpayment claims must be dismissed on missing ORS 105.136 notice, rent tender, or landlord refusal (ORS 90.395(3)).
+    sequence_note:
+      text: Notice only? See
+      link_label: Eviction notice
+      url: /or/renters/eviction_notice/
     background_reference:
       label: Oregon Legal Aid & OSB Legal Referral (LPs)
       url: https://www.osbar.org/public/ris/
@@ -398,14 +406,14 @@ criteria:
         start_label: Notice served
         deadline_label: 4 days (11:59 p.m.)
         after_label: Sheriff lockout writ risk
-        consequence: Move out or file ORS 105.148 Request for Hearing before 11:59 p.m. on Day 4 (extends if Day 4 is weekend/holiday).
+        consequence: Move out or file ORS 105.148 hearing request before 11:59 p.m. Day 4.
         days: 4
         unit: calendar
         ics_title: Oregon 4-day Notice of Restitution deadline
     unlocks_bridges: []
     action_step:
       order: 1
-      label: File ORS 105.148 Request for Hearing before Day 4 ends
+      label: File ORS 105.148 hearing request before Day 4 to stop lockout
       fee_label: $0 hearing form
       fee:
         amount_usd: 0
@@ -440,7 +448,7 @@ criteria:
     unlocks_bridges: []
     action_step:
       order: 2
-      label: Check county ex parte counter rules and call Legal Aid
+      label: Give compliance notices in writing as proof at county hearing
       fee_label: $0
       fee:
         amount_usd: 0
@@ -450,7 +458,7 @@ criteria:
         - in_person
         - phone_711
       official_url: https://oregonlawhelp.org/
-      official_label: Contact Oregon eviction legal aid
+      official_label: Contact eviction legal aid
       cover_slip_note: null
 
   - id: or_eviction_set_aside_motion
@@ -467,8 +475,8 @@ criteria:
         - id: eviction_case_number
           label: Eviction case number
           icon: document
-      common_oververification: Courts cannot charge a filing fee for an ORS 105.163 eviction set-aside motion ($0 by statute under ORS 105.163(4)).
-      rule_guardrail: Courts auto-seal eligible dismissals (>=12m) and judgments (>=5y) each December (ORS 105.164); file the $0 motion now if renting soon. Sealed records let you answer "no".
+      common_oververification: Courts cannot charge a filing fee for an ORS 105.163 eviction set-aside motion.
+      rule_guardrail: Courts auto-seal eligible dismissals (>=12m) and judgments (>=5y) each December (ORS 105.164); file a motion now if renting soon. Sealed records let you answer "no".
     when:
       "==": [{ var: "renter_issue" }, "eviction_sealing"]
     clocks:
@@ -483,8 +491,8 @@ criteria:
     unlocks_bridges: []
     action_step:
       order: 1
-      label: File $0 Motion to Set Aside Eviction and serve former landlord
-      fee_label: $0 free (ORS 105.163(4))
+      label: File Motion to Set Aside Eviction to clear tenant-screening checks
+      fee_label: $0 filing fee
       fee:
         amount_usd: 0
         cite: ORS 105.163(4)
@@ -494,7 +502,7 @@ criteria:
         - mail
         - in_person
       official_url: https://www.courts.oregon.gov/forms/Pages/evictionsetasides.aspx
-      official_label: Get $0 eviction sealing forms
+      official_label: Get eviction sealing forms
       cover_slip_note: Filing Motion to Set Aside Residential Eviction Judgment under ORS 105.163. Under ORS 105.163(4), no filing fee may be charged for this motion, and upon sealing the judgment is deemed not to have been entered (ORS 105.163(3)).
     background_reference:
       label: CLEAR Clinic & Oregon Licensed Paralegals

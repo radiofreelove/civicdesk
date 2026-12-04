@@ -18,6 +18,7 @@ class ActionPassCard extends StatelessWidget {
     required this.evaluation,
     required this.launcher,
     required this.onOpenBridge,
+    this.onOpenInternalPath,
     this.headingOverride,
     this.headingLevel = 1,
     this.headingFocusNode,
@@ -30,6 +31,7 @@ class ActionPassCard extends StatelessWidget {
   final EvaluationResult evaluation;
   final CivicExternalLauncher launcher;
   final ValueChanged<String> onOpenBridge;
+  final ValueChanged<String>? onOpenInternalPath;
   final String? headingOverride;
   final int headingLevel;
   final FocusNode? headingFocusNode;
@@ -42,6 +44,20 @@ class ActionPassCard extends StatelessWidget {
     final jurisdiction = JurisdictionRegistry.resolve(workflow.jurisdiction);
     final matched = evaluation.matchedCriteria;
     final subHeadingLevel = (headingLevel + 1).clamp(1, 6);
+    final seenSequenceUrls = <String>{};
+    final sequenceNotes = <QuestionScopeNote>[
+      for (final c in matched)
+        if (c.sequenceNote case final note?
+            when note.url != null && seenSequenceUrls.add(note.url!))
+          note,
+    ];
+    final matchedUnlockSteps = matched
+        .where((c) => (c.unlocksBridges ?? const []).isNotEmpty)
+        .length;
+    final showUnlockBox =
+        evaluation.unlockedBridges.isNotEmpty &&
+        (!evaluation.hasConfirmedBenefitLetter ||
+            evaluation.unlockedBridges.length > matchedUnlockSteps);
 
     final trackClocks = [
       for (final c in evaluation.clocks)
@@ -171,6 +187,37 @@ class ActionPassCard extends StatelessWidget {
                       ),
                   ],
                 ),
+                for (final seq in sequenceNotes) ...[
+                  const SizedBox(height: 8),
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 4,
+                    runSpacing: 4,
+                    children: [
+                      Text(
+                        seq.text,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      TextButton.icon(
+                        onPressed: () {
+                          final url = seq.url!;
+                          if (url.startsWith('/') &&
+                              onOpenInternalPath != null) {
+                            onOpenInternalPath!(url);
+                          } else {
+                            launcher.openUrl(context, url);
+                          }
+                        },
+                        icon: CivicIcon(
+                          seq.url!.startsWith('/') ? 'arrow_right' : 'external',
+                          size: 15,
+                          color: palette.accentPrimary,
+                        ),
+                        label: Text(seq.linkLabel ?? 'See related step'),
+                      ),
+                    ],
+                  ),
+                ],
                 const SizedBox(height: 14),
                 const Divider(),
                 const SizedBox(height: 14),
@@ -271,7 +318,7 @@ class ActionPassCard extends StatelessWidget {
                 ProofStrip(criteria: matched, headingLevel: subHeadingLevel),
 
                 // Unlocked Rung 5 / 6 Legal Bridges
-                if (evaluation.unlockedBridges.isNotEmpty) ...[
+                if (showUnlockBox) ...[
                   const SizedBox(height: 16),
                   const Divider(),
                   const SizedBox(height: 14),
@@ -311,15 +358,24 @@ class ActionPassCard extends StatelessWidget {
                 const SizedBox(height: 10),
                 _coverSlipDrawer(context, palette, matched),
                 const SizedBox(height: 8),
-                _legalProofDrawer(context, palette, matched, subHeadingLevel),
+                _legalProofDrawer(
+                  context,
+                  palette,
+                  matched,
+                  subHeadingLevel,
+                  showFoldedBridges:
+                      !showUnlockBox && evaluation.unlockedBridges.isNotEmpty,
+                ),
 
                 // Human Fallback & Non-Legal-Advice Disclaimer (from JurisdictionConfig)
                 const SizedBox(height: 14),
                 const Divider(),
                 const SizedBox(height: 12),
                 Text(
-                  '${jurisdiction.helplineHeading} Call ${jurisdiction.helplineShortPhone} '
-                  '(${jurisdiction.helplineTollFreeDisplay}) or ${jurisdiction.helplineSmsNote}.',
+                  '${jurisdiction.helplineHeading} For ${jurisdiction.helplinePurpose.toLowerCase()}, '
+                  'call ${jurisdiction.helplineShortPhone} '
+                  '(${jurisdiction.helplineTollFreeDisplay}) or ${jurisdiction.helplineSmsNote}. '
+                  'For free legal aid, use ${jurisdiction.legalAidName}.',
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 8),
@@ -337,7 +393,9 @@ class ActionPassCard extends StatelessWidget {
                         size: 17,
                         color: palette.accentPrimary,
                       ),
-                      label: Text('Call ${jurisdiction.helplineShortPhone}'),
+                      label: Text(
+                        '${jurisdiction.helplinePurpose} (${jurisdiction.helplineShortPhone})',
+                      ),
                     ),
                     OutlinedButton.icon(
                       onPressed: () => launcher.openUrl(
@@ -349,7 +407,9 @@ class ActionPassCard extends StatelessWidget {
                         size: 17,
                         color: palette.accentPrimary,
                       ),
-                      label: Text(jurisdiction.legalAidName),
+                      label: Text(
+                        '${jurisdiction.legalAidPurpose}: ${jurisdiction.legalAidName}',
+                      ),
                     ),
                   ],
                 ),
@@ -376,6 +436,12 @@ class ActionPassCard extends StatelessWidget {
     bool showMode = true,
   }) {
     final followUps = c.actionStep.alsoUpdate;
+    final hasPassportFollowUp =
+        followUps?.any((item) => item.label.toLowerCase().contains('passport')) ??
+        false;
+    final followUpsLabel = hasPassportFollowUp
+        ? 'Also update: passport & birth record'
+        : 'Also update: Oregon birth record';
     final feeText = normalizeFeeLabel(c.actionStep.feeLabel);
     final channelText = formatChannelsPhrase(c.actionStep.channels);
     final officialUrl = c.actionStep.officialUrl;
@@ -465,9 +531,9 @@ class ActionPassCard extends StatelessWidget {
                       collapsedShape: const Border(),
                       tilePadding: const EdgeInsets.symmetric(horizontal: 4),
                       childrenPadding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-                      title: const Text(
-                        'Also update: passport & birth record',
-                        style: TextStyle(
+                      title: Text(
+                        followUpsLabel,
+                        style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                         ),
@@ -591,8 +657,9 @@ class ActionPassCard extends StatelessWidget {
     BuildContext context,
     CivicPaletteExtension palette,
     List<RuleCriterion> matched,
-    int subHeadingLevel,
-  ) {
+    int subHeadingLevel, {
+    required bool showFoldedBridges,
+  }) {
     final citeHeadingLevel = (subHeadingLevel + 1).clamp(1, 6);
     return Material(
       color: palette.bgSubtle,
@@ -638,6 +705,28 @@ class ActionPassCard extends StatelessWidget {
               ],
             ),
           ),
+          if (showFoldedBridges) ...[
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final b in evaluation.unlockedBridges)
+                    OutlinedButton.icon(
+                      key: Key('unlock-bridge-${b.bridgeId}'),
+                      onPressed: () => onOpenBridge(b.bridgeId),
+                      icon: CivicIcon(
+                        'spark',
+                        size: 17,
+                        color: palette.accentPrimary,
+                      ),
+                      label: Text(b.unlockChip),
+                    ),
+                ],
+              ),
+            ),
+          ],
           for (final c in matched)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),

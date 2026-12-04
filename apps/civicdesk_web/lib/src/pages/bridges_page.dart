@@ -40,7 +40,7 @@ class BridgesPage extends StatelessComponent {
         : '${activeProof!.label}: Reuse One Benefit Letter';
 
     final description = activeProof == null
-        ? 'Already have an OHP, SNAP, TANF, SSI, WIC, LIHEAP, or protective order record? See which repeat checks, fees, and delays it can skip in ${jurisdiction.name}. Free. Nothing saved.'
+        ? 'Already have an OHP, SNAP, TANF, SSI, WIC, LIHEAP, MSP, or FAPA protective order record? See which repeat checks, fees, and delays it can skip in ${jurisdiction.name}. Free. Nothing saved.'
         : 'See which ${displayedBridges.length} ${jurisdiction.name} programs, court waivers, and protections accept your ${activeProof!.label}. Printable slips included. Free. Nothing saved.';
 
     return CivicLayout(

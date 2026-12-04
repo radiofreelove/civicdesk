@@ -180,13 +180,17 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       maxRedirects: 0,
     });
     expect(retiredSubsidized.status()).toBe(301);
-    expect(retiredSubsidized.headers()["location"]).toBe("/bridges/");
+    expect(retiredSubsidized.headers()["location"]).toBe(
+      "/bridges/#fed-hud-hotma-safe-harbor"
+    );
 
     const retiredHeat = await request.get("/or/renters/rent_heat_aid/", {
       maxRedirects: 0,
     });
     expect(retiredHeat.status()).toBe(301);
-    expect(retiredHeat.headers()["location"]).toBe("/bridges/");
+    expect(retiredHeat.headers()["location"]).toBe(
+      "/bridges/#fed-renter-weatherization"
+    );
 
     const legacyRenewal = await request.get("/or/benefits/renewal/no/", {
       maxRedirects: 0,
@@ -217,8 +221,8 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       waitUntil: "networkidle",
     });
     const borderWidth = await page
-      .locator(".cd-pass")
-      .evaluate((el) => parseFloat(getComputedStyle(el).borderTopWidth));
+        .locator(".cd-pass")
+        .evaluate((el) => parseFloat(getComputedStyle(el).borderTopWidth));
     expect(borderWidth).toBeGreaterThanOrEqual(2);
 
     const ruleStyle = await page
@@ -260,6 +264,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
 
     // 1. Housing Court triage flow with benefit letter
     await page.goto("/");
+    await expect(page.locator(".cd-tile-wide")).toHaveCount(0);
     await page.getByRole("link", { name: /Housing Court/i }).click();
     await expect(page).toHaveURL(/\/or\/renters\/$/);
 
@@ -276,38 +281,53 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(
       page.locator(".cd-scenario-line .cd-scenario-change")
     ).toHaveText(/Change/i);
+    await expect(
+      page.locator('.cd-sequence-note a[href="/or/renters/eviction_court/"]')
+    ).toHaveText("Court summons");
     await expect(page.getByText(/Set by law/i).first()).toBeVisible();
     await expect(page.getByText(/Case-by-case/i).first()).toBeVisible();
     await expect(page.locator(".cd-auth-sub").first()).toBeVisible();
-    await expect(page.getByText(/\$88 \(ask to waive\)/i)).toBeVisible();
-    await expect(page.locator(".cd-unlock-box .cd-section-label")).toHaveText(
-      "With your benefit letter, you can also:"
-    );
-    await expect(page.locator(".cd-unlock-chip")).toContainText(
-      /Waive court filing fees/i
-    );
+    await expect(
+      page.getByText(/save letter for fee waiver if sued/i)
+    ).toBeVisible();
+    // Single-bridge yes-pass folds .cd-unlock-box into the step + proof drawer
+    await expect(page.locator(".cd-unlock-box")).toHaveCount(0);
 
     // Expand native <details> legal proof drawer with zero JS
     await page.getByText(/Law, dates & official links/i).click();
     await expect(
       page.locator("strong", { hasText: /ORS 90\.394\(2\)/i })
     ).toBeVisible();
+    await expect(
+      page.locator('a[href="/bridges/#or-court-fee-waiver"]')
+    ).toBeVisible();
 
     // Negative unlock check: no-letter route must not show active unlock chip
     await page.goto("/or/renters/eviction_notice/no/");
     await expect(page.locator(".cd-unlock-chip")).toHaveCount(0);
 
-    // 2. Family Court triage flow (30-day response + fee waiver) with zero JS
+    // Multi-bridge yes-pass (/or/benefits/unlock/yes/) retains .cd-unlock-box with all 4 links
+    await page.goto("/or/benefits/unlock/yes/");
+    await expect(page.locator(".cd-unlock-box .cd-section-label")).toHaveText(
+      "With your benefit letter, you can also:"
+    );
+    await expect(page.locator(".cd-unlock-chip")).toHaveCount(4);
+
+    // 2. Family Court triage flow (linked Lease & Safety + 30-day response + folded fee waiver) with zero JS
     await page.goto("/");
     await page.getByRole("link", { name: /Family Court/i }).click();
     await expect(page).toHaveURL(/\/or\/family\/$/);
+    await expect(
+      page.locator('.cd-scope-note a[href="/or/safety-options/"]')
+    ).toHaveText("Lease & Safety");
     await page.getByRole("link", { name: /Served court papers/i }).click();
     await page.getByRole("link", { name: /Have benefit letter/i }).click();
     await expect(page).toHaveURL(/\/or\/family\/served_papers\/yes\/$/);
     await expect(page.locator(".cd-steps")).toContainText(/30 days/i);
-    await expect(page.locator(".cd-unlock-chip")).toContainText(
-      /Waive court filing fees/i
+    await expect(page.locator(".cd-steps")).toContainText(
+      /Submit waiver form with Response/i
     );
+    await expect(page.locator(".cd-unlock-box")).toHaveCount(0);
 
     // 3. Pre-rendered static /bridges/<proof>/ routes work 100% without JS
     await page.goto("/bridges/");
@@ -560,6 +580,12 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(
       page.locator('[data-cd-branch-item="2"] .cd-step-title').first()
     ).toBeVisible();
+    await expect(page.locator('[data-cd-branch-item="2"]')).toContainText(
+      "Also update: Oregon birth record"
+    );
+    await expect(page.locator('[data-cd-branch-item="2"]')).not.toContainText(
+      "passport"
+    );
 
     // Switch back to Court name or sex change and select No benefit letter
     await primaryRadios.nth(0).click();
@@ -633,8 +659,16 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     expect(lockStepMeta).not.toContain("Set by law");
     const lockTrack = page.locator('[data-cd-branch-item="2"] .cd-clock-track');
     await expect(lockTrack).toContainText("Request given");
-    await expect(lockTrack).toContainText("Promptly (no fixed day count)");
+    await expect(lockTrack).toContainText(
+      "Promptly (the law sets no fixed day count)"
+    );
     await expect(lockTrack).toContainText("You may change locks & give key");
+    await expect(
+      page.locator('[data-cd-branch-item="2"] .cd-pass-help')
+    ).toContainText(/Legal aid: Oregon Law Help/i);
+    await expect(
+      page.locator('[data-cd-branch-item="2"] .cd-pass-help')
+    ).toContainText(/Shelter, rent & local help: call 211/i);
     await expect(
       page.locator('[data-cd-branch-item="2"] [data-cd-date-input]')
     ).toHaveCount(0);
@@ -648,7 +682,13 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
 
   test("UI & marketability audit fixes: build stamp, pass disclaimer, human fallback, steward email, single-paragraph cover slip + copy, unique date labels, schedule box, TOC, helpers & flyer QR", async ({
     page,
+    request,
   }) => {
+    const llmsRes = await request.get("/llms.txt");
+    const llmsBody = await llmsRes.text();
+    expect(llmsBody).toContain("Oregon Protection Orders & Lease Safety");
+    expect(llmsBody).not.toContain("Lease Options");
+
     // Benefits renewal pass: build stamp, unique date label, recurring schedule box (no fake Deadline 2 input), single-paragraph cover slip + Copy button, pass disclaimer + 211 fallback, active nav
     await page.goto("/or/benefits/renewal/expansion_19_64/", {
       waitUntil: "networkidle",
@@ -692,6 +732,55 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await page.goto("/or/renters/", { waitUntil: "networkidle" });
     await expect(page.locator(".cd-step-progress")).toHaveCount(0);
 
+    // Eviction court: defaults to 15 days (nonpayment), updates live on select, folds duplicate unlock box
+    await page.goto("/or/renters/eviction_court/yes/", {
+      waitUntil: "networkidle",
+    });
+    const fedDeadlineCell = page.locator("[data-cd-deadline-cell]");
+    await expect(fedDeadlineCell).toHaveText("15 days (nonpayment)");
+    await page.locator("[data-cd-days-select]").selectOption("7");
+    await expect(fedDeadlineCell).toHaveText("Other cause (7d)");
+    await expect(page.locator(".cd-unlock-box")).toHaveCount(0);
+
+    // Eviction sealing: $0 appears only once in visible pass text
+    await page.goto("/or/renters/eviction_sealing/", {
+      waitUntil: "networkidle",
+    });
+    const visibleSealingText = await page
+      .locator(".cd-pass")
+      .evaluate((el) => {
+        const clone = el.cloneNode(true) as HTMLElement;
+        clone.querySelectorAll("details").forEach((d) => d.remove());
+        return clone.innerText;
+      });
+    expect(visibleSealingText.match(/\$0/g)?.length ?? 0).toBe(1);
+
+    // Child support question asks specifically for OHP, TANF, or SSI; start_case has 63-day clock
+    await page.goto("/or/family/child_support/", { waitUntil: "networkidle" });
+    await expect(page.locator("h1")).toHaveText(
+      "Do you have an OHP, TANF, or SSI letter?"
+    );
+    await page.goto("/or/family/start_case/yes/", { waitUntil: "networkidle" });
+    await expect(page.locator("[data-cd-deadline-cell]")).toHaveText(
+      "63 calendar days"
+    );
+    await expect(page.locator("[data-cd-ics-btn]")).toHaveCount(1);
+
+    // About page deduplicates footer email & GitHub links; Bridges desktop grid wraps without orphan stretch
+    await page.goto("/about/", { waitUntil: "networkidle" });
+    await expect(page.locator('footer a[href^="mailto:"]')).toHaveCount(0);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/bridges/", { waitUntil: "networkidle" });
+    const btnWidths = await page
+      .locator(".cd-seg-track-wrap .cd-seg-btn")
+      .evaluateAll((els) =>
+        els.map((el) => Math.round(el.getBoundingClientRect().width))
+      );
+    expect(btnWidths.length).toBe(9);
+    expect(Math.max(...btnWidths) - Math.min(...btnWidths)).toBeLessThanOrEqual(
+      4
+    );
+
     // Renewal expansion pass: single primary button + "Related rule & cover slip:" + background refs inside accordion
     await page.goto("/or/benefits/renewal/expansion_19_64/", {
       waitUntil: "networkidle",
@@ -699,7 +788,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     const renewalActions = page.locator(".cd-official-link");
     await expect(renewalActions).toHaveCount(1);
     await expect(renewalActions.first()).toContainText(
-      /Confirm address in Oregon ONE/i
+      /Confirm address online/i
     );
     await expect(page.locator(".cd-unlock-box .cd-section-label")).toHaveText(
       "Related rule & cover slip:"

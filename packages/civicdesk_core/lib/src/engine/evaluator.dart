@@ -231,7 +231,12 @@ EvaluationResult evaluateWorkflow(
     unlockedBridgeIds: [for (final b in unlockedBridges) b.bridgeId],
     potentialBridges: potentialBridges,
     potentialBridgeIds: [for (final b in potentialBridges) b.bridgeId],
-    hasConfirmedBenefitLetter: inputs['has_benefit_letter'] == 'yes',
+    hasConfirmedBenefitLetter: inputs.entries.any(
+      (e) =>
+          e.key.startsWith('has_') &&
+          e.key.endsWith('benefit_letter') &&
+          e.value == 'yes',
+    ),
   );
 }
 

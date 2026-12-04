@@ -84,6 +84,21 @@ GoRouter buildCivicRouter({
                 onBackToTopics: () => context.go('/'),
                 onOpenBridge: (bridgeId) =>
                     context.go('/bridges?highlight=$bridgeId'),
+                onOpenInternalPath: (rawPath) {
+                  if (rawPath.startsWith('/bridges')) {
+                    context.go('/bridges');
+                    return;
+                  }
+                  final clean = rawPath.replaceAll(RegExp(r'^/+|/+$'), '');
+                  for (final target in bundle.workflows) {
+                    if (clean == target.slug ||
+                        clean.startsWith('${target.slug}/')) {
+                      context.go('/workflow/${target.workflowId}');
+                      return;
+                    }
+                  }
+                  context.go('/');
+                },
               );
             },
           ),

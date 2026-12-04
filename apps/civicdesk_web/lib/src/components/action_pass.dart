@@ -53,9 +53,29 @@ class ActionPassBlock extends StatelessComponent {
     final followUps = [
       for (final c in evaluation.matchedCriteria) ...?c.actionStep.alsoUpdate,
     ];
+    final hasPassportFollowUp = followUps.any(
+      (item) => item.label.toLowerCase().contains('passport'),
+    );
+    final followUpsLabel = hasPassportFollowUp
+        ? 'Also update: passport & birth record'
+        : 'Also update: Oregon birth record';
     final coverNotes = [
       for (final c in evaluation.matchedCriteria) ?c.actionStep.coverSlipNote,
     ];
+    final seenSequenceUrls = <String>{};
+    final sequenceNotes = <QuestionScopeNote>[
+      for (final c in evaluation.matchedCriteria)
+        if (c.sequenceNote case final note?
+            when note.url != null && seenSequenceUrls.add(note.url!))
+          note,
+    ];
+    final matchedUnlockSteps = evaluation.matchedCriteria
+        .where((c) => (c.unlocksBridges ?? const []).isNotEmpty)
+        .length;
+    final showUnlockBox =
+        evaluation.unlockedBridges.isNotEmpty &&
+        (!evaluation.hasConfirmedBenefitLetter ||
+            evaluation.unlockedBridges.length > matchedUnlockSteps);
 
     final primaryCite = evaluation.matchedCriteria.isNotEmpty
         ? evaluation.matchedCriteria.first.cite
@@ -121,6 +141,14 @@ class ActionPassBlock extends StatelessComponent {
               primary: evaluation.primaryDecisionMode,
             ),
           ]),
+          for (final seq in sequenceNotes)
+            p(classes: 'cd-sequence-note', [
+              Component.text('${seq.text} '),
+              a(href: seq.url!, [
+                Component.text(seq.linkLabel ?? 'See related step'),
+              ]),
+              const Component.text('.'),
+            ]),
           if (workflow.noticeMatcher case final nm? when hasNoticeClock)
             div(classes: 'cd-notice-box', [
               RawText(CivicIcons.renderNoticeMatcherSvg(nm.highlightLabel)),
@@ -144,7 +172,7 @@ class ActionPassBlock extends StatelessComponent {
               Component.text(' ${evaluation.oververificationWarnings.first}'),
             ]),
           _buildStepsSection(),
-          if (evaluation.unlockedBridges.isNotEmpty)
+          if (showUnlockBox)
             div(classes: 'cd-unlock-box', [
               p(classes: 'cd-section-label', [
                 Component.text(
@@ -170,10 +198,7 @@ class ActionPassBlock extends StatelessComponent {
               classes: 'cd-details',
               attributes: {'data-cd-print-open': 'true'},
               [
-                const DetailsSummary(
-                  iconName: 'id_card',
-                  label: 'Also update: passport & birth record',
-                ),
+                DetailsSummary(iconName: 'id_card', label: followUpsLabel),
                 div(classes: 'cd-details-body', [
                   ul(classes: 'cd-proof-list', [
                     for (final item in followUps)
@@ -256,6 +281,8 @@ class ActionPassBlock extends StatelessComponent {
             ),
           _buildProofDrawer(
             jurisdiction: jurisdiction,
+            showFoldedBridges:
+                !showUnlockBox && evaluation.unlockedBridges.isNotEmpty,
             coverNotesEmpty: coverNotes.isEmpty,
             emailReportUrl: emailReportUrl,
             mismatchUrl: mismatchUrl,
@@ -322,6 +349,7 @@ class ActionPassBlock extends StatelessComponent {
 
   Component _buildProofDrawer({
     required JurisdictionConfig jurisdiction,
+    required bool showFoldedBridges,
     required bool coverNotesEmpty,
     required String emailReportUrl,
     required String mismatchUrl,
@@ -389,6 +417,19 @@ class ActionPassBlock extends StatelessComponent {
                 ],
               ]),
           ]),
+          if (showFoldedBridges)
+            p([
+              const strong([Component.text('Benefit-letter bridge slip:')]),
+              const Component.text(' '),
+              for (var i = 0; i < evaluation.unlockedBridges.length; i++) ...[
+                if (i > 0) const Component.text(', '),
+                a(
+                  href: '/bridges/#${evaluation.unlockedBridges[i].bridgeId}',
+                  [Component.text(evaluation.unlockedBridges[i].toLabel)],
+                ),
+              ],
+              const Component.text('.'),
+            ]),
           if (evaluation.potentialBridges.isNotEmpty)
             p([
               const strong([
@@ -406,7 +447,9 @@ class ActionPassBlock extends StatelessComponent {
             ]),
           p([
             strong([Component.text(jurisdiction.helplineHeading)]),
-            const Component.text(' Call '),
+            Component.text(
+              ' For ${jurisdiction.helplinePurpose.toLowerCase()}, call ',
+            ),
             a(href: 'tel:${jurisdiction.helplineShortPhone}', [
               Component.text(jurisdiction.helplineShortPhone),
             ]),
@@ -417,12 +460,12 @@ class ActionPassBlock extends StatelessComponent {
               ),
             ]),
             Component.text(
-              ' (TTY: dial 711), ${jurisdiction.helplineSmsNote}, or search ',
+              ' (TTY: dial 711) or ${jurisdiction.helplineSmsNote}. For free legal aid, search ',
             ),
             a(href: jurisdiction.legalAidDirectoryUrl, [
               Component.text(jurisdiction.legalAidName),
             ]),
-            const Component.text(' for free legal aid.'),
+            const Component.text('.'),
           ]),
           if (coverNotesEmpty)
             const div(classes: 'cd-tools-row cd-no-print', [
@@ -461,21 +504,23 @@ class ActionPassBlock extends StatelessComponent {
       workflow.safetySensitive,
     )) {
       (true, _) || (false, true) => <Component>[
-        const Component.text('Help: '),
+        Component.text('${jurisdiction.legalAidPurpose}: '),
         a(href: jurisdiction.legalAidDirectoryUrl, [
           Component.text(jurisdiction.legalAidName),
         ]),
-        const RawText(' &middot; Call '),
+        const RawText(' &middot; '),
+        Component.text('${jurisdiction.helplinePurpose}: call '),
         a(href: 'tel:${jurisdiction.helplineShortPhone}', [
           Component.text(jurisdiction.helplineShortPhone),
         ]),
       ],
       (false, false) => <Component>[
-        const Component.text('Help: Call '),
+        Component.text('${jurisdiction.helplinePurpose}: call '),
         a(href: 'tel:${jurisdiction.helplineShortPhone}', [
           Component.text(jurisdiction.helplineShortPhone),
         ]),
         const RawText(' &middot; '),
+        Component.text('${jurisdiction.legalAidPurpose}: '),
         a(href: jurisdiction.legalAidDirectoryUrl, [
           Component.text(jurisdiction.legalAidName),
         ]),
