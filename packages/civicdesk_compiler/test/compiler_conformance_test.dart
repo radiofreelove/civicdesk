@@ -31,24 +31,24 @@ void main() {
     'Searchlight 4-Pillar Registry & Executable Conformance Suites (Dart 3.14)',
     () {
       test('loads valid facts, concepts, bridges, workflows, and >=44 conformance cases', () {
-        expect(reg.facts.length, greaterThanOrEqualTo(11));
+        expect(reg.facts.length, greaterThanOrEqualTo(13));
         expect(reg.concepts.length, greaterThanOrEqualTo(2));
         expect(
           reg.concepts['income']?.programs.length,
-          greaterThanOrEqualTo(6),
+          greaterThanOrEqualTo(11),
         );
         expect(
           reg.concepts['household']?.programs.length,
-          greaterThanOrEqualTo(6),
+          greaterThanOrEqualTo(8),
         );
-        expect(reg.bridges.length, equals(10));
-        expect(reg.resolvedWorkflows.length, equals(6));
-        expect(reg.suites.length, equals(5));
+        expect(reg.bridges.length, equals(15));
+        expect(reg.resolvedWorkflows.length, equals(16));
+        expect(reg.suites.length, equals(15));
         final totalCases = reg.suites.fold<int>(
           0,
           (sum, s) => sum + s.cases.length,
         );
-        expect(totalCases, greaterThanOrEqualTo(44));
+        expect(totalCases, greaterThanOrEqualTo(130));
       });
 
       test(
@@ -269,12 +269,13 @@ void main() {
       });
 
       test(
-        'computes Rung 5 & 6 Keystone bridges in deterministic display_order',
+        'computes Rung 5 & 6 Keystone bridges in deterministic display_order per state',
         () {
           final snapUnlocked = findUnlockedBridgesByProofs(
             const [ProofToken.snap],
             reg.bridges.values,
             '2026-11-30',
+            jurisdictionCode: 'us-or',
           );
           expect(
             [for (final b in snapUnlocked) b.bridgeId],
@@ -286,10 +287,44 @@ void main() {
             ]),
           );
 
+          final waSnapUnlocked = findUnlockedBridgesByProofs(
+            const [ProofToken.snap],
+            reg.bridges.values,
+            '2026-12-04',
+            jurisdictionCode: 'us-wa',
+          );
+          expect(
+            [for (final b in waSnapUnlocked) b.bridgeId],
+            equals([
+              'fed-wic-adjunct',
+              'wa-gr34-fee-waiver',
+              'fed-school-meals-summer-ebt',
+              'fed-hud-hotma-safe-harbor',
+              'wa-rtc-eviction-counsel',
+            ]),
+          );
+
+          final utSnapUnlocked = findUnlockedBridgesByProofs(
+            const [ProofToken.snap],
+            reg.bridges.values,
+            '2026-12-04',
+            jurisdictionCode: 'us-ut',
+          );
+          expect(
+            [for (final b in utSnapUnlocked) b.bridgeId],
+            equals([
+              'fed-wic-adjunct',
+              'ut-court-fee-waiver',
+              'fed-school-meals-summer-ebt',
+              'fed-hud-hotma-safe-harbor',
+            ]),
+          );
+
           final medicaidUnlocked = findUnlockedBridgesByProofs(
             const [ProofToken.medicaid],
             reg.bridges.values,
             '2026-11-30',
+            jurisdictionCode: 'us-or',
           );
           expect(
             [for (final b in medicaidUnlocked) b.bridgeId],
@@ -304,6 +339,7 @@ void main() {
             const [ProofToken.medicaid],
             reg.bridges.values,
             '2027-09-28',
+            jurisdictionCode: 'us-or',
           );
           expect(
             [for (final b in medicaidAfterSunset) b.bridgeId],
@@ -314,16 +350,40 @@ void main() {
             const [ProofToken.protectiveOrder],
             reg.bridges.values,
             '2026-11-30',
+            jurisdictionCode: 'us-or',
           );
           expect(
             [for (final b in fapaUnlocked) b.bridgeId],
             equals(['or-fapa-housing-support-shield']),
           );
 
+          final waPoUnlocked = findUnlockedBridgesByProofs(
+            const [ProofToken.protectiveOrder],
+            reg.bridges.values,
+            '2026-12-04',
+            jurisdictionCode: 'us-wa',
+          );
+          expect(
+            [for (final b in waPoUnlocked) b.bridgeId],
+            equals(['wa-protection-lease-shield']),
+          );
+
+          final utPoUnlocked = findUnlockedBridgesByProofs(
+            const [ProofToken.protectiveOrder],
+            reg.bridges.values,
+            '2026-12-04',
+            jurisdictionCode: 'us-ut',
+          );
+          expect(
+            [for (final b in utPoUnlocked) b.bridgeId],
+            equals(['ut-protective-lease-shield']),
+          );
+
           final mspUnlocked = findUnlockedBridgesByProofs(
             const [ProofToken.msp],
             reg.bridges.values,
             '2026-11-30',
+            jurisdictionCode: 'us-or',
           );
           expect([
             for (final b in mspUnlocked) b.bridgeId,
@@ -333,6 +393,7 @@ void main() {
             const [ProofToken.liheap],
             reg.bridges.values,
             '2026-11-30',
+            jurisdictionCode: 'us-or',
           );
           expect([
             for (final b in liheapUnlocked) b.bridgeId,
@@ -430,16 +491,31 @@ void main() {
         final bundle = CivicRegistryBundle.fromJson(
           jsonDecode(bundleFile.readAsStringSync()) as Map<String, Object?>,
         );
+        int jurOrder(String code) => switch (code) {
+          'us-or' => 0,
+          'us-wa' => 1,
+          'us-ut' => 2,
+          _ => 9,
+        };
         final concreteWorkflows =
             reg.resolvedWorkflows.values.where((w) => !w.isAbstract).toList()
-              ..sort(
-                (a, b) => (a.homeOrder ?? 99).compareTo(b.homeOrder ?? 99),
-              );
+              ..sort((a, b) {
+                final jc = jurOrder(a.jurisdiction).compareTo(
+                  jurOrder(b.jurisdiction),
+                );
+                if (jc != 0) return jc;
+                final codeCmp = a.jurisdiction.compareTo(b.jurisdiction);
+                if (codeCmp != 0) return codeCmp;
+                return (a.homeOrder ?? 99).compareTo(b.homeOrder ?? 99);
+              });
         final bridgesList = reg.bridges.values.toList()
-          ..sort((a, b) => a.displayOrder.compareTo(b.displayOrder));
+          ..sort((a, b) {
+            final c = a.displayOrder.compareTo(b.displayOrder);
+            return c != 0 ? c : a.bridgeId.compareTo(b.bridgeId);
+          });
 
-        expect(bundle.conformanceCasesPassed, greaterThanOrEqualTo(55));
-        expect(reg.forms.length, equals(7));
+        expect(bundle.conformanceCasesPassed, greaterThanOrEqualTo(130));
+        expect(reg.forms.length, equals(9));
         expect(reg.driftEntries.length, equals(4));
 
         expect(
@@ -531,7 +607,7 @@ void main() {
             equals(['or-ojd-fee-waiver', 'or-wic-adjunct-transfer']),
           );
           final duplicateCiteRe = RegExp(
-            r'\((?:[^()]|\([^()]*\))*(?:ORS|OAR|C\.F\.R\.|U\.S\.C\.)(?:[^()]|\([^()]*\))*\)\s*\(',
+            r'\((?:[^()]|\([^()]*\))*(?:ORS|OAR|RCW|WAC|Utah Code|GR|C\.F\.R\.|U\.S\.C\.)(?:[^()]|\([^()]*\))*\)\s*\(',
           );
           for (final form in reg.forms.values) {
             expect(
@@ -542,7 +618,7 @@ void main() {
             );
             expect(
               RegExp(
-                r'\((?:[^()]|\([^()]*\))*(?:ORS|OAR|C\.F\.R\.|U\.S\.C\.)(?:[^()]|\([^()]*\))*\)',
+                r'\((?:[^()]|\([^()]*\))*(?:ORS|OAR|RCW|WAC|Utah Code|GR|C\.F\.R\.|U\.S\.C\.)(?:[^()]|\([^()]*\))*\)',
               ).hasMatch(form.title),
               isFalse,
               reason:
@@ -569,11 +645,13 @@ void main() {
               '/',
               '/or/renters/',
               '/or/safety-options/',
-              '/bridges/',
+              '/wa/renters/',
+              '/ut/renters/',
+              '/or/bridges/',
               '/open/',
               '/about/',
-              '/helpers/',
-              '/helpers/flyer/',
+              '/or/helpers/',
+              '/or/helpers/flyer/',
               '/404.html',
             ],
             asOf: '2026-12-04',
@@ -593,11 +671,15 @@ void main() {
           );
           expect(
             sitemap,
-            contains('<loc>https://civicdesk.net/or/safety-options/</loc>'),
+            contains('<loc>https://civicdesk.net/wa/renters/</loc>'),
           );
           expect(
             sitemap,
-            contains('<loc>https://civicdesk.net/helpers/flyer/</loc>'),
+            contains('<loc>https://civicdesk.net/ut/renters/</loc>'),
+          );
+          expect(
+            sitemap,
+            contains('<loc>https://civicdesk.net/or/helpers/flyer/</loc>'),
           );
           expect(sitemap, contains('<lastmod>2026-12-04</lastmod>'));
           expect(sitemap, isNot(contains('404.html')));
@@ -627,7 +709,7 @@ void main() {
       );
 
       test(
-        'partitions / into StateFrontDoorPage and /<state>/* hubs when multiple jurisdictions are present',
+        'partitions / into StateFrontDoorPage and /or/*, /wa/*, /ut/* hubs with state-scoped timezones',
         () async {
           final tmp = Directory.systemTemp.createTempSync('cd_multistate_test_');
           addTearDown(() {
@@ -649,88 +731,35 @@ void main() {
           copyTree(Directory(p.join(root, 'registry')), Directory(p.join(tmp.path, 'registry')));
           copyTree(Directory(p.join(root, 'site-root')), Directory(p.join(tmp.path, 'site-root')));
 
-          // Add a minimal valid Washington overlay sharing home_order: 1 with Oregon
-          final waRuleFile = File(
-            p.join(tmp.path, 'registry', 'rules', 'benefits', 'us-wa', 'benefits.yaml'),
-          )..parent.createSync(recursive: true);
-          waRuleFile.writeAsStringSync('''
-workflow_id: us-wa-benefits-test
-extends: us-fed-medicaid-floor
-abstract: false
-home_order: 1
-domain: benefits
-jurisdiction: us-wa
-jurisdiction_label: Washington
-slug: wa/benefits
-title: Washington Apple Health & Food Benefits
-short_title: Health & Food
-home_cue: Apple Health, Basic Food, WIC
-summary_line: Keep Apple Health or Basic Food active and reuse one benefit letter.
-icon: health
-safety_sensitive: false
-effective_from: "2026-01-01"
-effective_to: null
-last_verified: "2026-12-04"
-triage_questions:
-  - id: situation
-    prompt: What benefit step do you face?
-    options:
-      - value: renewal
-        label: Renew Apple Health
-        icon: check
-      - value: denied_or_cut
-        label: Benefit denied or cut
-        icon: alert
-criteria: []
-criterion_overrides:
-  - id: fed_ex_parte_data_first
-    cite: 42 C.F.R. § 435.916; WAC 182-504-0035
-    label: Check Washington Healthplanfinder renewal status
-    official_url: https://www.wahealthplanfinder.org/
-    official_label: Open Healthplanfinder
-    cover_slip_note: Requesting ex parte Apple Health renewal under 42 C.F.R. § 435.916 and WAC 182-504-0035.
-''');
-
-          final waTestFile = File(
-            p.join(tmp.path, 'registry', 'tests', 'us-wa-benefits-test.test.yaml'),
-          );
-          waTestFile.writeAsStringSync('''
-suite_id: us-wa-benefits-test-conformance
-workflow_id: us-wa-benefits-test
-cases:
-  - id: WA-BEN-TEST-01
-    description: Washington Apple Health renewal inherits federal ex parte check with WA Healthplanfinder override
-    origin: baseline
-    as_of: "2026-12-04"
-    inputs:
-      situation: renewal
-    expect:
-      matched_criteria_ids:
-        - fed_ex_parte_data_first
-      decision_modes:
-        - rule_bound
-      unlocked_bridge_ids:
-        - fed-medicaid-ex-parte
-      must_not_unlock_bridge_ids: []
-''');
-
           final summary = await CivicSiteBuilder.build(
             rootDir: tmp.path,
             cliAsOf: '2026-12-04',
             environment: const {'WORKERS_CI_COMMIT_SHA': '12345678'},
           );
-          expect(summary.workflowCount, equals(6));
+          expect(summary.workflowCount, equals(15));
 
           final rootHtml = File(p.join(tmp.path, 'dist', 'index.html')).readAsStringSync();
           expect(rootHtml, contains('Pick your state.'));
           expect(rootHtml, contains('href="/or/"'));
           expect(rootHtml, contains('href="/wa/"'));
+          expect(rootHtml, contains('href="/ut/"'));
 
           final orHub = File(p.join(tmp.path, 'dist', 'or', 'index.html')).readAsStringSync();
           expect(orHub, contains('Oregon laws checked'));
+          expect(orHub, contains('PT'));
+
+          final waHub = File(p.join(tmp.path, 'dist', 'wa', 'index.html')).readAsStringSync();
+          expect(waHub, contains('Washington laws checked'));
+          expect(waHub, contains('PT'));
+
+          final utHub = File(p.join(tmp.path, 'dist', 'ut', 'index.html')).readAsStringSync();
+          expect(utHub, contains('Utah laws checked'));
+          expect(utHub, contains('MT'));
+
           expect(File(p.join(tmp.path, 'dist', 'or', 'bridges', 'index.html')).existsSync(), isTrue);
           expect(File(p.join(tmp.path, 'dist', 'wa', 'bridges', 'index.html')).existsSync(), isTrue);
-          expect(File(p.join(tmp.path, 'dist', 'wa', 'helpers', 'index.html')).existsSync(), isTrue);
+          expect(File(p.join(tmp.path, 'dist', 'ut', 'bridges', 'index.html')).existsSync(), isTrue);
+          expect(File(p.join(tmp.path, 'dist', 'ut', 'helpers', 'flyer', 'index.html')).existsSync(), isTrue);
         },
       );
     },

@@ -16,15 +16,18 @@ final RegExp oververificationDemandRegex = RegExp(
 );
 
 final Map<ProofToken, RegExp> proofTokenLabelPatterns = {
-  ProofToken.medicaid: RegExp(r'\b(medicaid|ohp)\b', caseSensitive: false),
-  ProofToken.snap: RegExp(r'\bsnap\b', caseSensitive: false),
-  ProofToken.tanf: RegExp(r'\btanf\b', caseSensitive: false),
+  ProofToken.medicaid: RegExp(
+    r'\b(medicaid|ohp|apple health)\b',
+    caseSensitive: false,
+  ),
+  ProofToken.snap: RegExp(r'\b(snap|basic food)\b', caseSensitive: false),
+  ProofToken.tanf: RegExp(r'\b(tanf|fep)\b', caseSensitive: false),
   ProofToken.ssi: RegExp(r'\bssi\b', caseSensitive: false),
   ProofToken.wic: RegExp(r'\bwic\b', caseSensitive: false),
   ProofToken.liheap: RegExp(r'\bliheap\b', caseSensitive: false),
   ProofToken.msp: RegExp(r'\b(msp|medicare savings)\b', caseSensitive: false),
   ProofToken.protectiveOrder: RegExp(
-    r'\b(fapa|protective order)\b',
+    r'\b(fapa|protective order|protection order)\b',
     caseSensitive: false,
   ),
 };

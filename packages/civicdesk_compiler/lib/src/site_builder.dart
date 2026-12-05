@@ -1126,6 +1126,10 @@ abstract final class CivicSiteBuilder {
       }
     }
 
+    final defaultStateRoutes = multiState && activeStates.isNotEmpty
+        ? StateRoutePaths.forPrefix(activeStates.first.slugPrefix)
+        : StateRoutePaths.singleStateRoot;
+
     _writeText(
       distDir,
       'open/index.html',
@@ -1138,13 +1142,16 @@ abstract final class CivicSiteBuilder {
           assets: assets,
           forms: formsList,
           driftEntries: driftList,
+          stateRoutes: defaultStateRoutes,
         ),
       ),
     );
     _writeText(
       distDir,
       'about/index.html',
-      await JasprStaticRenderer.renderDocument(AboutPage(assets: assets)),
+      await JasprStaticRenderer.renderDocument(
+        AboutPage(assets: assets, stateRoutes: defaultStateRoutes),
+      ),
     );
     _writeText(
       distDir,
@@ -1161,6 +1168,7 @@ abstract final class CivicSiteBuilder {
               )
               .toList(),
           assets: assets,
+          stateRoutes: defaultStateRoutes,
         ),
       ),
     );

@@ -1,0 +1,215 @@
+workflow_id: us-wa-safety-options
+extends: null
+abstract: false
+home_order: 5
+domain: family_law
+jurisdiction: us-wa
+jurisdiction_label: Washington
+slug: wa/safety-options
+title: Washington Protection Orders & Lease Safety
+short_title: Lease & Safety
+home_cue: RCW 7.105, exit, ACP
+summary_line: File a $0 Civil Protection Order (RCW 7.105), exit a lease for $0, rekey locks, or join ACP.
+icon: shield
+safety_sensitive: true
+support_line:
+  label: Talk to someone (24/7 confidential)
+  phone_display: 1-800-799-7233
+  phone_href: tel:18007997233
+  text_note: or text START to 88788
+effective_from: "2026-01-01"
+effective_to: null
+last_verified: "2026-12-04"
+notice_matcher: null
+triage_questions:
+  - id: safety_goal
+    prompt: What safety step do you need?
+    options:
+      - value: protection_order
+        label: Get protection order
+        cue: $0 unified RCW 7.105 form
+        icon: shield
+      - value: leave_lease
+        label: End lease early
+        cue: $0 break fee (RCW 59.18.575)
+        icon: mail
+      - value: change_locks
+        label: Stay and change locks
+        cue: Prompt landlord lock change
+        icon: key
+      - value: address_privacy
+        label: Hide home address
+        cue: Free WA ACP & screening shield
+        icon: pin
+criteria:
+  - id: wa_rcw_7_105_protection_order
+    authority_layer: statute
+    cite: RCW 7.105.100; RCW 7.105.105(9); RCW 7.105.200
+    source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=7.105.100
+    source_retrieved: "2026-12-04"
+    decision_mode: judgment_bound
+    discretion:
+      authority_holder: Washington Superior or District Court Judicial Officer
+      bounds: Under RCW 7.105, one unified petition covers Domestic Violence, Sexual Assault, Stalking, and Vulnerable Adult protection orders with same-day/next-day ex parte review and a full hearing set within 14 days (RCW 7.105.200).
+      required_record: Sworn Petition for Protection Order (Form PO 001) filed online, remotely, or in person ($0 filing & law-enforcement service)
+    verification:
+      fact_ref: domestic_safety_verification
+      legally_sufficient: Sworn unified Petition for Protection Order (PO 001) for DV, sexual assault, stalking, or vulnerable-adult abuse; $0 filing, $0 service, and remote appearance rights (RCW 7.105.205).
+      proof_required:
+        - id: po_001_petition
+          label: Unified Petition PO 001 ($0)
+          icon: shield
+      common_oververification: Filing, certified copies, and sheriff/police service are $0 for DV, Sexual Assault, Stalking, and Vulnerable Adult orders (RCW 7.105.105(9)); no police report is required.
+      rule_guardrail: Under RCW 7.105, if you pick the wrong order category, the court must convert it rather than dismiss! Remote video/phone hearings are allowed under RCW 7.105.205.
+    when:
+      "==": [{ var: "safety_goal" }, "protection_order"]
+    clocks:
+      - trigger: filing_date
+        start_label: Temporary order issued
+        deadline_label: "Full hearing: 14 days"
+        after_label: 1-year+ / permanent order
+        consequence: Courts schedule the full protection-order hearing within 14 days of issuing a temporary ex parte order (RCW 7.105.200).
+        days: 14
+        unit: calendar_court
+        ics_title: Washington RCW 7.105 14-day full protection order hearing
+    unlocks_bridges:
+      - wa-protection-lease-shield
+    action_step:
+      order: 1
+      label: File $0 unified Petition for Protection Order (Form PO 001)
+      fee_label: $0 filing & service
+      fee:
+        amount_usd: 0
+        cite: RCW 7.105.105(9)
+        effective_from: "2022-07-01"
+      channels:
+        - online
+        - in_person
+        - phone_711
+      official_url: https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=142
+      official_label: Get $0 RCW 7.105 forms
+      cover_slip_note: Filing unified Petition for Protection Order under RCW 7.105.100. Under RCW 7.105.105(9), no filing, service, or certified-copy fee may be charged for DV, Sexual Assault, Stalking, or Vulnerable Adult protection orders.
+
+  - id: wa_rcw_59_18_575_release
+    authority_layer: statute
+    cite: RCW 59.18.575(1)–(3); RCW 59.18.580
+    source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=59.18.575
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: domestic_safety_verification
+      legally_sufficient: Written notice to landlord within 90 days of DV, sexual assault, stalking, or harassment, plus an RCW 7.105 order OR signed third-party statement (advocate, provider, clergy, or police).
+      proof_required:
+        - id: written_notice_90d
+          label: Written exit notice (within 90d)
+          icon: mail
+      proof_any_of:
+        - id: rcw_7_105_order
+          label: Protection order
+          icon: shield
+        - id: third_party_record
+          label: Advocate/provider/police record
+          icon: check
+      common_oververification: Landlords cannot charge lease-break fees, forfeit your deposit for leaving early, or disclose your verification record (RCW 59.18.575(2)–(4)).
+      rule_guardrail: Rent is owed only through the end of the month in which you vacate, and your deposit must be accounted for within 30 days after move-out (RCW 59.18.280).
+    when:
+      "==": [{ var: "safety_goal" }, "leave_lease"]
+    clocks:
+      - trigger: notice_date
+        start_label: Incident date
+        deadline_label: "Notify within: 90 days"
+        after_label: Released end of month ($0 fee)
+        consequence: Deliver written notice + verification within 90 days of the incident to exit with $0 lease-break fee.
+        days: 90
+        unit: calendar
+        ics_title: Washington RCW 59.18.575 90-day survivor lease-exit window
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: Deliver written RCW 59.18.575 exit notice + 1 verification record within 90 days
+      fee_label: $0 lease-break fee
+      fee:
+        amount_usd: 0
+        cite: RCW 59.18.575(2)
+        effective_from: "2022-07-01"
+      channels:
+        - in_person
+        - mail
+      official_url: https://www.washingtonlawhelp.org/
+      official_label: WA lease-exit packet
+      cover_slip_note: Notice of early termination under RCW 59.18.575 with statutory verification attached. Tenant is discharged from rent after the end of the month of vacating with $0 termination fee and full deposit return rights.
+    sequence_note:
+      text: "After move-out, track your 30-day deposit:"
+      link_label: Security deposit
+      url: /wa/renters/deposit/
+
+  - id: wa_rcw_59_18_585_locks
+    authority_layer: statute
+    cite: RCW 59.18.585
+    source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=59.18.585
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: domestic_safety_verification
+      legally_sufficient: Copy of a court order excluding a co-tenant under RCW 59.18.585(1) requires the landlord to rekey locks at tenant's expense and bars giving keys to the restrained co-tenant.
+      proof_required:
+        - id: exclusion_order_copy
+          label: Court order excluding co-tenant
+          icon: key
+      common_oververification: Once given a court exclusion order, a landlord cannot give a new key to the restrained co-tenant even if their name remains on the lease (RCW 59.18.585(1)).
+      rule_guardrail: If the person is not a co-tenant, ask in writing for immediate rekeying or check your lease lock rules; restrained co-tenants remain liable for their share of rent.
+    when:
+      "==": [{ var: "safety_goal" }, "change_locks"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: Give landlord your court exclusion order to rekey locks immediately
+      fee_label: Actual rekey cost
+      fee:
+        amount_usd: 0
+        cite: RCW 59.18.585(1)
+        effective_from: "2022-07-01"
+      channels:
+        - in_person
+        - mail
+      official_url: https://www.washingtonlawhelp.org/
+      official_label: Lock-change rights
+      cover_slip_note: Requesting immediate dwelling lock change under RCW 59.18.585(1) with attached court exclusion order; landlord may not provide keys to the restrained party.
+
+  - id: wa_sos_acp_address_shield
+    authority_layer: statute
+    cite: RCW 40.24.030; RCW 59.18.580
+    source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=40.24.030
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: domestic_safety_verification
+      legally_sufficient: Free enrollment with a certified WA ACP advocate for survivors of DV, sexual assault, trafficking, or stalking (no police report or court order required).
+      proof_required:
+        - id: wa_acp_intake
+          label: Free WA ACP intake
+          icon: pin
+      common_oververification: WA ACP requires no police report or protection order, and landlords/screeners cannot reject you for survivor status or prior protection orders (RCW 59.18.580).
+      rule_guardrail: Provides a legal Olympia substitute mailing address + free mail forwarding for state/local agencies, DOL licenses, voter registration, and schools.
+    when:
+      "==": [{ var: "safety_goal" }, "address_privacy"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: Enroll in Washington Secretary of State Address Confidentiality Program
+      fee_label: $0 free
+      fee:
+        amount_usd: 0
+        cite: RCW 40.24.030
+        effective_from: "2023-07-23"
+      channels:
+        - phone_711
+        - online
+      official_url: https://www.sos.wa.gov/acp
+      official_label: Open WA ACP
+      cover_slip_note: Presenting Washington Secretary of State ACP authorization card under RCW 40.24.030 requiring state and local agencies to accept my substitute address; RCW 59.18.580 bars survivor housing discrimination.

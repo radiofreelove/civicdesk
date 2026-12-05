@@ -1,0 +1,119 @@
+suite_id: us-ut-benefits-core-conformance
+workflow_id: us-ut-benefits-core
+cases:
+  - id: UT-BEN-01
+    description: Utah Adult Expansion Medicaid renewal inherits federal ex parte + Mass. v. Oz vacatur and warns that Utah starts 80-hr/month & 6-month rules on Jan 1, 2027 without hold-harmless delay
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      situation: renewal
+      renewal_group: expansion_19_64
+    expect:
+      matched_criteria_ids:
+        - fed_ex_parte_data_first
+        - fed_2027_community_engagement_litigation
+        - ut_dws_expansion_2027_review
+      decision_modes:
+        - rule_bound
+        - in_court
+      step_decision_modes:
+        - rule_bound
+        - in_court
+        - rule_bound
+      unlocked_bridge_ids:
+        - fed-medicaid-ex-parte
+      must_not_unlock_bridge_ids:
+        - ut-court-fee-waiver
+        - or-court-fee-waiver
+      clock_days:
+        - 30
+      has_oververification_warning: true
+      safety_sensitive: false
+
+  - id: UT-BEN-02
+    description: Exempt, parent, pregnant, or 65+ Utah Medicaid renewal omits 2027 work-rule check and unlocks ex parte + MSP/LIS
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      situation: renewal
+      renewal_group: exempt_or_other
+    expect:
+      matched_criteria_ids:
+        - fed_ex_parte_data_first
+        - ut_dws_exempt_renewal
+      unlocked_bridge_ids:
+        - fed-medicaid-ex-parte
+        - fed-msp-part-d-lis
+      clock_days:
+        - 30
+      safety_sensitive: false
+
+  - id: UT-BEN-03
+    description: Utah DWS denial replaces generic federal hearing criterion with DWS Adjudication & Appeals route and keeps 10-day + 90-day clocks
+    origin: algedonic_report
+    as_of: "2026-12-04"
+    inputs:
+      situation: denial
+    expect:
+      matched_criteria_ids:
+        - ut_dws_fair_hearing_route
+      clock_days:
+        - 10
+        - 90
+      any_of_proof_groups:
+        - [denial_letter, case_number]
+      has_oververification_warning: true
+      safety_sensitive: false
+
+  - id: UT-BEN-04
+    description: Urgent SNAP food path surfaces 7-day Expedited SNAP on Utah Horizon EBT card under 7 C.F.R. § 273.2(i)
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      situation: urgent_snap
+    expect:
+      matched_criteria_ids:
+        - ut_expedited_snap_7day
+      clock_days:
+        - 7
+      any_of_proof_groups:
+        - [photo_id, collateral_id]
+      has_oververification_warning: true
+
+  - id: UT-BEN-05
+    description: Active DWS myCase benefit letter unlocks WIC, Utah § 78A-2-302 court fee waiver, school meals (NSLP), HUD Safe Harbor, and weatherization without leaking OR or WA bridges
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      situation: unlock
+      has_benefit_letter: "yes"
+    expect:
+      matched_criteria_ids:
+        - ut_benefit_letter_unlock_yes
+      decision_modes:
+        - judgment_bound
+      unlocked_bridge_ids:
+        - fed-wic-adjunct
+        - ut-court-fee-waiver
+        - fed-school-meals-summer-ebt
+        - fed-hud-hotma-safe-harbor
+        - fed-renter-weatherization
+      must_not_unlock_bridge_ids:
+        - or-court-fee-waiver
+        - wa-gr34-fee-waiver
+      required_proof_ids:
+        - benefit_letter
+
+  - id: UT-BEN-06
+    description: Utah resident without benefit letter routes to DWS myCase / § 78A-2-302 <=150% FPL path with zero unlocked bridges
+    origin: algedonic_report
+    as_of: "2026-12-04"
+    inputs:
+      situation: unlock
+      has_benefit_letter: "no"
+    expect:
+      matched_criteria_ids:
+        - ut_benefit_letter_unlock_no
+      unlocked_bridge_ids: []
+      must_not_unlock_bridge_ids:
+        - ut-court-fee-waiver

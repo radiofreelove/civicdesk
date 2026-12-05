@@ -10,17 +10,20 @@ import 'package:material_ui/material_ui.dart';
 /// transition timers plus [AppLifecycleState.resumed] wake-up rechecks.
 class CivicThemeController extends ChangeNotifier with WidgetsBindingObserver {
   CivicThemeController({
-    this.jurisdiction = JurisdictionRegistry.defaultJurisdiction,
+    JurisdictionConfig jurisdiction = JurisdictionRegistry.defaultJurisdiction,
     DateTime Function()? clock,
     this.overrideCoordinates,
     this.observeLifecycle = true,
-  }) : _clock = clock ?? DateTime.now {
+  }) : defaultJurisdiction = jurisdiction,
+       _activeJurisdiction = jurisdiction,
+       _clock = clock ?? DateTime.now {
     if (observeLifecycle) {
       WidgetsBinding.instance.addObserver(this);
     }
   }
 
-  final JurisdictionConfig jurisdiction;
+  final JurisdictionConfig defaultJurisdiction;
+  JurisdictionConfig _activeJurisdiction;
   final DateTime Function() _clock;
   final SolarCoordinates? overrideCoordinates;
   final bool observeLifecycle;
@@ -29,6 +32,8 @@ class CivicThemeController extends ChangeNotifier with WidgetsBindingObserver {
   SolarScheduleSnapshot? _solarSnapshot;
   Timer? _solarTimer;
 
+  JurisdictionConfig get jurisdiction => _activeJurisdiction;
+  JurisdictionConfig get activeJurisdiction => _activeJurisdiction;
   ThemePreference get preference => _preference;
   SolarScheduleSnapshot? get solarSnapshot => _solarSnapshot;
 
@@ -63,6 +68,16 @@ class CivicThemeController extends ChangeNotifier with WidgetsBindingObserver {
     };
   }
 
+  void setJurisdiction(JurisdictionConfig next) {
+    if (_activeJurisdiction.code == next.code) return;
+    _activeJurisdiction = next;
+    if (_preference == ThemePreference.solarAuto) {
+      _cancelTimer();
+      _recomputeSolarAndSchedule();
+    }
+    notifyListeners();
+  }
+
   void setPreference(ThemePreference next) {
     _preference = next;
     _cancelTimer();
@@ -74,8 +89,9 @@ class CivicThemeController extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
   }
 
-  /// Resets preference back to default OS setting in RAM (e.g., on Quick Exit).
+  /// Resets preference and active state back to defaults in RAM (e.g., on Quick Exit).
   void resetInMemory() {
+    _activeJurisdiction = defaultJurisdiction;
     setPreference(ThemePreference.system);
   }
 
@@ -101,7 +117,7 @@ class CivicThemeController extends ChangeNotifier with WidgetsBindingObserver {
         overrideCoordinates ??
         SolarScheduleCalculator.resolveCoordinates(
           utcOffset: nowLocal.timeZoneOffset,
-          fallbackJurisdiction: jurisdiction,
+          fallbackJurisdiction: _activeJurisdiction,
         );
     final snapshot = SolarScheduleCalculator.evaluate(
       instantUtc: nowLocal.toUtc(),

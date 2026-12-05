@@ -10,12 +10,14 @@ class AboutPage extends StatelessComponent {
   const AboutPage({
     required this.assets,
     this.jurisdiction = JurisdictionRegistry.defaultJurisdiction,
+    this.stateRoutes = StateRoutePaths.singleStateRoot,
     this.steward = JurisdictionRegistry.steward,
     super.key,
   });
 
   final AssetPaths assets;
   final JurisdictionConfig jurisdiction;
+  final StateRoutePaths stateRoutes;
   final SiteStewardConfig steward;
 
   @override
@@ -28,13 +30,14 @@ class AboutPage extends StatelessComponent {
     return CivicLayout(
       title: 'About ${steward.siteName}',
       description:
-          'About ${steward.siteName}: an independent ${jurisdiction.name} public-interest rules guide maintained by ${steward.stewardName} with zero tracking, open citations, and tested accuracy.',
+          'About ${steward.siteName}: an independent public-interest rules guide maintained by ${steward.stewardName} with zero tracking, open citations, and tested accuracy.',
       safetySensitive: false,
       surface: 'reference',
       routePath: '/about/',
       canonicalPath: '/about/',
       assets: assets,
       jurisdiction: jurisdiction,
+      stateRoutes: stateRoutes,
       steward: steward,
       children: [
         h1([Component.text('About ${steward.siteName}')]),
@@ -92,14 +95,14 @@ class AboutPage extends StatelessComponent {
                 ' or court sources, logged publicly, and added as an automated test so it stays fixed.',
               ),
             ]),
-            const p(classes: 'cd-clock-note', [
-              Component.text(
+            p(classes: 'cd-clock-note', [
+              const Component.text(
                 'Helping residents as a 211 navigator, librarian, legal aid worker, or community partner? See the ',
               ),
-              a(href: '/helpers/', [
+              a(href: stateRoutes.helpersHref, const [
                 Component.text('Helper guide & flyer'),
               ]),
-              Component.text('.'),
+              const Component.text('.'),
             ]),
           ]),
         ]),

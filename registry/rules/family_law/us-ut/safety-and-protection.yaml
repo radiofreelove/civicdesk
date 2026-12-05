@@ -1,0 +1,223 @@
+workflow_id: us-ut-safety-options
+extends: null
+abstract: false
+home_order: 5
+domain: family_law
+jurisdiction: us-ut
+jurisdiction_label: Utah
+slug: ut/safety-options
+title: Utah Protective Orders & Safe Housing
+short_title: Lease & Safety
+home_cue: $0 orders, locks, ACP
+summary_line: File a $0 Utah Protective Order or Stalking Injunction, rekey locks, exit a lease, or join ACP.
+icon: shield
+safety_sensitive: true
+support_line:
+  label: Utah DV LINKLine (24/7 confidential)
+  phone_display: 1-800-897-5465
+  phone_href: tel:18008975465
+  text_note: or call National DV Hotline 1-800-799-7233
+effective_from: "2026-01-01"
+effective_to: null
+last_verified: "2026-12-04"
+notice_matcher: null
+triage_questions:
+  - id: safety_goal
+    prompt: What safety step do you need?
+    options:
+      - value: protective_order
+        label: Get protective order
+        cue: $0 Cohabitant, Dating, Sexual, Stalking
+        icon: shield
+      - value: leave_lease
+        label: End lease early
+        cue: Utah Code § 57-22-5.1 exit rules
+        icon: mail
+      - value: change_locks
+        label: Stay and change locks
+        cue: 24-hr / next-business-day lock rule
+        icon: key
+      - value: address_privacy
+        label: Safe at Home ACP
+        cue: Free Utah substitute address
+        icon: pin
+criteria:
+  - id: ut_78b_7_protective_orders
+    authority_layer: statute
+    cite: Utah Code §§ 78B-7-105(4), 78B-7-601, 78B-7-402, 78B-7-503, 78B-7-701
+    source_url: https://le.utah.gov/xcode/Title78B/Chapter7/78B-7-S105.html
+    source_retrieved: "2026-12-04"
+    decision_mode: judgment_bound
+    discretion:
+      authority_holder: Utah District Court Judge or Domestic Relations Commissioner
+      bounds: Judges review sworn MyPaperwork/OCAP petitions same-day/ex parte for Cohabitant Abuse (§ 78B-7-601), Dating Violence (§ 78B-7-402), Sexual Violence (§ 78B-7-503), or Civil Stalking Injunctions (§ 78B-7-701), setting a protective-order hearing within 21 days (§ 78B-7-604).
+      required_record: Sworn Request for Protective Order or Civil Stalking Injunction ($0 filing & service)
+    verification:
+      fact_ref: domestic_safety_verification
+      legally_sufficient: "Sworn MyPaperwork/OCAP petition matching your relationship: Cohabitant (spouse/ex/shared child/co-resident), Dating, Sexual Violence, or Civil Stalking Injunction (2+ acts)."
+      proof_required:
+        - id: ut_po_petition
+          label: Sworn MyPaperwork petition ($0)
+          icon: shield
+      common_oververification: Filing, certified copies, and sheriff service are 100% $0 across all Utah protective orders and stalking injunctions (§ 78B-7-105(4)); no police report is required.
+      rule_guardrail: "Unlike WA's single form, Utah separates Cohabitant, Dating, Sexual Violence, and Stalking orders — MyPaperwork/OCAP routes you to the exact form automatically!"
+    when:
+      "==": [{ var: "safety_goal" }, "protective_order"]
+    clocks:
+      - trigger: filing_date
+        start_label: Ex parte order issued
+        deadline_label: "Hearing set: within 21 days"
+        after_label: Final protective order
+        consequence: Courts set the protective-order hearing within 21 days after issuing an ex parte order (Utah Code § 78B-7-604).
+        days: 21
+        unit: calendar_court
+        ics_title: Utah 21-day protective order hearing window
+    unlocks_bridges:
+      - ut-protective-lease-shield
+    action_step:
+      order: 1
+      label: Prepare and file a $0 Utah Protective Order or Stalking Injunction in MyPaperwork
+      fee_label: $0 filing & service
+      fee:
+        amount_usd: 0
+        cite: Utah Code § 78B-7-105(4)
+        effective_from: "2020-07-01"
+      channels:
+        - online
+        - in_person
+        - phone_711
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/abuse-harassment/po.html
+      official_label: File $0 Utah order
+      cover_slip_note: Filing sworn Request for Protective Order / Stalking Injunction under Utah Code Title 78B, Chapter 7. Under § 78B-7-105(4), $0 filing, certified-copy, or law-enforcement service fees apply.
+
+  - id: ut_57_22_5_1_lease_termination
+    authority_layer: statute
+    cite: Utah Code § 57-22-5.1(4)
+    source_url: https://le.utah.gov/xcode/Title57/Chapter22/57-22-S5.1.html
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: domestic_safety_verification
+      legally_sufficient: Written termination notice + protective order/stalking injunction OR police report, lease compliance, AND either 45 days' written notice OR 15 days' rent payment (§ 57-22-5.1(4)).
+      proof_required:
+        - id: ut_written_exit_notice
+          label: Written termination notice
+          icon: mail
+      proof_any_of:
+        - id: ut_protective_order_copy
+          label: Protective order / injunction
+          icon: shield
+        - id: ut_police_report_copy
+          label: Law-enforcement report
+          icon: document
+      common_oververification: Once you satisfy Utah Code § 57-22-5.1(4) (either 45 days' notice OR 15 days' rent), the owner cannot charge remainder-of-lease rent or extra lease-break penalties!
+      rule_guardrail: "Unlike OR/WA ($0 fee), Utah § 57-22-5.1(4) requires 45 days' notice OR 15 days' rent if leaving sooner, plus a protective order/injunction or police report."
+    when:
+      "==": [{ var: "safety_goal" }, "leave_lease"]
+    clocks:
+      - trigger: notice_date
+        start_label: Notice delivered
+        deadline_label: "45 days (or pay 15d rent)"
+        after_label: Lease obligations end
+        consequence: Give 45 days' written notice to pay $0 termination fee, OR vacate immediately and pay 15 days' rent (§ 57-22-5.1(4)).
+        days: 45
+        unit: calendar
+        ics_title: Utah § 57-22-5.1 45-day survivor lease-exit window
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: Deliver written § 57-22-5.1 notice + protective order/police report (45d notice or 15d rent)
+      fee_label: $0 w/ 45d notice (or 15d rent)
+      fee:
+        amount_usd: 0
+        cite: Utah Code § 57-22-5.1(4)
+        effective_from: "2020-07-01"
+      channels:
+        - in_person
+        - mail
+      official_url: https://www.utcourts.gov/en/self-help/categories/housing/tenant/domestic-violence.html
+      official_label: Utah DV housing rights
+      cover_slip_note: Notice of Crime Victim Lease Termination under Utah Code § 57-22-5.1(4) with statutory protective order or police report attached.
+    sequence_note:
+      text: "After move-out, track your 30-day deposit:"
+      link_label: Security deposit
+      url: /ut/renters/deposit/
+
+  - id: ut_57_22_5_1_lock_change
+    authority_layer: statute
+    cite: Utah Code § 57-22-5.1(3)
+    source_url: https://le.utah.gov/xcode/Title57/Chapter22/57-22-S5.1.html
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: domestic_safety_verification
+      legally_sufficient: Protective order/injunction or police report (court exclusion order if perpetrator is a co-tenant) + lock cost requires owner to rekey by end of NEXT business day (§ 57-22-5.1(3)).
+      proof_required:
+        - id: ut_lock_proof
+          label: Protective order or police report
+          icon: key
+      common_oververification: Landlords cannot withhold a key from you or give a new key to an excluded perpetrator once served with a court exclusion order (Utah Code § 57-22-5.1(3)).
+      rule_guardrail: "Also protected: landlords cannot evict or penalize you for calling 911 or emergency assistance for domestic violence, stalking, or sexual assault (§ 57-22-5.1(2))!"
+    when:
+      "==": [{ var: "safety_goal" }, "change_locks"]
+    clocks:
+      - trigger: notice_date
+        start_label: Request + proof given
+        deadline_label: 1 business day
+        after_label: Tenant may rekey (after 24h)
+        consequence: Owner must rekey by end of next business day, or you may install a new lock after 24 hours (§ 57-22-5.1(3)).
+        days: 1
+        unit: judicial
+        ics_title: Utah next-business-day survivor lock-change deadline
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: Give owner your order/police report to change locks by end of next business day
+      fee_label: Reasonable lock cost
+      fee:
+        amount_usd: 0
+        cite: Utah Code § 57-22-5.1(3)
+        effective_from: "2020-07-01"
+      channels:
+        - in_person
+        - mail
+      official_url: https://www.utcourts.gov/en/self-help/categories/housing/tenant/domestic-violence.html
+      official_label: Lock-change steps
+      cover_slip_note: Requesting dwelling lock change by end of next business day under Utah Code § 57-22-5.1(3) with qualifying documentation attached.
+
+  - id: ut_safe_at_home_acp
+    authority_layer: statute
+    cite: Utah Code § 77-38-605
+    source_url: https://safeathome.utah.gov/
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: domestic_safety_verification
+      legally_sufficient: Free enrollment through a certified Utah Safe at Home assistant for DV, sexual assault, stalking, trafficking, or abuse survivors (no police report or court order needed).
+      proof_required:
+        - id: ut_safe_at_home_intake
+          label: Free Safe at Home intake
+          icon: pin
+      common_oververification: Safe at Home requires no police report or court order; Utah agencies, courts, schools, and DLD must accept your Salt Lake City substitute address (§ 77-38-608).
+      rule_guardrail: Enroll before or immediately after moving so your new physical street address never enters public driver-license, voter, school, or court files.
+    when:
+      "==": [{ var: "safety_goal" }, "address_privacy"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: Enroll in Utah Safe at Home (Address Confidentiality Program) for $0
+      fee_label: $0 free
+      fee:
+        amount_usd: 0
+        cite: Utah Code § 77-38-605
+        effective_from: "2022-07-01"
+      channels:
+        - online
+        - phone_711
+      official_url: https://safeathome.utah.gov/
+      official_label: Open Utah Safe at Home
+      cover_slip_note: Presenting Utah Safe at Home authorization card under Utah Code §§ 77-38-605 and 77-38-608 requiring state and local agencies and courts to accept my assigned substitute address.

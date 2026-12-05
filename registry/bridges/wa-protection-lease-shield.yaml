@@ -1,0 +1,24 @@
+bridge_id: wa-protection-lease-shield
+display_order: 10
+rung: 5
+jurisdiction: us-wa
+from_proofs:
+  - protective_order
+from_label: Protection order (RCW 7.105)
+to_program: wa_survivor_lease_locks_and_screening_shield
+to_label: $0-penalty lease exit, co-tenant lock change & screening shield
+unlock_chip: Lease exit, locks & shield
+decision_mode: rule_bound
+discretion: null
+cite: RCW 59.18.575; RCW 59.18.580; RCW 59.18.585
+source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=59.18.575
+also_requires: Written notice to landlord within 90 days of incident (RCW 59.18.575), or court order excluding co-tenant for locks.
+official_url: https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=142
+official_label: Get RCW 7.105 forms
+friction_bypassed: Proves $0-penalty end-of-month lease release, co-tenant lock exclusion, and tenant-screening protection.
+cover_slip_text: Attached is a valid Washington Civil Protection Order (RCW 7.105). Under RCW 59.18.575, this order satisfies verification to end my rental obligations at month-end with $0 lease-break penalty and full deposit rights, requires co-tenant lock exclusion under RCW 59.18.585, and bars adverse screening under RCW 59.18.580.
+oververification_warning: Landlords cannot demand a police report when a protection order is provided, charge lease-break fees, or reject survivor history (RCW 59.18.580).
+status_note: Qualified third-party statements (advocate, health provider, clergy, or law enforcement) also satisfy RCW 59.18.575 without a court order.
+effective_from: "2022-07-01"
+effective_to: null
+last_verified: "2026-12-04"

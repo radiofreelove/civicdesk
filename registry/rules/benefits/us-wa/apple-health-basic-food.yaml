@@ -1,0 +1,347 @@
+workflow_id: us-wa-benefits-core
+extends: us-fed-medicaid-floor
+abstract: false
+home_order: 1
+domain: benefits
+jurisdiction: us-wa
+jurisdiction_label: Washington
+slug: wa/benefits
+title: Washington Apple Health, Basic Food & WIC
+short_title: Benefits
+home_cue: Apple Health, SNAP
+summary_line: Keep Apple Health or Basic Food active and reuse one letter for WIC, GR 34 waivers, and housing.
+icon: health
+safety_sensitive: false
+effective_from: "2026-01-01"
+effective_to: null
+last_verified: "2026-12-04"
+notice_matcher:
+  title: Notice date
+  highlight_label: Notice Date
+  hint: Top right.
+triage_questions:
+  - id: situation
+    prompt: What do you need help with?
+    scope_note:
+      text: "Reuse one benefit letter to skip checks and fees. Basic Food portal:"
+      link_label: Washington Connection
+      url: https://www.washingtonconnection.org/home/
+    options:
+      - value: renewal
+        label: Apple Health renewal
+        cue: Keep Apple Health active
+        icon: calendar
+      - value: denial
+        label: Benefit denied or cut
+        cue: 10-day continued care & hearing
+        icon: alert
+      - value: urgent_snap
+        label: Urgent Basic Food
+        cue: 7-day emergency SNAP & rules
+        icon: clock
+      - value: unlock
+        label: Reuse benefit letter
+        cue: Mandatory GR 34 waiver, RTC & WIC
+        icon: key
+  - id: renewal_group
+    prompt: Which Apple Health group fits you?
+    show_if:
+      "==": [{ var: "situation" }, "renewal"]
+    scope_note:
+      text: Manage Apple Health renewals online at
+      link_label: Healthplanfinder
+      url: https://www.wahealthplanfinder.org/
+    options:
+      - value: expansion_19_64
+        label: Adult 19–64, not exempt
+        cue: 6-month checks start Jan 2027
+        icon: clock
+      - value: exempt_or_other
+        label: Exempt, parent, pregnant, 65+
+        cue: Exempt from 2027 work rules
+        icon: shield
+  - id: has_benefit_letter
+    prompt: Do you have Apple Health, Basic Food, TANF, or SSI?
+    show_if:
+      "==": [{ var: "situation" }, "unlock"]
+    scope_note:
+      text: Any of these four guarantees a mandatory GR 34 court fee waiver; see
+      link_label: Reuse one benefit letter
+      url: /wa/bridges/
+    options:
+      - value: yes
+        label: Have benefit letter
+        cue: Unlocks GR 34, RTC, WIC & meals
+        icon: check
+      - value: no
+        label: No benefit letter
+        cue: Apply in Healthplanfinder or DSHS
+        icon: document
+criterion_overrides:
+  - id: fed_ex_parte_data_first
+    cite: 42 C.F.R. § 435.916; WAC 182-504-0035
+    source_url: https://app.leg.wa.gov/wac/default.aspx?cite=182-504-0035
+    source_retrieved: "2026-12-04"
+    label: Check automatic renewal in Washington Healthplanfinder
+    official_url: https://www.wahealthplanfinder.org/
+    official_label: Healthplanfinder
+    cover_slip_note: Requesting ex parte Apple Health renewal review using electronic state wage and tax data first under 42 C.F.R. § 435.916 and WAC 182-504-0035.
+  - id: fed_2027_community_engagement_litigation
+    rule_guardrail: "On Nov. 17, 2026, WA HCA elected CMS hold-harmless: no Apple Health closures for work rules through June 30, 2027, and frailty is self-attested through 2027."
+criteria:
+  - id: wa_hca_renewal_channel
+    authority_layer: regulation
+    cite: WAC 182-504-0035; P.L. 119-21 §§ 71107, 71119
+    source_url: https://app.leg.wa.gov/wac/default.aspx?cite=182-504-0035
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: Healthplanfinder update or phone confirmation. Apple Health for Adults shifts to 6-month renewals starting Jan. 1, 2027 (Tribal/AI/AN members keep 12 months).
+      proof_required: []
+      common_oververification: null
+      rule_guardrail: "WA HCA hold-harmless protects adults from work-rule denials through June 30, 2027. Earning $580/mo, 80 monthly hours, or half-time school meets 2027 rules."
+    when:
+      and:
+        - "==": [{ var: "situation" }, "renewal"]
+        - "==": [{ var: "renewal_group" }, "expansion_19_64"]
+    clocks: []
+    unlocks_bridges:
+      - fed-medicaid-ex-parte
+    action_step:
+      order: 3
+      label: Confirm address and contact info in Healthplanfinder
+      fee_label: $0 free
+      fee:
+        amount_usd: 0
+        cite: WAC 182-504-0035
+        effective_from: "2024-06-03"
+      channels:
+        - online
+        - phone_711
+      official_url: https://www.wahealthplanfinder.org/
+      official_label: Update Healthplanfinder
+      cover_slip_note: null
+    sequence_note:
+      text: "Denied or ended?"
+      link_label: Appeal denial
+      url: /wa/benefits/denial/
+
+  - id: wa_hca_exempt_renewal
+    authority_layer: regulation
+    cite: WAC 182-504-0035; 42 C.F.R. § 435.916; P.L. 119-21 § 71119
+    source_url: https://app.leg.wa.gov/wac/default.aspx?cite=182-504-0035
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: If not auto-renewed, confirm eligibility and self-attest your exemption in Healthplanfinder (or Washington Connection for Classic Apple Health 65+/blind/disabled).
+      proof_required: []
+      common_oververification: HCA accepts self-attestation of medical frailty through all of 2027 without demanding doctor letters.
+      rule_guardrail: "Exempt: parents/caregivers of kids 13 and under, pregnant or postpartum, Tribal/AI/AN, Medicare/SSI, or medically frail. Over income? Check Cascade Care Savings."
+    when:
+      and:
+        - "==": [{ var: "situation" }, "renewal"]
+        - "==": [{ var: "renewal_group" }, "exempt_or_other"]
+    clocks: []
+    unlocks_bridges:
+      - fed-medicaid-ex-parte
+      - fed-msp-part-d-lis
+    action_step:
+      order: 2
+      label: Submit renewal or self-attest exemption in Healthplanfinder
+      fee_label: $0 free
+      fee:
+        amount_usd: 0
+        cite: WAC 182-504-0035
+        effective_from: "2024-06-03"
+      channels:
+        - online
+        - phone_711
+      official_url: https://www.wahealthplanfinder.org/
+      official_label: Open Healthplanfinder
+      cover_slip_note: Confirming Apple Health renewal and statutory community-engagement exemption under P.L. 119-21 § 71119 and WAC 182-504-0035 (self-attested frailty accepted through 2027).
+
+  - id: wa_oah_hearing_route
+    replaces: fed_fair_hearing_aid_pending
+    authority_layer: regulation
+    cite: WAC 182-526-0200; WAC 388-458-0040; 42 C.F.R. § 431.230
+    source_url: https://app.leg.wa.gov/wac/default.aspx?cite=182-526-0200
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: Oral, phone, or written Office of Administrative Hearings (OAH) request within 90 calendar days (within 10 days or before effective end date for continued benefits).
+      proof_required: []
+      proof_any_of:
+        - id: denial_letter
+          label: Termination or denial notice
+          icon: mail
+        - id: case_number
+          label: Client or case ID
+          icon: document
+      common_oververification: Phone hearing requests are valid; agencies cannot require a written form or lawyer to start an appeal.
+      rule_guardrail: Over the Apple Health limit? Check Cascade Care Savings (up to 250% FPL) or Apple Health Expansion options on Healthplanfinder.
+    when:
+      "==": [{ var: "situation" }, "denial"]
+    clocks:
+      - trigger: notice_date
+        start_label: Notice date
+        deadline_label: "Keep coverage: 10 days"
+        after_label: Coverage may pause
+        consequence: Ask within 10 days (or before termination date) for continued coverage during your appeal.
+        days: 10
+        unit: calendar
+        ics_title: Washington 10-day continued benefits deadline
+      - trigger: notice_date
+        start_label: Notice date
+        deadline_label: "Ask for hearing: 90 days"
+        after_label: Appeal window closes
+        consequence: Request an OAH administrative hearing within 90 calendar days of the notice date.
+        days: 90
+        unit: calendar
+        ics_title: Washington 90-day administrative hearing deadline
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: Request OAH hearing; ask within 10 days to keep benefits
+      fee_label: $0 free
+      fee:
+        amount_usd: 0
+        cite: WAC 182-526-0200
+        effective_from: "2024-01-01"
+      channels:
+        - phone_711
+        - online
+        - mail
+      official_url: https://app.leg.wa.gov/wac/default.aspx?cite=182-526-0200
+      official_label: Read WAC 182-526-0200
+      cover_slip_note: Requesting an administrative hearing under WAC 182-526-0200 / WAC 388-458-0040 and continued benefits pending hearing decision under 42 C.F.R. §§ 431.230–431.231.
+
+  - id: wa_expedited_basic_food_7day
+    authority_layer: regulation
+    cite: 7 C.F.R. § 273.2(i); WAC 388-406-0015
+    source_url: https://app.leg.wa.gov/wac/default.aspx?cite=388-406-0015
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: Identity verification alone starts 7-day Expedited Basic Food if gross monthly income is under $150 with $100 or less liquid resources, or shelter costs exceed monthly income plus cash.
+      proof_required: []
+      proof_any_of:
+        - id: photo_id
+          label: Photo ID
+          icon: id_card
+        - id: collateral_id
+          label: Identity check
+          icon: check
+      common_oververification: DSHS must issue 7-day Basic Food with identity proof alone; other documents can be postponed.
+      rule_guardrail: Apply on Washington Connection or call 1-877-501-2233 today to start the 7-day clock. Screen for ABAWD exemptions (child under 14, pregnancy, unfitness for work).
+    when:
+      "==": [{ var: "situation" }, "urgent_snap"]
+    clocks:
+      - trigger: filing_date
+        start_label: Application filed
+        deadline_label: "Emergency Basic Food: 7 days"
+        after_label: EBT benefits due
+        consequence: DSHS must make expedited Basic Food benefits available within 7 calendar days of application.
+        days: 7
+        unit: calendar
+        ics_title: Washington 7-day Expedited Basic Food deadline
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: Apply in Washington Connection for 7-day Basic Food
+      fee_label: $0 free
+      fee:
+        amount_usd: 0
+        cite: 7 C.F.R. § 273.2(i); WAC 388-406-0015
+        effective_from: "2024-01-01"
+      channels:
+        - online
+        - phone_711
+        - in_person
+      official_url: https://www.washingtonconnection.org/home/
+      official_label: Washington Connection
+      cover_slip_note: Requesting 7-calendar-day Expedited Basic Food screening and issuance under 7 C.F.R. § 273.2(i) and WAC 388-406-0015 with identity-only initial verification.
+
+  - id: wa_benefit_letter_unlock_yes
+    authority_layer: court_order
+    cite: Wash. GR 34(a)(3)(A); RCW 59.18.640(2); 7 C.F.R. § 246.7(d)(2)(vi)
+    source_url: https://www.courts.wa.gov/court_rules/pdf/GR/GA_GR_34_00_00.pdf
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: Active Apple Health, Basic Food (SNAP), TANF, or SSI verification letter unlocks mandatory GR 34 court fee waivers, free eviction counsel, WIC income skip, and school meal/SUN Bucks match.
+      proof_required:
+        - id: benefit_letter
+          label: Active benefit letter
+          icon: check
+      common_oververification: Under GR 34(a)(3)(A), clerks cannot demand pay stubs or bank statements when means-tested benefit proof is attached.
+      rule_guardrail: Download one copy of your award letter from Healthplanfinder or Washington Connection and reuse it across programs.
+    when:
+      and:
+        - "==": [{ var: "situation" }, "unlock"]
+        - "==": [{ var: "has_benefit_letter" }, "yes"]
+    clocks: []
+    unlocks_bridges:
+      - wa-gr34-fee-waiver
+      - wa-rtc-eviction-counsel
+      - fed-wic-adjunct
+      - fed-school-meals-summer-ebt
+      - fed-hud-hotma-safe-harbor
+      - fed-renter-weatherization
+    action_step:
+      order: 1
+      label: Reuse your benefit letter for GR 34 waivers, WIC, and housing
+      fee_label: $0
+      fee:
+        amount_usd: 0
+        cite: Wash. GR 34(a)(3)(A)
+        effective_from: "2010-12-07"
+      channels:
+        - online
+        - in_person
+      official_url: https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=85
+      official_label: GR 34 waiver form
+      cover_slip_note: Presenting active means-tested benefit verification for mandatory court fee waiver (GR 34(a)(3)(A)), WIC adjunctive income eligibility (7 C.F.R. § 246.7(d)(2)(vi)), and eviction counsel screening (RCW 59.18.640).
+
+  - id: wa_benefit_letter_unlock_no
+    authority_layer: regulation
+    cite: WAC 182-503-0005; WAC 388-406-0005; Wash. GR 34(a)(3)(B)
+    source_url: https://app.leg.wa.gov/wac/default.aspx?cite=182-504-0035
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: Apply online in Healthplanfinder (health) or Washington Connection (food/cash); in court, GR 34(a)(3)(B) also mandates fee waivers at or below 125% FPL without benefits.
+      proof_required: []
+      common_oververification: Courts cannot require benefit enrollment to file a GR 34 income-based fee waiver (mandatory at <= 125% FPL).
+      rule_guardrail: Once approved for Apple Health or Basic Food, one award letter unlocks WIC, school meals, weatherization, and court waivers.
+    when:
+      and:
+        - "==": [{ var: "situation" }, "unlock"]
+        - "==": [{ var: "has_benefit_letter" }, "no"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: Screen in Washington Connection or file GR 34 <=125% FPL waiver
+      fee_label: $0 free
+      fee:
+        amount_usd: 0
+        cite: Wash. GR 34(a)(3)(B)
+        effective_from: "2010-12-07"
+      channels:
+        - online
+        - phone_711
+      official_url: https://www.washingtonconnection.org/home/
+      official_label: Washington Connection
+      cover_slip_note: Requesting mandatory civil fee waiver under Washington GR 34(a)(3)(B) based on household income at or below 125% of the federal poverty guideline.

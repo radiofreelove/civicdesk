@@ -42,7 +42,7 @@ class BridgesPage extends StatelessComponent {
 
     final activeTitle = activeProof == null
         ? 'Reuse One Benefit Letter: ${jurisdiction.name} Proof Skips'
-        : '$activeProofLabel: Reuse One Benefit Letter (${jurisdiction.name})';
+        : '$activeProofLabel: ${jurisdiction.name} Proof Skips';
 
     final medicaidLabel = ProofToken.medicaid.labelForJurisdiction(
       jurisdiction.code,

@@ -1,13 +1,13 @@
 concept_id: income
 label: Countable Income
-summary: Six programs serving the same Oregon household define "income" differently across tax units, deductions, imputation rules, and lookback windows, unless a legal proof bridge skips repeat math.
+summary: Federal, Oregon, Washington, and Utah programs define "income" differently across tax units, deductions, imputation rules, and fee-waiver thresholds, unless a legal proof bridge skips repeat math.
 reconciliation_axes:
   - inclusions_exclusions
   - time_window
   - threshold_vs_definition
   - downstream_feedback
 divergence_type: federal_state_split
-implications_of_change: Aligning income definitions without adjusting program thresholds creates benefits cliffs; reusing an approved benefit letter (WIC income skip, HUD Safe Harbor, ORS 21.682 fee waiver, or ORS 25.245 support presumption) avoids repeat paperwork without changing underlying thresholds.
+implications_of_change: Aligning income definitions without adjusting program thresholds creates benefits cliffs; reusing an approved benefit letter (WIC income skip, HUD Safe Harbor, mandatory WA GR 34 fee waiver, or discretionary OR ORS 21.682 / UT § 78A-2-304 review) avoids repeat paperwork without changing underlying thresholds.
 programs:
   - program_id: us-or-medicaid-ohp
     jurisdiction: us-or
@@ -17,6 +17,22 @@ programs:
     window: Current monthly or projected annual income (6-month renewals for expansion adults; Oregon starts them in late 2027).
     cite: 42 C.F.R. § 435.603; P.L. 119-21 § 71107
     source_url: https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-G/section-435.603
+  - program_id: us-wa-medicaid-apple-health
+    jurisdiction: us-wa
+    program_name: Washington Apple Health (Medicaid MAGI)
+    definition: IRS Modified Adjusted Gross Income (MAGI), with 2027 expansion community-engagement compliance satisfied by $580/mo household income or 80 monthly hours (HCA hold-harmless through June 30, 2027).
+    household_boundary: Federal tax filing unit (plus non-filer household rules).
+    window: Current monthly income; 6-month renewals for Apple Health for Adults begin January 1, 2027.
+    cite: 42 C.F.R. § 435.603; WAC 182-504-0035
+    source_url: https://app.leg.wa.gov/wac/default.aspx?cite=182-504-0035
+  - program_id: us-ut-medicaid-adult
+    jurisdiction: us-ut
+    program_name: Utah Adult Expansion & Targeted Adult Medicaid
+    definition: IRS Modified Adjusted Gross Income (MAGI), with mandatory 80-hour/month or $580/month community engagement enforced starting January 1, 2027 unless exempt.
+    household_boundary: Federal tax filing unit (plus non-filer household rules).
+    window: Current monthly income; 6-month eligibility reviews and community-engagement checks begin January 1, 2027.
+    cite: 42 C.F.R. § 435.603; Utah Code § 26B-3-113
+    source_url: https://medicaid.utah.gov/community-engagement-requirement/
   - program_id: us-or-snap
     jurisdiction: us-or
     program_name: Oregon SNAP
@@ -44,17 +60,41 @@ programs:
   - program_id: us-or-court-fee-waiver
     jurisdiction: us-or
     program_name: Oregon Civil Court Fee Waiver or Deferral
-    definition: Total monthly household income, liquid assets, and subsistence expenses showing inability to pay court fees (active OHP, SNAP, TANF, SSI, or WIC supports waiver or deferral review).
+    definition: Total monthly household income, liquid assets, and subsistence expenses showing inability to pay court fees (active OHP, SNAP, TANF, SSI, or WIC supports discretionary waiver or deferral review).
     household_boundary: Applicant and household dependents listed on the OJD financial declaration.
     window: Current monthly income and benefit enrollment on the date of filing.
     cite: ORS 21.682
     source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors021.html
+  - program_id: us-wa-gr34-fee-waiver
+    jurisdiction: us-wa
+    program_name: Washington GR 34 Mandatory Court Fee Waiver
+    definition: Mandatory rule-bound fee waiver when receiving means-tested benefits (Apple Health, Basic Food/SNAP, TANF, ABD, SSI) or household income at or below 125% FPL (discretionary above 125% FPL on financial hardship).
+    household_boundary: Applicant and household dependents financially supported by the applicant.
+    window: Current monthly net income or active means-tested benefit status at filing.
+    cite: Wash. GR 34(a)(3)
+    source_url: https://www.courts.wa.gov/court_rules/pdf/GR/GA_GR_34_00_00.pdf
+  - program_id: us-ut-court-fee-waiver
+    jurisdiction: us-ut
+    program_name: Utah Court Indigency Fee Waiver
+    definition: Monthly income, liquid assets, and necessary living expenses showing inability to pay fees (means-tested Utah Medicaid, SNAP, TANF/FEP, or SSI supports judicial indigency finding, or income at or below 150% FPL).
+    household_boundary: Applicant and dependents listed on the Utah Courts Motion to Waive Fees.
+    window: Current monthly income, assets, and benefit status on the date of filing.
+    cite: Utah Code §§ 78A-2-302, 78A-2-304
+    source_url: https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html
   - program_id: us-or-child-support
     jurisdiction: us-or
     program_name: Oregon Child Support Guidelines
-    definition: Gross wages, recurring overtime, SSDI, VA disability, and UI minus $1,729/mo self-support reserve (July 2026 to June 2027), mandatory union dues, parent health insurance, and non-joint children; excludes SNAP and child benefits; may impute unearned potential income unless disabled or incarcerated; TANF/SSI/OSIP/GA carry a $0 non-accrual rebuttable presumption.
+    definition: Gross wages, recurring overtime, SSDI, VA disability, and UI minus $1,729/mo self-support reserve (July 2026 to June 2027), mandatory union dues, parent health insurance, and non-joint children; excludes SNAP and child benefits; TANF/SSI carry a $0 non-accrual rebuttable presumption.
     household_boundary: Joint children plus legally responsible non-joint minor or 18-year-old high-school children.
     window: Current monthly actual or imputed income (periodic review every 35 months or earlier on substantial change).
     cite: OAR 137-050-0715; OAR 137-050-0745; ORS 25.245
     source_url: https://secure.sos.state.or.us/oard/view.action?ruleNumber=137-050-0715
-last_verified: "2026-12-03"
+  - program_id: us-ut-child-support
+    jurisdiction: us-ut
+    program_name: Utah Child Support Guidelines & Low Income Table
+    definition: Monthly adjusted gross income under income-shares tables, with an obligor-only Low Income Table (§ 81-6-305) that also exempts low-income obligors from Utah's Jan. 1, 2027 minimal child care award (§ 81-6-209(1)(b)).
+    household_boundary: Joint children plus qualified natural or adopted children in either parent's home (§ 81-6-202).
+    window: Current or historical annual/monthly gross income rounded to the nearest dollar.
+    cite: Utah Code §§ 81-6-204, 81-6-209, 81-6-305
+    source_url: https://le.utah.gov/xcode/Title81/Chapter6/81-6-S305.html
+last_verified: "2026-12-04"

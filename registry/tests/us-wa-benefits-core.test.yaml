@@ -1,0 +1,157 @@
+suite_id: us-wa-benefits-core-conformance
+workflow_id: us-wa-benefits-core
+cases:
+  - id: WA-BEN-01
+    description: Apple Health expansion adult renewal inherits federal ex parte check + Mass. v. Oz vacatur and surfaces Healthplanfinder channel with HCA hold-harmless guardrail
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      situation: renewal
+      renewal_group: expansion_19_64
+    expect:
+      matched_criteria_ids:
+        - fed_ex_parte_data_first
+        - fed_2027_community_engagement_litigation
+        - wa_hca_renewal_channel
+      decision_modes:
+        - rule_bound
+        - in_court
+      step_decision_modes:
+        - rule_bound
+        - in_court
+        - rule_bound
+      unlocked_bridge_ids:
+        - fed-medicaid-ex-parte
+      must_not_unlock_bridge_ids:
+        - wa-gr34-fee-waiver
+        - or-court-fee-waiver
+      clock_days:
+        - 30
+      has_oververification_warning: true
+      safety_sensitive: false
+
+  - id: WA-BEN-02
+    description: Exempt, parent, pregnant, or 65+ Apple Health renewal omits 2027 work-rule check and unlocks ex parte + MSP/LIS
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      situation: renewal
+      renewal_group: exempt_or_other
+    expect:
+      matched_criteria_ids:
+        - fed_ex_parte_data_first
+        - wa_hca_exempt_renewal
+      step_decision_modes:
+        - rule_bound
+        - rule_bound
+      unlocked_bridge_ids:
+        - fed-medicaid-ex-parte
+        - fed-msp-part-d-lis
+      clock_days:
+        - 30
+      has_oververification_warning: true
+      safety_sensitive: false
+
+  - id: WA-BEN-03
+    description: Apple Health or Basic Food denial replaces generic federal hearing criterion with WA OAH WAC 182-526-0200 route and keeps 10-day + 90-day clocks
+    origin: algedonic_report
+    as_of: "2026-12-04"
+    inputs:
+      situation: denial
+    expect:
+      matched_criteria_ids:
+        - wa_oah_hearing_route
+      step_decision_modes:
+        - rule_bound
+      unlocked_bridge_ids: []
+      clock_days:
+        - 10
+        - 90
+      any_of_proof_groups:
+        - [denial_letter, case_number]
+      fee_amounts_usd:
+        - 0
+      has_oververification_warning: true
+      safety_sensitive: false
+
+  - id: WA-BEN-04
+    description: Urgent Basic Food path surfaces 7-day Expedited Basic Food under 7 C.F.R. § 273.2(i) and WAC 388-406-0015
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      situation: urgent_snap
+    expect:
+      matched_criteria_ids:
+        - wa_expedited_basic_food_7day
+      step_decision_modes:
+        - rule_bound
+      unlocked_bridge_ids: []
+      clock_days:
+        - 7
+      any_of_proof_groups:
+        - [photo_id, collateral_id]
+      fee_amounts_usd:
+        - 0
+      has_oververification_warning: true
+      safety_sensitive: false
+
+  - id: WA-BEN-05
+    description: Active Apple Health, Basic Food, TANF, or SSI letter unlocks mandatory GR 34 waiver, free eviction counsel, WIC, SUN Bucks, HUD Safe Harbor, and weatherization without leaking Oregon bridges
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      situation: unlock
+      has_benefit_letter: "yes"
+    expect:
+      matched_criteria_ids:
+        - wa_benefit_letter_unlock_yes
+      step_decision_modes:
+        - rule_bound
+      unlocked_bridge_ids:
+        - fed-wic-adjunct
+        - wa-gr34-fee-waiver
+        - fed-school-meals-summer-ebt
+        - fed-hud-hotma-safe-harbor
+        - fed-renter-weatherization
+        - wa-rtc-eviction-counsel
+      must_not_unlock_bridge_ids:
+        - or-court-fee-waiver
+        - ut-court-fee-waiver
+      required_proof_ids:
+        - benefit_letter
+      has_oververification_warning: true
+      safety_sensitive: false
+
+  - id: WA-BEN-06
+    description: Washington resident without benefit letter routes to Washington Connection / GR 34 <=125% FPL path with zero unlocked bridges
+    origin: algedonic_report
+    as_of: "2026-12-04"
+    inputs:
+      situation: unlock
+      has_benefit_letter: "no"
+    expect:
+      matched_criteria_ids:
+        - wa_benefit_letter_unlock_no
+      step_decision_modes:
+        - rule_bound
+      unlocked_bridge_ids: []
+      must_not_unlock_bridge_ids:
+        - wa-gr34-fee-waiver
+        - wa-rtc-eviction-counsel
+      has_oververification_warning: true
+      safety_sensitive: false
+
+  - id: WA-BEN-07
+    description: Forward check in 2027 keeps Apple Health renewal rules and federal litigation guardrail active
+    origin: baseline
+    as_of: "2027-01-15"
+    inputs:
+      situation: renewal
+      renewal_group: expansion_19_64
+    expect:
+      matched_criteria_ids:
+        - fed_ex_parte_data_first
+        - fed_2027_community_engagement_litigation
+        - wa_hca_renewal_channel
+      clock_days:
+        - 30

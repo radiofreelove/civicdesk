@@ -1,0 +1,115 @@
+suite_id: us-wa-family-core-conformance
+workflow_id: us-wa-family-core
+cases:
+  - id: WA-FAM-01
+    description: Served WA family papers with benefit letter surfaces $0 20d/60d Response clock and mandatory GR 34 seminar/surcharge waiver
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      family_issue: served_papers
+      has_benefit_letter: "yes"
+    expect:
+      matched_criteria_ids:
+        - wa_family_20d_60d_response
+        - wa_family_served_gr34_yes
+      unlocked_bridge_ids:
+        - wa-gr34-fee-waiver
+      clock_days:
+        - 20
+      fee_amounts_usd:
+        - 0
+        - 0
+      has_oververification_warning: true
+      safety_sensitive: false
+
+  - id: WA-FAM-02
+    description: Served WA family papers without benefit letter routes to county Facilitator and <=125% FPL GR 34 path
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      family_issue: served_papers
+      has_benefit_letter: "no"
+    expect:
+      matched_criteria_ids:
+        - wa_family_20d_60d_response
+        - wa_family_served_gr34_no
+      unlocked_bridge_ids: []
+      clock_days:
+        - 20
+
+  - id: WA-FAM-03
+    description: Starting WA divorce or parenting case with benefit letter surfaces 90-day waiting period and mandatory $0 GR 34 filing waiver
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      family_issue: start_case
+      has_benefit_letter: "yes"
+    expect:
+      matched_criteria_ids:
+        - wa_family_start_90d_waiting
+        - wa_family_start_gr34_yes
+      unlocked_bridge_ids:
+        - wa-gr34-fee-waiver
+      clock_days:
+        - 90
+      has_oververification_warning: true
+
+  - id: WA-FAM-04
+    description: Starting WA divorce or parenting case without benefit letter surfaces ~$314 fee with <=125% FPL mandatory GR 34 option
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      family_issue: start_case
+      has_benefit_letter: "no"
+    expect:
+      matched_criteria_ids:
+        - wa_family_start_90d_waiting
+        - wa_family_start_gr34_no
+      unlocked_bridge_ids: []
+      clock_days:
+        - 90
+
+  - id: WA-FAM-05
+    description: Child support path surfaces DSHS DCS $0 upfront route, 125% FPL self-support reserve, and SSI/TANF/ABD/SNAP exclusion
+    origin: algedonic_report
+    as_of: "2026-12-04"
+    inputs:
+      family_issue: child_support
+    expect:
+      matched_criteria_ids:
+        - wa_child_support_dcs_reserve
+      step_decision_modes:
+        - rule_bound
+      fee_amounts_usd:
+        - 0
+      has_oververification_warning: true
+
+  - id: WA-FAM-06
+    description: Parenting-plan modification with benefit letter flags judgment_bound adequate-cause rule and unlocks GR 34 waiver of $56 fee
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      family_issue: modify_enforce
+      has_benefit_letter: "yes"
+    expect:
+      matched_criteria_ids:
+        - wa_family_modify_enforce
+        - wa_family_modify_gr34_yes
+      decision_modes:
+        - judgment_bound
+        - rule_bound
+      unlocked_bridge_ids:
+        - wa-gr34-fee-waiver
+
+  - id: WA-FAM-07
+    description: Parenting-plan modification without benefit letter flags $56 modification fee and <=125% FPL GR 34 option
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      family_issue: modify_enforce
+      has_benefit_letter: "no"
+    expect:
+      matched_criteria_ids:
+        - wa_family_modify_enforce
+        - wa_family_modify_gr34_no
+      unlocked_bridge_ids: []

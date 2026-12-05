@@ -1,0 +1,27 @@
+bridge_id: wa-gr34-fee-waiver
+display_order: 2
+rung: 5
+jurisdiction: us-wa
+from_proofs:
+  - medicaid
+  - snap
+  - tanf
+  - ssi
+from_label: Apple Health, Basic Food (SNAP), TANF, or SSI
+to_program: wa_gr34_civil_court_fee_waiver
+to_label: Mandatory Washington GR 34 court fee & surcharge waiver
+unlock_chip: GR 34 waiver
+decision_mode: rule_bound
+discretion: null
+cite: Wash. GR 34(a)(3)(A)
+source_url: https://www.courts.wa.gov/court_rules/pdf/GR/GA_GR_34_00_00.pdf
+also_requires: Filing Motion and Declaration for Waiver of Civil Fees and Surcharges (Form GR 34.0100) in any Washington trial court.
+official_url: https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=85
+official_label: Get Washington GR 34 forms
+friction_bypassed: Mandates waiving civil filing fees and surcharges automatically upon showing active means-tested benefits.
+cover_slip_text: Attached is active proof of means-tested benefits (Apple Health, Basic Food/SNAP, TANF, or SSI) with Form GR 34.0100. Under Washington General Rule 34(a)(3)(A), an applicant receiving a means-tested state or federal benefit is indigent as a matter of law and civil filing fees and surcharges must be waived.
+oververification_warning: Clerks cannot charge a fee to file a GR 34 motion or demand bank statements or pay stubs when active benefit proof is attached.
+status_note: Unlike discretionary fee-waiver states, GR 34(a)(3)(A)–(B) makes waiver mandatory for means-tested benefit recipients and households at or below 125% FPL.
+effective_from: "2010-12-07"
+effective_to: null
+last_verified: "2026-12-04"

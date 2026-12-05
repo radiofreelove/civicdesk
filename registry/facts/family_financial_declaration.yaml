@@ -1,0 +1,14 @@
+fact_id: family_financial_declaration
+label: Family court financial declaration
+plain_description: Sworn court financial declaration or child support worksheet showing monthly income, childcare, and health-insurance costs.
+authoritative_source:
+  agency: State Trial Court or Child Support Agency
+  system: Domestic Relations Financial Declaration & Child Support Worksheet (45 C.F.R. § 302.56)
+  url: https://www.ecfr.gov/current/title-45/subtitle-B/chapter-III/part-302/section-302.56
+verification_mechanism: written_notice
+volatility: point_in_time
+typical_validity_days: 90
+correction_process:
+  summary: File and serve an updated financial declaration or child support worksheet if household income, childcare, or insurance costs change substantially.
+  url: https://www.acf.hhs.gov/css/parents
+last_verified: "2026-12-04"

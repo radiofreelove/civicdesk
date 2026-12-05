@@ -1,0 +1,155 @@
+suite_id: us-ut-renters-core-conformance
+workflow_id: us-ut-renters-core
+cases:
+  - id: UT-RENT-01
+    description: 3-business-day nonpayment notice surfaces business-day weekend/holiday exclusion and treble-damages holdover warning
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      renter_issue: eviction_notice
+      notice_type: nonpayment_3bd
+    expect:
+      matched_criteria_ids:
+        - ut_3bd_pay_or_vacate
+      step_decision_modes:
+        - rule_bound
+      clock_days:
+        - 3
+      required_proof_ids:
+        - ut_3bd_notice
+      has_oververification_warning: true
+      safety_sensitive: false
+
+  - id: UT-RENT-02
+    description: 3-calendar-day cure/nuisance notice distinguishes 3 calendar days from 3 business days
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      renter_issue: eviction_notice
+      notice_type: comply_3cd
+    expect:
+      matched_criteria_ids:
+        - ut_3cd_comply_or_nuisance
+      clock_days:
+        - 3
+      has_oververification_warning: true
+
+  - id: UT-RENT-03
+    description: 15-day end-of-month notice checks >=15 days prior to end of rental period under § 78B-6-802(1)(b)(i)
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      renter_issue: eviction_notice
+      notice_type: end_15d
+    expect:
+      matched_criteria_ids:
+        - ut_15d_end_of_month
+      clock_days:
+        - 15
+      has_oververification_warning: true
+
+  - id: UT-RENT-04
+    description: Unlawful lockout or utility interruption surfaces Utah Code § 78B-6-814 forcible exclusion protection
+    origin: algedonic_report
+    as_of: "2026-12-04"
+    inputs:
+      renter_issue: eviction_notice
+      notice_type: illegal_lockout
+    expect:
+      matched_criteria_ids:
+        - ut_illegal_lockout_814
+      clock_days: []
+      has_oververification_warning: true
+
+  - id: UT-RENT-05
+    description: Utah Unlawful Detainer Summons with benefit letter surfaces urgent 3-business-day Answer clock ($0 Answer fee) and § 78A-2-302 counterclaim waiver
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      renter_issue: eviction_court
+      has_benefit_letter: "yes"
+    expect:
+      matched_criteria_ids:
+        - ut_eviction_summons_3bd_answer
+        - ut_eviction_court_waiver_yes
+      decision_modes:
+        - rule_bound
+        - judgment_bound
+      unlocked_bridge_ids:
+        - ut-court-fee-waiver
+      clock_days:
+        - 3
+      has_oververification_warning: true
+
+  - id: UT-RENT-06
+    description: Utah Unlawful Detainer Summons without benefit letter keeps $0 Answer protection and omits benefit bridge
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      renter_issue: eviction_court
+      has_benefit_letter: "no"
+    expect:
+      matched_criteria_ids:
+        - ut_eviction_summons_3bd_answer
+        - ut_eviction_court_waiver_no
+      unlocked_bridge_ids: []
+      clock_days:
+        - 3
+
+  - id: UT-RENT-07
+    description: Eviction expungement surfaces automatic/stipulated/petition sealing under Utah Code §§ 78B-6-852–854
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      renter_issue: eviction_sealing
+    expect:
+      matched_criteria_ids:
+        - ut_eviction_expungement_852
+      fee_amounts_usd:
+        - 0
+      has_oververification_warning: true
+
+  - id: UT-RENT-08
+    description: Rent increase path discloses § 57-20-1 rent-control preemption while enforcing fixed-term lease locks and 15-day advance notice
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      renter_issue: rent_increase
+    expect:
+      matched_criteria_ids:
+        - ut_rent_increase_15d_notice
+      clock_days:
+        - 15
+      has_oververification_warning: true
+
+  - id: UT-RENT-09
+    description: Security deposit with benefit letter surfaces 30-day surrender clock, 5-business-day Tenant's Notice (§ 57-17-5), and § 78A-2-302 Small Claims waiver
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      renter_issue: deposit
+      has_benefit_letter: "yes"
+    expect:
+      matched_criteria_ids:
+        - ut_deposit_30d_and_5d_notice
+        - ut_deposit_waiver_yes
+      unlocked_bridge_ids:
+        - ut-court-fee-waiver
+      clock_days:
+        - 30
+      has_oververification_warning: true
+
+  - id: UT-RENT-10
+    description: Security deposit without benefit letter surfaces 5-business-day Tenant's Notice and Small Claims recovery without benefit bridge
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      renter_issue: deposit
+      has_benefit_letter: "no"
+    expect:
+      matched_criteria_ids:
+        - ut_deposit_30d_and_5d_notice
+        - ut_deposit_waiver_no
+      unlocked_bridge_ids: []
+      clock_days:
+        - 30

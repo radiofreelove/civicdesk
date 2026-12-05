@@ -171,8 +171,15 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     expect(favIco.headers()["content-type"]).toContain("image/x-icon");
 
     const orIndex = await request.get("/or/", { maxRedirects: 0 });
-    expect(orIndex.status()).toBe(301);
-    expect(orIndex.headers()["location"]).toBe("/");
+    expect(orIndex.status()).toBe(200);
+
+    const legacyBridges = await request.get("/bridges/", { maxRedirects: 0 });
+    expect(legacyBridges.status()).toBe(301);
+    expect(legacyBridges.headers()["location"]).toContain("/or/bridges/");
+
+    const legacyHelpers = await request.get("/helpers/", { maxRedirects: 0 });
+    expect(legacyHelpers.status()).toBe(301);
+    expect(legacyHelpers.headers()["location"]).toContain("/or/helpers/");
 
     const legacySafety = await request.get("/or/safety-lease/", {
       maxRedirects: 0,
@@ -191,7 +198,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     });
     expect(retiredSubsidized.status()).toBe(301);
     expect(retiredSubsidized.headers()["location"]).toBe(
-      "/bridges/#fed-hud-hotma-safe-harbor"
+      "/or/bridges/#fed-hud-hotma-safe-harbor"
     );
 
     const retiredHeat = await request.get("/or/renters/rent_heat_aid/", {
@@ -199,7 +206,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     });
     expect(retiredHeat.status()).toBe(301);
     expect(retiredHeat.headers()["location"]).toBe(
-      "/bridges/#fed-renter-weatherization"
+      "/or/bridges/#fed-renter-weatherization"
     );
 
     const legacyRenewal = await request.get("/or/benefits/renewal/no/", {
@@ -272,8 +279,11 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
 
-    // 1. Housing Court triage flow with benefit letter
+    // 1. State Front Door -> Oregon Hub -> Housing Court triage flow with benefit letter
     await page.goto("/");
+    await expect(page.locator("h1")).toHaveText("Pick your state.");
+    await page.getByRole("link", { name: /^Oregon/i }).click();
+    await expect(page).toHaveURL(/\/or\/$/);
     await expect(page.locator(".cd-tile-wide")).toHaveCount(0);
     await page.getByRole("link", { name: /Housing Court/i }).click();
     await expect(page).toHaveURL(/\/or\/renters\/$/);
@@ -311,7 +321,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       page.locator("strong", { hasText: /ORS 90\.394/i })
     ).toBeVisible();
     await expect(
-      page.locator('a[href="/bridges/#or-court-fee-waiver"]')
+      page.locator('a[href="/or/bridges/#or-court-fee-waiver"]')
     ).toBeVisible();
 
     // Negative unlock check: no-letter route must not show active unlock chip
@@ -326,7 +336,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(page.locator(".cd-unlock-chip")).toHaveCount(6);
 
     // 2. Family Court triage flow (linked Lease & Safety + 30-day response + folded fee waiver) with zero JS
-    await page.goto("/");
+    await page.goto("/or/");
     await page.getByRole("link", { name: /Family Court/i }).click();
     await expect(page).toHaveURL(/\/or\/family\/$/);
     await expect(
@@ -341,8 +351,8 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     );
     await expect(page.locator(".cd-unlock-box")).toHaveCount(0);
 
-    // 3. Pre-rendered static /bridges/<proof>/ routes work 100% without JS
-    await page.goto("/bridges/");
+    // 3. Pre-rendered static /or/bridges/<proof>/ routes work 100% without JS
+    await page.goto("/or/bridges/");
     await expect(page.locator('.cd-nav a[aria-current="page"]')).toHaveText(
       "Reuse one benefit letter"
     );
@@ -351,7 +361,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     );
 
     await page.getByRole("link", { name: /LIHEAP \(heat\)/i }).click();
-    await expect(page).toHaveURL(/\/bridges\/liheap\/$/);
+    await expect(page).toHaveURL(/\/or\/bridges\/liheap\/$/);
     await expect(page.locator("#cd-bridge-status")).toContainText(
       "LIHEAP (heat) unlocks 1 of 10 legal bridges."
     );
@@ -359,17 +369,17 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(page.locator("#fed-wic-adjunct")).toHaveCount(0);
 
     await page.getByRole("link", { name: /Clear selection/i }).click();
-    await expect(page).toHaveURL(/\/bridges\/$/);
+    await expect(page).toHaveURL(/\/or\/bridges\/$/);
     await expect(page.locator("#cd-bridge-status")).toContainText(
       "Showing all 10 legal bridges."
     );
 
     await page.getByRole("link", { name: /Protective order \(FAPA\)/i }).click();
-    await expect(page).toHaveURL(/\/bridges\/protective_order\/$/);
+    await expect(page).toHaveURL(/\/or\/bridges\/protective_order\/$/);
     await expect(page.locator("#or-fapa-housing-support-shield")).toBeVisible();
 
     await page.getByRole("link", { name: /Medicare Savings \(MSP\)/i }).click();
-    await expect(page).toHaveURL(/\/bridges\/msp\/$/);
+    await expect(page).toHaveURL(/\/or\/bridges\/msp\/$/);
     await expect(page.locator("#fed-msp-part-d-lis")).toBeVisible();
 
     await context.close();
@@ -794,7 +804,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await page.goto("/about/", { waitUntil: "networkidle" });
     await expect(page.locator('footer a[href^="mailto:"]')).toHaveCount(0);
     await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto("/bridges/", { waitUntil: "networkidle" });
+    await page.goto("/or/bridges/", { waitUntil: "networkidle" });
     const btnWidths = await page
       .locator(".cd-seg-track-wrap .cd-seg-btn")
       .evaluateAll((els) =>
@@ -882,8 +892,8 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       /Wait 1–2 days/i
     );
 
-    // Home page: single "Helping someone?" link (footer only)
-    await page.goto("/", { waitUntil: "networkidle" });
+    // State hub page (/or/): single "Helping someone?" link
+    await page.goto("/or/", { waitUntil: "networkidle" });
     const homeBodyText = await page.locator("body").innerText();
     const homeHelpingCount = (homeBodyText.match(/Helping someone\?/g) ?? []).length;
     expect(homeHelpingCount).toBe(1);
@@ -919,7 +929,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       "Content-Security-Policy: default-src 'self', Referrer-Policy: no-referrer"
     );
 
-    await page.goto("/helpers/", { waitUntil: "networkidle" });
+    await page.goto("/or/helpers/", { waitUntil: "networkidle" });
     await expect(page.locator('.cd-nav a[aria-current="page"]')).toHaveCount(0);
     await expect(page.locator("main")).toContainText("Theia");
     await expect(page.locator("main")).toContainText("rocicorp@muse.ai");
@@ -936,7 +946,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     });
     expect(helpersButtonGap).toBeGreaterThanOrEqual(12);
     await page.getByRole("link", { name: /Open printable 1-page flyer/i }).click();
-    await expect(page).toHaveURL(/\/helpers\/flyer\/$/);
+    await expect(page).toHaveURL(/\/or\/helpers\/flyer\/$/);
     await expect(page.locator('.cd-nav a[aria-current="page"]')).toHaveCount(0);
     await expect(page.locator('svg.cd-qr-svg[role="img"]')).toBeVisible();
     await expect(page.locator(".cd-flyer")).toContainText("civicdesk.net");
@@ -947,9 +957,12 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
   }) => {
     const mobileRoutes = [
       "/",
-      "/bridges/",
-      "/bridges/snap/",
-      "/bridges/protective_order/",
+      "/or/",
+      "/wa/",
+      "/ut/",
+      "/or/bridges/",
+      "/or/bridges/snap/",
+      "/or/bridges/protective_order/",
       "/or/benefits/",
       "/or/benefits/renewal/expansion_19_64/",
       "/or/renters/",
@@ -959,8 +972,10 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       "/or/family/served_papers/yes/",
       "/or/id-records/",
       "/or/safety-options/",
-      "/helpers/",
-      "/helpers/flyer/",
+      "/wa/renters/eviction_court/yes/",
+      "/ut/renters/eviction_court/yes/",
+      "/or/helpers/",
+      "/or/helpers/flyer/",
       "/about/",
       "/open/",
     ];
@@ -1016,6 +1031,9 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
 
     const darkRoutes = [
       "/",
+      "/or/",
+      "/wa/",
+      "/ut/",
       "/or/renters/",
       "/or/renters/eviction_notice/nonpayment/yes/",
       "/or/renters/eviction_court/yes/",
@@ -1024,10 +1042,12 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       "/or/benefits/renewal/expansion_19_64/",
       "/or/id-records/",
       "/or/safety-options/",
-      "/bridges/",
+      "/or/bridges/",
+      "/wa/bridges/",
+      "/ut/bridges/",
       "/open/",
       "/about/",
-      "/helpers/flyer/",
+      "/or/helpers/flyer/",
       "/404.html",
     ];
 
@@ -1048,7 +1068,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
         `Dark mode axe violations on ${route}: ${JSON.stringify(axeResults.violations, null, 2)}`
       ).toEqual([]);
 
-      if (route === "/helpers/flyer/") {
+      if (route === "/or/helpers/flyer/") {
         const qrBg = await page
           .locator(".cd-qr-box")
           .evaluate((el) => getComputedStyle(el).backgroundColor);
@@ -1234,9 +1254,9 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     page,
     context,
   }) => {
-    // 1. Start on Home with OS Light and verify unrelated window.name is safely ignored
+    // 1. Start on Oregon hub with OS Light and verify unrelated window.name is safely ignored
     await page.emulateMedia({ colorScheme: "light" });
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/or/", { waitUntil: "networkidle" });
     await page.evaluate(() => {
       window.name = "unrelated-external-tab";
     });
@@ -1244,7 +1264,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     expect(await page.locator("html").getAttribute("data-theme")).toBeNull();
     await expect(page.locator("[data-cd-theme-label]")).toHaveText("Theme: System");
 
-    // 2. Select Dark mode on Home, then tap through Renters triage prompts -> Action Pass
+    // 2. Select Dark mode on Oregon hub, then tap through Renters triage prompts -> Action Pass
     await page.locator(".cd-theme-trigger").click();
     await page.locator('[data-cd-theme-choice="dark"]').click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -1281,8 +1301,8 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await page.locator('[data-cd-theme-choice="light"]').click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 
-    await page.locator('nav.cd-nav a[href="/bridges/"]').click();
-    await page.waitForURL("**/bridges/");
+    await page.locator('nav.cd-nav a[href="/or/bridges/"]').click();
+    await page.waitForURL("**/or/bridges/");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     await expect(page.locator("[data-cd-theme-label]")).toHaveText("Theme: Light");
     expect(
@@ -1316,8 +1336,8 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     // 5. Switch back to System -> clears window.name and follows OS across clicks
     await page.locator('[data-cd-theme-choice="system"]').click();
     expect(await page.evaluate(() => window.name)).toBe("");
-    await page.locator('nav.cd-nav a[href="/"]').click();
-    await page.waitForURL(/\/$/);
+    await page.locator('nav.cd-nav a[href="/or/"]').click();
+    await page.waitForURL(/\/or\/$/);
     expect(await page.locator("html").getAttribute("data-theme")).toBeNull();
     await expect(page.locator("[data-cd-theme-label]")).toHaveText("Theme: System");
 
@@ -1348,7 +1368,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     page,
   }) => {
     await page.emulateMedia({ colorScheme: "dark" });
-    await page.goto("/helpers/flyer/", { waitUntil: "networkidle" });
+    await page.goto("/or/helpers/flyer/", { waitUntil: "networkidle" });
     const flyerColors = await page.locator(".cd-flyer").evaluate((el) => {
       const s = getComputedStyle(el);
       return { bg: s.backgroundColor, color: s.color };
@@ -1358,6 +1378,9 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
 
     const routes = [
       "/",
+      "/or/",
+      "/wa/",
+      "/ut/",
       "/or/benefits/",
       "/or/benefits/renewal/expansion_19_64/",
       "/or/benefits/denial/",
@@ -1370,11 +1393,13 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       "/or/family/child_support/yes/",
       "/or/id-records/",
       "/or/safety-options/",
-      "/bridges/",
+      "/or/bridges/",
+      "/wa/bridges/",
+      "/ut/bridges/",
       "/open/",
       "/about/",
-      "/helpers/",
-      "/helpers/flyer/",
+      "/or/helpers/",
+      "/or/helpers/flyer/",
     ];
     for (const route of routes) {
       await page.goto(route, { waitUntil: "networkidle" });
@@ -1637,8 +1662,8 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
   test("QC comprehension, journey, and packet polish checks (Items 1-4, 6, 8, 9, 11-16)", async ({
     page,
   }) => {
-    // Item 4: benefit letter -> bridges -> fee waivers chain on home & benefits index
-    await page.goto("/", { waitUntil: "networkidle" });
+    // Item 4: benefit letter -> bridges -> fee waivers chain on state hub & benefits index
+    await page.goto("/or/", { waitUntil: "networkidle" });
     await expect(page.locator(".cd-chain-note")).toContainText(
       /Reuse one benefit letter to skip checks and fees\./i
     );
@@ -1647,17 +1672,17 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       /Reuse one benefit letter to skip checks and fees\./i
     );
 
-    // Item 1: bridge defined on /bridges/, bridges mentioned on /helpers/ & /helpers/flyer/
-    await page.goto("/bridges/", { waitUntil: "networkidle" });
+    // Item 1: bridge defined on /or/bridges/, bridges mentioned on /or/helpers/ & /or/helpers/flyer/
+    await page.goto("/or/bridges/", { waitUntil: "networkidle" });
     await expect(page.locator(".cd-lead")).toContainText(
       /A bridge lets one document prove the same fact/i
     );
-    await page.goto("/helpers/", { waitUntil: "networkidle" });
+    await page.goto("/or/helpers/", { waitUntil: "networkidle" });
     await expect(page.locator("main")).toContainText(/legal bridges/i);
     await expect(page.locator("main")).toContainText(/Name & ID/i);
     await expect(page.locator("main")).toContainText(/buttons directly above the pass/i);
     await expect(page.locator("main")).toContainText(/Copy cover slip/i);
-    await page.goto("/helpers/flyer/", { waitUntil: "networkidle" });
+    await page.goto("/or/helpers/flyer/", { waitUntil: "networkidle" });
     await expect(page.locator("main")).toContainText(/Legal bridges/i);
     await expect(page.locator("main")).toContainText(/Action passes/i);
 
@@ -1886,9 +1911,9 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       "/or/renters/",
       "/or/safety-options/",
       "/or/id-records/",
-      "/bridges/",
+      "/or/bridges/",
       "/about/",
-      "/helpers/flyer/",
+      "/or/helpers/flyer/",
       "/404.html",
     ];
     for (const route of checkRoutes) {
@@ -2058,6 +2083,53 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await dateInput.evaluate((el) => el.setAttribute("data-cd-jurisdiction", "us-wa"));
     await dateInput.fill("2026-10-28");
     await expect(clockCard.locator("[data-cd-deadline-cell]")).toContainText("Mon, Nov 30, 2026");
+  });
+
+  test("PR 3B multi-state E2E: <35w State Front Door (/), WA HB 1217 & Right to Counsel, UT 3-business-day clock, MT build stamp & 5-day deposit notice", async ({
+    page,
+  }) => {
+    // 1. Root / is <35-word StateFrontDoorPage linking to /or/, /wa/, /ut/
+    await page.goto("/", { waitUntil: "networkidle" });
+    await expect(page.locator("h1")).toHaveText("Pick your state.");
+    await expect(page.locator('main a[href="/or/"]')).toBeVisible();
+    await expect(page.locator('main a[href="/wa/"]')).toBeVisible();
+    await expect(page.locator('main a[href="/ut/"]')).toBeVisible();
+
+    // 2. Washington: HB 1217 rent cap, Right to Counsel, localized Washington Law Help footer, and RCW 59.18.575 lease-release form
+    await page.goto("/wa/renters/rent_increase/", { waitUntil: "networkidle" });
+    await expect(page.locator(".cd-steps")).toContainText(/9\.683%/);
+    await expect(page.locator(".cd-pass-help").first()).toContainText("Washington LawHelp");
+
+    await page.goto("/wa/bridges/", { waitUntil: "networkidle" });
+    await expect(page.locator("#wa-gr34-fee-waiver")).toBeVisible();
+    await expect(page.locator("#wa-rtc-eviction-counsel")).toBeVisible();
+    await expect(page.locator("#or-court-fee-waiver")).toHaveCount(0);
+
+    await page.goto("/wa/safety-options/", { waitUntil: "networkidle" });
+    await page.locator('.cd-seg-btn[role="radio"]', { hasText: "End lease early" }).click();
+    const waLeasePkt = page.locator('[data-cd-branch-item="1"] [data-cd-packet="true"]');
+    await waLeasePkt.locator("summary").click();
+    await expect(waLeasePkt.locator('[data-cd-form-heading="true"]')).toHaveText(
+      "Survivor Early Lease Release Notice (RCW 59.18.575)"
+    );
+
+    // 3. Utah: Mountain Time (MT) build stamp, 3-business-day summons clock skipping weekends & Pioneer Day, and § 57-17-5 deposit notice
+    await page.goto("/ut/", { waitUntil: "networkidle" });
+    await expect(page.locator(".cd-build-stamp")).toContainText("MT");
+
+    await page.goto("/ut/renters/eviction_court/yes/", { waitUntil: "networkidle" });
+    await expect(page.locator(".cd-pass-help").first()).toContainText("Utah Legal Services");
+    const utDate = page.locator("[data-cd-date-input]").first();
+    // Thu, Jul 23, 2026 + 3 business days (Fri Jul 24 = Pioneer Day in UT, Sat/Sun skipped -> Mon Jul 27, Tue Jul 28, Wed Jul 29)
+    await utDate.fill("2026-07-23");
+    await expect(page.locator("[data-cd-deadline-cell]").first()).toHaveText("Wed, Jul 29, 2026");
+
+    await page.goto("/ut/renters/deposit/yes/", { waitUntil: "networkidle" });
+    const utPkt = page.locator('[data-cd-packet="true"]');
+    await utPkt.locator("summary").click();
+    await expect(utPkt.locator('[data-cd-form-heading="true"]')).toHaveText(
+      "Tenant 5-Business-Day Notice to Provide Deposit Disposition (Utah Code §§ 57-17-3, 57-17-5)"
+    );
   });
 });
 

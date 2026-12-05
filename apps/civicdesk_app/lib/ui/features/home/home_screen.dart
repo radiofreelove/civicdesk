@@ -15,6 +15,7 @@ class HomeScreen extends StatelessWidget {
     required this.onOpenBridges,
     required this.onOpenHelpers,
     this.jurisdiction = JurisdictionRegistry.defaultJurisdiction,
+    this.onSelectJurisdiction,
     super.key,
   });
 
@@ -23,10 +24,12 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onOpenBridges;
   final VoidCallback onOpenHelpers;
   final JurisdictionConfig jurisdiction;
+  final ValueChanged<JurisdictionConfig>? onSelectJurisdiction;
 
   @override
   Widget build(BuildContext context) {
     final palette = CivicPaletteExtension.of(context);
+    final activeStates = bundle.activeJurisdictions;
     final scopedWorkflows = bundle.workflowsForJurisdiction(jurisdiction.code);
     final workflows = scopedWorkflows.isNotEmpty
         ? scopedWorkflows
@@ -69,6 +72,26 @@ class HomeScreen extends StatelessWidget {
           style: Theme.of(context).textTheme.bodySmall
               ?.copyWith(color: palette.inkSecondary),
         ),
+        if (activeStates.length > 1 && onSelectJurisdiction != null) ...[
+          const SizedBox(height: 14),
+          Semantics(
+            container: true,
+            label: 'Select state',
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final stateConfig in activeStates)
+                  _StateSelectorPill(
+                    key: Key('state-chip-${stateConfig.slugPrefix}'),
+                    stateConfig: stateConfig,
+                    selected: stateConfig.code == effectiveJurisdiction.code,
+                    onTap: () => onSelectJurisdiction!(stateConfig),
+                  ),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: 20),
         LayoutBuilder(
           builder: (context, constraints) {
@@ -296,6 +319,84 @@ class _TopicTileState extends State<_TopicTile> {
                         ),
                       ),
                     ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StateSelectorPill extends StatelessWidget {
+  const _StateSelectorPill({
+    required this.stateConfig,
+    required this.selected,
+    required this.onTap,
+    super.key,
+  });
+
+  final JurisdictionConfig stateConfig;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = CivicPaletteExtension.of(context);
+    final selectedFg = palette.isHighContrast
+        ? palette.inkPrimary
+        : palette.ruleInk;
+
+    return MergeSemantics(
+      child: Semantics(
+        selected: selected,
+        child: OutlinedButton(
+          onPressed: onTap,
+          style:
+              OutlinedButton.styleFrom(
+                minimumSize: const Size(88, 48),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
+                backgroundColor: selected
+                    ? palette.accentSoft
+                    : palette.bgSurface,
+                foregroundColor: selected ? selectedFg : palette.inkPrimary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(
+                    CivicDesignTokens.radiusMd,
+                  ),
+                ),
+              ).copyWith(
+                side: WidgetStateProperty.resolveWith((states) {
+                  if (states.contains(WidgetState.focused)) {
+                    return BorderSide(color: palette.focusRing, width: 2.5);
+                  }
+                  return BorderSide(
+                    color: selected
+                        ? palette.selectedBorder
+                        : palette.interactiveBorder,
+                    width: selected ? 2.0 : palette.interactiveBorderWidth,
+                  );
+                }),
+              ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CivicIcon(
+                selected ? 'check' : 'pin',
+                size: 17,
+                color: selected ? selectedFg : palette.accentPrimary,
+              ),
+              const SizedBox(width: 7),
+              Flexible(
+                child: Text(
+                  stateConfig.name,
+                  style: TextStyle(
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                   ),
                 ),
               ),
