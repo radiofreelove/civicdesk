@@ -49,12 +49,14 @@ class ActionPassCard extends StatefulWidget {
 
 class _ActionPassCardState extends State<ActionPassCard> {
   int? _pastLeadStepOrder;
+  bool _bilingualCoverSlip = false;
 
   @override
   void didUpdateWidget(covariant ActionPassCard oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.evaluation != widget.evaluation) {
       _pastLeadStepOrder = null;
+      _bilingualCoverSlip = false;
     }
   }
 
@@ -752,11 +754,23 @@ class _ActionPassCardState extends State<ActionPassCard> {
     final stepTitles = matched
         .map((c) => c.actionStep.coverSlipNote ?? c.actionStep.label)
         .join(' ');
-    final slipBody =
+    final englishBody =
         'To Whom It May Concern: I am submitting this written request under '
         '$cites. $stepTitles Please provide written notice of your decision '
         'and any appeal or hearing rights.\n\n'
         'Laws checked: $cites (CivicDesk open rules, checked ${formatHumanDate(workflow.lastVerified)}).';
+    final slipBody = _bilingualCoverSlip
+        ? 'Español (resumen para usted): Presento esta solicitud o constancia '
+              'escrita conforme a $cites; solicito confirmación escrita y aviso '
+              'de mis derechos de apelación o audiencia.\n\n'
+              'English (for clerk or agency): $englishBody'
+        : englishBody;
+    final headingText = _bilingualCoverSlip
+        ? 'Hoja de portada legal bilingüe / Bilingual legal cover slip:'
+        : 'Cover slip (printed law-citation sheet to attach to your form or notice):';
+    final blanksText = _bilingualCoverSlip
+        ? 'Nombre / Name: _______________   Fecha / Date: ___________'
+        : 'Name: _____________________   Date: _______________';
 
     return Material(
       color: palette.bgSubtle,
@@ -782,14 +796,14 @@ class _ActionPassCardState extends State<ActionPassCard> {
           Align(
             alignment: Alignment.centerLeft,
             child: Text(
-              'Cover slip (printed law-citation sheet to attach to your form or notice):',
+              headingText,
               style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(fontWeight: FontWeight.w700),
             ),
           ),
           const SizedBox(height: 6),
           Text(
-            'Name: _____________________   Date: _______________',
+            blanksText,
             semanticsLabel: 'Blank lines for your name and date',
             style: Theme.of(context).textTheme.bodySmall,
           ),
@@ -798,17 +812,40 @@ class _ActionPassCardState extends State<ActionPassCard> {
           const SizedBox(height: 10),
           Align(
             alignment: Alignment.centerLeft,
-            child: OutlinedButton.icon(
-              key: const Key('copy-cover-slip-btn'),
-              onPressed: () async {
-                await Clipboard.setData(ClipboardData(text: slipBody));
-                if (!context.mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Copied cover slip text.')),
-                );
-              },
-              icon: CivicIcon('copy', size: 17, color: palette.inkPrimary),
-              label: const Text('Copy cover slip'),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  key: const Key('copy-cover-slip-btn'),
+                  onPressed: () async {
+                    await Clipboard.setData(ClipboardData(text: slipBody));
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Copied cover slip text.')),
+                    );
+                  },
+                  icon: CivicIcon('copy', size: 17, color: palette.inkPrimary),
+                  label: const Text('Copy cover slip'),
+                ),
+                Semantics(
+                  toggled: _bilingualCoverSlip,
+                  child: OutlinedButton.icon(
+                    key: const Key('toggle-bilingual-slip-btn'),
+                    onPressed: () => setState(
+                      () => _bilingualCoverSlip = !_bilingualCoverSlip,
+                    ),
+                    icon: CivicIcon(
+                      'globe',
+                      size: 17,
+                      color: _bilingualCoverSlip
+                          ? palette.ruleInk
+                          : palette.inkPrimary,
+                    ),
+                    label: const Text('Español / Bilingual'),
+                  ),
+                ),
+              ],
             ),
           ),
         ],

@@ -132,6 +132,22 @@ class OpenRulesPage extends StatelessComponent {
               IconSvg('arrow_right', small: true),
             ]),
           ]),
+          a(href: '/v1/attestations/index.json', classes: 'cd-tile', [
+            span(classes: 'cd-tile-icon', [IconSvg('shield')]),
+            span(classes: 'cd-tile-body', [
+              span(classes: 'cd-tile-title', [
+                Component.text('Open attestation spec'),
+              ]),
+              span(classes: 'cd-tile-cue', [
+                Component.text(
+                  '/v1/attestations/ SD-JWT VC & W3C VC 2.0',
+                ),
+              ]),
+            ]),
+            span(classes: 'cd-tile-arrow', [
+              IconSvg('arrow_right', small: true),
+            ]),
+          ]),
         ]),
         if (driftEntries.isNotEmpty)
           section(

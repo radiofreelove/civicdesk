@@ -8,8 +8,20 @@
 /helpers/ /or/helpers/ 301
 /medicaid /or/benefits/ 301
 /medicaid/ /or/benefits/ 301
+/benefits /or/benefits/ 301
+/benefits/ /or/benefits/ 301
 /id-records /or/id-records/ 301
 /id-records/ /or/id-records/ 301
+/renters /or/renters/ 301
+/renters/ /or/renters/ 301
+/housing /or/renters/ 301
+/housing/ /or/renters/ 301
+/family /or/family/ 301
+/family/ /or/family/ 301
+/safety-options /or/safety-options/ 301
+/safety-options/ /or/safety-options/ 301
+/changelog /about/rebuild/ 301
+/changelog/ /about/rebuild/ 301
 /or/safety-lease /or/safety-options/ 301
 /or/safety-lease/ /or/safety-options/ 301
 /or/lease-options /or/safety-options/ 301
@@ -36,12 +48,19 @@
 /or/renters/rent_heat_aid/ /or/bridges/#fed-renter-weatherization 301
 /v1 /v1/index.json 301
 /v1/ /v1/index.json 301
+/v1/attestations /v1/attestations/index.json 301
+/v1/attestations/ /v1/attestations/index.json 301
 
 # Wildcard subtree redirects
 /bridges/* /or/bridges/:splat 301
 /helpers/* /or/helpers/:splat 301
 /medicaid/* /or/benefits/ 301
+/benefits/* /or/benefits/:splat 301
 /id-records/* /or/id-records/ 301
+/renters/* /or/renters/:splat 301
+/housing/* /or/renters/ 301
+/family/* /or/family/:splat 301
+/safety-options/* /or/safety-options/ 301
 /or/safety-lease/* /or/safety-options/ 301
 /or/lease-options/* /or/safety-options/ 301
 /or/renters/subsidized_aid/* /or/bridges/#fed-hud-hotma-safe-harbor 301

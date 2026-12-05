@@ -63,6 +63,19 @@ class OpenRulesScreen extends StatelessWidget {
               icon: CivicIcon('book', size: 17, color: palette.accentPrimary),
               label: const Text('Source repository'),
             ),
+            OutlinedButton.icon(
+              key: const Key('open-attestations-btn'),
+              onPressed: () => launcher.openUrl(
+                context,
+                '${steward.siteOrigin}/v1/attestations/index.json',
+              ),
+              icon: CivicIcon(
+                'shield',
+                size: 17,
+                color: palette.accentPrimary,
+              ),
+              label: const Text('Attestation spec'),
+            ),
           ],
         ),
         const SizedBox(height: 20),

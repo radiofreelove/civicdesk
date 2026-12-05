@@ -93,6 +93,47 @@ class AboutScreen extends StatelessWidget {
                   header: true,
                   headingLevel: 2,
                   child: Text(
+                    'Why we rebuilt & public changelog',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '${steward.siteName} rebuilt from scratch around the '
+                  'Searchlight Institute 4-pillar open-rules blueprint so '
+                  'multi-state statutory changes, 2027 federal cutovers, and '
+                  'counter proof rules are verified by automated scenario tests.',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  key: const Key('open-rebuild-note-btn'),
+                  onPressed: () => launcher.openUrl(
+                    context,
+                    '${steward.siteOrigin}/about/rebuild/',
+                  ),
+                  icon: CivicIcon(
+                    'book',
+                    size: 17,
+                    color: palette.accentPrimary,
+                  ),
+                  label: const Text('Read rebuild note & changelog'),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  header: true,
+                  headingLevel: 2,
+                  child: Text(
                     'Steward & corrections',
                     style: Theme.of(context).textTheme.titleLarge,
                   ),

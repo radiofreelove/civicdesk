@@ -160,27 +160,31 @@ class BridgesPage extends StatelessComponent {
             label: 'Printable legal cover slip & source',
           ),
           div(classes: 'cd-details-body', [
-            div(classes: 'cd-cover-slip', [
-              const p(classes: 'cd-slip-heading', [
-                strong([
+            div(
+              classes: 'cd-cover-slip',
+              attributes: {'data-cd-slip-cites': b.cite},
+              [
+                const p(classes: 'cd-slip-heading', [
+                  strong([
+                    Component.text(
+                      'Cover slip (printed law-citation sheet to attach to your form or notice):',
+                    ),
+                  ]),
+                ]),
+                p([Component.text(b.coverSlipText)]),
+                const p(classes: 'cd-slip-blanks', [
                   Component.text(
-                    'Cover slip (printed law-citation sheet to attach to your form or notice):',
+                    'Name: ________________________ \u00A0 Date: ______________ \u00A0 Case / ID #: __________________',
                   ),
                 ]),
-              ]),
-              p([Component.text(b.coverSlipText)]),
-              const p(classes: 'cd-slip-blanks', [
-                Component.text(
-                  'Name: ________________________ \u00A0 Date: ______________ \u00A0 Case / ID #: __________________',
-                ),
-              ]),
-              p([
-                const strong([Component.text('Law:')]),
-                const Component.text(' '),
-                a(href: b.sourceUrl, [Component.text(srcLabel)]),
-                Component.text(' (checked ${formatHumanDate(b.lastVerified)})'),
-              ]),
-            ]),
+                p([
+                  const strong([Component.text('Law:')]),
+                  const Component.text(' '),
+                  a(href: b.sourceUrl, [Component.text(srcLabel)]),
+                  Component.text(' (checked ${formatHumanDate(b.lastVerified)})'),
+                ]),
+              ],
+            ),
             if (b.discretion case final d?)
               p([
                 const strong([Component.text('Decision maker:')]),
@@ -206,11 +210,25 @@ class BridgesPage extends StatelessComponent {
               ),
               button(
                 type: ButtonType.button,
-                classes: 'cd-btn cd-btn-secondary',
+                classes: 'cd-btn cd-btn-secondary cd-js-only',
                 attributes: {'data-cd-copy-slip': 'true'},
                 [
                   IconSvg('copy', small: true),
                   span([Component.text('Copy cover slip')]),
+                ],
+              ),
+              button(
+                type: ButtonType.button,
+                classes: 'cd-btn cd-btn-secondary cd-js-only',
+                attributes: {
+                  'data-cd-slip-bilingual': 'true',
+                  'aria-pressed': 'false',
+                },
+                [
+                  IconSvg('globe', small: true),
+                  span(attributes: {'lang': 'es'}, [
+                    Component.text('Español / Bilingual'),
+                  ]),
                 ],
               ),
               span(

@@ -1,0 +1,21 @@
+{
+  "comment": "NON-PRODUCTION EXAMPLE PUBLIC JWK SET ONLY. Used strictly to verify deterministic offline test vectors in /v1/attestations/test-vectors.json. CivicDesk never operates a live credential issuer.",
+  "keys": [
+    {
+      "kty": "EC",
+      "x": "Z2zywPV3vDUItRgwD2KeJDT9_PRBNIlvfL5Vr9wEiuM",
+      "y": "xelhXigSitsQGiBA319dqcpCa8zNEc0a5mRGVrwn8mk",
+      "crv": "P-256",
+      "kid": "example-state-benefit-issuer-es256-2026",
+      "alg": "ES256",
+      "use": "sig"
+    },
+    {
+      "kty": "EC",
+      "x": "KQbSsCm5AsUemmWxOVmBmTPQ-M0pFW6Man67SbBc31M",
+      "y": "yq-i4BoifS1KEtzO9lycl6wzOJRUgH5FgbmYU9VAUMk",
+      "crv": "P-256",
+      "kid": "example-holder-ephemeral-es256-01"
+    }
+  ]
+}

@@ -1109,5 +1109,89 @@ void main() {
         expect(find.textContaining('Oregon laws checked'), findsOneWidget);
       },
     );
+
+    testWidgets(
+      'PR 3C: bilingual cover-slip toggle, AboutScreen rebuild note card, and OpenRulesScreen attestation spec button',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(1024, 900));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        final launchedUrls = <String>[];
+        await tester.pumpWidget(
+          CivicDeskApp(
+            bundle: bundle,
+            launcher: CivicExternalLauncher(
+              handler: (uri) async {
+                launchedUrls.add(uri.toString());
+                return true;
+              },
+            ),
+            asOfOverride: '2026-12-04',
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // 1. OpenRulesScreen -> Attestation spec (/v1/attestations/index.json)
+        await tester.tap(find.text('Open rules'));
+        await tester.pumpAndSettle();
+        final attBtn = find.byKey(const Key('open-attestations-btn'));
+        expect(attBtn, findsOneWidget);
+        await tester.tap(attBtn);
+        await tester.pumpAndSettle();
+        expect(
+          launchedUrls.last,
+          contains('/v1/attestations/index.json'),
+        );
+
+        // 2. AboutScreen -> Why we rebuilt & public changelog (/about/rebuild/)
+        await tester.tap(find.text('About'));
+        await tester.pumpAndSettle();
+        final rebuildBtn = find.byKey(const Key('open-rebuild-note-btn'));
+        await tester.scrollUntilVisible(
+          rebuildBtn,
+          150,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.tap(rebuildBtn);
+        await tester.pumpAndSettle();
+        expect(launchedUrls.last, contains('/about/rebuild/'));
+
+        // 3. ActionPassCard -> Español / Bilingual cover slip toggle
+        await tester.tap(find.text('Topics'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('topic-tile-us-or-family-core')));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const Key('triage-option-family_issue-served_papers')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const Key('triage-option-has_benefit_letter-yes')),
+        );
+        await tester.pumpAndSettle();
+
+        final coverDrawer = find.byKey(const Key('cover-slip-drawer'));
+        await tester.ensureVisible(coverDrawer);
+        await tester.pumpAndSettle();
+        await tester.tap(coverDrawer);
+        await tester.pumpAndSettle();
+        final bilingualToggle = find.byKey(
+          const Key('toggle-bilingual-slip-btn'),
+        );
+        await tester.ensureVisible(bilingualToggle);
+        await tester.pumpAndSettle();
+        await tester.tap(bilingualToggle);
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining('Español (resumen para usted):'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Nombre / Name:'), findsOneWidget);
+      },
+    );
   });
 }

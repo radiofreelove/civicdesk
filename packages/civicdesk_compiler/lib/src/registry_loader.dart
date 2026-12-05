@@ -245,6 +245,8 @@ LoadedRegistry loadAndValidateRegistry(String rootDir, {String? asOf}) {
   }
   driftEntries.sort((a, b) => b.observedDate.compareTo(a.observedDate));
 
+  _validateAttestationProfile(regDir, facts: facts, bridges: bridges);
+
   return LoadedRegistry(
     facts: facts,
     concepts: concepts,
@@ -255,4 +257,129 @@ LoadedRegistry loadAndValidateRegistry(String rootDir, {String? asOf}) {
     forms: forms,
     driftEntries: driftEntries,
   );
+}
+
+void _validateAttestationProfile(
+  String regDir, {
+  required Map<String, FactEntry> facts,
+  required Map<String, LegalBridge> bridges,
+}) {
+  final attDir = p.join(regDir, 'attestations');
+  if (!Directory(attDir).existsSync()) return;
+
+  final attSchemaDir = p.join(attDir, 'schemas');
+  final sdJwtSchema = _loadSchema(attSchemaDir, 'sd-jwt-vc-benefit.schema.json');
+  final vc2Schema = _loadSchema(attSchemaDir, 'w3c-vc2-benefit.schema.json');
+  final statusListSchema = _loadSchema(
+    attSchemaDir,
+    'bitstring-status-list.schema.json',
+  );
+
+  final profilePath = p.join(attDir, 'profile.json');
+  final profile =
+      jsonDecode(File(profilePath).readAsStringSync()) as Map<String, Object?>;
+  final hosting = profile['hosting_model'] as Map<String, Object?>?;
+  if (hosting?['runtime_compute'] != 'none' || hosting?['camera_ui'] != 'none') {
+    throw StateError(
+      'Attestation profile must keep runtime_compute="none" and camera_ui="none"',
+    );
+  }
+
+  for (final rawMapping in (profile['fact_mappings'] as List<Object?>? ?? const [])) {
+    final m = rawMapping as Map<String, Object?>;
+    final factId = m['fact_id'] as String;
+    if (!facts.containsKey(factId)) {
+      throw StateError(
+        'Attestation profile references unknown fact_id "$factId"',
+      );
+    }
+    for (final bId in (m['unlocks_bridge_ids'] as List<Object?>? ?? const [])) {
+      if (!bridges.containsKey(bId as String)) {
+        throw StateError(
+          'Attestation profile references unknown bridge_id "$bId"',
+        );
+      }
+    }
+  }
+
+  final jwksPath = p.join(attDir, 'jwks-example.json');
+  final jwks =
+      jsonDecode(File(jwksPath).readAsStringSync()) as Map<String, Object?>;
+  final keys = jwks['keys'] as List<Object?>? ?? const [];
+  if (keys.length < 2) {
+    throw StateError('jwks-example.json must contain example issuer and holder public keys');
+  }
+  for (final k in keys) {
+    final km = k as Map<String, Object?>;
+    if (km.containsKey('d')) {
+      throw StateError('jwks-example.json must never contain private key parameter "d"');
+    }
+  }
+
+  final vectorsPath = p.join(attDir, 'test-vectors.json');
+  final vectorsDoc =
+      jsonDecode(File(vectorsPath).readAsStringSync()) as Map<String, Object?>;
+  final vectors = vectorsDoc['vectors'] as List<Object?>? ?? const [];
+  if (vectors.length < 3) {
+    throw StateError('test-vectors.json must contain >= 3 deterministic test vectors');
+  }
+
+  for (final rawVec in vectors) {
+    final vec = rawVec as Map<String, Object?>;
+    final vecId = vec['vector_id'] as String? ?? 'unknown';
+    if (vec['fact_id'] case final String factId) {
+      if (!facts.containsKey(factId)) {
+        throw StateError('Test vector "$vecId" references unknown fact_id "$factId"');
+      }
+    }
+    for (final bId in (vec['unlocks_bridge_ids'] as List<Object?>? ?? const [])) {
+      if (!bridges.containsKey(bId as String)) {
+        throw StateError('Test vector "$vecId" references unknown bridge_id "$bId"');
+      }
+    }
+    if (vec['expected_verified_claims'] case final Map<String, Object?> claims) {
+      final res = sdJwtSchema.validate(claims);
+      if (!res.isValid) {
+        final msg = res.errors.map((e) => '${e.instancePath}: ${e.message}').join('; ');
+        throw FormatException('SD-JWT VC vector "$vecId" failed schema validation: $msg');
+      }
+    }
+    if (vec['credential'] case final Map<String, Object?> cred) {
+      final res = vc2Schema.validate(cred);
+      if (!res.isValid) {
+        final msg = res.errors.map((e) => '${e.instancePath}: ${e.message}').join('; ');
+        throw FormatException('W3C VC 2.0 vector "$vecId" failed schema validation: $msg');
+      }
+    }
+    if (vec['status_list_credential'] case final Map<String, Object?> slCred) {
+      final res = statusListSchema.validate(slCred);
+      if (!res.isValid) {
+        final msg = res.errors.map((e) => '${e.instancePath}: ${e.message}').join('; ');
+        throw FormatException('BitstringStatusList vector "$vecId" failed schema validation: $msg');
+      }
+      final subj = slCred['credentialSubject'] as Map<String, Object?>;
+      final encoded = subj['encodedList'] as String;
+      final b64 = encoded.substring(1);
+      final padded = b64.padRight((b64.length + 3) ~/ 4 * 4, '=');
+      final rawBits = gzip.decode(base64Url.decode(padded));
+      if (rawBits.length < 16384) {
+        throw StateError(
+          'BitstringStatusList "$vecId" uncompressed length ${rawBits.length} < 16384 bytes (131,072 bits)',
+        );
+      }
+      for (final rawAssert in (vec['bit_assertions'] as List<Object?>? ?? const [])) {
+        final a = rawAssert as Map<String, Object?>;
+        final idx = (a['index'] as num).toInt();
+        final expectedBit = (a['expected_bit'] as num).toInt();
+        final byteIdx = idx ~/ 8;
+        final bitOffsetFromMsb = idx % 8;
+        final actualBit = (rawBits[byteIdx] >> (7 - bitOffsetFromMsb)) & 1;
+        if (actualBit != expectedBit) {
+          throw StateError(
+            'BitstringStatusList "$vecId" bit $idx expected $expectedBit, got $actualBit',
+          );
+        }
+      }
+    }
+  }
 }

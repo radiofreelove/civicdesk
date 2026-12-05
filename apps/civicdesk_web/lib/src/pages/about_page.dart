@@ -64,8 +64,12 @@ class AboutPage extends StatelessComponent {
                 [Component.text('Searchlight Institute blueprint')],
               ),
               Component.text(
-                ', every screen compiles from open YAML rules verified by automated scenario tests rather than prose guides that drift out of date.',
+                ', every screen compiles from open YAML rules verified by automated scenario tests rather than prose guides that drift out of date. Read ',
               ),
+              a(href: '/about/rebuild/', [
+                Component.text('why we rebuilt from scratch & public changelog'),
+              ]),
+              Component.text('.'),
             ]),
           ]),
           const article(classes: 'cd-card', [
