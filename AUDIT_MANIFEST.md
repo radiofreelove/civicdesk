@@ -3,7 +3,7 @@
 - **Repository:** `radiofreelove/civicdesk` (`https://civicdesk.net`)
 - **Branch:** `feature/phase-2-vault-prefill-watchers`
 - **Build Stamp:** `as_of=2026-12-04` (`UTC`), `build_id=f08543ea`
-- **Generated Counts:** 5 workflows, 10 Rung 5/6 bridges (8 proof views), 7 declarative forms, 4 drift log entries, 58 executable registry conformance scenarios, 50 routes indexed in `dist/v1/index.json` + `dist/404.html` (`51` HTML files in `dist/`).
+- **Generated Counts:** 15 workflows (OR, WA, UT), 10 Rung 5/6 bridges (8 proof views), 7 declarative forms, 4 drift log entries, 138 executable registry conformance scenarios, 50 routes indexed in `dist/v1/index.json` + `dist/404.html` (`51` HTML files in `dist/`).
 - **Architecture Invariants:** 100% Cloudflare Workers Static Assets (`wrangler.jsonc` `assets.directory = "./dist"`, zero paid Worker scripts, zero KV/D1/databases, zero runtime LLM calls), pure Dart 3.14 domain/evaluation/PDF core (`packages/civicdesk_core/`), pure static Jaspr SSG (`apps/civicdesk_web/lib/main.server.dart` only, zero `@client`, zero inline `<style>` or `<script>`), offline Flutter 3.50 parity (`apps/civicdesk_app/` via `assets/registry_bundle.json`), zero cookies, zero `localStorage`, zero `sessionStorage`, zero `IndexedDB`, `Referrer-Policy: no-referrer`, and `Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'`.
 
 ---
@@ -197,4 +197,9 @@ Validated in `civicdesk_compiler` (`registry_validation.dart`), compiled to `/v1
 | `npm run check` | `dart analyze --fatal-infos` clean; **45/45 Dart tests**; `html-validate` clean (`51` HTML files); simplicity passed (`51` routes, max wire **46.9 KB ≤ 50.0 KB**, `og-card.png` **20.2 KB ≤ 25.0 KB**, safety `no-store` `2/2`, static chrome **95/150** words, label max **11/12**); **124/124 Playwright** tests |
 | `cd apps/civicdesk_app && flutter analyze --fatal-infos && flutter test` | `0` analyze issues; **32/32 Flutter** WCAG & widget tests |
 
+## Post-Phase-3 Audit Fixes (2026-12-05, branch `fix/post-phase3-audit-impl`)
 
+- **Utah District Court fees (Utah Code § 78A-2-301, as amended by Laws of Utah 2026, ch. 284 / SB 283, eff. 2026-05-06):** Dissolution of Marriage petition fee `$325` -> `$350` (§ 78A-2-301(1)(b)(iv)); Petition to Modify Decree fee `$130` -> `$100` (§ 78A-2-301(1)(q)); `$130` retained for initial divorce counterpetitions (§ 78A-2-301(1)(d)(iv)). Verified against le.utah.gov code text on 2026-12-05.
+- **Utah DLD fees and ID waiver pinpoint (Utah Code § 53-3-105):** Duplicate Class D license fee `$18` -> `$23` (§ 53-3-105(25); `$18` is the original motorcycle endorsement application fee, § 53-3-105(4)); unhoused ID card fee-waiver pinpoint corrected from § 53-3-105(39) to § 53-3-105(30)(c) in the rule YAML and the UT ID records test. Note: § 53-3-105(39) is a separate under-26 original-license waiver and is retained where the text cites it for a Class D license.
+- **UTF-8 headers and cutover ordering:** Added `Content-Type: text/plain; charset=utf-8` blocks for `/llms.txt` and `/robots.txt` in `site-root/_headers`; moved the `CF_DEPLOY_HOOK_URL` step after the PR step in `.github/workflows/scheduled-cutover.yml` so Cloudflare rebuilds main last.
+- **Verification dates:** Aligned remaining `last_verified: "2026-11-30"` entries (4 fact files and `medicaid-floor.yaml`) to `2026-12-04`.
