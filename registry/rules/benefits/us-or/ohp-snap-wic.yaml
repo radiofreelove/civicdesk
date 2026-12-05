@@ -67,7 +67,7 @@ triage_questions:
     scope_note:
       text: OHP, SNAP, and TANF count for all three skips; see
       link_label: Reuse one benefit letter
-      url: /bridges/
+      url: /or/bridges/
     options:
       - value: yes
         label: Have benefit letter

@@ -1,0 +1,72 @@
+suite_id: us-wa-safety-options-conformance
+workflow_id: us-wa-safety-options
+cases:
+  - id: WA-SAFE-01
+    description: Unified RCW 7.105 protection order surfaces $0 filing/service, 14-day full hearing clock, and unlocks housing lease shield
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      safety_goal: protection_order
+    expect:
+      matched_criteria_ids:
+        - wa_rcw_7_105_protection_order
+      decision_modes:
+        - judgment_bound
+      unlocked_bridge_ids:
+        - wa-protection-lease-shield
+      clock_days:
+        - 14
+      fee_amounts_usd:
+        - 0
+      has_oververification_warning: true
+      safety_sensitive: true
+
+  - id: WA-SAFE-02
+    description: Survivor early lease release under RCW 59.18.575 surfaces 90-day incident notice window and $0 lease-break fee
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      safety_goal: leave_lease
+    expect:
+      matched_criteria_ids:
+        - wa_rcw_59_18_575_release
+      step_decision_modes:
+        - rule_bound
+      clock_days:
+        - 90
+      required_proof_ids:
+        - written_notice_90d
+      any_of_proof_groups:
+        - [rcw_7_105_order, third_party_record]
+      fee_amounts_usd:
+        - 0
+      has_oververification_warning: true
+      safety_sensitive: true
+
+  - id: WA-SAFE-03
+    description: Lock-change request under RCW 59.18.585 surfaces mandatory co-tenant key bar upon court exclusion order
+    origin: algedonic_report
+    as_of: "2026-12-04"
+    inputs:
+      safety_goal: change_locks
+    expect:
+      matched_criteria_ids:
+        - wa_rcw_59_18_585_locks
+      required_proof_ids:
+        - exclusion_order_copy
+      has_oververification_warning: true
+      safety_sensitive: true
+
+  - id: WA-SAFE-04
+    description: Address privacy path surfaces free WA Secretary of State ACP (RCW 40.24.030) and RCW 59.18.580 screening shield
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      safety_goal: address_privacy
+    expect:
+      matched_criteria_ids:
+        - wa_sos_acp_address_shield
+      fee_amounts_usd:
+        - 0
+      has_oververification_warning: true
+      safety_sensitive: true

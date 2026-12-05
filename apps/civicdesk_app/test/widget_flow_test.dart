@@ -1022,5 +1022,92 @@ void main() {
         expect(themeController.preference, equals(ThemePreference.system));
       },
     );
+
+    testWidgets(
+      'PR 3B: RAM-only state switcher toggles OR -> WA -> UT topics & bridges with >=48dp targets and resets on Quick Exit',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(1024, 900));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        final themeController = CivicThemeController(observeLifecycle: false);
+        addTearDown(themeController.dispose);
+
+        await tester.pumpWidget(
+          CivicDeskApp(
+            bundle: bundle,
+            themeController: themeController,
+            launcher: CivicExternalLauncher(handler: (_) async => true),
+            asOfOverride: '2026-12-04',
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final orChip = find.byKey(const Key('state-chip-or'));
+        final waChip = find.byKey(const Key('state-chip-wa'));
+        final utChip = find.byKey(const Key('state-chip-ut'));
+        expect(orChip, findsOneWidget);
+        expect(waChip, findsOneWidget);
+        expect(utChip, findsOneWidget);
+        expect(tester.getSize(waChip).height, greaterThanOrEqualTo(48));
+
+        // Default state is Oregon
+        expect(find.textContaining('Oregon laws checked'), findsOneWidget);
+        expect(find.byKey(const Key('topic-tile-us-or-renters-core')), findsOneWidget);
+
+        // Switch to Washington -> WA topics & WA GR 34 / Apple Health bridges
+        await tester.tap(waChip);
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Washington laws checked'), findsOneWidget);
+        expect(find.byKey(const Key('topic-tile-us-wa-renters-core')), findsOneWidget);
+
+        await tester.tap(find.text('Bridges'));
+        await tester.pumpAndSettle();
+        expect(find.text('Apple Health / Medicaid'), findsOneWidget);
+        expect(find.text('OHP / Medicaid'), findsNothing);
+        final waBridgeCard = find.byKey(
+          const Key('bridge-card-wa-gr34-fee-waiver'),
+        );
+        await tester.scrollUntilVisible(
+          waBridgeCard,
+          180,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        expect(waBridgeCard, findsOneWidget);
+        expect(
+          find.textContaining('Mandatory Washington GR 34 court fee'),
+          findsOneWidget,
+        );
+
+        // Return to Topics, switch to Utah -> UT topics & Utah safety workflow Quick Exit resets back to Oregon
+        await tester.tap(find.text('Topics'));
+        await tester.pumpAndSettle();
+        await tester.tap(utChip);
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Utah laws checked'), findsOneWidget);
+        final utSafetyTile = find.byKey(const Key('topic-tile-us-ut-safety-options'));
+        await tester.scrollUntilVisible(
+          utSafetyTile,
+          150,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.ensureVisible(utSafetyTile);
+        await tester.pumpAndSettle();
+        await tester.tap(utSafetyTile);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('quick-exit-button')));
+        await tester.pumpAndSettle();
+        expect(themeController.activeJurisdiction.code, equals('us-or'));
+        expect(find.textContaining('Oregon laws checked'), findsOneWidget);
+      },
+    );
   });
 }

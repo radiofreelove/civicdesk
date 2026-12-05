@@ -13,12 +13,14 @@ class NotFoundPage extends StatelessComponent {
     required this.workflows,
     required this.assets,
     this.jurisdiction = JurisdictionRegistry.defaultJurisdiction,
+    this.stateRoutes = StateRoutePaths.singleStateRoot,
     super.key,
   });
 
   final List<RuleWorkflow> workflows;
   final AssetPaths assets;
   final JurisdictionConfig jurisdiction;
+  final StateRoutePaths stateRoutes;
 
   @override
   Component build(BuildContext context) {
@@ -32,6 +34,7 @@ class NotFoundPage extends StatelessComponent {
       canonicalPath: null,
       assets: assets,
       jurisdiction: jurisdiction,
+      stateRoutes: stateRoutes,
       children: [
         const h1([Component.text('Page not found.')]),
         p(classes: 'cd-lead', [
@@ -41,6 +44,7 @@ class NotFoundPage extends StatelessComponent {
         ]),
         TopicTileGrid(
           workflows: workflows,
+          bridgesHref: stateRoutes.bridgesHref,
           bridgesCue: 'Skip repeat checks and fees',
         ),
         const div(classes: 'cd-tools-row', [

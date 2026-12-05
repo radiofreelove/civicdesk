@@ -56,4 +56,20 @@ programs:
     window: Current or prior relationship (2-year lookback for intimate partners; 180-day abuse lookback)
     cite: ORS 107.705(4); ORS 107.710(1)
     source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors107.html
-last_verified: "2026-12-03"
+  - program_id: us-wa-rcw-7-105-protection
+    jurisdiction: us-wa
+    program_name: Washington Unified Civil Protection Orders
+    definition: Unifies intimate partners (including dating relationships from age 13+), family or household members, roommates, and non-household sexual assault, stalking, or vulnerable-adult petitioners on one petition form.
+    household_boundary: Unified statutory relationship or non-household harm category
+    window: Current or prior relationship (no 180-day statutory cutoff under RCW 7.105.100)
+    cite: RCW 7.105.010; RCW 7.105.100
+    source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=7.105.100
+  - program_id: us-ut-cohabitant-dating-protection
+    jurisdiction: us-ut
+    program_name: Utah Cohabitant & Dating Violence Protective Orders
+    definition: Splits "cohabitants" (spouses, former spouses, relatives, co-parents, or current/former residents in the same dwelling) from non-cohabiting dating partners (covered separately under Dating Violence Protective Orders).
+    household_boundary: Split cohabitant vs. non-cohabiting dating-partner unit
+    window: Current or prior cohabitation or recent dating relationship
+    cite: Utah Code §§ 78B-7-102, 78B-7-402, 78B-7-601
+    source_url: https://le.utah.gov/xcode/Title78B/Chapter7/78B-7-S105.html
+last_verified: "2026-12-04"

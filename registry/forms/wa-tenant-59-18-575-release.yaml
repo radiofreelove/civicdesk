@@ -1,0 +1,88 @@
+form_id: wa-tenant-59-18-575-release
+title: Survivor Early Lease Release Notice
+short_title: Lease release notice
+target_type: printable_statutory_notice
+jurisdiction: us-wa
+workflow_ids:
+  - us-wa-safety-options
+criterion_ids:
+  - wa_rcw_59_18_575_release
+cite: RCW 59.18.575
+source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=59.18.575
+source_retrieved: "2026-12-04"
+safety_sensitive: true
+shared_computer_warning: Shared device? Use Exit this page when done; typed entries clear when closed.
+required_fields:
+  - tenant_full_name
+  - rental_unit_address
+  - landlord_or_manager_name
+  - notice_delivery_date
+  - move_out_date
+redacted_by_default_fields:
+  - forwarding_address_confidential
+notice_template:
+  heading: Tenant Notice of Early Lease Termination (RCW 59.18.575)
+  statutory_recipient_label: Landlord or Property Manager
+  supports_mail_plus_days: null
+  body_paragraphs:
+    - "Under RCW 59.18.575, I, {{tenant_full_name}}, give written notice on {{notice_delivery_date}} terminating my rental obligations at {{rental_unit_address}} due to domestic violence, sexual assault, unlawful harassment, or stalking within the past 90 days."
+    - "Attached is a valid RCW 7.105 protection order or qualified third-party verification record. I will vacate on {{move_out_date}}. Under RCW 59.18.575(2), I am discharged from rent after the end of the month in which I quit with $0 early-termination fee and full deposit accounting rights under RCW 59.18.280."
+    - "Protected household members exiting with me (optional): {{protected_household_members}}."
+  signature_label: Tenant Signature
+fields:
+  - field_id: tenant_full_name
+    label: Tenant full name
+    portal_field_label: Tenant Name
+    input_type: text
+    fact_ref: domestic_safety_verification
+    optional: false
+    sensitive: false
+    placeholder: Full name on lease
+  - field_id: rental_unit_address
+    label: Rental unit address
+    portal_field_label: Rental Unit Address
+    input_type: text
+    fact_ref: landlord_written_notice
+    optional: false
+    sensitive: false
+    placeholder: Street, unit, city, WA
+  - field_id: landlord_or_manager_name
+    label: Landlord or property manager name
+    portal_field_label: Landlord or Property Manager
+    input_type: text
+    fact_ref: landlord_written_notice
+    optional: false
+    sensitive: false
+    placeholder: Person or company managing rental
+  - field_id: notice_delivery_date
+    label: Date notice delivered
+    portal_field_label: Notice Delivery Date
+    input_type: date
+    fact_ref: landlord_written_notice
+    optional: false
+    sensitive: false
+    placeholder: YYYY-MM-DD
+  - field_id: move_out_date
+    label: Planned vacating date
+    portal_field_label: Move-Out Date
+    input_type: date
+    fact_ref: domestic_safety_verification
+    optional: false
+    sensitive: false
+    placeholder: YYYY-MM-DD
+  - field_id: protected_household_members
+    label: Exiting household members (optional)
+    portal_field_label: Exiting Household Members
+    input_type: text
+    fact_ref: domestic_safety_verification
+    optional: true
+    sensitive: false
+    default_value: None listed
+  - field_id: forwarding_address_confidential
+    label: New home address (keep confidential)
+    portal_field_label: New Residence Address
+    input_type: textarea
+    fact_ref: domestic_safety_verification
+    optional: true
+    sensitive: true
+    deeming_reason: Withheld by default for safety - use WA ACP substitute PO Box (RCW 40.24) instead

@@ -1,0 +1,30 @@
+bridge_id: ut-court-fee-waiver
+display_order: 2
+rung: 5
+jurisdiction: us-ut
+from_proofs:
+  - medicaid
+  - snap
+  - tanf
+  - ssi
+from_label: Utah Medicaid, SNAP, FEP (TANF), or SSI
+to_program: ut_civil_court_and_orientation_fee_waiver
+to_label: Utah court filing, sheriff service & divorce class fee waiver
+unlock_chip: Waive court fees
+decision_mode: judgment_bound
+discretion:
+  authority_holder: Utah District or Justice Court Judge
+  bounds: Under Utah Code §§ 78A-2-302–304, a judge reviews the Motion to Waive Fees and financial declaration (means-tested benefit receipt or income <= 150% FPL supports full or partial waiver); § 81-4-105(7)(f) waives the divorce orientation course fee upon filing a § 78A-2-302 indigency affidavit.
+  required_record: Free Utah Courts Motion to Waive Fees and Statement Supporting Motion with benefit proof
+cite: Utah Code §§ 78A-2-302, 78A-2-304; Utah Code § 81-4-105(7)(f)
+source_url: https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html
+also_requires: Filing Utah Courts Motion to Waive Fees alongside your civil complaint, answer, petition, or divorce orientation enrollment.
+official_url: https://www.utcourts.gov/en/self-help/fees-fee-waiver.html
+official_label: Get Utah fee waiver forms
+friction_bypassed: Supports waiving civil filing fees, sheriff service fees, and the mandatory $15–$30 divorce orientation course fee.
+cover_slip_text: Attached is active enrollment proof in Utah Medicaid, SNAP, FEP/TANF, or SSI with my Motion to Waive Fees under Utah Code §§ 78A-2-302 and 78A-2-304. I request full waiver of court filing and service fees, and prima facie indigency waiver of the mandatory divorce orientation course fee under Utah Code § 81-4-105(7)(f).
+oververification_warning: Clerks must accept your filing immediately without upfront fee payment while the judge reviews your Motion to Waive Fees (Utah Code § 78A-2-304(1)).
+status_note: Protective orders and civil stalking injunctions are already $0 by statute (Utah Code § 78B-7-105(4)) without needing a fee-waiver motion.
+effective_from: "2024-09-01"
+effective_to: null
+last_verified: "2026-12-04"

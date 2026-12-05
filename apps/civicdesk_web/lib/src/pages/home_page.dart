@@ -79,6 +79,7 @@ class HomePage extends StatelessComponent {
         ]),
         TopicTileGrid(
           workflows: workflows,
+          bridgesHref: stateRoutes.bridgesHref,
           bridgesCue: 'Skip repeat checks, fees',
           includeBridgesTile: false,
         ),

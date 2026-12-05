@@ -1,0 +1,24 @@
+bridge_id: ut-protective-lease-shield
+display_order: 10
+rung: 5
+jurisdiction: us-ut
+from_proofs:
+  - protective_order
+from_label: Protective order (Utah Ch. 78B-7)
+to_program: ut_crime_victim_lease_and_locks
+to_label: Residential lease termination & 24-hour lock change
+unlock_chip: Lease exit & lock change
+decision_mode: rule_bound
+discretion: null
+cite: Utah Code § 57-22-5.1(3)–(4)
+source_url: https://le.utah.gov/xcode/Title57/Chapter22/57-22-S5.1.html
+also_requires: Protective order or police report, lease compliance, and 45 days' notice or 15 days' rent under § 57-22-5.1(4).
+official_url: https://www.utcourts.gov/en/self-help/categories/protect-order.html
+official_label: Read Utah protection rights
+friction_bypassed: Proves statutory eligibility for early lease release and next-business-day landlord lock replacement.
+cover_slip_text: Attached is a Utah protective order or stalking injunction (Title 78B, Ch. 7). Under Utah Code § 57-22-5.1(3)–(4), this order verifies my right to change dwelling locks (excluding any restrained co-tenant) or terminate my residential lease early upon written notice and 45-day notice / 15-day rent compliance.
+oververification_warning: Landlords cannot demand remaining-term rent or extra lease-break fees once § 57-22-5.1(4) notice and 15-day rent terms are met.
+status_note: Unlike OR and WA ($0 break fee), Utah Code § 57-22-5.1(4)(d) requires paying 15 days' rent if vacating on fewer than 45 days' notice; ask local DV advocates about emergency funds.
+effective_from: "2023-05-03"
+effective_to: null
+last_verified: "2026-12-04"

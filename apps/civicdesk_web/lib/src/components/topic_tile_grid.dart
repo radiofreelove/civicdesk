@@ -10,12 +10,14 @@ class TopicTileGrid extends StatelessComponent {
   const TopicTileGrid({
     required this.workflows,
     required this.bridgesCue,
+    this.bridgesHref = '/bridges/',
     this.includeBridgesTile = true,
     super.key,
   });
 
   final List<RuleWorkflow> workflows;
   final String bridgesCue;
+  final String bridgesHref;
   final bool includeBridgesTile;
 
   @override
@@ -41,7 +43,7 @@ class TopicTileGrid extends StatelessComponent {
           ]),
         ]),
       if (includeBridgesTile)
-        a(href: '/bridges/', classes: 'cd-tile', [
+        a(href: bridgesHref, classes: 'cd-tile', [
           const span(classes: 'cd-tile-icon', [IconSvg('key')]),
           span(classes: 'cd-tile-body', [
             const span(classes: 'cd-tile-title', [

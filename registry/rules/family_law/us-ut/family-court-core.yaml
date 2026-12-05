@@ -1,0 +1,470 @@
+workflow_id: us-ut-family-core
+extends: null
+abstract: false
+home_order: 3
+domain: family_law
+jurisdiction: us-ut
+jurisdiction_label: Utah
+slug: ut/family
+title: Utah Family Court & Child Support (Title 81)
+short_title: Family Court
+home_cue: 21d Answer, support
+summary_line: Check 21d/30d URCP 12 Answer clocks, Title 81 divorce courses, waivers, and child support.
+icon: scale
+safety_sensitive: false
+effective_from: "2026-01-01"
+effective_to: null
+last_verified: "2026-12-04"
+notice_matcher:
+  title: Date served
+  highlight_label: Date Served
+  hint: Check summons or proof of service.
+triage_questions:
+  - id: family_issue
+    prompt: What family court step do you face?
+    scope_note:
+      text: For protective orders, open
+      link_label: Lease & Safety
+      url: /ut/safety-options/
+    options:
+      - value: served_papers
+        label: Served court papers
+        cue: 21-day in Utah / 30-day outside UT
+        icon: alert
+      - value: start_case
+        label: Start divorce or custody
+        cue: 30-day clock & Title 81 classes
+        icon: scale
+      - value: child_support
+        label: Child support
+        cue: ORS case & Low Income Table
+        icon: document
+      - value: modify_enforce
+        label: Modify or enforce order
+        cue: Enforce parent-time or adjust support
+        icon: calendar
+  - id: has_benefit_letter
+    prompt: Do you have Utah Medicaid, SNAP, FEP, or SSI?
+    show_if:
+      in: [{ var: "family_issue" }, ["served_papers", "start_case", "modify_enforce"]]
+    scope_note:
+      text: Supports a Utah Code § 78A-2-302 filing waiver AND mandates $0 divorce orientation fee (§ 81-4-105(7)(f)).
+    options:
+      - value: yes
+        label: Have benefit letter
+        cue: Supports § 78A-2-302 & $0 classes
+        icon: check
+      - value: no
+        label: No benefit letter
+        cue: <=150% FPL also supports waiver
+        icon: document
+criteria:
+  - id: ut_family_21d_30d_answer
+    authority_layer: regulation
+    cite: Utah R. Civ. P. 12(a); Utah R. Civ. P. 6(a); Utah Code § 78A-2-301
+    source_url: https://le.utah.gov/xcode/Title81/Chapter4/81-4-S402.html
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: family_financial_declaration
+      legally_sufficient: Written Answer (prepared free in Utah Courts MyPaperwork / OCAP) filed and served within 21 calendar days if served in Utah, or 30 calendar days if served outside Utah (URCP 12(a)).
+      proof_required:
+        - id: summons_and_petition
+          label: Summons
+          icon: mail
+        - id: ut_written_answer
+          label: Answer form
+          icon: document
+      common_oververification: Filing a pure Answer (without a Counterpetition) in Utah District Court carries $0 court filing fee!
+      rule_guardrail: If day 21 or 30 lands on a weekend or Utah § 63G-1-301 legal holiday (including July 24 Pioneer Day), URCP 6(a) rolls your deadline to the next court business day.
+    when:
+      "==": [{ var: "family_issue" }, "served_papers"]
+    clocks:
+      - trigger: service_date
+        start_label: Date served
+        deadline_label: 21 days (30 outside UT)
+        after_label: Default risk
+        consequence: File Answer in 21 days in UT (30 outside UT).
+        days: 21
+        unit: calendar_court
+        base_option_label: 21-day (in UT)
+        alternate_days:
+          days: 30
+          label: 30-day (outside UT)
+        ics_title: Utah family court URCP 12(a) Answer deadline
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: File your Answer in 21 days (30 outside UT)
+      fee_label: $0 Answer
+      fee:
+        amount_usd: 0
+        max_amount_usd: 130
+        waiver_eligible: true
+        cite: Utah R. Civ. P. 12(a); Utah Code § 78A-2-301
+        effective_from: "2024-09-01"
+      channels:
+        - online
+        - in_person
+        - mail
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/family/divorce/answer.html
+      official_label: Free Answer
+      cover_slip_note: Filing timely written Answer under Utah Rule of Civil Procedure 12(a) and 6(a) (21 days in-state; 30 days out-of-state) to prevent entry of default.
+
+  - id: ut_family_served_waiver_yes
+    authority_layer: statute
+    cite: Utah Code §§ 78A-2-302, 81-4-105(7)(f)
+    source_url: https://le.utah.gov/xcode/Title81/Chapter4/81-4-S105.html
+    source_retrieved: "2026-12-04"
+    decision_mode: judgment_bound
+    discretion:
+      authority_holder: Utah District Court Judge
+      bounds: Counterpetition fees ($130) are reviewed under § 78A-2-302, while an approved § 78A-2-302 indigency affidavit mandates waiving divorce orientation/education fees under § 81-4-105(7)(f).
+      required_record: Motion to Waive Fees + DWS benefit verification
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: Active Utah Medicaid, SNAP, FEP, or SSI letter supports waiving any $130 Counterpetition fee and waives mandatory divorce class fees upon approved indigency affidavit.
+      proof_required:
+        - id: benefit_letter
+          label: Benefit letter
+          icon: check
+      common_oververification: Course providers must waive orientation fees once an approved § 78A-2-302 impecunious form is provided (§ 81-4-105(7)(f)).
+      rule_guardrail: Respondents in divorce with minor children must complete the online orientation/parenting courses within 30 days of service (§ 81-4-105).
+    when:
+      and:
+        - "==": [{ var: "family_issue" }, "served_papers"]
+        - "==": [{ var: "has_benefit_letter" }, "yes"]
+    clocks: []
+    unlocks_bridges:
+      - ut-court-fee-waiver
+    action_step:
+      order: 2
+      label: Attach fee waiver for $0 classes
+      fee_label: $0 w/ waiver
+      fee:
+        amount_usd: 0
+        waiver_eligible: true
+        cite: Utah Code §§ 78A-2-302, 81-4-105(7)(f)
+        effective_from: "2024-09-01"
+      channels:
+        - online
+        - in_person
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/gc/fees/fee-waiver.html
+      official_label: Fee waiver
+      cover_slip_note: null
+
+  - id: ut_family_served_waiver_no
+    authority_layer: statute
+    cite: Utah Code §§ 81-4-105, 81-9-103, 78A-2-302
+    source_url: https://le.utah.gov/xcode/Title81/Chapter9/81-9-S103.html
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: family_financial_declaration
+      legally_sufficient: Pure Answer is $0; if minor children are involved, complete Utah's online divorce orientation ($30, or $15 within 30 days) and parenting course ($35), waivable at <=150% FPL.
+      proof_required: []
+      common_oververification: null
+      rule_guardrail: Call the free Utah Courts Self-Help Center (888-683-0009) to check forms before filing.
+    when:
+      and:
+        - "==": [{ var: "family_issue" }, "served_papers"]
+        - "==": [{ var: "has_benefit_letter" }, "no"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 2
+      label: Finish classes or request <=150% FPL waiver
+      fee_label: $0–$65
+      fee:
+        amount_usd: 0
+        max_amount_usd: 65
+        waiver_eligible: true
+        cite: Utah Code §§ 81-4-105, 81-9-103
+        effective_from: "2024-09-01"
+      channels:
+        - online
+        - phone_711
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/family/divorce/education.html
+      official_label: Divorce classes
+      cover_slip_note: null
+
+  - id: ut_family_start_30d_title81
+    authority_layer: statute
+    cite: Utah Code §§ 81-4-402, 81-4-105, 81-9-103, 78A-2-301
+    source_url: https://le.utah.gov/xcode/Title81/Chapter4/81-4-S402.html
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: parentage_or_orientation_record
+      legally_sufficient: MyPaperwork/OCAP Petition (3-month county residency for divorce), 30-day waiting period (§ 81-4-402), and mandatory orientation + parenting classes when minor children are involved.
+      proof_required:
+        - id: ut_ocap_petition
+          label: OCAP petition
+          icon: scale
+      common_oververification: Clerks cannot require class certificates on filing day; petitioners have 60 days after filing to finish courses (§ 81-4-105), and DV waives mediation (§ 81-4-403).
+      rule_guardrail: Standard District Court divorce/custody filing fee is $325 ($20 OCAP document fee waived when a court fee waiver is requested).
+    when:
+      "==": [{ var: "family_issue" }, "start_case"]
+    clocks:
+      - trigger: filing_date
+        start_label: Petition filed
+        deadline_label: "Earliest decree: 30 days"
+        after_label: Decree eligible
+        consequence: Wait 30 days after filing before final decree entry.
+        days: 30
+        unit: calendar_court
+        ics_title: Utah 30-day divorce waiting period (Utah Code § 81-4-402)
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: File OCAP Petition and finish Title 81 classes
+      fee_label: $325 (waivable)
+      fee:
+        amount_usd: 325
+        waiver_eligible: true
+        cite: Utah Code §§ 78A-2-301, 81-4-402
+        effective_from: "2024-09-01"
+      channels:
+        - online
+        - in_person
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/family/divorce.html
+      official_label: Divorce guide
+      cover_slip_note: Filing domestic relations petition under Utah Code Title 81 (30-day waiting period under § 81-4-402; DV mediation exemption available under § 81-4-403).
+
+  - id: ut_family_start_waiver_yes
+    authority_layer: statute
+    cite: Utah Code §§ 78A-2-302, 81-4-105(7)(f)
+    source_url: https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html
+    source_retrieved: "2026-12-04"
+    decision_mode: judgment_bound
+    discretion:
+      authority_holder: Utah District Court Judge
+      bounds: Judges review financial motions under §§ 78A-2-302 and 78A-2-304 for full or partial waiver of the $325 filing fee, and an approved indigency affidavit mandates waiving divorce orientation fees under § 81-4-105(7)(f).
+      required_record: Motion to Waive Fees + active DWS benefit verification
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: Active Utah Medicaid, SNAP, FEP, or SSI verification attached to Utah's Motion to Waive Fees supports waiving the $325 filing fee, $20 OCAP fee, sheriff service fees, and mandatory class fees.
+      proof_required:
+        - id: benefit_letter
+          label: Benefit letter
+          icon: check
+      common_oververification: Clerks must docket your Petition immediately when filed with a Motion to Waive Fees without demanding upfront payment (Utah Code § 78A-2-303).
+      rule_guardrail: null
+    when:
+      and:
+        - "==": [{ var: "family_issue" }, "start_case"]
+        - "==": [{ var: "has_benefit_letter" }, "yes"]
+    clocks: []
+    unlocks_bridges:
+      - ut-court-fee-waiver
+    action_step:
+      order: 2
+      label: Attach Motion to Waive Fees + benefit letter
+      fee_label: $0 if waived
+      fee:
+        amount_usd: 0
+        waiver_eligible: true
+        cite: Utah Code §§ 78A-2-302, 81-4-105(7)(f)
+        effective_from: "2024-09-01"
+      channels:
+        - online
+        - in_person
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/gc/fees/fee-waiver.html
+      official_label: Fee waiver
+      cover_slip_note: Requesting Utah Code § 78A-2-302 civil fee waiver and § 81-4-105(7)(f) divorce education fee waiver supported by active DWS means-tested benefit proof.
+
+  - id: ut_family_start_waiver_no
+    authority_layer: statute
+    cite: Utah Code §§ 78A-2-302, 78A-2-304
+    source_url: https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html
+    source_retrieved: "2026-12-04"
+    decision_mode: judgment_bound
+    discretion:
+      authority_holder: Utah District Court Judge
+      bounds: Households at <=150% FPL or unable to pay without losing basic necessities may request a full or partial filing fee waiver under §§ 78A-2-302 and 78A-2-304.
+      required_record: Motion to Waive Fees and Statement Supporting Motion
+    verification:
+      fact_ref: family_financial_declaration
+      legally_sufficient: Motion to Waive Fees showing household income <= 150% FPL or inability to pay court fees and basic living expenses.
+      proof_required: []
+      common_oververification: Courts cannot require public-benefit enrollment to consider a § 78A-2-302 fee waiver motion.
+      rule_guardrail: null
+    when:
+      and:
+        - "==": [{ var: "family_issue" }, "start_case"]
+        - "==": [{ var: "has_benefit_letter" }, "no"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 2
+      label: Submit Motion to Waive Fees if <=150% FPL or financial hardship
+      fee_label: $325 (waivable)
+      fee:
+        amount_usd: 325
+        waiver_eligible: true
+        cite: Utah Code § 78A-2-302
+        effective_from: "2022-05-04"
+      channels:
+        - online
+        - in_person
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/gc/fees/fee-waiver.html
+      official_label: Utah fee-waiver forms
+      cover_slip_note: null
+
+  - id: ut_child_support_low_income_table
+    authority_layer: statute
+    cite: Utah Code §§ 81-6-204, 81-6-305, 81-6-209(1)(b)
+    source_url: https://le.utah.gov/xcode/Title81/Chapter6/81-6-S305.html
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: family_financial_declaration
+      legally_sufficient: Utah Child Support Worksheet applying the § 81-6-305 Low Income Table ($30/mo floor), excluding FEP/SSI/SNAP/Medicaid (§ 81-6-203), and exempting Low Income Table obligors from § 81-6-209 child care.
+      proof_required:
+        - id: ut_support_worksheet
+          label: Utah child support worksheet
+          icon: document
+      common_oververification: FEP, SSI, Medicaid, and SNAP cannot be counted on income forms (§ 81-6-203), and Low Income Table obligors owe no Jan. 2027 minimal child care add-on (§ 81-6-209(1)(b)).
+      rule_guardrail: Utah Office of Recovery Services (ORS) opens administrative child support cases for $0 application fee.
+    when:
+      "==": [{ var: "family_issue" }, "child_support"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: Open a $0 Utah ORS support case & check the § 81-6-305 Low Income Table
+      fee_label: $0 application
+      fee:
+        amount_usd: 0
+        cite: Utah Code §§ 81-6-305, 81-6-209(1)(b)
+        effective_from: "2024-09-01"
+      channels:
+        - online
+        - phone_711
+      official_url: https://ors.utah.gov/child-support/
+      official_label: Open Utah ORS Child Support
+      cover_slip_note: Requesting child support calculation under Utah Code § 81-6-305 Low Income Table, excluding means-tested benefits (§ 81-6-203) and applying the § 81-6-209(1)(b) minimal child care exemption.
+
+  - id: ut_family_modify_or_enforce
+    authority_layer: statute
+    cite: Utah Code §§ 81-6-212, 81-9-208; Utah R. Civ. P. 7B
+    source_url: https://le.utah.gov/xcode/Title81/Chapter6/81-6-S212.html
+    source_retrieved: "2026-12-04"
+    decision_mode: judgment_bound
+    discretion:
+      authority_holder: Utah District Court Judge or Domestic Relations Commissioner
+      bounds: Custody/parent-time modifications require a substantial and material change in circumstances (§ 81-9-208); child support may adjust by motion after 3 years with a >=10% difference or upon a >=30% permanent income change (§ 81-6-212).
+      required_record: Petition to Modify ($130 fee, waivable) or Motion to Enforce Order (URCP 7B)
+    verification:
+      fact_ref: parentage_or_orientation_record
+      legally_sufficient: Petition to Modify Decree ($130 filing fee) or Motion to Enforce Domestic Order (URCP 7B, $0–$35) for denied parent-time or unpaid support.
+      proof_required:
+        - id: current_ut_decree
+          label: Current decree or order
+          icon: calendar
+      common_oververification: Enforcing existing parent-time by URCP 7B Motion to Enforce does not require filing a $325 new lawsuit!
+      rule_guardrail: Moving >=150 miles from the other parent's residence requires 60 days' advance written relocation notice under Utah Code § 81-9-209.
+    when:
+      "==": [{ var: "family_issue" }, "modify_enforce"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: File URCP 7B Motion to Enforce or Petition to Modify (§ 81-6-212 / § 81-9-208)
+      fee_label: $0–$130 (waivable)
+      fee:
+        amount_usd: 0
+        max_amount_usd: 130
+        waiver_eligible: true
+        cite: Utah Code §§ 81-6-212, 78A-2-301
+        effective_from: "2024-09-01"
+      channels:
+        - online
+        - in_person
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/family/modification.html
+      official_label: Utah modify/enforce forms
+      cover_slip_note: null
+
+  - id: ut_family_modify_waiver_yes
+    authority_layer: statute
+    cite: Utah Code § 78A-2-302
+    source_url: https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html
+    source_retrieved: "2026-12-04"
+    decision_mode: judgment_bound
+    discretion:
+      authority_holder: Utah District Court Judge
+      bounds: Judges waive modification or motion fees in whole or part under Utah Code § 78A-2-302.
+      required_record: Motion to Waive Fees + active DWS benefit letter
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: Active Utah Medicaid, SNAP, FEP, or SSI verification supports waiving the $130 Petition to Modify fee.
+      proof_required:
+        - id: benefit_letter
+          label: Benefit letter
+          icon: check
+      common_oververification: null
+      rule_guardrail: null
+    when:
+      and:
+        - "==": [{ var: "family_issue" }, "modify_enforce"]
+        - "==": [{ var: "has_benefit_letter" }, "yes"]
+    clocks: []
+    unlocks_bridges:
+      - ut-court-fee-waiver
+    action_step:
+      order: 2
+      label: Attach Motion to Waive Fees + DWS benefit letter to waive modification fees
+      fee_label: $0 if waived
+      fee:
+        amount_usd: 0
+        waiver_eligible: true
+        cite: Utah Code § 78A-2-302
+        effective_from: "2022-05-04"
+      channels:
+        - online
+        - in_person
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/gc/fees/fee-waiver.html
+      official_label: Utah fee-waiver forms
+      cover_slip_note: null
+
+  - id: ut_family_modify_waiver_no
+    authority_layer: statute
+    cite: Utah Code § 78A-2-302
+    source_url: https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html
+    source_retrieved: "2026-12-04"
+    decision_mode: judgment_bound
+    discretion:
+      authority_holder: Utah District Court Judge
+      bounds: Household income <=150% FPL or financial hardship supports full or partial modification fee waiver under § 78A-2-302.
+      required_record: Motion to Waive Fees
+    verification:
+      fact_ref: family_financial_declaration
+      legally_sufficient: Motion to Waive Fees showing household income <= 150% FPL or inability to pay court costs and basic necessities.
+      proof_required: []
+      common_oververification: null
+      rule_guardrail: null
+    when:
+      and:
+        - "==": [{ var: "family_issue" }, "modify_enforce"]
+        - "==": [{ var: "has_benefit_letter" }, "no"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 2
+      label: Submit Motion to Waive Fees if <=150% FPL when filing a modification
+      fee_label: $130 (waivable)
+      fee:
+        amount_usd: 130
+        waiver_eligible: true
+        cite: Utah Code § 78A-2-302
+        effective_from: "2022-05-04"
+      channels:
+        - online
+        - in_person
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/gc/fees/fee-waiver.html
+      official_label: Utah fee-waiver forms
+      cover_slip_note: null

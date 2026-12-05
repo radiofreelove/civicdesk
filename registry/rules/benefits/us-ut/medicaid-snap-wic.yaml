@@ -1,0 +1,352 @@
+workflow_id: us-ut-benefits-core
+extends: us-fed-medicaid-floor
+abstract: false
+home_order: 1
+domain: benefits
+jurisdiction: us-ut
+jurisdiction_label: Utah
+slug: ut/benefits
+title: Utah Medicaid, SNAP & WIC
+short_title: Benefits
+home_cue: Medicaid, SNAP, WIC
+summary_line: Keep Utah Medicaid or SNAP active in myCase and reuse one letter for WIC and court waivers.
+icon: health
+safety_sensitive: false
+effective_from: "2026-01-01"
+effective_to: null
+last_verified: "2026-12-04"
+notice_matcher:
+  title: Notice date
+  highlight_label: Notice Date
+  hint: Top right.
+triage_questions:
+  - id: situation
+    prompt: What do you need help with?
+    scope_note:
+      text: "Manage Utah Medicaid, SNAP, and FEP online in DWS:"
+      link_label: Utah myCase
+      url: https://jobs.utah.gov/mycase-app/ui/
+    options:
+      - value: renewal
+        label: Medicaid renewal
+        cue: Jan 2027 6-month & work rules
+        icon: calendar
+      - value: denial
+        label: Benefit denied or cut
+        cue: 10-day continued care & hearing
+        icon: alert
+      - value: urgent_snap
+        label: Urgent SNAP food
+        cue: 7-day emergency SNAP issuance
+        icon: clock
+      - value: unlock
+        label: Reuse benefit letter
+        cue: Court waiver, WIC & school meals
+        icon: key
+  - id: renewal_group
+    prompt: Which Utah Medicaid group fits you?
+    show_if:
+      "==": [{ var: "situation" }, "renewal"]
+    scope_note:
+      text: Utah starts 80-hr/month Community Engagement and 6-month reviews on Jan. 1, 2027 (no hold-harmless pause).
+    options:
+      - value: expansion_19_64
+        label: Adult 19–64, not exempt
+        cue: 80-hr & 6-month rules Jan 2027
+        icon: clock
+      - value: exempt_or_other
+        label: Exempt, parent, pregnant, 65+
+        cue: Exempt from 2027 work rules
+        icon: shield
+  - id: has_benefit_letter
+    prompt: Do you have Utah Medicaid, SNAP, FEP, or SSI?
+    show_if:
+      "==": [{ var: "situation" }, "unlock"]
+    scope_note:
+      text: Reuse one DWS myCase award letter across programs; see
+      link_label: Reuse one benefit letter
+      url: /ut/bridges/
+    options:
+      - value: yes
+        label: Have benefit letter
+        cue: Unlocks court waiver, WIC & meals
+        icon: check
+      - value: no
+        label: No benefit letter
+        cue: Apply in DWS myCase first
+        icon: document
+criterion_overrides:
+  - id: fed_ex_parte_data_first
+    cite: 42 C.F.R. § 435.916; Utah Admin. Code R414-308-3
+    source_url: https://medicaid.utah.gov/changes-to-eligibility-reviews/
+    source_retrieved: "2026-12-04"
+    label: Check automatic review in Utah myCase
+    official_url: https://jobs.utah.gov/mycase-app/ui/
+    official_label: Utah myCase
+    cover_slip_note: Requesting automatic electronic (ex parte) Utah Medicaid review using DWS wage and tax records first under 42 C.F.R. § 435.916 before requesting paper stubs.
+  - id: fed_2027_community_engagement_litigation
+    source_url: https://medicaid.utah.gov/community-engagement-requirement/
+    source_retrieved: "2026-12-04"
+    official_url: https://medicaid.utah.gov/community-engagement-requirement/
+    official_label: Utah 2027 rules
+    rule_guardrail: "Unlike OR/WA, Utah starts BOTH 80-hr/mo ($580/mo or half-time school) work rules AND 6-month reviews on Jan. 1, 2027 for Adult Expansion & Targeted Adult Medicaid."
+criteria:
+  - id: ut_dws_expansion_2027_review
+    authority_layer: regulation
+    cite: P.L. 119-21 §§ 71107, 71119; 42 C.F.R. §§ 435.916, 435.557
+    source_url: https://medicaid.utah.gov/changes-to-eligibility-reviews/
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: DWS myCase review confirmation plus electronic wage/exemption match (or 80 hours/month work, training, volunteering, half-time school, or $580/month earnings starting Jan. 1, 2027).
+      proof_required: []
+      common_oververification: DWS must check electronic wage and 12-month medical claims records before demanding paper work logs or doctor forms.
+      rule_guardrail: "Starting Jan. 1, 2027, Utah Adult Expansion & Targeted Adult Medicaid review every 6 months with no CMS hold-harmless delay."
+    when:
+      and:
+        - "==": [{ var: "situation" }, "renewal"]
+        - "==": [{ var: "renewal_group" }, "expansion_19_64"]
+    clocks: []
+    unlocks_bridges:
+      - fed-medicaid-ex-parte
+    action_step:
+      order: 3
+      label: Confirm address and 2027 exemptions in myCase
+      fee_label: $0 free
+      fee:
+        amount_usd: 0
+        cite: 42 C.F.R. § 435.916
+        effective_from: "2024-06-03"
+      channels:
+        - online
+        - phone_711
+      official_url: https://jobs.utah.gov/mycase-app/ui/
+      official_label: Update myCase
+      cover_slip_note: null
+    sequence_note:
+      text: "Coverage closed or denied?"
+      link_label: Appeal denial
+      url: /ut/benefits/denial/
+
+  - id: ut_dws_exempt_renewal
+    authority_layer: regulation
+    cite: 42 C.F.R. § 435.916; P.L. 119-21 § 71119; 42 U.S.C. § 1396a(xx)(9)(A)
+    source_url: https://medicaid.utah.gov/community-engagement-requirement/
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: Electronic exemption match or DWS myCase attestation for parents/caregivers of kids 13 and under, pregnant/postpartum members, Tribal/AI/AN members, Medicare/SSI recipients, or medically frail adults.
+      proof_required: []
+      common_oververification: Mass. v. Oz bars demanding extra proof that a qualifying medical frailty "significantly impairs ability to work."
+      rule_guardrail: Traditional/Family/Pregnancy/Aged/Blind/Disabled Utah Medicaid keeps 12-month reviews and is exempt from 2027 work rules.
+    when:
+      and:
+        - "==": [{ var: "situation" }, "renewal"]
+        - "==": [{ var: "renewal_group" }, "exempt_or_other"]
+    clocks: []
+    unlocks_bridges:
+      - fed-medicaid-ex-parte
+      - fed-msp-part-d-lis
+    action_step:
+      order: 2
+      label: Confirm renewal and statutory exemption in DWS myCase
+      fee_label: $0 free
+      fee:
+        amount_usd: 0
+        cite: 42 C.F.R. § 435.916
+        effective_from: "2024-06-03"
+      channels:
+        - online
+        - phone_711
+      official_url: https://jobs.utah.gov/mycase-app/ui/
+      official_label: Open Utah myCase
+      cover_slip_note: Confirming Utah Medicaid renewal and statutory exemption under P.L. 119-21 § 71119 (parent of child <=13, pregnant/postpartum, Tribal/AI/AN, Medicare/SSI, or 5 statutory frailty categories).
+
+  - id: ut_dws_fair_hearing_route
+    replaces: fed_fair_hearing_aid_pending
+    authority_layer: regulation
+    cite: 42 C.F.R. §§ 431.221, 431.230; Utah Code § 63G-4-201
+    source_url: https://jobs.utah.gov/appeals/index.html
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: Online, written, or phone DWS Adjudication & Appeals hearing request within 90 calendar days (within 10 days or before closure date to continue Medicaid/SNAP pending decision).
+      proof_required: []
+      proof_any_of:
+        - id: denial_letter
+          label: DWS closure or denial notice
+          icon: mail
+        - id: case_number
+          label: DWS case number
+          icon: document
+      common_oververification: No lawyer, filing fee, or new pay stubs are required to file a DWS fair hearing request.
+      rule_guardrail: Ask explicitly for "continued benefits pending hearing" within 10 days (or before the effective closure date).
+    when:
+      "==": [{ var: "situation" }, "denial"]
+    clocks:
+      - trigger: notice_date
+        start_label: Notice date
+        deadline_label: "Keep coverage: 10 days"
+        after_label: Coverage may pause
+        consequence: Request your hearing within 10 days (or before closure date) to keep Medicaid/SNAP active.
+        days: 10
+        unit: calendar
+        ics_title: Utah 10-day continued Medicaid/SNAP deadline
+      - trigger: notice_date
+        start_label: Notice date
+        deadline_label: "Ask for hearing: 90 days"
+        after_label: Appeal window closes
+        consequence: Submit a DWS fair-hearing request within 90 calendar days of the notice date.
+        days: 90
+        unit: calendar
+        ics_title: Utah 90-day DWS fair hearing deadline
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: Request a DWS fair hearing; ask within 10 days to keep benefits
+      fee_label: $0 free
+      fee:
+        amount_usd: 0
+        cite: 42 C.F.R. § 431.221
+        effective_from: "2024-06-03"
+      channels:
+        - online
+        - phone_711
+        - mail
+      official_url: https://jobs.utah.gov/appeals/index.html
+      official_label: DWS Appeals portal
+      cover_slip_note: Requesting a fair hearing through Utah DWS Adjudication & Appeals under 42 C.F.R. § 431.221 and continued benefits pending hearing decision under 42 C.F.R. §§ 431.230–431.231.
+
+  - id: ut_expedited_snap_7day
+    authority_layer: regulation
+    cite: 7 C.F.R. § 273.2(i)
+    source_url: https://jobs.utah.gov/customereducation/services/foodstamps/
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: Identity check alone unlocks 7-day Expedited SNAP in DWS myCase if gross monthly income is under $150 with $100 or less liquid cash, or monthly rent + utilities exceed monthly income + cash.
+      proof_required: []
+      proof_any_of:
+        - id: photo_id
+          label: Photo ID
+          icon: id_card
+        - id: collateral_id
+          label: Collateral identity check
+          icon: check
+      common_oververification: DWS must issue 7-day Expedited SNAP with identity proof alone; pay stubs and lease papers can be postponed.
+      rule_guardrail: Apply in DWS myCase today (filing date = day 0) and answer the emergency food questions on page 1; call 1-866-435-7414 for phone interview.
+    when:
+      "==": [{ var: "situation" }, "urgent_snap"]
+    clocks:
+      - trigger: filing_date
+        start_label: Application filed
+        deadline_label: "Emergency SNAP: 7 days"
+        after_label: Horizon EBT due
+        consequence: DWS must load Expedited SNAP onto a Utah Horizon EBT card within 7 calendar days.
+        days: 7
+        unit: calendar
+        ics_title: Utah 7-day Expedited SNAP issuance deadline
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: Apply in DWS myCase for 7-day Expedited SNAP (identity check only)
+      fee_label: $0 free
+      fee:
+        amount_usd: 0
+        cite: 7 C.F.R. § 273.2(i)
+        effective_from: "2024-01-01"
+      channels:
+        - online
+        - phone_711
+        - in_person
+      official_url: https://jobs.utah.gov/mycase-app/ui/
+      official_label: Apply in myCase
+      cover_slip_note: Requesting 7-calendar-day Expedited SNAP screening and issuance under 7 C.F.R. § 273.2(i) with identity-only initial verification.
+
+  - id: ut_benefit_letter_unlock_yes
+    authority_layer: statute
+    cite: Utah Code § 78A-2-302; 7 C.F.R. § 246.7(d)(2)(vi); 42 U.S.C. § 1758(b)(12)
+    source_url: https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html
+    source_retrieved: "2026-12-04"
+    decision_mode: judgment_bound
+    discretion:
+      authority_holder: Utah District or Justice Court Judge; Local WIC & Housing Agencies
+      bounds: WIC adjunctive income deeming and NSLP direct certification are rule-bound, while Utah court fee waivers (Utah Code §§ 78A-2-302, 78A-2-304) require filing the court's financial motion and judicial indigency review.
+      required_record: Active DWS myCase benefit letter + Utah Courts Motion to Waive Fees
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: Active Utah Medicaid, SNAP, FEP, or SSI letter skips WIC income proof, auto-matches free school meals, and supports § 78A-2-302 court & $0 divorce-class waivers.
+      proof_required:
+        - id: benefit_letter
+          label: Active myCase benefit letter
+          icon: check
+      common_oververification: WIC clinics cannot demand pay stubs when presented with an active Utah Medicaid, SNAP, or FEP notice (7 C.F.R. § 246.7(d)(2)(vi)).
+      rule_guardrail: Note that Utah opted out of federal Summer EBT (SUN Bucks), so SNAP/FEP/Medicaid directly certifies school-year NSLP meals rather than summer EBT cards.
+    when:
+      and:
+        - "==": [{ var: "situation" }, "unlock"]
+        - "==": [{ var: "has_benefit_letter" }, "yes"]
+    clocks: []
+    unlocks_bridges:
+      - fed-wic-adjunct
+      - ut-court-fee-waiver
+      - fed-school-meals-summer-ebt
+      - fed-hud-hotma-safe-harbor
+      - fed-renter-weatherization
+    action_step:
+      order: 1
+      label: Reuse your myCase benefit letter for WIC, school meals, and court waivers
+      fee_label: $0
+      fee:
+        amount_usd: 0
+        waiver_eligible: true
+        cite: Utah Code § 78A-2-302; 7 C.F.R. § 246.7(d)(2)(vi)
+        effective_from: "2024-09-01"
+      channels:
+        - online
+        - in_person
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/gc/fees/fee-waiver.html
+      official_label: Utah fee-waiver forms
+      cover_slip_note: Presenting active Utah DWS benefit verification for WIC adjunctive income eligibility (7 C.F.R. § 246.7(d)(2)(vi)) and supporting Utah Code § 78A-2-302 court fee waiver review.
+
+  - id: ut_benefit_letter_unlock_no
+    authority_layer: statute
+    cite: Utah Code § 78A-2-302; 42 C.F.R. § 435.907
+    source_url: https://jobs.utah.gov/mycase-app/ui/
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: Single online DWS myCase application screens Utah Medicaid, SNAP, FEP, and childcare together; Utah courts also evaluate § 78A-2-302 fee waivers at <=150% FPL or financial hardship without benefits.
+      proof_required: []
+      common_oververification: Utah courts cannot require public-benefit enrollment to accept a Motion to Waive Fees under Utah Code § 78A-2-302.
+      rule_guardrail: Apply once in DWS myCase to unlock WIC, school meals, weatherization, and court fee-waiver support.
+    when:
+      and:
+        - "==": [{ var: "situation" }, "unlock"]
+        - "==": [{ var: "has_benefit_letter" }, "no"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: Apply in Utah DWS myCase or file a § 78A-2-302 income fee waiver
+      fee_label: $0 free
+      fee:
+        amount_usd: 0
+        cite: Utah Code § 78A-2-302
+        effective_from: "2024-01-01"
+      channels:
+        - online
+        - phone_711
+      official_url: https://jobs.utah.gov/mycase-app/ui/
+      official_label: Open Utah myCase
+      cover_slip_note: null

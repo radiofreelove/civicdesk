@@ -1,0 +1,14 @@
+fact_id: parentage_or_orientation_record
+label: Parentage or parenting-class record
+plain_description: Official marriage/parentage record or court-approved parenting/orientation completion certificate required before final family court decrees.
+authoritative_source:
+  agency: State Vital Records or Trial Court Family Law Program
+  system: Uniform Parentage Record & Court Parenting Seminar Certificate
+  url: https://app.leg.wa.gov/rcw/default.aspx?cite=26.09.030
+verification_mechanism: signed_credential
+volatility: permanent
+typical_validity_days: null
+correction_process:
+  summary: Request a fee waiver from the court or course provider when indigent, and file your completion certificate with the court clerk before final decree entry.
+  url: https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=13
+last_verified: "2026-12-04"

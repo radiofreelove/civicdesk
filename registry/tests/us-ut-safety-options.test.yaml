@@ -1,0 +1,68 @@
+suite_id: us-ut-safety-options-conformance
+workflow_id: us-ut-safety-options
+cases:
+  - id: UT-SAFE-01
+    description: Utah Protective Order / Stalking Injunction path surfaces $0 filing/service (§ 78B-7-105(4)), 21-day hearing clock, and unlocks housing lease shield
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      safety_goal: protective_order
+    expect:
+      matched_criteria_ids:
+        - ut_78b_7_protective_orders
+      decision_modes:
+        - judgment_bound
+      unlocked_bridge_ids:
+        - ut-protective-lease-shield
+      clock_days:
+        - 21
+      fee_amounts_usd:
+        - 0
+      has_oververification_warning: true
+      safety_sensitive: true
+
+  - id: UT-SAFE-02
+    description: Utah Crime Victim Lease Termination (§ 57-22-5.1(4)) honestly discloses 45-day notice OR 15-day rent requirement and protective order/police report proof
+    origin: algedonic_report
+    as_of: "2026-12-04"
+    inputs:
+      safety_goal: leave_lease
+    expect:
+      matched_criteria_ids:
+        - ut_57_22_5_1_lease_termination
+      clock_days:
+        - 45
+      required_proof_ids:
+        - ut_written_exit_notice
+      any_of_proof_groups:
+        - [ut_protective_order_copy, ut_police_report_copy]
+      has_oververification_warning: true
+      safety_sensitive: true
+
+  - id: UT-SAFE-03
+    description: Utah lock-change request (§ 57-22-5.1(3)) surfaces next-business-day landlord deadline and 24-hour tenant rekey backup
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      safety_goal: change_locks
+    expect:
+      matched_criteria_ids:
+        - ut_57_22_5_1_lock_change
+      clock_days:
+        - 1
+      has_oververification_warning: true
+      safety_sensitive: true
+
+  - id: UT-SAFE-04
+    description: Utah Safe at Home ACP (§ 77-38-605) surfaces $0 substitute address without requiring a police report or court order
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      safety_goal: address_privacy
+    expect:
+      matched_criteria_ids:
+        - ut_safe_at_home_acp
+      fee_amounts_usd:
+        - 0
+      has_oververification_warning: true
+      safety_sensitive: true

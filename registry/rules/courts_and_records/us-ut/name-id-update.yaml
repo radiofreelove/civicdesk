@@ -1,0 +1,284 @@
+workflow_id: us-ut-id-records-core
+extends: null
+abstract: false
+home_order: 4
+domain: courts_and_records
+jurisdiction: us-ut
+jurisdiction_label: Utah
+slug: ut/id-records
+title: Utah Name, Sex Designation & ID Roadmap
+short_title: Name & ID
+home_cue: Name, sex marker, $0 ID
+summary_line: "Update name or sex designation in Utah: District Court petitions, SSA, and $0 homeless ID."
+icon: id_card
+safety_sensitive: true
+support_line: null
+effective_from: "2026-01-01"
+effective_to: null
+last_verified: "2026-12-04"
+notice_matcher: null
+triage_questions:
+  - id: id_goal
+    prompt: What do you want to update?
+    options:
+      - value: court_name
+        label: Legal name change
+        cue: District Court (1-yr county rule)
+        icon: scale
+      - value: sex_designation
+        label: Sex designation order
+        cue: Utah Code § 26B-8-111 court rules
+        icon: document
+      - value: free_homeless_id
+        label: Free homeless ID
+        cue: $0 Utah ID, Class D & birth copy
+        icon: key
+  - id: has_benefit_letter
+    prompt: Do you have Utah Medicaid, SNAP, FEP, or SSI?
+    show_if:
+      in: [{ var: "id_goal" }, ["court_name", "sex_designation"]]
+    scope_note:
+      text: Supports a Utah Code § 78A-2-302 Motion to Waive the $375 District Court filing fee.
+    hidden_note: "Unhoused Utah ID, Class D license, and Utah birth-certificate fee waivers require shelter/provider verification rather than a court filing."
+    options:
+      - value: yes
+        label: Have benefit letter
+        cue: Supports § 78A-2-302 waiver
+        icon: check
+      - value: no
+        label: No benefit letter
+        cue: <=150% FPL also supports waiver
+        icon: document
+criteria:
+  - id: ut_court_name_change_42_1_1
+    authority_layer: statute
+    cite: Utah Code §§ 42-1-1, 42-1-2, 78A-2-301
+    source_url: https://le.utah.gov/xcode/Title42/Chapter1/42-1-S1.html
+    source_retrieved: "2026-12-04"
+    decision_mode: judgment_bound
+    discretion:
+      authority_holder: Utah District Court Judge
+      bounds: Petitioner must be a bona fide resident of the filing county for at least 1 year (§ 42-1-1), obtain a Department of Corrections Offender Registry certification prior to hearing, and show proper cause without fraud or wrongful intent (§ 42-1-2).
+      required_record: Verified Petition for Name Change + Offender Registry Certification
+    verification:
+      fact_ref: legal_identity_and_name_order
+      legally_sufficient: Verified District Court Petition for Name Change after >=1 year county residency, PLUS Utah Department of Corrections Offender & Child Abuse Registry Certification.
+      proof_required:
+        - id: ut_offender_cert
+          label: DOC certification
+          icon: check
+        - id: ut_name_petition
+          label: Name Petition
+          icon: scale
+      common_oververification: Utah requires NO newspaper publication for adult name changes — but do NOT skip the mandatory Department of Corrections registry certification before filing/hearing!
+      rule_guardrail: "$375 filing fee (waivable under § 78A-2-302). Need safety privacy? Move under UCJA Rule 4-202.04 to seal records on safety findings."
+    when:
+      "==": [{ var: "id_goal" }, "court_name"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: Get DOC certification, then file Name Petition
+      fee_label: $375 (waivable)
+      fee:
+        amount_usd: 375
+        waiver_eligible: true
+        cite: Utah Code §§ 42-1-1, 78A-2-301
+        effective_from: "2024-05-01"
+      channels:
+        - online
+        - in_person
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/gc/name-change/adult.html
+      official_label: Name-change packet
+      cover_slip_note: Filing verified Petition for Adult Name Change under Utah Code § 42-1-1 with required Department of Corrections registry certification attached.
+
+  - id: ut_id_waiver_yes
+    authority_layer: statute
+    cite: Utah Code § 78A-2-302
+    source_url: https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html
+    source_retrieved: "2026-12-04"
+    decision_mode: judgment_bound
+    discretion:
+      authority_holder: Utah District Court Judge
+      bounds: Judges waive the $375 District Court petition fee in whole or part upon Motion to Waive Fees under §§ 78A-2-302 and 78A-2-304.
+      required_record: Motion to Waive Fees + active DWS benefit verification
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: Active Utah Medicaid, SNAP, FEP, or SSI verification attached to Utah's Motion to Waive Fees supports waiving the $375 District Court filing fee.
+      proof_required:
+        - id: benefit_letter
+          label: Benefit letter
+          icon: check
+      common_oververification: Clerks must docket the petition immediately while the judge reviews your Motion to Waive Fees (Utah Code § 78A-2-303).
+      rule_guardrail: null
+    when:
+      and:
+        - in: [{ var: "id_goal" }, ["court_name", "sex_designation"]]
+        - "==": [{ var: "has_benefit_letter" }, "yes"]
+    clocks: []
+    unlocks_bridges:
+      - ut-court-fee-waiver
+    action_step:
+      order: 2
+      label: Attach Motion to Waive Fees + benefit letter
+      fee_label: $0 if waived
+      fee:
+        amount_usd: 0
+        waiver_eligible: true
+        cite: Utah Code § 78A-2-302
+        effective_from: "2022-05-04"
+      channels:
+        - online
+        - in_person
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/gc/fees/fee-waiver.html
+      official_label: Fee waiver
+      cover_slip_note: null
+
+  - id: ut_id_waiver_no
+    authority_layer: statute
+    cite: Utah Code §§ 78A-2-302, 78A-2-304
+    source_url: https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html
+    source_retrieved: "2026-12-04"
+    decision_mode: judgment_bound
+    discretion:
+      authority_holder: Utah District Court Judge
+      bounds: Household income <=150% FPL or financial hardship supports full or partial waiver of the $375 filing fee under § 78A-2-302.
+      required_record: Motion to Waive Fees and financial declaration
+    verification:
+      fact_ref: legal_identity_and_name_order
+      legally_sufficient: Motion to Waive Fees showing household income <= 150% FPL or inability to pay the $375 fee and basic living necessities.
+      proof_required: []
+      common_oververification: Courts cannot require public-benefit enrollment to evaluate a § 78A-2-302 fee waiver motion.
+      rule_guardrail: null
+    when:
+      and:
+        - in: [{ var: "id_goal" }, ["court_name", "sex_designation"]]
+        - "==": [{ var: "has_benefit_letter" }, "no"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 2
+      label: Submit Motion to Waive Fees if <=150% FPL
+      fee_label: $375 (waivable)
+      fee:
+        amount_usd: 375
+        waiver_eligible: true
+        cite: Utah Code § 78A-2-302
+        effective_from: "2022-05-04"
+      channels:
+        - online
+        - in_person
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/gc/fees/fee-waiver.html
+      official_label: Fee waiver
+      cover_slip_note: null
+
+  - id: ut_ssa_and_dld_sequence
+    authority_layer: regulation
+    cite: 20 C.F.R. § 422.110; Utah Code § 53-3-216
+    source_url: https://www.ecfr.gov/current/title-20/chapter-III/part-422/subpart-B/section-422.110
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: ssa_identity_record
+      legally_sufficient: Certified District Court order submitted first to Social Security ($0 Form SS-5), then wait 24–48 hours before visiting Utah Driver License Division ($18 duplicate license / $23 ID card).
+      proof_required:
+        - id: certified_ut_order
+          label: Certified order
+          icon: document
+      common_oververification: Social Security charges $0 for an updated card; bring a court-certified order (not a plain photocopy) to both SSA and Utah DLD.
+      rule_guardrail: Notify Utah DLD within 10 days of a legal name change (Utah Code § 53-3-216); wait 1–2 business days after SSA so electronic verification matches.
+    when:
+      "==": [{ var: "id_goal" }, "court_name"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 3
+      label: Update SSA ($0), wait 2 days, then DLD
+      fee_label: $0 SSA / $18–$23 DLD
+      fee:
+        amount_usd: 18
+        max_amount_usd: 23
+        cite: 20 C.F.R. § 422.110; Utah Code § 53-3-105
+        effective_from: "2024-07-01"
+      channels:
+        - in_person
+      official_url: https://dld.utah.gov/
+      official_label: Utah DLD
+      cover_slip_note: null
+
+  - id: ut_sex_designation_26b_8_111
+    authority_layer: statute
+    cite: Utah Code § 26B-8-111 (SB 93 / HB 257)
+    source_url: https://le.utah.gov/xcode/Title26B/Chapter8/26B-8-S111.html
+    source_retrieved: "2026-12-04"
+    decision_mode: judgment_bound
+    discretion:
+      authority_holder: Utah District Court Judge
+      bounds: Unlike OR and WA self-attestation, Utah requires a District Court order under § 26B-8-111 supported by DOC registry certification, objective evidence of clinical treatment/transition, and >=6 months of outward expression (barred for minors under 18 except intersex/chromosomal conditions; 'X' markers are not issued).
+      required_record: Verified Sex Designation Petition + DOC Registry Certification + medical/transition evidence
+    verification:
+      fact_ref: legal_identity_and_name_order
+      legally_sufficient: District Court order under § 26B-8-111 finding DOC registry clearance, clinical medical transition evidence (not self-attestation), and >=6 months outward expression (M or F only).
+      proof_required:
+        - id: ut_doc_cert_sex
+          label: DOC Offender Registry certification
+          icon: check
+        - id: ut_clinical_evidence
+          label: Clinical evidence & 6-mo history
+          icon: document
+      common_oververification: You can combine a legal name change and § 26B-8-111 sex-designation petition into ONE District Court case to pay/waive only a single $375 filing fee!
+      rule_guardrail: "PRIVACY NOTE: Under § 26B-8-111(6), amended Utah birth certificates display an amendment history note, and DLD requires an amended birth record or passport (M or F)."
+    when:
+      "==": [{ var: "id_goal" }, "sex_designation"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: Obtain DOC certification & clinical evidence, then file combined District Court petition
+      fee_label: $375 (waivable)
+      fee:
+        amount_usd: 375
+        waiver_eligible: true
+        cite: Utah Code § 26B-8-111
+        effective_from: "2024-05-01"
+      channels:
+        - online
+        - in_person
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/gc/name-change/sex-change.html
+      official_label: Utah § 26B-8-111 forms
+      cover_slip_note: Petitioning Utah District Court under Utah Code § 26B-8-111 (combining adult name change under § 42-1-1 if requested under a single filing fee).
+
+  - id: ut_homeless_free_id_and_birth_record
+    authority_layer: statute
+    cite: Utah Code §§ 53-3-105(39), 53-3-808, 26B-8-113
+    source_url: https://le.utah.gov/xcode/Title53/Chapter3/53-3-S808.html
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: legal_identity_and_name_order
+      legally_sufficient: Shelter, DWS, clinic, or Continuum of Care homelessness verification waives 100% ($0) of fees for a Utah ID, Class D license (§ 53-3-105(39)), and Utah birth certificate (§ 26B-8-113).
+      proof_required:
+        - id: ut_homeless_verification
+          label: Shelter, DWS, or clinic verification
+          icon: key
+      common_oververification: Utah DLD cannot demand utility bills or lease proof from unhoused applicants using an approved provider's address under Utah Code § 53-3-808.
+      rule_guardrail: Born in Utah? Request your $0 certified Utah birth certificate first (§ 26B-8-113), then bring it + provider verification to Utah DLD for a $0 ID or Class D license!
+    when:
+      "==": [{ var: "id_goal" }, "free_homeless_id"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: Get provider homelessness verification for a $0 Utah birth copy & $0 Utah ID/license
+      fee_label: $0 waived
+      fee:
+        amount_usd: 0
+        cite: Utah Code §§ 53-3-105(39), 53-3-808, 26B-8-113
+        effective_from: "2023-05-03"
+      channels:
+        - in_person
+      official_url: https://dld.utah.gov/
+      official_label: Utah DLD fee-waiver info
+      cover_slip_note: Requesting statutory $0 fee exemption as an individual experiencing homelessness for a certified Utah birth record (Utah Code § 26B-8-113) and Utah ID / Class D credential (Utah Code §§ 53-3-105(39), 53-3-808).

@@ -17,6 +17,7 @@ class OpenRulesPage extends StatelessComponent {
     this.forms = const [],
     this.driftEntries = const [],
     this.jurisdiction = JurisdictionRegistry.defaultJurisdiction,
+    this.stateRoutes = StateRoutePaths.singleStateRoot,
     this.steward = JurisdictionRegistry.steward,
     super.key,
   });
@@ -29,6 +30,7 @@ class OpenRulesPage extends StatelessComponent {
   final List<FormDefinition> forms;
   final List<DriftEntry> driftEntries;
   final JurisdictionConfig jurisdiction;
+  final StateRoutePaths stateRoutes;
   final SiteStewardConfig steward;
 
   @override
@@ -46,6 +48,7 @@ class OpenRulesPage extends StatelessComponent {
       canonicalPath: '/open/',
       assets: assets,
       jurisdiction: jurisdiction,
+      stateRoutes: stateRoutes,
       steward: steward,
       jsonLd: {
         '@context': 'https://schema.org',

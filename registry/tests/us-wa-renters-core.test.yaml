@@ -1,0 +1,199 @@
+suite_id: us-wa-renters-core-conformance
+workflow_id: us-wa-renters-core
+cases:
+  - id: WA-RENT-01
+    description: 14-day unpaid rent notice with benefit letter surfaces RCW 59.18.057 defenses and unlocks GR 34 + Right to Counsel
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      renter_issue: eviction_notice
+      notice_type: nonpayment_14d
+      has_benefit_letter: "yes"
+    expect:
+      matched_criteria_ids:
+        - wa_14d_pay_or_vacate
+        - wa_nonpayment_rtc_benefit_unlock
+      step_decision_modes:
+        - rule_bound
+        - rule_bound
+      unlocked_bridge_ids:
+        - wa-gr34-fee-waiver
+        - wa-rtc-eviction-counsel
+      clock_days:
+        - 14
+      required_proof_ids:
+        - landlord_14d_notice
+        - benefit_letter
+      has_oververification_warning: true
+      safety_sensitive: false
+
+  - id: WA-RENT-02
+    description: 14-day unpaid rent notice without benefit letter surfaces <=200% FPL Right to Counsel screening without false bridge unlocks
+    origin: algedonic_report
+    as_of: "2026-12-04"
+    inputs:
+      renter_issue: eviction_notice
+      notice_type: nonpayment_14d
+      has_benefit_letter: "no"
+    expect:
+      matched_criteria_ids:
+        - wa_14d_pay_or_vacate
+        - wa_nonpayment_rtc_income_unlock
+      unlocked_bridge_ids: []
+      must_not_unlock_bridge_ids:
+        - wa-gr34-fee-waiver
+        - wa-rtc-eviction-counsel
+      clock_days:
+        - 14
+      safety_sensitive: false
+
+  - id: WA-RENT-03
+    description: 10-day comply-or-vacate notice surfaces 10-day cure clock and written specificity check
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      renter_issue: eviction_notice
+      notice_type: comply_10d
+    expect:
+      matched_criteria_ids:
+        - wa_10d_comply_or_vacate
+      step_decision_modes:
+        - rule_bound
+      clock_days:
+        - 10
+      has_oververification_warning: true
+
+  - id: WA-RENT-04
+    description: End-of-tenancy notice surfaces RCW 59.18.650 good-cause 90/120-day rule and local_varies city relocation notice
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      renter_issue: eviction_notice
+      notice_type: good_cause
+    expect:
+      matched_criteria_ids:
+        - wa_good_cause_termination
+      decision_modes:
+        - local_varies
+      clock_days:
+        - 90
+      has_oververification_warning: true
+
+  - id: WA-RENT-05
+    description: Lockout or utility shutoff surfaces RCW 59.18.290/.300 defense and $100/day statutory damages
+    origin: algedonic_report
+    as_of: "2026-12-04"
+    inputs:
+      renter_issue: eviction_notice
+      notice_type: illegal_lockout
+    expect:
+      matched_criteria_ids:
+        - wa_illegal_lockout_defense
+      step_decision_modes:
+        - rule_bound
+      clock_days: []
+      has_oververification_warning: true
+
+  - id: WA-RENT-06
+    description: Unlawful detainer summons with benefit letter warns about unfiled summonses and unlocks free Right to Counsel + GR 34
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      renter_issue: eviction_court
+      has_benefit_letter: "yes"
+    expect:
+      matched_criteria_ids:
+        - wa_eviction_summons_rtc
+        - wa_eviction_court_benefit_bridges
+      unlocked_bridge_ids:
+        - wa-gr34-fee-waiver
+        - wa-rtc-eviction-counsel
+      clock_days:
+        - 7
+      has_oververification_warning: true
+
+  - id: WA-RENT-07
+    description: Unlawful detainer summons without benefit letter routes to <=200% FPL income screening for free counsel
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      renter_issue: eviction_court
+      has_benefit_letter: "no"
+    expect:
+      matched_criteria_ids:
+        - wa_eviction_summons_rtc
+        - wa_eviction_court_income_screening
+      unlocked_bridge_ids: []
+      clock_days:
+        - 7
+
+  - id: WA-RENT-08
+    description: Eviction sealing path surfaces judgment_bound Order for Limited Dissemination under RCW 59.18.367
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      renter_issue: eviction_sealing
+    expect:
+      matched_criteria_ids:
+        - wa_limited_dissemination_sealing
+      decision_modes:
+        - judgment_bound
+      fee_amounts_usd:
+        - 0
+
+  - id: WA-RENT-09
+    description: Rent increase check in Dec 2026 evaluates HB 1217 9.683% cap (RCW 59.18.700) and 90-day notice clock
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      renter_issue: rent_increase
+    expect:
+      matched_criteria_ids:
+        - wa_rent_cap_2026
+      clock_days:
+        - 90
+      has_oververification_warning: true
+
+  - id: WA-RENT-10
+    description: Rent increase check on Jan 2, 2027 cuts over cleanly to HB 1217 2027 10.0% statewide cap
+    origin: baseline
+    as_of: "2027-01-02"
+    inputs:
+      renter_issue: rent_increase
+    expect:
+      matched_criteria_ids:
+        - wa_rent_cap_2027
+      clock_days:
+        - 90
+      has_oververification_warning: true
+
+  - id: WA-RENT-11
+    description: Security deposit with benefit letter surfaces 30-day invoice/checklist rule and mandatory GR 34 Small Claims waiver
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      renter_issue: deposit
+      has_benefit_letter: "yes"
+    expect:
+      matched_criteria_ids:
+        - wa_security_deposit_30d
+        - wa_deposit_gr34_waiver
+      unlocked_bridge_ids:
+        - wa-gr34-fee-waiver
+      clock_days:
+        - 30
+
+  - id: WA-RENT-12
+    description: Security deposit without benefit letter surfaces 30-day rule and <=125% FPL GR 34 option without unlocking benefit bridge
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      renter_issue: deposit
+      has_benefit_letter: "no"
+    expect:
+      matched_criteria_ids:
+        - wa_security_deposit_30d
+        - wa_deposit_income_waiver
+      unlocked_bridge_ids: []
+      clock_days:
+        - 30
