@@ -43,6 +43,7 @@ class ActionPassPage extends StatelessComponent {
       safetySensitive: workflow.safetySensitive,
       surface: 'action-pass',
       routePath: routePath,
+      canonicalPath: routePath,
       assets: assets,
       workflowId: workflow.workflowId,
       jurisdiction: jurisdiction,

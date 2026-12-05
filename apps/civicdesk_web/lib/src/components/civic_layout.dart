@@ -11,7 +11,8 @@ import 'web_helpers.dart';
 /// Enforces:
 /// - `base: null` (so in-page `#anchor` links work without breaking relative paths)
 /// - `<meta name="color-scheme" content="light dark">` for zero-FOUC OS dark mode
-/// - Zero inline `<style>` and zero inline `<script>` (strict CSP `default-src 'self'`)
+/// - Zero inline `<style>` and zero executable inline `<script>` (strict CSP `default-src 'self'`;
+///   only non-executable `application/ld+json` data blocks when explicitly passed)
 /// - Strictly scoped Quick Exit skip link + sticky bar ONLY when `safetySensitive: true`
 class CivicLayout extends StatelessComponent {
   const CivicLayout({
@@ -20,8 +21,10 @@ class CivicLayout extends StatelessComponent {
     required this.safetySensitive,
     required this.surface,
     required this.routePath,
+    required this.canonicalPath,
     required this.assets,
     required this.children,
+    this.jsonLd,
     this.workflowId,
     this.jurisdiction = JurisdictionRegistry.defaultJurisdiction,
     this.steward = JurisdictionRegistry.steward,
@@ -33,11 +36,16 @@ class CivicLayout extends StatelessComponent {
   final bool safetySensitive;
   final String surface;
   final String routePath;
+  final String? canonicalPath;
   final AssetPaths assets;
   final List<Component> children;
+  final Map<String, Object?>? jsonLd;
   final String? workflowId;
   final JurisdictionConfig jurisdiction;
   final SiteStewardConfig steward;
+
+  static const String ogImageAlt =
+      'CivicDesk: Free, plain-language Oregon legal steps, deadlines, and benefit bridges.';
 
   @override
   Component build(BuildContext context) {
@@ -48,6 +56,13 @@ class CivicLayout extends StatelessComponent {
       (NavKey.open, '/open/', 'Open rules'),
       (NavKey.about, '/about/', 'About'),
     ];
+
+    final fullTitle = '$title | ${steward.siteName}';
+    final baseOrigin = steward.siteOrigin.replaceFirst(RegExp(r'/+$'), '');
+    final canonicalUrl = canonicalPath == null
+        ? null
+        : '$baseOrigin$canonicalPath';
+    final ogImageUrl = '$baseOrigin/assets/og-card.png';
 
     final footerMismatchUrl = buildMismatchUrl(
       routePath: routePath,
@@ -69,7 +84,7 @@ class CivicLayout extends StatelessComponent {
     return Document(
       lang: 'en',
       base: null,
-      title: '$title | ${steward.siteName}',
+      title: fullTitle,
       viewport: 'width=device-width, initial-scale=1',
       meta: {
         'description': description,
@@ -78,6 +93,53 @@ class CivicLayout extends StatelessComponent {
       },
       styles: const [],
       head: [
+        if (canonicalUrl != null) link(rel: 'canonical', href: canonicalUrl),
+        meta(
+          attributes: const {'property': 'og:site_name'},
+          content: steward.siteName,
+        ),
+        const meta(
+          attributes: {'property': 'og:type'},
+          content: 'website',
+        ),
+        meta(
+          attributes: const {'property': 'og:title'},
+          content: fullTitle,
+        ),
+        meta(
+          attributes: const {'property': 'og:description'},
+          content: description,
+        ),
+        if (canonicalUrl != null)
+          meta(
+            attributes: const {'property': 'og:url'},
+            content: canonicalUrl,
+          ),
+        meta(
+          attributes: const {'property': 'og:image'},
+          content: ogImageUrl,
+        ),
+        const meta(
+          attributes: {'property': 'og:image:width'},
+          content: '1200',
+        ),
+        const meta(
+          attributes: {'property': 'og:image:height'},
+          content: '630',
+        ),
+        const meta(
+          attributes: {'property': 'og:image:alt'},
+          content: ogImageAlt,
+        ),
+        const meta(
+          name: 'twitter:card',
+          content: 'summary_large_image',
+        ),
+        if (jsonLd case final ld?)
+          script(
+            attributes: const {'type': 'application/ld+json'},
+            content: encodeSafeJsonLd(ld),
+          ),
         const link(rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml'),
         const link(
           rel: 'icon',

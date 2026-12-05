@@ -71,9 +71,13 @@ class const SiteStewardConfig({
 });
 
 abstract final class JurisdictionRegistry {
+  /// Single canonical production origin shared across sitemap, robots.txt,
+  /// canonical links, OpenGraph URLs, and JSON-LD structured data.
+  static const String canonicalOrigin = 'https://civicdesk.net';
+
   static const SiteStewardConfig steward = SiteStewardConfig(
     siteName: 'CivicDesk',
-    siteOrigin: 'https://civicdesk.net',
+    siteOrigin: canonicalOrigin,
     siteHost: 'civicdesk.net',
     repoUrl: 'https://github.com/radiofreelove/civicdesk',
     stewardName: 'Theia',

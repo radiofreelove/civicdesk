@@ -49,6 +49,7 @@ class BridgesPage extends StatelessComponent {
       safetySensitive: false,
       surface: 'reference',
       routePath: routePath,
+      canonicalPath: routePath,
       assets: assets,
       jurisdiction: jurisdiction,
       children: [

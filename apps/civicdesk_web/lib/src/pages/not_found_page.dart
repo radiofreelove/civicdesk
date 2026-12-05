@@ -29,6 +29,7 @@ class NotFoundPage extends StatelessComponent {
       safetySensitive: false,
       surface: 'reference',
       routePath: '/404.html',
+      canonicalPath: null,
       assets: assets,
       jurisdiction: jurisdiction,
       children: [

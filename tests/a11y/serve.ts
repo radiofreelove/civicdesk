@@ -11,15 +11,23 @@ const MIME: Record<string, string> = {
   ".js": "application/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
+  ".xml": "application/xml; charset=utf-8",
   ".svg": "image/svg+xml",
+  ".png": "image/png",
   ".ico": "image/x-icon",
   ".woff2": "font/woff2",
   ".pdf": "application/pdf",
 };
 
+interface HeaderOp {
+  name: string;
+  value?: string;
+  detach?: boolean;
+}
+
 interface HeaderRule {
   regex: RegExp;
-  headers: Record<string, string>;
+  ops: HeaderOp[];
 }
 
 interface RedirectRule {
@@ -46,14 +54,21 @@ function loadHeadersFile(filePath: string): HeaderRule[] {
     if (!trimmed || trimmed.startsWith("#")) continue;
     if (/^\s/.test(rawLine)) {
       if (!current) continue;
+      if (trimmed.startsWith("!")) {
+        const detachName = trimmed.slice(1).trim();
+        if (detachName) {
+          current.ops.push({ name: detachName, detach: true });
+        }
+        continue;
+      }
       const colonIdx = trimmed.indexOf(":");
       if (colonIdx > 0) {
         const name = trimmed.slice(0, colonIdx).trim();
         const value = trimmed.slice(colonIdx + 1).trim();
-        current.headers[name] = value;
+        current.ops.push({ name, value });
       }
     } else {
-      current = { regex: patternToRegex(trimmed), headers: {} };
+      current = { regex: patternToRegex(trimmed), ops: [] };
       rules.push(current);
     }
   }
@@ -81,15 +96,28 @@ const headerRules = loadHeadersFile(path.join(DIST, "_headers"));
 const redirectRules = loadRedirectsFile(path.join(DIST, "_redirects"));
 
 function resolveHeadersForPath(urlPath: string, extra: Record<string, string>): Record<string, string> {
-  const merged: Record<string, string> = {};
+  const merged = new Map<string, { name: string; value: string }>();
   for (const rule of headerRules) {
     if (rule.regex.test(urlPath)) {
-      for (const [k, v] of Object.entries(rule.headers)) {
-        merged[k] = v;
+      for (const op of rule.ops) {
+        const key = op.name.toLowerCase();
+        if (op.detach) {
+          merged.delete(key);
+        } else if (op.value !== undefined) {
+          const existing = merged.get(key);
+          merged.set(key, {
+            name: existing?.name ?? op.name,
+            value: existing ? `${existing.value}, ${op.value}` : op.value,
+          });
+        }
       }
     }
   }
-  return { ...merged, ...extra };
+  const out: Record<string, string> = {};
+  for (const { name, value } of merged.values()) {
+    out[name] = value;
+  }
+  return { ...out, ...extra };
 }
 
 const server = http.createServer((req, res) => {

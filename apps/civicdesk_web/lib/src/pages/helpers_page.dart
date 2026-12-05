@@ -33,6 +33,7 @@ class HelpersPage extends StatelessComponent {
       safetySensitive: false,
       surface: 'reference',
       routePath: '/helpers/',
+      canonicalPath: '/helpers/',
       assets: assets,
       jurisdiction: jurisdiction,
       steward: steward,

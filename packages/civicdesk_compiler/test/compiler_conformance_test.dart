@@ -539,6 +539,80 @@ void main() {
           }
         },
       );
+
+      test(
+        'emits valid UTF-8 sitemap.xml, crawler-welcoming robots.txt, and validates 1200x630 <= 25 KB og-card.png',
+        () {
+          expect(
+            CivicSiteBuilder.canonicalOrigin,
+            equals('https://civicdesk.net'),
+          );
+          expect(
+            JurisdictionRegistry.steward.siteOrigin,
+            equals(CivicSiteBuilder.canonicalOrigin),
+          );
+
+          final sitemap = CivicSiteBuilder.buildSitemapXml(
+            routes: const [
+              '/',
+              '/or/renters/',
+              '/or/safety-options/',
+              '/bridges/',
+              '/open/',
+              '/about/',
+              '/helpers/',
+              '/helpers/flyer/',
+              '/404.html',
+            ],
+            asOf: '2026-12-04',
+          );
+          expect(
+            sitemap,
+            startsWith('<?xml version="1.0" encoding="UTF-8"?>\n'),
+          );
+          expect(
+            sitemap,
+            contains('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'),
+          );
+          expect(sitemap, contains('<loc>https://civicdesk.net/</loc>'));
+          expect(
+            sitemap,
+            contains('<loc>https://civicdesk.net/or/renters/</loc>'),
+          );
+          expect(
+            sitemap,
+            contains('<loc>https://civicdesk.net/or/safety-options/</loc>'),
+          );
+          expect(
+            sitemap,
+            contains('<loc>https://civicdesk.net/helpers/flyer/</loc>'),
+          );
+          expect(sitemap, contains('<lastmod>2026-12-04</lastmod>'));
+          expect(sitemap, isNot(contains('404.html')));
+
+          final robots = CivicSiteBuilder.buildRobotsTxt();
+          expect(robots, contains('User-agent: *'));
+          expect(robots, contains('Allow: /'));
+          expect(robots, contains('Sitemap: https://civicdesk.net/sitemap.xml'));
+          expect(robots, contains('https://civicdesk.net/llms.txt'));
+          expect(robots, contains('https://civicdesk.net/v1/index.json'));
+          expect(robots.toLowerCase(), isNot(contains('<html')));
+
+          final ogCardFile = File(
+            p.join(root, 'site-root', 'assets', 'og-card.png'),
+          );
+          expect(ogCardFile.existsSync(), isTrue);
+          final bytes = ogCardFile.readAsBytesSync();
+          expect(bytes.length, lessThanOrEqualTo(25 * 1024));
+          expect(
+            bytes.sublist(0, 8),
+            equals([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+          );
+          final bd = ByteData.sublistView(bytes);
+          expect(bd.getUint32(16), equals(1200));
+          expect(bd.getUint32(20), equals(630));
+        },
+      );
     },
   );
 }

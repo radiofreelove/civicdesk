@@ -13,12 +13,14 @@ class HomePage extends StatelessComponent {
     required this.workflows,
     required this.assets,
     this.jurisdiction = JurisdictionRegistry.defaultJurisdiction,
+    this.steward = JurisdictionRegistry.steward,
     super.key,
   });
 
   final List<RuleWorkflow> workflows;
   final AssetPaths assets;
   final JurisdictionConfig jurisdiction;
+  final SiteStewardConfig steward;
 
   @override
   Component build(BuildContext context) {
@@ -32,15 +34,29 @@ class HomePage extends StatelessComponent {
         ? formatMonthYear(retrievedDates.first)
         : 'Nov 2026';
 
+    final description =
+        '${jurisdiction.name} benefits, housing court, family court, safety options, and ID updates. See deadlines, required proof, and printable slips. Free. Nothing you enter is saved.';
+    final baseOrigin = steward.siteOrigin.replaceFirst(RegExp(r'/+$'), '');
+
     return CivicLayout(
       title: 'Clear next steps for ${jurisdiction.name} rules',
-      description:
-          '${jurisdiction.name} benefits, housing court, family court, safety options, and ID updates. See deadlines, required proof, and printable slips. Free. Nothing you enter is saved.',
+      description: description,
       safetySensitive: false,
       surface: 'front-door',
       routePath: '/',
+      canonicalPath: '/',
       assets: assets,
       jurisdiction: jurisdiction,
+      steward: steward,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        'name': steward.siteName,
+        'url': '$baseOrigin/',
+        'description': description,
+        'isAccessibleForFree': true,
+        'license': 'https://creativecommons.org/licenses/by/4.0/',
+      },
       children: [
         const h1([Component.text('Get clear next steps.')]),
         p(classes: 'cd-lead', [
