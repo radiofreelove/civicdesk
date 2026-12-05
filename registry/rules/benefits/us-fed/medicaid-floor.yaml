@@ -69,7 +69,7 @@ criteria:
     background_reference:
       label: Medicaid.gov
       url: https://www.medicaid.gov/
-      note: Federal Medicaid overview of automatic state data renewal rules (use Oregon ONE above to manage your Oregon case).
+      note: Federal Medicaid overview of automatic state data renewal rules (use your state Medicaid portal above to manage your case).
 
   - id: fed_fair_hearing_aid_pending
     authority_layer: regulation

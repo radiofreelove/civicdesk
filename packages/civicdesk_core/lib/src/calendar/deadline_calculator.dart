@@ -9,12 +9,24 @@ class const DeadlineCalculation({
   final String? advisoryNote,
 });
 
-/// Computes statutory, business, and judicial deadlines using separate
-/// [OregonStatutoryCalendar] and [FederalPostalCalendar] rules.
+/// Computes statutory, business, and judicial deadlines using state-specific
+/// [HolidayCalendar] (`OregonStatutoryCalendar`, `WashingtonStatutoryCalendar`,
+/// `UtahStatutoryCalendar`) and [FederalPostalCalendar] rules.
 abstract final class DeadlineCalculator {
   static const OregonStatutoryCalendar oregonCalendar =
       OregonStatutoryCalendar();
+  static const WashingtonStatutoryCalendar washingtonCalendar =
+      WashingtonStatutoryCalendar();
+  static const UtahStatutoryCalendar utahCalendar = UtahStatutoryCalendar();
   static const FederalPostalCalendar postalCalendar = FederalPostalCalendar();
+
+  /// Resolves the state statutory holiday calendar for [jurisdictionCode].
+  static HolidayCalendar calendarForJurisdiction(String? jurisdictionCode) =>
+      switch (jurisdictionCode) {
+        'us-wa' => washingtonCalendar,
+        'us-ut' => utahCalendar,
+        _ => oregonCalendar,
+      };
 
   /// Checks whether [startDateUtc] is outside the safe resident sanity window
   /// (`-366` days to `+1826` days relative to [referenceUtc]).

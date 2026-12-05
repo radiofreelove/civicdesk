@@ -1,4 +1,5 @@
 import 'package:civicdesk_core/civicdesk_core.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../data/vault_memory_store.dart';
@@ -61,15 +62,30 @@ GoRouter buildCivicRouter({
                 );
               }
               void openInternalPath(String rawPath) {
-                if (rawPath.startsWith('/bridges')) {
+                final clean = rawPath.replaceAll(RegExp(r'^/+|/+$'), '');
+                if (clean == 'bridges' || clean.endsWith('/bridges')) {
                   context.go('/bridges');
                   return;
                 }
-                final clean = rawPath.replaceAll(RegExp(r'^/+|/+$'), '');
+                if (clean == 'helpers' || clean.endsWith('/helpers')) {
+                  context.go('/helpers');
+                  return;
+                }
                 for (final target in bundle.workflows) {
                   if (clean == target.slug ||
                       clean.startsWith('${target.slug}/')) {
-                    context.go('/workflow/${target.workflowId}');
+                    if (!target.safetySensitive &&
+                        clean.length > target.slug.length + 1) {
+                      final rest = clean.substring(target.slug.length + 1);
+                      context.go(
+                        Uri(
+                          path: '/workflow/${target.workflowId}',
+                          queryParameters: {'path': rest},
+                        ).toString(),
+                      );
+                    } else {
+                      context.go('/workflow/${target.workflowId}');
+                    }
                     return;
                   }
                 }
@@ -88,20 +104,28 @@ GoRouter buildCivicRouter({
                   onOpenBridge: (bridgeId) =>
                       context.go('/bridges?highlight=$bridgeId'),
                   onQuickExit: () {
-                    // Wipe RAM vault + navigation back to neutral front door and open weather.gov
+                    // Wipe RAM vault + theme + clipboard + navigation back to neutral front door and open weather.gov
                     VaultMemoryStore.instance.wipe();
+                    themeController.resetInMemory();
+                    Clipboard.setData(const ClipboardData(text: ''));
                     context.go('/');
                     // Fire-and-forget external launch so UI exits immediately.
                     launcher.openUrl(context, defaultQuickExitUri.toString());
                   },
                 );
               }
+              final rawSubpath = state.uri.queryParameters['path'] ?? '';
+              final pathSegments = [
+                for (final seg in rawSubpath.split('/'))
+                  if (seg.isNotEmpty) seg,
+              ];
               return TriageScreen(
                 workflow: wf,
                 bridgesById: bundle.bridgesById,
                 forms: bundle.forms,
                 launcher: launcher,
                 asOfOverride: asOfOverride,
+                initialPathSegments: pathSegments,
                 onBackToTopics: () => context.go('/'),
                 onOpenBridge: (bridgeId) =>
                     context.go('/bridges?highlight=$bridgeId'),

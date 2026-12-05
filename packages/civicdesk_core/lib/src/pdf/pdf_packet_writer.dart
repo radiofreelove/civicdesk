@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import '../engine/disclosure_evaluator.dart';
 import '../models/enums.dart';
 import '../models/form_definition.dart';
+import '../models/jurisdiction.dart';
 
 /// How-to lines printed on every court prep sheet (mirrors the web packet in
 /// `src/client/vault_packet.ts`). CivicDesk never draws onto flat court forms.
@@ -40,6 +41,7 @@ Uint8List buildCivicPacketPdf({
   Map<String, String> overrides = const {},
 }) {
   final writer = _PdfPacketBuilder();
+  final jurisdiction = JurisdictionRegistry.byCode[form.jurisdiction];
   final isPrepSheet = form.targetType == FormTargetType.officialAcroformPdf;
   final resolvedValues = <String, String>{
     for (final item in preview.exportableFields)
@@ -50,7 +52,8 @@ Uint8List buildCivicPacketPdf({
     FormTargetType.officialAcroformPdf =>
       'COURT FORM PREP SHEET - COPY EACH LINE ONTO THE BLANK COURT FORM',
     FormTargetType.printableStatutoryNotice =>
-      'OREGON STATUTORY NOTICE - PRINT, SIGN & SERVE',
+      jurisdiction?.statutoryNoticeHeader ??
+          'STATUTORY NOTICE - PRINT, SIGN & SERVE',
     FormTargetType.portalTransferSheet =>
       'CIVICDESK PORTAL TRANSFER & MINIMAL-DISCLOSURE SHEET',
   };
@@ -86,8 +89,9 @@ Uint8List buildCivicPacketPdf({
       lineGap: 4,
     );
     if (servedByMail && notice.supportsMailPlusDays != null) {
+      final mailCite = jurisdiction?.mailServiceCite ?? 'state mail-service rule';
       writer.drawWrappedText(
-        'First-class mail service selected: add +${notice.supportsMailPlusDays} calendar days per ORS 90.155.',
+        'First-class mail service selected: add +${notice.supportsMailPlusDays} calendar days per $mailCite.',
         size: 10,
         bold: true,
         lineGap: 4,

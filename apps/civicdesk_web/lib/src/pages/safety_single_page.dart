@@ -17,6 +17,7 @@ class SafetySinglePage extends StatelessComponent {
     required this.passes,
     required this.routePath,
     required this.assets,
+    this.stateRoutes = StateRoutePaths.singleStateRoot,
     super.key,
   });
 
@@ -24,6 +25,7 @@ class SafetySinglePage extends StatelessComponent {
   final List<SafetyPassBranch> passes;
   final String routePath;
   final AssetPaths assets;
+  final StateRoutePaths stateRoutes;
 
   @override
   Component build(BuildContext context) {
@@ -54,6 +56,7 @@ class SafetySinglePage extends StatelessComponent {
         assets: assets,
         workflowId: workflow.workflowId,
         jurisdiction: jurisdiction,
+        stateRoutes: stateRoutes,
         children: [
           ?supportBar,
           ActionPassBlock(
@@ -64,6 +67,7 @@ class SafetySinglePage extends StatelessComponent {
             standalone: true,
             routePath: routePath,
             forms: passes.first.forms,
+            stateRoutes: stateRoutes,
             showBackToTopics: true,
           ),
         ],
@@ -86,9 +90,10 @@ class SafetySinglePage extends StatelessComponent {
       assets: assets,
       workflowId: workflow.workflowId,
       jurisdiction: jurisdiction,
+      stateRoutes: stateRoutes,
       children: [
         div(classes: 'cd-step-meta cd-no-print', [
-          a(href: '/', classes: 'cd-back-link', [
+          a(href: stateRoutes.topicsHref, classes: 'cd-back-link', [
             const IconSvg('arrow_left', small: true),
             span([Component.text(jurisdiction.allTopicsLabel)]),
           ]),
@@ -131,6 +136,7 @@ class SafetySinglePage extends StatelessComponent {
                     ariaLabel: passes[idx].summaryLabel,
                     scenarioChips: passes[idx].scenarioChips,
                     forms: passes[idx].forms,
+                    stateRoutes: stateRoutes,
                   ),
                 ]),
               ],

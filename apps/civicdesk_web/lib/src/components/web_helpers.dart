@@ -36,7 +36,36 @@ class const AssetPaths({
   required final String jsHref,
   final String? vaultPacketJsHref,
   final String? buildStamp,
-});
+}) {
+  AssetPaths withBuildStamp(String stamp) => AssetPaths(
+    cssHref: cssHref,
+    themeInitJsHref: themeInitJsHref,
+    jsHref: jsHref,
+    vaultPacketJsHref: vaultPacketJsHref,
+    buildStamp: stamp,
+  );
+}
+
+class const StateRoutePaths({
+  required final String topicsHref,
+  required final String bridgesHref,
+  required final String helpersHref,
+  required final String flyerHref,
+}) {
+  static const StateRoutePaths singleStateRoot = StateRoutePaths(
+    topicsHref: '/',
+    bridgesHref: '/bridges/',
+    helpersHref: '/helpers/',
+    flyerHref: '/helpers/flyer/',
+  );
+
+  factory StateRoutePaths.forPrefix(String prefix) => StateRoutePaths(
+    topicsHref: '/$prefix/',
+    bridgesHref: '/$prefix/bridges/',
+    helpersHref: '/$prefix/helpers/',
+    flyerHref: '/$prefix/helpers/flyer/',
+  );
+}
 
 class const AnswerChip({
   required final String label,
@@ -55,9 +84,20 @@ class const SafetyPassBranch({
 
 enum NavKey { topics, bridges, open, about, none }
 
+final RegExp _stateBridgesRe = RegExp(r'^/(?:or|wa|ut)/bridges(?:/|$)');
+final RegExp _stateHelpersRe = RegExp(r'^/(?:or|wa|ut)/helpers(?:/|$)');
+final RegExp _stateTopicsRe = RegExp(r'^/(?:or|wa|ut)(?:/|$)');
+
 NavKey navKeyForRoute(String routePath) {
-  if (routePath == '/' || routePath.startsWith('/or/')) return NavKey.topics;
-  if (routePath.startsWith('/bridges/')) return NavKey.bridges;
+  if (routePath.startsWith('/bridges/') || _stateBridgesRe.hasMatch(routePath)) {
+    return NavKey.bridges;
+  }
+  if (routePath.startsWith('/helpers/') || _stateHelpersRe.hasMatch(routePath)) {
+    return NavKey.none;
+  }
+  if (routePath == '/' || _stateTopicsRe.hasMatch(routePath)) {
+    return NavKey.topics;
+  }
   if (routePath.startsWith('/open/')) return NavKey.open;
   if (routePath.startsWith('/about/')) return NavKey.about;
   return NavKey.none;
@@ -70,6 +110,14 @@ String sourceHostLabel(String urlStr) {
     if (host.contains('sos.state.or.us')) return 'Oregon Admin. Rules';
     if (host.contains('courts.oregon.gov')) return 'Oregon Courts';
     if (host.contains('oregon.gov')) return 'Oregon.gov';
+    if (host.contains('leg.wa.gov')) return 'Washington Legislature';
+    if (host.contains('courts.wa.gov')) return 'Washington Courts';
+    if (host.contains('wa.gov') || host.contains('wahealthplanfinder.org')) {
+      return 'WA.gov';
+    }
+    if (host.contains('le.utah.gov')) return 'Utah Legislature';
+    if (host.contains('utcourts.gov')) return 'Utah Courts';
+    if (host.contains('utah.gov')) return 'Utah.gov';
     if (host.contains('ecfr.gov')) return 'eCFR';
     if (host.contains('uscode.house.gov')) return 'U.S. Code';
     if (host.contains('federalregister.gov')) return 'Federal Register';

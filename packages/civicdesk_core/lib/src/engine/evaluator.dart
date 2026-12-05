@@ -69,14 +69,34 @@ RuleWorkflow resolveWorkflowInheritance(
     }
   }
 
+  final overridesById = <String, CriterionOverride>{
+    for (final ov in workflow.criterionOverrides ?? const <CriterionOverride>[])
+      ov.id: ov,
+  };
+  for (final ovId in overridesById.keys) {
+    if (!parentIds.contains(ovId)) {
+      throw StateError(
+        'Workflow "${workflow.workflowId}" criterion_overrides targets unknown parent criterion "$ovId"',
+      );
+    }
+  }
+
   final mergedCriteria = <RuleCriterion>[
     for (final c in parent.criteria)
-      if (!replacedIds.contains(c.id)) c,
+      if (!replacedIds.contains(c.id))
+        overridesById.containsKey(c.id)
+            ? c.applyOverride(overridesById[c.id]!)
+            : c,
     ...workflow.criteria,
   ];
 
+  final mergedQuestions = workflow.triageQuestions.isEmpty
+      ? parent.triageQuestions
+      : workflow.triageQuestions;
+
   return workflow.copyWith(
     noticeMatcher: workflow.noticeMatcher ?? parent.noticeMatcher,
+    triageQuestions: mergedQuestions,
     criteria: mergedCriteria,
   );
 }
@@ -181,6 +201,7 @@ EvaluationResult evaluateWorkflow(
         };
         final bridge = bridges[entry.bridgeId];
         if (bridge != null &&
+            bridge.isEnabledForJurisdiction(workflow.jurisdiction) &&
             isEffectiveOn(bridge.effectiveFrom, bridge.effectiveTo, asOf)) {
           if (condOk) {
             unlockedIdsSet.add(entry.bridgeId);
@@ -206,11 +227,20 @@ EvaluationResult evaluateWorkflow(
     orElse: () => DecisionMode.ruleBound,
   );
 
-  final unlockedBridges = [for (final id in unlockedIdsSet) ?bridges[id]]
-    ..sort((a, b) => a.displayOrder.compareTo(b.displayOrder));
+  int compareBridges(LegalBridge a, LegalBridge b) {
+    final c = a.displayOrder.compareTo(b.displayOrder);
+    return c != 0 ? c : a.bridgeId.compareTo(b.bridgeId);
+  }
 
-  final potentialBridges = [for (final id in potentialIdsSet) ?bridges[id]]
-    ..sort((a, b) => a.displayOrder.compareTo(b.displayOrder));
+  final unlockedBridges = [
+    for (final id in unlockedIdsSet)
+      if (bridges[id] case final b?) b.forJurisdiction(workflow.jurisdiction),
+  ]..sort(compareBridges);
+
+  final potentialBridges = [
+    for (final id in potentialIdsSet)
+      if (bridges[id] case final b?) b.forJurisdiction(workflow.jurisdiction),
+  ]..sort(compareBridges);
 
   return EvaluationResult(
     workflowId: workflow.workflowId,
@@ -338,15 +368,20 @@ int maxRemainingSteps(
 List<LegalBridge> findUnlockedBridgesByProofs(
   List<ProofToken> heldProofs,
   Iterable<LegalBridge> bridges,
-  String asOf,
-) {
+  String asOf, {
+  String? jurisdictionCode,
+}) {
   final heldSet = heldProofs.toSet();
   return [
     for (final b in bridges)
-      if (isEffectiveOn(b.effectiveFrom, b.effectiveTo, asOf) &&
+      if (b.isEnabledForJurisdiction(jurisdictionCode) &&
+          isEffectiveOn(b.effectiveFrom, b.effectiveTo, asOf) &&
           b.fromProofs.any(heldSet.contains))
-        b,
-  ]..sort((a, b) => a.displayOrder.compareTo(b.displayOrder));
+        b.forJurisdiction(jurisdictionCode),
+  ]..sort((a, b) {
+    final c = a.displayOrder.compareTo(b.displayOrder);
+    return c != 0 ? c : a.bridgeId.compareTo(b.bridgeId);
+  });
 }
 
 /// Executes all test scenarios in [suite] and returns any conformance failures.

@@ -113,6 +113,8 @@ abstract final class CivicSiteBuilder {
   static Map<String, Object?> _buildInputsManifest(
     List<RuleWorkflow> workflows,
     List<ProofToken> availableProofs,
+    List<JurisdictionConfig> activeStates,
+    bool multiState,
   ) => {
     'schema_version': '1.0.0',
     'description': 'Canonical zero-PII input vocabulary for CivicDesk workflows and Rung 5/6 legal bridges.',
@@ -121,7 +123,14 @@ abstract final class CivicSiteBuilder {
         {
           'token': tok.wireValue,
           'label': tok.label,
-          'precomputed_url': '/bridges/${tok.wireValue}/',
+          'precomputed_url': multiState
+              ? '/${activeStates.first.slugPrefix}/bridges/${tok.wireValue}/'
+              : '/bridges/${tok.wireValue}/',
+          if (multiState)
+            'precomputed_urls_by_state': {
+              for (final st in activeStates)
+                st.code: '/${st.slugPrefix}/bridges/${tok.wireValue}/',
+            },
         },
     ],
     'workflow_inputs': [
@@ -266,6 +275,7 @@ abstract final class CivicSiteBuilder {
     required List<FormDefinition> forms,
     required String asOf,
     required AssetPaths assets,
+    required StateRoutePaths stateRoutes,
   }) async {
     final routes = <String>[];
     final questions = workflow.triageQuestions;
@@ -294,6 +304,7 @@ abstract final class CivicSiteBuilder {
           passId: workflow.workflowId,
           routePath: routePath,
           forms: matchingForms(evalRes),
+          stateRoutes: stateRoutes,
           showBackToTopics: true,
           assets: assets,
         ),
@@ -335,6 +346,7 @@ abstract final class CivicSiteBuilder {
             passId: '${workflow.workflowId}-${pathSegments.join('-')}',
             routePath: currentBase,
             forms: matchingForms(evalRes),
+            stateRoutes: stateRoutes,
             showBackToTopics: true,
             assets: assets,
           ),
@@ -353,7 +365,7 @@ abstract final class CivicSiteBuilder {
               '/${workflow.slug}/${[...pathSegments, opt.value].join('/')}/',
       };
       final backHref = pathSegments.isEmpty
-          ? '/'
+          ? stateRoutes.topicsHref
           : pathSegments.length == 1
           ? '/${workflow.slug}/'
           : '/${workflow.slug}/${pathSegments.sublist(0, pathSegments.length - 1).join('/')}/';
@@ -368,6 +380,7 @@ abstract final class CivicSiteBuilder {
           backHref: backHref,
           optionHrefs: optionHrefs,
           routePath: currentBase,
+          stateRoutes: stateRoutes,
           assets: assets,
         ),
       );
@@ -401,6 +414,7 @@ abstract final class CivicSiteBuilder {
     required List<FormDefinition> forms,
     required String asOf,
     required AssetPaths assets,
+    required StateRoutePaths stateRoutes,
   }) async {
     final questions = workflow.triageQuestions;
     final routePath = '/${workflow.slug}/';
@@ -479,6 +493,7 @@ abstract final class CivicSiteBuilder {
         workflow: workflow,
         passes: passes,
         routePath: routePath,
+        stateRoutes: stateRoutes,
         assets: assets,
       ),
     );
@@ -563,9 +578,23 @@ abstract final class CivicSiteBuilder {
     }
     dist.createSync(recursive: true);
 
+    int jurOrder(String code) => switch (code) {
+      'us-or' => 0,
+      'us-wa' => 1,
+      'us-ut' => 2,
+      _ => 9,
+    };
     final concreteWorkflows =
         reg.resolvedWorkflows.values.where((w) => !w.isAbstract).toList()
-          ..sort((a, b) => (a.homeOrder ?? 99).compareTo(b.homeOrder ?? 99));
+          ..sort((a, b) {
+            final jc = jurOrder(a.jurisdiction).compareTo(
+              jurOrder(b.jurisdiction),
+            );
+            if (jc != 0) return jc;
+            final codeCmp = a.jurisdiction.compareTo(b.jurisdiction);
+            if (codeCmp != 0) return codeCmp;
+            return (a.homeOrder ?? 99).compareTo(b.homeOrder ?? 99);
+          });
 
     // Emit _headers (with generated safety_sensitive no-store entries) & _redirects
     final baseHeadersFile = File(p.join(rootDir, 'site-root', '_headers'));
@@ -689,7 +718,10 @@ abstract final class CivicSiteBuilder {
     final factsList = reg.facts.values.toList();
     final conceptsList = reg.concepts.values.toList();
     final bridgesList = reg.bridges.values.toList()
-      ..sort((a, b) => a.displayOrder.compareTo(b.displayOrder));
+      ..sort((a, b) {
+        final c = a.displayOrder.compareTo(b.displayOrder);
+        return c != 0 ? c : a.bridgeId.compareTo(b.bridgeId);
+      });
     final driftList = reg.driftEntries;
 
     // Deterministic fallback fingerprint if neither CI commit env vars nor git are available
@@ -722,6 +754,20 @@ abstract final class CivicSiteBuilder {
       buildStamp:
           '${formatHumanDate(asOf)} $asOfTimeZoneLabel \u00B7 $buildId',
     );
+
+    String asOfFor(JurisdictionConfig jur) => resolveAsOfDate(
+      cliAsOf: cliAsOf,
+      envAsOf: envAsOf,
+      nowUtc: nowUtc,
+      jurisdiction: jur,
+    );
+
+    AssetPaths assetsFor(JurisdictionConfig jur) {
+      final jurAsOf = asOfFor(jur);
+      return assets.withBuildStamp(
+        '${formatHumanDate(jurAsOf)} ${jur.civilTime.label} \u00B7 $buildId',
+      );
+    }
 
     final usedProofSet = <ProofToken>{
       for (final b in bridgesList) ...b.fromProofs,
@@ -834,11 +880,29 @@ abstract final class CivicSiteBuilder {
         'drift_entries': [for (final d in driftList) d.toJson()],
       }),
     );
+    // Determine active jurisdictions across concrete workflows.
+    final seenJurCodes = <String>{
+      for (final w in concreteWorkflows) w.jurisdiction,
+    };
+    final activeStates = <JurisdictionConfig>[
+      for (final st in JurisdictionRegistry.allStates)
+        if (seenJurCodes.contains(st.code)) st,
+      for (final code in seenJurCodes)
+        if (!JurisdictionRegistry.byCode.containsKey(code))
+          JurisdictionRegistry.resolve(code),
+    ];
+    final multiState = activeStates.length > 1;
+
     _writeText(
       distDir,
       'v1/inputs.json',
       _prettyJson.convert(
-        _buildInputsManifest(concreteWorkflows, availableProofs),
+        _buildInputsManifest(
+          concreteWorkflows,
+          availableProofs,
+          activeStates,
+          multiState,
+        ),
       ),
     );
     _writeText(
@@ -869,60 +933,197 @@ abstract final class CivicSiteBuilder {
       );
     }
 
-    // Pre-render all static Jaspr HTML pages
-    final routes = <String>[
-      '/',
-      '/bridges/',
-      '/open/',
-      '/about/',
-      '/helpers/',
-      '/helpers/flyer/',
-    ];
+    Future<List<String>> buildStateHubAndPages({
+      required JurisdictionConfig jur,
+      required StateRoutePaths stateRoutes,
+    }) async {
+      final jurRoutes = <String>[];
+      final jurAsOf = asOfFor(jur);
+      final jurAssets = assetsFor(jur);
+      final jurWorkflows = concreteWorkflows
+          .where((w) => w.jurisdiction == jur.code)
+          .toList();
+      final jurBridges = [
+        for (final b in bridgesList)
+          if (b.isEnabledForJurisdiction(jur.code)) b.forJurisdiction(jur.code),
+      ];
+      final jurProofSet = <ProofToken>{
+        for (final b in jurBridges) ...b.fromProofs,
+      };
+      final jurProofs = [
+        for (final tok in ProofToken.displayOrder)
+          if (jurProofSet.contains(tok)) tok,
+      ];
 
-    _writeText(
-      distDir,
-      'index.html',
-      await JasprStaticRenderer.renderDocument(
-        HomePage(workflows: concreteWorkflows, assets: assets),
-      ),
-    );
-    _writeText(
-      distDir,
-      'bridges/index.html',
-      await JasprStaticRenderer.renderDocument(
-        BridgesPage(
-          allBridges: bridgesList,
-          displayedBridges: bridgesList,
-          activeProof: null,
-          availableProofs: availableProofs,
-          routePath: '/bridges/',
-          assets: assets,
-        ),
-      ),
-    );
-
-    for (final proofTok in availableProofs) {
-      final unlocked = findUnlockedBridgesByProofs(
-        [proofTok],
-        bridgesList,
-        asOf,
-      );
-      final proofRoute = '/bridges/${proofTok.wireValue}/';
+      final homeRel = stateRoutes.topicsHref == '/'
+          ? 'index.html'
+          : p.posix.join(jur.slugPrefix, 'index.html');
       _writeText(
         distDir,
-        p.posix.join('bridges', proofTok.wireValue, 'index.html'),
+        homeRel,
         await JasprStaticRenderer.renderDocument(
-          BridgesPage(
-            allBridges: bridgesList,
-            displayedBridges: unlocked,
-            activeProof: proofTok,
-            availableProofs: availableProofs,
-            routePath: proofRoute,
-            assets: assets,
+          HomePage(
+            workflows: jurWorkflows,
+            assets: jurAssets,
+            routePath: stateRoutes.topicsHref,
+            stateRoutes: stateRoutes,
+            jurisdiction: jur,
           ),
         ),
       );
-      routes.add(proofRoute);
+      jurRoutes.add(stateRoutes.topicsHref);
+
+      final bridgesRelDir = stateRoutes.bridgesHref.replaceAll(
+        RegExp(r'^/+|/+$'),
+        '',
+      );
+      _writeText(
+        distDir,
+        p.posix.join(bridgesRelDir, 'index.html'),
+        await JasprStaticRenderer.renderDocument(
+          BridgesPage(
+            allBridges: jurBridges,
+            displayedBridges: jurBridges,
+            activeProof: null,
+            availableProofs: jurProofs,
+            routePath: stateRoutes.bridgesHref,
+            stateRoutes: stateRoutes,
+            jurisdiction: jur,
+            assets: jurAssets,
+          ),
+        ),
+      );
+      jurRoutes.add(stateRoutes.bridgesHref);
+
+      for (final proofTok in jurProofs) {
+        final unlocked = findUnlockedBridgesByProofs(
+          [proofTok],
+          bridgesList,
+          jurAsOf,
+          jurisdictionCode: jur.code,
+        );
+        final proofRoute = '${stateRoutes.bridgesHref}${proofTok.wireValue}/';
+        _writeText(
+          distDir,
+          p.posix.join(bridgesRelDir, proofTok.wireValue, 'index.html'),
+          await JasprStaticRenderer.renderDocument(
+            BridgesPage(
+              allBridges: jurBridges,
+              displayedBridges: unlocked,
+              activeProof: proofTok,
+              availableProofs: jurProofs,
+              routePath: proofRoute,
+              stateRoutes: stateRoutes,
+              jurisdiction: jur,
+              assets: jurAssets,
+            ),
+          ),
+        );
+        jurRoutes.add(proofRoute);
+      }
+
+      final safetyWf = jurWorkflows
+          .where((w) => w.safetySensitive && w.domain == DomainId.familyLaw)
+          .firstOrNull;
+      final idWf = jurWorkflows
+          .where(
+            (w) => w.safetySensitive && w.domain == DomainId.courtsAndRecords,
+          )
+          .firstOrNull;
+      final helpersRelDir = stateRoutes.helpersHref.replaceAll(
+        RegExp(r'^/+|/+$'),
+        '',
+      );
+      _writeText(
+        distDir,
+        p.posix.join(helpersRelDir, 'index.html'),
+        await JasprStaticRenderer.renderDocument(
+          HelpersPage(
+            assets: jurAssets,
+            routePath: stateRoutes.helpersHref,
+            stateRoutes: stateRoutes,
+            safetySlug: safetyWf?.slug,
+            idRecordsSlug: idWf?.slug,
+            jurisdiction: jur,
+          ),
+        ),
+      );
+      jurRoutes.add(stateRoutes.helpersHref);
+
+      final flyerRelDir = stateRoutes.flyerHref.replaceAll(
+        RegExp(r'^/+|/+$'),
+        '',
+      );
+      _writeText(
+        distDir,
+        p.posix.join(flyerRelDir, 'index.html'),
+        await JasprStaticRenderer.renderDocument(
+          FlyerPage(
+            workflows: jurWorkflows,
+            assets: jurAssets,
+            routePath: stateRoutes.flyerHref,
+            stateRoutes: stateRoutes,
+            jurisdiction: jur,
+          ),
+        ),
+      );
+      jurRoutes.add(stateRoutes.flyerHref);
+
+      for (final wf in jurWorkflows) {
+        final wfRoutes = wf.safetySensitive
+            ? await _buildSafetyWorkflowPage(
+                distDir: distDir,
+                workflow: wf,
+                bridges: reg.bridges,
+                forms: formsList,
+                asOf: jurAsOf,
+                assets: jurAssets,
+                stateRoutes: stateRoutes,
+              )
+            : await _buildStandardWorkflowPages(
+                distDir: distDir,
+                workflow: wf,
+                bridges: reg.bridges,
+                forms: formsList,
+                asOf: jurAsOf,
+                assets: jurAssets,
+                stateRoutes: stateRoutes,
+              );
+        jurRoutes.addAll(wfRoutes);
+      }
+      return jurRoutes;
+    }
+
+    // Pre-render all static Jaspr HTML pages
+    final routes = <String>['/open/', '/about/'];
+
+    if (!multiState) {
+      final singleJur = activeStates.isNotEmpty
+          ? activeStates.first
+          : JurisdictionRegistry.defaultJurisdiction;
+      routes.addAll(
+        await buildStateHubAndPages(
+          jur: singleJur,
+          stateRoutes: StateRoutePaths.singleStateRoot,
+        ),
+      );
+    } else {
+      _writeText(
+        distDir,
+        'index.html',
+        await JasprStaticRenderer.renderDocument(
+          StateFrontDoorPage(states: activeStates, assets: assets),
+        ),
+      );
+      routes.add('/');
+      for (final jur in activeStates) {
+        routes.addAll(
+          await buildStateHubAndPages(
+            jur: jur,
+            stateRoutes: StateRoutePaths.forPrefix(jur.slugPrefix),
+          ),
+        );
+      }
     }
 
     _writeText(
@@ -947,44 +1148,22 @@ abstract final class CivicSiteBuilder {
     );
     _writeText(
       distDir,
-      'helpers/index.html',
-      await JasprStaticRenderer.renderDocument(HelpersPage(assets: assets)),
-    );
-    _writeText(
-      distDir,
-      'helpers/flyer/index.html',
-      await JasprStaticRenderer.renderDocument(
-        FlyerPage(workflows: concreteWorkflows, assets: assets),
-      ),
-    );
-    _writeText(
-      distDir,
       '404.html',
       await JasprStaticRenderer.renderDocument(
-        NotFoundPage(workflows: concreteWorkflows, assets: assets),
+        NotFoundPage(
+          workflows: concreteWorkflows
+              .where(
+                (w) =>
+                    w.jurisdiction ==
+                    (activeStates.isNotEmpty
+                        ? activeStates.first.code
+                        : JurisdictionRegistry.defaultJurisdiction.code),
+              )
+              .toList(),
+          assets: assets,
+        ),
       ),
     );
-
-    for (final wf in concreteWorkflows) {
-      final wfRoutes = wf.safetySensitive
-          ? await _buildSafetyWorkflowPage(
-              distDir: distDir,
-              workflow: wf,
-              bridges: reg.bridges,
-              forms: formsList,
-              asOf: asOf,
-              assets: assets,
-            )
-          : await _buildStandardWorkflowPages(
-              distDir: distDir,
-              workflow: wf,
-              bridges: reg.bridges,
-              forms: formsList,
-              asOf: asOf,
-              assets: assets,
-            );
-      routes.addAll(wfRoutes);
-    }
 
     routes.sort();
 

@@ -21,5 +21,6 @@ export 'src/pages/not_found_page.dart';
 export 'src/pages/open_rules_page.dart';
 export 'src/pages/question_page.dart';
 export 'src/pages/safety_single_page.dart';
+export 'src/pages/state_front_door_page.dart';
 export 'src/static_renderer.dart';
 export 'src/styles/civic_stylesheet.dart';

@@ -18,6 +18,7 @@ class QuestionPage extends StatelessComponent {
     required this.optionHrefs,
     required this.routePath,
     required this.assets,
+    this.stateRoutes = StateRoutePaths.singleStateRoot,
     super.key,
   });
 
@@ -30,6 +31,7 @@ class QuestionPage extends StatelessComponent {
   final Map<String, String> optionHrefs;
   final String routePath;
   final AssetPaths assets;
+  final StateRoutePaths stateRoutes;
 
   @override
   Component build(BuildContext context) {
@@ -51,6 +53,7 @@ class QuestionPage extends StatelessComponent {
       assets: assets,
       workflowId: workflow.workflowId,
       jurisdiction: jurisdiction,
+      stateRoutes: stateRoutes,
       children: [
         div(classes: 'cd-step-meta', [
           div(classes: 'cd-step-actions', [

@@ -82,6 +82,24 @@
     "status_note": { "type": ["string", "null"], "maxLength": 220 },
     "effective_from": { "type": "string", "format": "date" },
     "effective_to": { "type": ["string", "null"], "format": "date" },
-    "last_verified": { "type": "string", "format": "date" }
+    "last_verified": { "type": "string", "format": "date" },
+    "state_overrides": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z]{2}-[a-z0-9]+$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "enabled": { "type": "boolean" },
+          "from_label": { "type": "string", "minLength": 2, "maxLength": 64 },
+          "to_label": { "type": "string", "minLength": 2, "maxLength": 64 },
+          "unlock_chip": { "type": "string", "minLength": 3, "maxLength": 48 },
+          "also_requires": { "type": "string", "minLength": 5, "maxLength": 140 },
+          "official_url": { "type": "string", "format": "uri" },
+          "official_label": { "type": "string", "minLength": 2, "maxLength": 40 },
+          "status_note": { "type": ["string", "null"], "maxLength": 220 }
+        }
+      }
+    }
   }
 }

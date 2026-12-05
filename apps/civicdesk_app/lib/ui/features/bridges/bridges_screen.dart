@@ -13,6 +13,7 @@ class BridgesScreen extends StatefulWidget {
   const BridgesScreen({
     required this.bundle,
     required this.launcher,
+    this.jurisdiction = JurisdictionRegistry.defaultJurisdiction,
     this.highlightedBridgeId,
     this.asOfOverride,
     super.key,
@@ -20,6 +21,7 @@ class BridgesScreen extends StatefulWidget {
 
   final CivicRegistryBundle bundle;
   final CivicExternalLauncher launcher;
+  final JurisdictionConfig jurisdiction;
   final String? highlightedBridgeId;
   final String? asOfOverride;
 
@@ -40,6 +42,9 @@ class _BridgesScreenState extends State<BridgesScreen> {
   @override
   void didUpdateWidget(covariant BridgesScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.jurisdiction.code != widget.jurisdiction.code) {
+      _selectedProof = null;
+    }
     if (oldWidget.highlightedBridgeId != widget.highlightedBridgeId) {
       _scrollToHighlightedIfNeeded();
     }
@@ -69,16 +74,26 @@ class _BridgesScreenState extends State<BridgesScreen> {
   @override
   Widget build(BuildContext context) {
     final palette = CivicPaletteExtension.of(context);
-    final asOf = widget.asOfOverride ?? resolveAsOfDate();
-    final availableProofs = widget.bundle.availableProofTokens;
-    final allBridges = widget.bundle.bridges;
+    final jurCode = widget.jurisdiction.code;
+    final asOf =
+        widget.asOfOverride ??
+        resolveAsOfDate(jurisdiction: widget.jurisdiction);
+    final availableProofs = widget.bundle.availableProofTokensForJurisdiction(
+      jurCode,
+    );
+    final allBridges = widget.bundle.bridgesForJurisdiction(jurCode);
     final displayed = _selectedProof == null
         ? allBridges
-        : findUnlockedBridgesByProofs([_selectedProof!], allBridges, asOf);
+        : findUnlockedBridgesByProofs(
+            [_selectedProof!],
+            allBridges,
+            asOf,
+            jurisdictionCode: jurCode,
+          );
 
     final statusLine = _selectedProof == null
         ? 'Showing all ${allBridges.length} legal bridges.'
-        : '${_selectedProof!.label} unlocks ${displayed.length} of ${allBridges.length} legal bridges.';
+        : '${_selectedProof!.labelForJurisdiction(jurCode)} unlocks ${displayed.length} of ${allBridges.length} legal bridges.';
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
@@ -126,7 +141,7 @@ class _BridgesScreenState extends State<BridgesScreen> {
                   _proofFilterButton(
                     palette: palette,
                     key: Key('bridge-filter-${token.wireValue}'),
-                    label: token.label,
+                    label: token.labelForJurisdiction(jurCode),
                     selected: _selectedProof == token,
                     onTap: () => setState(() => _selectedProof = token),
                   ),
@@ -331,6 +346,13 @@ class _BridgesScreenState extends State<BridgesScreen> {
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
+            if (bridge.statusNote != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                'Program status: ${bridge.statusNote}',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
             const SizedBox(height: 10),
             ExpansionTile(
               key: Key('bridge-cover-slip-${bridge.bridgeId}'),
@@ -344,6 +366,13 @@ class _BridgesScreenState extends State<BridgesScreen> {
               childrenPadding: const EdgeInsets.only(bottom: 8),
               expandedCrossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (bridge.discretion case final disc?) ...[
+                  Text(
+                    'Decision maker (${disc.authorityHolder}): ${disc.bounds}',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 8),
+                ],
                 Text(
                   bridge.coverSlipText,
                   style: Theme.of(context).textTheme.bodyMedium,

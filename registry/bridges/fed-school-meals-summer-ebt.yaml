@@ -6,21 +6,43 @@ from_proofs:
   - snap
   - tanf
   - medicaid
-from_label: Active SNAP, TANF, or OHP
+from_label: Active SNAP, TANF, or Medicaid
 to_program: school_meals_summer_ebt
-to_label: Free school meals and SUN Bucks
+to_label: Free school meals and Summer EBT
 unlock_chip: Free school meals
 decision_mode: rule_bound
 discretion: null
 cite: 42 U.S.C. §§ 1758(b)(4), 1758(b)(15), 1762
-source_url: https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title42-section1758&num=0&edition=prelim
-also_requires: School-age child enrolled in a participating Oregon school.
-official_url: https://www.oregon.gov/ode/students-and-family/childnutrition/pages/default.aspx
-official_label: Check Oregon school meal rules
-friction_bypassed: Schools enroll eligible children automatically from SNAP, TANF, or OHP (Medicaid) records without a meal form.
-cover_slip_text: Under 42 U.S.C. §§ 1758(b)(4), 1758(b)(15), and 1762 (7 C.F.R. §§ 245.6(b), 292.12), children in active SNAP or TANF households, and Medicaid (OHP) households under 185% of the poverty line, qualify for direct certification for school meals and Summer EBT (SUN Bucks) without a separate income application.
-oververification_warning: Schools must not require a paper income form when a SNAP or TANF case number is provided or OHP records already match.
-status_note: Oregon calls Summer EBT "SUN Bucks." OHP matching covers households under 185% of the poverty line. Contact your school nutrition office if your child did not receive an automatic confirmation letter.
+source_url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap13-sec1758.htm
+also_requires: School-age child enrolled in a participating school.
+official_url: https://www.fns.usda.gov/nslp
+official_label: Check school meal rules
+friction_bypassed: Schools enroll eligible children automatically from SNAP, TANF, or Medicaid records without a meal form.
+cover_slip_text: Under 42 U.S.C. §§ 1758(b)(4), 1758(b)(15), and 1762 (7 C.F.R. §§ 245.6(b), 292.12), children in active SNAP or TANF households, and qualifying Medicaid households, receive direct certification for free school meals (and Summer EBT in participating states) without a separate income application.
+oververification_warning: Schools must not require a paper income form when a SNAP or TANF case number is provided or Medicaid records already match.
+status_note: Direct school meal certification applies nationwide; Summer EBT ($120/child, expires in 122 days) depends on state participation.
 effective_from: "2022-12-29"
 effective_to: null
 last_verified: "2026-12-04"
+state_overrides:
+  us-or:
+    from_label: Active SNAP, TANF, or OHP
+    to_label: Free school meals and Oregon Summer EBT
+    also_requires: School-age child enrolled in a participating Oregon school.
+    official_url: https://www.oregon.gov/odhs/food/pages/sebt.aspx
+    official_label: Check Oregon Summer EBT rules
+    status_note: Oregon Summer EBT ($120/child, expires in 122 days) auto-enrolls SNAP, TANF, and OHP <185% FPL children; ODHS notes Summer EBT may count in public-charge reviews after Sept. 18, 2026.
+  us-wa:
+    from_label: Active Basic Food (SNAP), TANF, or Apple Health
+    to_label: Free school meals and WA SUN Bucks
+    also_requires: School-age child enrolled in a participating Washington school.
+    official_url: https://www.dshs.wa.gov/sunbucks
+    official_label: Check WA SUN Bucks rules
+    status_note: Washington SUN Bucks ($120/child, expires in 122 days) auto-enrolls Basic Food, TANF, and income-eligible Apple Health students.
+  us-ut:
+    from_label: Active SNAP, FEP (TANF), or Utah Medicaid
+    to_label: Free school meals (direct match)
+    also_requires: School-age child enrolled in a participating Utah school.
+    official_url: https://www.schools.utah.gov/cnp
+    official_label: Check Utah school meal rules
+    status_note: Utah opted out of Summer EBT (SUN Bucks) for 2026, but Utah schools directly certify SNAP, FEP (TANF), and qualifying Medicaid students for free school meals with no paper form.

@@ -15,11 +15,13 @@ class HelpersScreen extends StatelessWidget {
   const HelpersScreen({
     required this.bundle,
     required this.launcher,
+    this.jurisdiction = JurisdictionRegistry.defaultJurisdiction,
     super.key,
   });
 
   final CivicRegistryBundle bundle;
   final CivicExternalLauncher launcher;
+  final JurisdictionConfig jurisdiction;
 
   @override
   Widget build(BuildContext context) {
@@ -153,19 +155,13 @@ class HelpersScreen extends StatelessWidget {
                   header: true,
                   headingLevel: 2,
                   child: Text(
-                    'Oregon court facilitators & Licensed Paralegals',
+                    jurisdiction.facilitatorHeading,
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Free county Family Law Facilitators (ORS 3.428) check form '
-                  'packets without giving legal advice. For representation on '
-                  'non-FAPA family cases or residential landlord-tenant cases, '
-                  'use OSB Legal Referral & Modest Means (includes Licensed '
-                  'Paralegals and lawyers) or Oregon Law Help. Licensed '
-                  'Paralegals cannot handle FAPA restraining orders '
-                  '(RLP 11.1(b)(13)), out-of-state modifications, or QDROs.',
+                  jurisdiction.facilitatorSummary,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 10),
@@ -173,30 +169,23 @@ class HelpersScreen extends StatelessWidget {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    OutlinedButton.icon(
-                      onPressed: () => launcher.openUrl(
-                        context,
-                        'https://www.courts.oregon.gov/programs/family/courtinfo/Pages/default.aspx',
+                    for (
+                      var i = 0;
+                      i < jurisdiction.facilitatorLinks.length;
+                      i++
+                    )
+                      OutlinedButton.icon(
+                        onPressed: () => launcher.openUrl(
+                          context,
+                          jurisdiction.facilitatorLinks[i].url,
+                        ),
+                        icon: CivicIcon(
+                          i == 0 ? 'scale' : 'external',
+                          size: 17,
+                          color: palette.accentPrimary,
+                        ),
+                        label: Text(jurisdiction.facilitatorLinks[i].label),
                       ),
-                      icon: CivicIcon(
-                        'scale',
-                        size: 17,
-                        color: palette.accentPrimary,
-                      ),
-                      label: const Text('Family Law Facilitators'),
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: () => launcher.openUrl(
-                        context,
-                        'https://www.osbar.org/public/ris/',
-                      ),
-                      icon: CivicIcon(
-                        'external',
-                        size: 17,
-                        color: palette.accentPrimary,
-                      ),
-                      label: const Text('OSB Legal Referral & LPs'),
-                    ),
                   ],
                 ),
               ],
@@ -204,17 +193,26 @@ class HelpersScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 14),
-        _FlyerPreviewCard(bundle: bundle, palette: palette),
+        _FlyerPreviewCard(
+          bundle: bundle,
+          palette: palette,
+          jurisdiction: jurisdiction,
+        ),
       ],
     );
   }
 }
 
 class _FlyerPreviewCard extends StatelessWidget {
-  const _FlyerPreviewCard({required this.bundle, required this.palette});
+  const _FlyerPreviewCard({
+    required this.bundle,
+    required this.palette,
+    required this.jurisdiction,
+  });
 
   final CivicRegistryBundle bundle;
   final CivicPaletteExtension palette;
+  final JurisdictionConfig jurisdiction;
 
   @override
   Widget build(BuildContext context) {
@@ -238,7 +236,17 @@ class _FlyerPreviewCard extends StatelessWidget {
         ? palette.borderStrong
         : Color(CivicDesignTokens.argbInt(light.borderSubtle));
     final textScale = MediaQuery.textScalerOf(context).scale(14.0) / 14.0;
-    final concrete = bundle.workflows;
+    final concrete = bundle.workflows
+        .where((w) => w.jurisdiction == jurisdiction.code)
+        .toList();
+    final medicaidLabel = ProofToken.medicaid.labelForJurisdiction(
+      jurisdiction.code,
+    );
+    final poLabel = ProofToken.protectiveOrder.labelForJurisdiction(
+      jurisdiction.code,
+    );
+    final bridgesSummary =
+        'Use an active $medicaidLabel, SNAP, TANF, SSI, WIC, LIHEAP, MSP, or $poLabel record to skip repeat checks or waive court fees.';
 
     Widget buildItem(
       String iconName,
@@ -330,7 +338,7 @@ class _FlyerPreviewCard extends StatelessWidget {
                       buildItem(
                         'spark',
                         'Legal bridges (reuse one benefit letter)',
-                        'Use an active OHP, SNAP, TANF, SSI, WIC, LIHEAP, MSP, or FAPA protective order record to skip repeat checks or waive court fees.',
+                        bridgesSummary,
                         wide: true,
                       ),
                     ],
@@ -375,7 +383,7 @@ class _FlyerPreviewCard extends StatelessWidget {
                   buildItem(
                     'spark',
                     'Legal bridges (reuse one benefit letter)',
-                    'Use an active OHP, SNAP, TANF, SSI, WIC, LIHEAP, MSP, or FAPA protective order record to skip repeat checks or waive court fees.',
+                    bridgesSummary,
                     wide: true,
                   ),
                 );

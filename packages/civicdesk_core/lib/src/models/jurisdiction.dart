@@ -38,8 +38,14 @@ class const CivilTimeRule({
   );
 }
 
+class const FacilitatorLink({
+  required final String label,
+  required final String url,
+});
+
 class const JurisdictionConfig({
   required final String code,
+  required final String slugPrefix,
   required final String name,
   required final String allTopicsLabel,
   required final String contextPrefix,
@@ -58,6 +64,11 @@ class const JurisdictionConfig({
   required final CivilTimeRule civilTime,
   required final SolarCoordinates solarCentroid,
   required final String statutoryCalendarId,
+  required final String statutoryNoticeHeader,
+  required final String mailServiceCite,
+  required final String facilitatorHeading,
+  required final String facilitatorSummary,
+  required final List<FacilitatorLink> facilitatorLinks,
 });
 
 class const SiteStewardConfig({
@@ -85,9 +96,10 @@ abstract final class JurisdictionRegistry {
     quickExitUrl: 'https://www.weather.gov',
   );
 
-  /// Phase 1 Oregon pilot configuration (Salem / Willamette Valley centroid).
+  /// Oregon configuration (Salem / Willamette Valley centroid).
   static const JurisdictionConfig oregon = JurisdictionConfig(
     code: 'us-or',
+    slugPrefix: 'or',
     name: 'Oregon',
     allTopicsLabel: 'All Oregon topics',
     contextPrefix: 'Oregon',
@@ -111,12 +123,146 @@ abstract final class JurisdictionRegistry {
       label: 'Oregon',
     ),
     statutoryCalendarId: 'us-or-ors-187-010',
+    statutoryNoticeHeader: 'OREGON STATUTORY NOTICE - PRINT, SIGN & SERVE',
+    mailServiceCite: 'ORS 90.155',
+    facilitatorHeading: 'Oregon court facilitators & Licensed Paralegals',
+    facilitatorSummary:
+        'In Oregon housing and family court cases, free county Family Law Facilitators (ORS 3.428) check form packets without giving legal advice. Licensed Paralegals handle residential landlord-tenant and non-FAPA family matters, but cannot handle FAPA restraining orders (RLP 11.1(b)(13)), out-of-state order modifications, or QDRO drafting.',
+    facilitatorLinks: [
+      FacilitatorLink(
+        label: 'Family Law Facilitators (ORS 3.428)',
+        url:
+            'https://www.courts.oregon.gov/programs/family/courtinfo/Pages/default.aspx',
+      ),
+      FacilitatorLink(
+        label: 'OSB Legal Referral & Modest Means',
+        url: 'https://www.osbar.org/public/ris/',
+      ),
+      FacilitatorLink(
+        label: 'Oregon Law Help',
+        url: 'https://oregonlawhelp.org/',
+      ),
+    ],
+  );
+
+  /// Washington configuration (Olympia / Puget Sound centroid).
+  static const JurisdictionConfig washington = JurisdictionConfig(
+    code: 'us-wa',
+    slugPrefix: 'wa',
+    name: 'Washington',
+    allTopicsLabel: 'All Washington topics',
+    contextPrefix: 'Washington',
+    helplineHeading: 'Talk to a person in Washington:',
+    helplinePurpose: 'Shelter, rent & local help',
+    helplineShortPhone: '211',
+    helplineTollFreeDisplay: '1-877-211-9274',
+    helplineTollFreeHref: 'tel:18772119274',
+    helplineSmsCode: '898211',
+    helplineSmsNote: 'text 211WAOD and your ZIP code to 898211',
+    legalAidName: 'Washington LawHelp',
+    legalAidPurpose: 'Legal aid',
+    legalAidDirectoryUrl: 'https://www.washingtonlawhelp.org/',
+    legalAidDisplayHost: 'washingtonlawhelp.org',
+    defaultTimeZone: 'America/Los_Angeles',
+    civilTime: CivilTimeRule.pacific,
+    solarCentroid: SolarCoordinates(
+      latitude: 47.0379,
+      longitude: -122.9007,
+      label: 'Washington',
+    ),
+    statutoryCalendarId: 'us-wa-rcw-1-16-050',
+    statutoryNoticeHeader: 'WASHINGTON STATUTORY NOTICE - PRINT, SIGN & SERVE',
+    mailServiceCite: 'RCW 59.12.040',
+    facilitatorHeading: 'Washington courthouse facilitators & eviction counsel',
+    facilitatorSummary:
+        'County Superior Court Family Law Facilitators (RCW 26.12.240) review family court packets for procedural completeness without giving legal advice. Indigent tenants facing unlawful detainer have a statutory right to appointed counsel (RCW 59.18.640) via the Eviction Defense Screening Line (1-855-657-8387); other civil residents outside King County call CLEAR (1-888-201-1014).',
+    facilitatorLinks: [
+      FacilitatorLink(
+        label: 'WA Courts Courthouse Facilitators',
+        url: 'https://www.courts.wa.gov/court_dir/orgs/482.html',
+      ),
+      FacilitatorLink(
+        label: 'Northwest Justice Project (CLEAR)',
+        url: 'https://nwjustice.org/clear-hotline',
+      ),
+      FacilitatorLink(
+        label: 'Washington LawHelp',
+        url: 'https://www.washingtonlawhelp.org/',
+      ),
+    ],
+  );
+
+  /// Utah configuration (Salt Lake City / Wasatch Front centroid).
+  static const JurisdictionConfig utah = JurisdictionConfig(
+    code: 'us-ut',
+    slugPrefix: 'ut',
+    name: 'Utah',
+    allTopicsLabel: 'All Utah topics',
+    contextPrefix: 'Utah',
+    helplineHeading: 'Talk to a person in Utah:',
+    helplinePurpose: 'Shelter, rent & local help',
+    helplineShortPhone: '211',
+    helplineTollFreeDisplay: '1-888-826-9790',
+    helplineTollFreeHref: 'tel:18888269790',
+    helplineSmsCode: '898211',
+    helplineSmsNote: 'text your ZIP code to 898211',
+    legalAidName: 'Utah Legal Services',
+    legalAidPurpose: 'Legal aid',
+    legalAidDirectoryUrl: 'https://www.utahlegalservices.org/',
+    legalAidDisplayHost: 'utahlegalservices.org',
+    defaultTimeZone: 'America/Denver',
+    civilTime: CivilTimeRule.mountain,
+    solarCentroid: SolarCoordinates(
+      latitude: 40.7608,
+      longitude: -111.8910,
+      label: 'Utah',
+    ),
+    statutoryCalendarId: 'us-ut-63g-1-301',
+    statutoryNoticeHeader: 'UTAH STATUTORY NOTICE - PRINT, SIGN & SERVE',
+    mailServiceCite: 'Utah Code Sec. 78B-6-805',
+    facilitatorHeading:
+        'Utah Courts Self-Help Center & Licensed Paralegal Practitioners',
+    facilitatorSummary:
+        'The Utah State Courts Self-Help Center provides free procedural form help by phone, text, and email in English and Spanish without giving legal advice. Utah Licensed Paralegal Practitioners (UCJA Rule 15-701) can prepare pleadings and negotiate in family law, forcible entry and detainer (eviction), and debt collection matters within statutory caps, but do not appear at contested trials.',
+    facilitatorLinks: [
+      FacilitatorLink(
+        label: 'Utah Courts Self-Help Center',
+        url: 'https://www.utcourts.gov/en/self-help/services/shc.html',
+      ),
+      FacilitatorLink(
+        label: 'Licensed Paralegal Practitioners (UCJA 15-701)',
+        url: 'https://www.licensedparalegalpractitioner.com/',
+      ),
+      FacilitatorLink(
+        label: 'Utah Legal Services',
+        url: 'https://www.utahlegalservices.org/',
+      ),
+    ],
   );
 
   static const JurisdictionConfig defaultJurisdiction = oregon;
 
-  static const Map<String, JurisdictionConfig> byCode = {'us-or': oregon};
+  static const List<JurisdictionConfig> allStates = [oregon, washington, utah];
+
+  static const Map<String, JurisdictionConfig> byCode = {
+    'us-or': oregon,
+    'us-wa': washington,
+    'us-ut': utah,
+  };
+
+  static const Map<String, JurisdictionConfig> bySlugPrefix = {
+    'or': oregon,
+    'wa': washington,
+    'ut': utah,
+  };
 
   static JurisdictionConfig resolve(String? jurisdictionCode) =>
       byCode[jurisdictionCode] ?? defaultJurisdiction;
+
+  static JurisdictionConfig? fromRoutePath(String routePath) {
+    final trimmed = routePath.replaceFirst(RegExp(r'^/+'), '');
+    if (trimmed.isEmpty) return null;
+    final firstSeg = trimmed.split('/').first;
+    return bySlugPrefix[firstSeg];
+  }
 }

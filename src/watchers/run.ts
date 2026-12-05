@@ -6,6 +6,7 @@ import { parse as parseYaml } from "yaml";
 export type WatcherStatus =
   | "ok"
   | "drift_detected"
+  | "broken_url"
   | "stale"
   | "SKIPPED_NO_API_KEY"
   | "error";
@@ -53,6 +54,8 @@ export const MONITORED_ORS_CHAPTERS = [
   "807",
 ] as const;
 
+export const MONITORED_LEGISCAN_STATES = ["OR", "WA", "UT", "US"] as const;
+
 export const MONITORED_COURTLISTENER_DOCKETS = [
   {
     docketNumber: "1:26-cv-12962",
@@ -88,10 +91,35 @@ export function sha256Text(input: string): string {
 
 export function normalizeHtmlForHash(raw: string): string {
   return raw
-    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<[^>]+>/g, " ")
     .replace(/JSESSIONID[_A-Z]*=[^"'\s;>&]+/gi, "")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+export function toProgrammaticWatchUrl(url: string): string {
+  const ecfrSec = url.match(
+    /^https:\/\/www\.ecfr\.gov\/current\/title-(\d+)\/.*\/section-([0-9A-Za-z.-]+)\/?$/
+  );
+  if (ecfrSec) {
+    return `https://www.ecfr.gov/api/versioner/v1/versions/title-${ecfrSec[1]}.json?section=${ecfrSec[2]}`;
+  }
+  const ecfrPart = url.match(
+    /^https:\/\/www\.ecfr\.gov\/current\/title-(\d+)\/.*\/part-([0-9A-Za-z.-]+)\/?$/
+  );
+  if (ecfrPart) {
+    return `https://www.ecfr.gov/api/versioner/v1/versions/title-${ecfrPart[1]}.json?part=${ecfrPart[2]}`;
+  }
+  const frDoc = url.match(
+    /^https:\/\/www\.federalregister\.gov\/documents\/\d{4}\/\d{2}\/\d{2}\/([0-9A-Za-z-]+)(?:\/|$)/
+  );
+  if (frDoc) {
+    return `https://www.federalregister.gov/api/v1/documents/${frDoc[1]}.json`;
+  }
+  return url;
 }
 
 export function extractOrsSessionLawNotes(html: string): {
@@ -198,7 +226,8 @@ export function parseCourtListenerDockets(
 
 export function verifyBundledFormChecksums(
   rootDir: string,
-  checkedAt = new Date().toISOString()
+  checkedAt = new Date().toISOString(),
+  nextHashes?: Record<string, string>
 ): WatcherCheckResult[] {
   const formsDir = path.join(rootDir, "registry", "forms");
   const out: WatcherCheckResult[] = [];
@@ -227,6 +256,9 @@ export function verifyBundledFormChecksums(
       .createHash("sha256")
       .update(fs.readFileSync(absPath))
       .digest("hex");
+    if (nextHashes) {
+      nextHashes[`form:${form.bundled_pdf_asset}`] = actualSha;
+    }
     if (actualSha !== form.bundled_pdf_sha256) {
       out.push({
         branch: "forms",
@@ -271,7 +303,7 @@ export async function fetchJson(
   return res.json();
 }
 
-async function fetchText(url: string): Promise<string> {
+export async function fetchText(url: string): Promise<string> {
   const res = await fetch(url, {
     headers: {
       "User-Agent":
@@ -286,7 +318,10 @@ async function fetchText(url: string): Promise<string> {
   return res.text();
 }
 
-export function collectRegistryCitations(rootDir: string): {
+export function collectRegistryCitations(
+  rootDir: string,
+  nowMs = Date.now()
+): {
   urlToCites: Map<string, Set<string>>;
   staleEntries: Array<{ id: string; retrieved: string; ageDays: number }>;
 } {
@@ -294,7 +329,6 @@ export function collectRegistryCitations(rootDir: string): {
   const urlToCites = new Map<string, Set<string>>();
   const staleEntries: Array<{ id: string; retrieved: string; ageDays: number }> =
     [];
-  const nowMs = Date.now();
 
   const addCite = (url: string | undefined, cite: string | undefined) => {
     if (!url || !cite) return;
@@ -306,44 +340,88 @@ export function collectRegistryCitations(rootDir: string): {
     set.add(cite);
   };
 
+  const checkStaleDate = (id: string, isoDate: string | undefined) => {
+    if (!isoDate) return;
+    const parsed = Date.parse(`${isoDate}T00:00:00Z`);
+    if (Number.isNaN(parsed)) return;
+    const ageDays = Math.floor((nowMs - parsed) / 86_400_000);
+    if (ageDays > STALE_DAYS_THRESHOLD) {
+      staleEntries.push({ id, retrieved: isoDate, ageDays });
+    }
+  };
+
   for (const file of walkYamlFiles(path.join(regDir, "rules"))) {
     const wf = parseYaml(fs.readFileSync(file, "utf8")) as {
       workflow_id: string;
+      last_verified?: string;
       criteria?: Array<{
         id: string;
         source_url: string;
         cite: string;
         source_retrieved: string;
       }>;
+      criterion_overrides?: Array<{
+        id: string;
+        source_url?: string;
+        cite?: string;
+        source_retrieved?: string;
+      }>;
     };
+    checkStaleDate(`workflow:${wf.workflow_id}`, wf.last_verified);
     for (const c of wf.criteria ?? []) {
       addCite(c.source_url, c.cite);
-      const parsed = Date.parse(`${c.source_retrieved}T00:00:00Z`);
-      if (!Number.isNaN(parsed)) {
-        const ageDays = Math.floor((nowMs - parsed) / 86_400_000);
-        if (ageDays > STALE_DAYS_THRESHOLD) {
-          staleEntries.push({
-            id: `${wf.workflow_id}:${c.id}`,
-            retrieved: c.source_retrieved,
-            ageDays,
-          });
-        }
-      }
+      checkStaleDate(`${wf.workflow_id}:${c.id}`, c.source_retrieved);
     }
+    for (const ov of wf.criterion_overrides ?? []) {
+      addCite(ov.source_url, ov.cite ?? `${wf.workflow_id}:${ov.id}`);
+      checkStaleDate(`${wf.workflow_id}:${ov.id}`, ov.source_retrieved);
+    }
+  }
+
+  for (const file of walkYamlFiles(path.join(regDir, "facts"))) {
+    const fact = parseYaml(fs.readFileSync(file, "utf8")) as {
+      fact_id: string;
+      last_verified?: string;
+      authoritative_source?: {
+        url?: string;
+        system?: string;
+      };
+    };
+    addCite(
+      fact.authoritative_source?.url,
+      fact.authoritative_source?.system ?? fact.fact_id
+    );
+    checkStaleDate(`fact:${fact.fact_id}`, fact.last_verified);
   }
 
   for (const file of walkYamlFiles(path.join(regDir, "bridges"))) {
     const b = parseYaml(fs.readFileSync(file, "utf8")) as {
+      bridge_id: string;
       source_url: string;
       cite: string;
+      last_verified?: string;
+      state_overrides?: Record<
+        string,
+        {
+          source_url?: string;
+          cite?: string;
+        }
+      >;
     };
     addCite(b.source_url, b.cite);
+    checkStaleDate(`bridge:${b.bridge_id}`, b.last_verified);
+    for (const [jur, ov] of Object.entries(b.state_overrides ?? {})) {
+      addCite(ov.source_url, ov.cite ?? `${b.cite} (${jur})`);
+    }
   }
 
   for (const file of walkYamlFiles(path.join(regDir, "concepts"))) {
     const cm = parseYaml(fs.readFileSync(file, "utf8")) as {
+      concept_id: string;
+      last_verified?: string;
       programs?: Array<{ source_url: string; cite: string }>;
     };
+    checkStaleDate(`concept:${cm.concept_id}`, cm.last_verified);
     for (const p of cm.programs ?? []) {
       addCite(p.source_url, p.cite);
     }
@@ -357,15 +435,17 @@ export function collectRegistryCitations(rootDir: string): {
       form_id: string;
     };
     addCite(f.source_url, f.cite);
+    checkStaleDate(`form:${f.form_id}`, f.source_retrieved);
   }
 
   return { urlToCites, staleEntries };
 }
 
-async function checkRegistryCitationHashes(
+export async function checkRegistryCitationHashes(
   urlToCites: Map<string, Set<string>>,
   baseline: Record<string, string>,
-  nextHashes: Record<string, string>
+  nextHashes: Record<string, string>,
+  textFetcher: typeof fetchText = fetchText
 ): Promise<WatcherCheckResult[]> {
   const now = new Date().toISOString();
   const out: WatcherCheckResult[] = [];
@@ -375,11 +455,17 @@ async function checkRegistryCitationHashes(
     const isState =
       url.includes("oregonlegislature.gov") ||
       url.includes("sos.state.or.us") ||
-      url.includes("oregon.gov");
+      url.includes("oregon.gov") ||
+      url.includes("leg.wa.gov") ||
+      url.includes(".wa.gov") ||
+      url.includes("le.utah.gov") ||
+      url.includes(".utah.gov") ||
+      url.includes("utcourts.gov");
     const branch = isState ? "state_law" : "compiled_law";
 
     try {
-      const html = await fetchText(url);
+      const fetchTarget = toProgrammaticWatchUrl(url);
+      const html = await textFetcher(fetchTarget);
       let hash = sha256Text(normalizeHtmlForHash(html));
       let extraDetail = "";
 
@@ -418,12 +504,16 @@ async function checkRegistryCitationHashes(
       }
     } catch (err) {
       if (baseline[url]) nextHashes[url] = baseline[url];
+      const msg = err instanceof Error ? err.message : String(err);
+      const isBroken = /\bHTTP (?:404|410)\b/.test(msg);
       out.push({
         branch,
         source: url,
         cites,
-        status: "error",
-        detail: err instanceof Error ? err.message : String(err),
+        status: isBroken ? "broken_url" : "error",
+        detail: isBroken
+          ? `BROKEN PRIMARY LINK (${msg}) for ${cites.join("; ")}`
+          : msg,
         checked_at: now,
       });
     }
@@ -492,38 +582,73 @@ async function checkCompiledFederalApis(): Promise<WatcherCheckResult[]> {
 
 export async function checkLegiScan(
   env: Record<string, string | undefined> = process.env,
-  jsonFetcher: typeof fetchJson = fetchJson
+  jsonFetcher: typeof fetchJson = fetchJson,
+  baselineHashes: Record<string, string> = {},
+  nextHashes: Record<string, string> = {},
+  states: readonly string[] = MONITORED_LEGISCAN_STATES
 ): Promise<WatcherCheckResult> {
   const now = new Date().toISOString();
   const key = env.LEGISCAN_API_KEY?.trim();
+  const stateLabel = states.join(", ");
   if (!key) {
     return {
       branch: "bills",
-      source: "LegiScan API (OR & US)",
+      source: `LegiScan API (${stateLabel})`,
       status: "SKIPPED_NO_API_KEY",
-      detail:
-        "SKIPPED_NO_API_KEY: Set LEGISCAN_API_KEY secret (free tier) to watch Oregon & federal bills.",
+      detail: `SKIPPED_NO_API_KEY: Set LEGISCAN_API_KEY secret (free tier) to watch ${stateLabel} legislative sessions & dataset hashes.`,
       checked_at: now,
     };
   }
   try {
-    const url = `https://api.legiscan.com/?key=${encodeURIComponent(key)}&op=getSessionList&state=OR`;
-    const data = (await jsonFetcher(url)) as {
-      status?: string;
-      sessions?: Array<{ session_name: string }>;
-    };
-    const latest = data.sessions?.[0]?.session_name ?? "unknown";
+    const summaries: string[] = [];
+    const changedStates: string[] = [];
+    const stateHashes: Record<string, string> = {};
+
+    for (const st of states) {
+      const url = `https://api.legiscan.com/?key=${encodeURIComponent(key)}&op=getSessionList&state=${encodeURIComponent(st)}`;
+      const data = (await jsonFetcher(url)) as {
+        status?: string;
+        sessions?: Array<{
+          session_id?: number;
+          session_name?: string;
+          dataset_hash?: string;
+          session_hash?: string;
+        }>;
+      };
+      const top = data.sessions?.[0];
+      const latestName = top?.session_name ?? "unknown";
+      const sig = JSON.stringify({
+        state: st,
+        session_id: top?.session_id ?? null,
+        session_name: latestName,
+        dataset_hash: top?.dataset_hash ?? top?.session_hash ?? null,
+      });
+      const stHash = sha256Text(sig);
+      const hashKey = `legiscan:${st}`;
+      nextHashes[hashKey] = stHash;
+      stateHashes[st] = stHash;
+      if (baselineHashes[hashKey] && baselineHashes[hashKey] !== stHash) {
+        changedStates.push(`${st} (${latestName})`);
+      }
+      summaries.push(`${st}: ${latestName}`);
+    }
+
+    const combinedHash = sha256Text(JSON.stringify(stateHashes));
+    const drifted = changedStates.length > 0;
     return {
       branch: "bills",
-      source: "LegiScan API (Oregon)",
-      status: "ok",
-      detail: `Status ${data.status ?? "ok"}; latest session: ${latest}`,
+      source: `LegiScan API (${stateLabel})`,
+      status: drifted ? "drift_detected" : "ok",
+      hash: combinedHash,
+      detail: drifted
+        ? `Session/dataset hash changed in ${changedStates.join(", ")} (${summaries.join("; ")})`
+        : `Verified sessions (${summaries.join("; ")})`,
       checked_at: now,
     };
   } catch (err) {
     return {
       branch: "bills",
-      source: "LegiScan API",
+      source: `LegiScan API (${stateLabel})`,
       status: "error",
       detail: err instanceof Error ? err.message : String(err),
       checked_at: now,
@@ -622,14 +747,20 @@ async function maybeAppendGeminiCandidateDiff(
     return markdown;
   }
   const drifted = report.results.filter(
-    (r) => r.status === "drift_detected" || r.status === "stale"
+    (r) =>
+      r.status === "drift_detected" ||
+      r.status === "broken_url" ||
+      r.status === "stale"
   );
   try {
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey,
+        },
         body: JSON.stringify({
           contents: [
             {
@@ -700,9 +831,9 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       ? [
           {
             branch: "staleness",
-            source: `Registry source_retrieved <= ${STALE_DAYS_THRESHOLD} days`,
+            source: `Registry verification dates <= ${STALE_DAYS_THRESHOLD} days`,
             status: "ok",
-            detail: `All ${urlToCites.size} unique primary source URLs verified within ${STALE_DAYS_THRESHOLD} days.`,
+            detail: `All ${urlToCites.size} unique primary source URLs and registry files verified within ${STALE_DAYS_THRESHOLD} days.`,
             checked_at: now,
           },
         ]
@@ -710,11 +841,11 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
           branch: "staleness",
           source: s.id,
           status: "stale",
-          detail: `source_retrieved ${s.retrieved} is ${s.ageDays} days old (> ${STALE_DAYS_THRESHOLD}d threshold)`,
+          detail: `Verification date ${s.retrieved} is ${s.ageDays} days old (> ${STALE_DAYS_THRESHOLD}d threshold)`,
           checked_at: now,
         }));
 
-  const formChecks = verifyBundledFormChecksums(rootDir, now);
+  const formChecks = verifyBundledFormChecksums(rootDir, now, nextHashes);
 
   const results: WatcherCheckResult[] = offlineCheck
     ? [...stalenessResults, ...formChecks]
@@ -727,15 +858,24 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
           baselineHashes,
           nextHashes
         )),
-        await checkLegiScan(),
-        ...(await checkCourtListener(process.env, fetchJson, baselineHashes, nextHashes)),
+        await checkLegiScan(process.env, fetchJson, baselineHashes, nextHashes),
+        ...(await checkCourtListener(
+          process.env,
+          fetchJson,
+          baselineHashes,
+          nextHashes
+        )),
       ];
 
   if (writeBaseline) {
     fs.mkdirSync(path.dirname(primaryBaseline), { recursive: true });
+    const sortedHashes: Record<string, string> = {};
+    for (const key of Object.keys(nextHashes).sort()) {
+      sortedHashes[key] = nextHashes[key];
+    }
     const outBaseline: BaselineFile = {
       updated_at: now,
-      hashes: nextHashes,
+      hashes: sortedHashes,
     };
     fs.writeFileSync(
       primaryBaseline,
@@ -745,7 +885,10 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
   }
 
   const driftDetected = results.some(
-    (r) => r.status === "drift_detected" || r.status === "stale"
+    (r) =>
+      r.status === "drift_detected" ||
+      r.status === "broken_url" ||
+      r.status === "stale"
   );
   const report: WatcherReport = {
     checked_at: now,

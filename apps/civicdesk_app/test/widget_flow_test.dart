@@ -950,5 +950,77 @@ void main() {
         }
       },
     );
+
+    testWidgets(
+      'PR 3A: internal sequence-note subpath opens target branch directly and Quick Exit resets session theme',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(1024, 900));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        final themeController = CivicThemeController(observeLifecycle: false)
+          ..setPreference(ThemePreference.dark);
+        addTearDown(themeController.dispose);
+
+        await tester.pumpWidget(
+          CivicDeskApp(
+            bundle: bundle,
+            themeController: themeController,
+            launcher: CivicExternalLauncher(handler: (_) async => true),
+            asOfOverride: '2026-12-04',
+            initialLocation: '/workflow/us-or-renters-core?path=eviction_notice/nonpayment/no',
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Opened directly on Nonpayment Action Pass via subpath query parameter
+        expect(
+          find.text('Your pass checklist: print or show at the counter.'),
+          findsOneWidget,
+        );
+        // Tap sequence_note "Court summons" -> navigates to /workflow/us-or-renters-core?path=eviction_court (Question 2 of 2)
+        final summonsLink = find.text('Court summons');
+        await tester.scrollUntilVisible(
+          summonsLink,
+          200,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.ensureVisible(summonsLink);
+        await tester.pumpAndSettle();
+        await tester.tap(summonsLink);
+        await tester.pumpAndSettle();
+        expect(find.text('Question 2 of 2'), findsOneWidget);
+
+        // Navigate to safety workflow and verify Quick Exit resets themeController to ThemePreference.system
+        await tester.tap(find.byKey(const Key('triage-back-btn')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('triage-back-btn')));
+        await tester.pumpAndSettle();
+        final safetyTile = find.byKey(
+          const Key('topic-tile-us-or-safety-options'),
+        );
+        await tester.scrollUntilVisible(
+          safetyTile,
+          150,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.ensureVisible(safetyTile);
+        await tester.pumpAndSettle();
+        await tester.tap(safetyTile);
+        await tester.pumpAndSettle();
+        expect(themeController.preference, equals(ThemePreference.dark));
+        await tester.tap(find.byKey(const Key('quick-exit-button')));
+        await tester.pumpAndSettle();
+        expect(themeController.preference, equals(ThemePreference.system));
+      },
+    );
   });
 }

@@ -26,7 +26,33 @@ class TriageViewModel extends ChangeNotifier {
     required this.workflow,
     required this.bridgesById,
     String? asOfOverride,
-  }) : _asOf = asOfOverride ?? resolveAsOfDate();
+    List<String> initialPathSegments = const [],
+  }) : _asOf =
+           asOfOverride ??
+           resolveAsOfDate(
+             jurisdiction: JurisdictionRegistry.resolve(workflow.jurisdiction),
+           ) {
+    for (final segment in initialPathSegments) {
+      final state = currentQuestionState;
+      if (state == null) break;
+      TriageOption? matched;
+      for (final opt in state.question.options) {
+        if (opt.value == segment) {
+          matched = opt;
+          break;
+        }
+      }
+      if (matched == null) break;
+      _history.add(
+        AnsweredStep(
+          questionIndex: state.questionIndex,
+          questionId: state.question.id,
+          optionValue: matched.value,
+          optionLabel: matched.label,
+        ),
+      );
+    }
+  }
 
   final RuleWorkflow workflow;
   final Map<String, LegalBridge> bridgesById;

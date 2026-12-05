@@ -25,6 +25,7 @@ class ActionPassBlock extends StatelessComponent {
     this.ariaLabel,
     this.scenarioChips = const [],
     this.forms = const [],
+    this.stateRoutes = StateRoutePaths.singleStateRoot,
     this.steward = JurisdictionRegistry.steward,
     super.key,
   });
@@ -41,6 +42,7 @@ class ActionPassBlock extends StatelessComponent {
   final String? ariaLabel;
   final List<String> scenarioChips;
   final List<FormDefinition> forms;
+  final StateRoutePaths stateRoutes;
   final SiteStewardConfig steward;
 
   @override
@@ -60,7 +62,7 @@ class ActionPassBlock extends StatelessComponent {
     );
     final followUpsLabel = hasPassportFollowUp
         ? 'Also update: passport & birth record'
-        : 'Also update: Oregon birth record';
+        : 'Also update: ${jurisdiction.name} birth record';
     final coverNotes = [
       for (final c in evaluation.matchedCriteria) ?c.actionStep.coverSlipNote,
     ];
@@ -105,7 +107,7 @@ class ActionPassBlock extends StatelessComponent {
     return Component.fragment([
       if (standalone && showBackToTopics)
         div(classes: 'cd-step-meta cd-no-print', [
-          a(href: '/', classes: 'cd-back-link', [
+          a(href: stateRoutes.topicsHref, classes: 'cd-back-link', [
             const IconSvg('arrow_left', small: true),
             span([Component.text(jurisdiction.allTopicsLabel)]),
           ]),
@@ -181,6 +183,8 @@ class ActionPassBlock extends StatelessComponent {
             clocks: evaluation.clocks,
             workflowId: workflow.workflowId,
             passId: passId,
+            jurisdictionCode: workflow.jurisdiction,
+            safetySensitive: workflow.safetySensitive,
           ),
           ProofStrip(
             proofRequired: evaluation.proofRequired,
@@ -203,7 +207,7 @@ class ActionPassBlock extends StatelessComponent {
               div(classes: 'cd-unlock-list', [
                 for (final b in evaluation.unlockedBridges)
                   a(
-                    href: '/bridges/#${b.bridgeId}',
+                    href: '${stateRoutes.bridgesHref}#${b.bridgeId}',
                     classes: 'cd-unlock-chip',
                     [
                       const IconSvg('key', small: true),
@@ -530,7 +534,8 @@ class ActionPassBlock extends StatelessComponent {
               for (var i = 0; i < evaluation.unlockedBridges.length; i++) ...[
                 if (i > 0) const Component.text(', '),
                 a(
-                  href: '/bridges/#${evaluation.unlockedBridges[i].bridgeId}',
+                  href:
+                      '${stateRoutes.bridgesHref}#${evaluation.unlockedBridges[i].bridgeId}',
                   [Component.text(evaluation.unlockedBridges[i].toLabel)],
                 ),
               ],
@@ -545,7 +550,8 @@ class ActionPassBlock extends StatelessComponent {
               for (var i = 0; i < evaluation.potentialBridges.length; i++) ...[
                 if (i > 0) const Component.text(', '),
                 a(
-                  href: '/bridges/#${evaluation.potentialBridges[i].bridgeId}',
+                  href:
+                      '${stateRoutes.bridgesHref}#${evaluation.potentialBridges[i].bridgeId}',
                   [Component.text(evaluation.potentialBridges[i].toLabel)],
                 ),
               ],

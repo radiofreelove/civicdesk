@@ -18,6 +18,41 @@ class const DiscretionSpec({
   };
 }
 
+class const BridgeStateOverride({
+  final bool enabled = true,
+  final String? fromLabel,
+  final String? toLabel,
+  final String? unlockChip,
+  final String? alsoRequires,
+  final String? officialUrl,
+  final String? officialLabel,
+  final String? statusNote,
+  final bool hasExplicitStatusNote = false,
+}) {
+  factory fromJson(Map<String, Object?> json) => BridgeStateOverride(
+    enabled: (json['enabled'] as bool?) ?? true,
+    fromLabel: json['from_label'] as String?,
+    toLabel: json['to_label'] as String?,
+    unlockChip: json['unlock_chip'] as String?,
+    alsoRequires: json['also_requires'] as String?,
+    officialUrl: json['official_url'] as String?,
+    officialLabel: json['official_label'] as String?,
+    statusNote: json['status_note'] as String?,
+    hasExplicitStatusNote: json.containsKey('status_note'),
+  );
+
+  Map<String, Object?> toJson() => {
+    if (!enabled) 'enabled': false,
+    if (fromLabel != null) 'from_label': fromLabel,
+    if (toLabel != null) 'to_label': toLabel,
+    if (unlockChip != null) 'unlock_chip': unlockChip,
+    if (alsoRequires != null) 'also_requires': alsoRequires,
+    if (officialUrl != null) 'official_url': officialUrl,
+    if (officialLabel != null) 'official_label': officialLabel,
+    if (hasExplicitStatusNote) 'status_note': statusNote,
+  };
+}
+
 class const LegalBridge({
   required final String bridgeId,
   required final int displayOrder,
@@ -42,6 +77,7 @@ class const LegalBridge({
   required final String effectiveFrom,
   required final String? effectiveTo,
   required final String lastVerified,
+  final Map<String, BridgeStateOverride>? stateOverrides,
 }) {
   factory fromJson(Map<String, Object?> json) => LegalBridge(
     bridgeId: json['bridge_id'] as String,
@@ -72,7 +108,59 @@ class const LegalBridge({
     effectiveFrom: json['effective_from'] as String,
     effectiveTo: json['effective_to'] as String?,
     lastVerified: json['last_verified'] as String,
+    stateOverrides: json['state_overrides'] == null
+        ? null
+        : {
+            for (final e
+                in (json['state_overrides'] as Map<String, Object?>).entries)
+              e.key: BridgeStateOverride.fromJson(
+                e.value as Map<String, Object?>,
+              ),
+          },
   );
+
+  bool isEnabledForJurisdiction(String? jurisdictionCode) {
+    if (jurisdictionCode == null || jurisdictionCode == 'us-fed') return true;
+    if (jurisdiction != 'us-fed' && jurisdiction != jurisdictionCode) {
+      return false;
+    }
+    final ov = stateOverrides?[jurisdictionCode];
+    return ov?.enabled ?? true;
+  }
+
+  /// Projects a federal (`us-fed`) bridge onto [jurisdictionCode] when a state
+  /// override is configured, keeping raw `/v1/bridges.json` state-neutral.
+  LegalBridge forJurisdiction(String? jurisdictionCode) {
+    if (jurisdictionCode == null) return this;
+    final ov = stateOverrides?[jurisdictionCode];
+    if (ov == null) return this;
+    return LegalBridge(
+      bridgeId: bridgeId,
+      displayOrder: displayOrder,
+      rung: rung,
+      jurisdiction: jurisdiction,
+      fromProofs: fromProofs,
+      fromLabel: ov.fromLabel ?? fromLabel,
+      toProgram: toProgram,
+      toLabel: ov.toLabel ?? toLabel,
+      unlockChip: ov.unlockChip ?? unlockChip,
+      decisionMode: decisionMode,
+      discretion: discretion,
+      cite: cite,
+      sourceUrl: sourceUrl,
+      alsoRequires: ov.alsoRequires ?? alsoRequires,
+      officialUrl: ov.officialUrl ?? officialUrl,
+      officialLabel: ov.officialLabel ?? officialLabel,
+      frictionBypassed: frictionBypassed,
+      coverSlipText: coverSlipText,
+      oververificationWarning: oververificationWarning,
+      statusNote: ov.hasExplicitStatusNote ? ov.statusNote : statusNote,
+      effectiveFrom: effectiveFrom,
+      effectiveTo: effectiveTo,
+      lastVerified: lastVerified,
+      stateOverrides: stateOverrides,
+    );
+  }
 
   Map<String, Object?> toJson() => {
     'bridge_id': bridgeId,
@@ -99,5 +187,9 @@ class const LegalBridge({
     'effective_from': effectiveFrom,
     'effective_to': effectiveTo,
     'last_verified': lastVerified,
+    if (stateOverrides != null && stateOverrides!.isNotEmpty)
+      'state_overrides': {
+        for (final e in stateOverrides!.entries) e.key: e.value.toJson(),
+      },
   };
 }

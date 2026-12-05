@@ -118,8 +118,11 @@ class _PacketPrepSectionState extends State<PacketPrepSection> {
       ..writeln(nt.heading)
       ..writeln('To: ${nt.statutoryRecipientLabel}');
     if (_servedByMail && nt.supportsMailPlusDays != null) {
+      final mailCite =
+          JurisdictionRegistry.byCode[form.jurisdiction]?.mailServiceCite ??
+          'state mail-service rule';
       buf.writeln(
-        'First-class mail service (+${nt.supportsMailPlusDays} calendar days under ORS 90.155).',
+        'First-class mail service (+${nt.supportsMailPlusDays} calendar days under $mailCite).',
       );
     }
     buf.writeln();
@@ -361,7 +364,7 @@ class _PacketPrepSectionState extends State<PacketPrepSection> {
                 onChanged: (val) =>
                     setState(() => _servedByMail = val ?? false),
                 title: Text(
-                  'Served by first-class mail (+${nt.supportsMailPlusDays} calendar days ORS 90.155)',
+                  'Served by first-class mail (+${nt.supportsMailPlusDays} calendar days ${JurisdictionRegistry.byCode[form.jurisdiction]?.mailServiceCite ?? 'mail rule'})',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
@@ -461,6 +464,7 @@ class _PacketPrepSectionState extends State<PacketPrepSection> {
                 key: const Key('wipe-vault-btn'),
                 onPressed: () {
                   _store.wipe();
+                  Clipboard.setData(const ClipboardData(text: ''));
                   setState(() {
                     _lastPdfBytes = 0;
                     _servedByMail = false;
@@ -539,7 +543,11 @@ class _PacketPrepSectionState extends State<PacketPrepSection> {
   ) async {
     setState(() => _busy = true);
     try {
-      final dateIso = widget.asOfDate ?? resolveAsOfDate();
+      final dateIso =
+          widget.asOfDate ??
+          resolveAsOfDate(
+            jurisdiction: JurisdictionRegistry.resolve(form.jurisdiction),
+          );
       final pdfBytes = buildCivicPacketPdf(
         form: form,
         preview: preview,

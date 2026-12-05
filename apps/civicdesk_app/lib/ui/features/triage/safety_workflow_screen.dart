@@ -109,7 +109,8 @@ class _SafetyWorkflowScreenState extends State<SafetyWorkflowScreen> {
     final jurisdiction = JurisdictionRegistry.resolve(
       widget.workflow.jurisdiction,
     );
-    final asOf = widget.asOfOverride ?? resolveAsOfDate();
+    final asOf =
+        widget.asOfOverride ?? resolveAsOfDate(jurisdiction: jurisdiction);
     final state = _resolveVisibleState();
     final evaluation = evaluateWorkflow(
       widget.workflow,

@@ -12,6 +12,8 @@ class HomePage extends StatelessComponent {
   const HomePage({
     required this.workflows,
     required this.assets,
+    this.routePath = '/',
+    this.stateRoutes = StateRoutePaths.singleStateRoot,
     this.jurisdiction = JurisdictionRegistry.defaultJurisdiction,
     this.steward = JurisdictionRegistry.steward,
     super.key,
@@ -19,6 +21,8 @@ class HomePage extends StatelessComponent {
 
   final List<RuleWorkflow> workflows;
   final AssetPaths assets;
+  final String routePath;
+  final StateRoutePaths stateRoutes;
   final JurisdictionConfig jurisdiction;
   final SiteStewardConfig steward;
 
@@ -43,20 +47,23 @@ class HomePage extends StatelessComponent {
       description: description,
       safetySensitive: false,
       surface: 'front-door',
-      routePath: '/',
-      canonicalPath: '/',
+      routePath: routePath,
+      canonicalPath: routePath,
       assets: assets,
       jurisdiction: jurisdiction,
+      stateRoutes: stateRoutes,
       steward: steward,
-      jsonLd: {
-        '@context': 'https://schema.org',
-        '@type': 'WebSite',
-        'name': steward.siteName,
-        'url': '$baseOrigin/',
-        'description': description,
-        'isAccessibleForFree': true,
-        'license': 'https://creativecommons.org/licenses/by/4.0/',
-      },
+      jsonLd: routePath == '/'
+          ? {
+              '@context': 'https://schema.org',
+              '@type': 'WebSite',
+              'name': steward.siteName,
+              'url': '$baseOrigin/',
+              'description': description,
+              'isAccessibleForFree': true,
+              'license': 'https://creativecommons.org/licenses/by/4.0/',
+            }
+          : null,
       children: [
         const h1([Component.text('Get clear next steps.')]),
         p(classes: 'cd-lead', [
@@ -64,18 +71,20 @@ class HomePage extends StatelessComponent {
           const RawText(' &middot; '),
           Component.text('${jurisdiction.name} laws checked $checkedMonth'),
         ]),
-        const p(classes: 'cd-chain-note', [
-          a(href: '/bridges/', [Component.text('Reuse one benefit letter')]),
-          Component.text(' to skip checks and fees.'),
+        p(classes: 'cd-chain-note', [
+          a(href: stateRoutes.bridgesHref, const [
+            Component.text('Reuse one benefit letter'),
+          ]),
+          const Component.text(' to skip checks and fees.'),
         ]),
         TopicTileGrid(
           workflows: workflows,
           bridgesCue: 'Skip repeat checks, fees',
           includeBridgesTile: false,
         ),
-        const div(classes: 'cd-helper-callout', [
-          span([Component.text('Helping someone?')]),
-          a(href: '/helpers/', [
+        div(classes: 'cd-helper-callout', [
+          const span([Component.text('Helping someone?')]),
+          a(href: stateRoutes.helpersHref, const [
             IconSvg('users', small: true),
             span([Component.text('Helper guide & flyer')]),
           ]),

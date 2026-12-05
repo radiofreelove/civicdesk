@@ -177,7 +177,7 @@ class const FormDefinition({
   };
 
   static final RegExp _trailingCiteSuffix = RegExp(
-    r'\s*\((?:[^()]|\([^()]*\))*(?:ORS|OAR|C\.F\.R\.|U\.S\.C\.)(?:[^()]|\([^()]*\))*\)\s*$',
+    r'\s*\((?:[^()]|\([^()]*\))*(?:ORS|OAR|RCW|WAC|Utah Code|UCJA|GR|C\.F\.R\.|U\.S\.C\.)(?:[^()]|\([^()]*\))*\)\s*$',
   );
 
   /// Whether any field on this form is conditionally deemed unnecessary when

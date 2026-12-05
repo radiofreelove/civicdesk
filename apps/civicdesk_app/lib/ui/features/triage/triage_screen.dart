@@ -1,4 +1,5 @@
 import 'package:civicdesk_core/civicdesk_core.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/civic_theme.dart';
@@ -20,6 +21,7 @@ class TriageScreen extends StatefulWidget {
     this.forms = const [],
     this.onOpenInternalPath,
     this.asOfOverride,
+    this.initialPathSegments = const [],
     super.key,
   });
 
@@ -31,6 +33,7 @@ class TriageScreen extends StatefulWidget {
   final ValueChanged<String> onOpenBridge;
   final ValueChanged<String>? onOpenInternalPath;
   final String? asOfOverride;
+  final List<String> initialPathSegments;
 
   @override
   State<TriageScreen> createState() => _TriageScreenState();
@@ -53,7 +56,11 @@ class _TriageScreenState extends State<TriageScreen> {
   void didUpdateWidget(covariant TriageScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.workflow.workflowId != widget.workflow.workflowId ||
-        oldWidget.asOfOverride != widget.asOfOverride) {
+        oldWidget.asOfOverride != widget.asOfOverride ||
+        !listEquals(
+          oldWidget.initialPathSegments,
+          widget.initialPathSegments,
+        )) {
       _viewModel
         ..removeListener(_handleViewModelChange)
         ..dispose();
@@ -67,6 +74,7 @@ class _TriageScreenState extends State<TriageScreen> {
     workflow: widget.workflow,
     bridgesById: widget.bridgesById,
     asOfOverride: widget.asOfOverride,
+    initialPathSegments: widget.initialPathSegments,
   );
 
   String _computeTransitionKey() {

@@ -180,31 +180,7 @@ void main() {
     });
 
     group('JurisdictionConfig civil-time rule (Phase 3 readiness)', () {
-      const utahStub = JurisdictionConfig(
-        code: 'us-ut',
-        name: 'Utah',
-        allTopicsLabel: 'All Utah topics',
-        contextPrefix: 'Utah',
-        helplineHeading: 'Talk to a person in Utah:',
-        helplinePurpose: 'Local help',
-        helplineShortPhone: '211',
-        helplineTollFreeDisplay: '211',
-        helplineTollFreeHref: 'tel:211',
-        helplineSmsCode: '898211',
-        helplineSmsNote: 'text your ZIP code to 898211',
-        legalAidName: 'Utah Legal Help',
-        legalAidPurpose: 'Legal aid',
-        legalAidDirectoryUrl: 'https://www.utahlegalhelp.org',
-        legalAidDisplayHost: 'utahlegalhelp.org',
-        defaultTimeZone: 'America/Denver',
-        civilTime: CivilTimeRule.mountain,
-        solarCentroid: SolarCoordinates(
-          latitude: 40.7608,
-          longitude: -111.8910,
-          label: 'Utah',
-        ),
-        statutoryCalendarId: 'us-ut-stub',
-      );
+      const utahStub = JurisdictionRegistry.utah;
 
       test('Oregon declares PT (-8/-7) consistent with defaultTimeZone', () {
         const or = JurisdictionRegistry.oregon;
@@ -312,6 +288,61 @@ void main() {
         unit: ClockUnit.calendarCourt,
       );
       expect(calc.targetDateUtc, DateTime.utc(2026, 12, 31));
+    });
+  });
+
+  group('Multi-state statutory calendars (WA RCW 1.16.050 & UT § 63G-1-301)', () {
+    test('Washington includes Native American Heritage Day and excludes Columbus Day', () {
+      const wa = WashingtonStatutoryCalendar();
+      const orCal = OregonStatutoryCalendar();
+      // Day after Thanksgiving 2026: Friday, Nov 27, 2026
+      expect(wa.isHoliday(DateTime.utc(2026, 11, 27)), isTrue);
+      expect(orCal.isHoliday(DateTime.utc(2026, 11, 27)), isFalse);
+      // Columbus Day 2026: Monday, Oct 12, 2026
+      expect(wa.isHoliday(DateTime.utc(2026, 10, 12)), isFalse);
+
+      // 1 court day from Wed Nov 25, 2026 in WA skips Thu Nov 26 (Thanksgiving),
+      // Fri Nov 27 (Native American Heritage Day), Sat, Sun -> Mon Nov 30, 2026.
+      final waCalc = DeadlineCalculator.compute(
+        startDateUtc: DateTime.utc(2026, 11, 25),
+        baseDays: 1,
+        unit: ClockUnit.judicial,
+        statutoryCalendar: DeadlineCalculator.calendarForJurisdiction('us-wa'),
+      );
+      expect(waCalc.targetDateUtc, DateTime.utc(2026, 11, 30));
+    });
+
+    test('Utah observes Pioneer Day (July 24, with Sat/Sun shift) and Columbus Day', () {
+      const ut = UtahStatutoryCalendar();
+      // 2026-07-24 is Friday -> holiday on July 24
+      expect(ut.isHoliday(DateTime.utc(2026, 7, 24)), isTrue);
+      // 2027-07-24 is Saturday -> observed Friday July 23, 2027
+      expect(ut.isHoliday(DateTime.utc(2027, 7, 23)), isTrue);
+      // 2022-07-24 was Sunday -> observed Monday July 25, 2022
+      expect(ut.isHoliday(DateTime.utc(2022, 7, 25)), isTrue);
+      // Columbus Day (2nd Mon Oct): Oct 12, 2026 -> holiday in Utah
+      expect(ut.isHoliday(DateTime.utc(2026, 10, 12)), isTrue);
+      // Friday after Thanksgiving is NOT a state court holiday in Utah
+      expect(ut.isHoliday(DateTime.utc(2026, 11, 27)), isFalse);
+
+      // 3-day calendar_court deadline landing on Pioneer Day (Fri Jul 24, 2026)
+      // rolls forward to Monday Jul 27, 2026.
+      final utCalc = DeadlineCalculator.compute(
+        startDateUtc: DateTime.utc(2026, 7, 21),
+        baseDays: 3,
+        unit: ClockUnit.calendarCourt,
+        statutoryCalendar: DeadlineCalculator.calendarForJurisdiction('us-ut'),
+      );
+      expect(utCalc.targetDateUtc, DateTime.utc(2026, 7, 27));
+
+      // resolveAsOfDate uses JurisdictionRegistry.utah Mountain Time
+      expect(
+        resolveAsOfDate(
+          nowUtc: DateTime.utc(2026, 12, 4, 7, 30),
+          jurisdiction: JurisdictionRegistry.utah,
+        ),
+        equals('2026-12-04'),
+      );
     });
   });
 }

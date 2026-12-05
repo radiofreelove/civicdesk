@@ -4,7 +4,7 @@ rung: 6
 jurisdiction: us-fed
 from_proofs:
   - medicaid
-from_label: Existing OHP (Medicaid) records
+from_label: Existing Medicaid records
 to_program: medicaid_auto_renewal
 to_label: Automatic Medicaid renewal
 unlock_chip: Agency checks data first
@@ -12,13 +12,32 @@ decision_mode: rule_bound
 discretion: null
 cite: 42 C.F.R. §§ 435.916, 435.952
 source_url: https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-J/section-435.916
-also_requires: Current Oregon Health Plan member up for renewal with matching state electronic records.
-official_url: https://one.oregon.gov/
-official_label: Confirm address in Oregon ONE
+also_requires: Current Medicaid member up for renewal with matching state electronic records.
+official_url: https://www.medicaid.gov/
+official_label: Check state Medicaid renewal
 friction_bypassed: State renews coverage automatically from electronic records before asking you to mail paper proof.
 cover_slip_text: Under 42 C.F.R. §§ 435.916, 435.948, and 435.952, the Medicaid agency must first attempt automatic (ex parte) renewal using available electronic data sources and may not require additional paper documentation when electronic data confirms eligibility.
 oververification_warning: Ask why electronic records could not confirm your income before gathering extra pay stubs or employer letters.
-status_note: P.L. 119-21 § 71107 moves non-exempt expansion adults to 6-month renewals; Oregon's 6-month OHP renewals start in late 2027 (OHA, Nov. 23, 2026).
+status_note: P.L. 119-21 § 71107 moves non-exempt expansion adults to 6-month renewals starting in 2027, subject to state rollout schedules.
 effective_from: "2014-01-01"
 effective_to: null
 last_verified: "2026-12-04"
+state_overrides:
+  us-or:
+    from_label: Existing OHP (Medicaid) records
+    also_requires: Current Oregon Health Plan member up for renewal with matching state electronic records.
+    official_url: https://one.oregon.gov/
+    official_label: Confirm address in Oregon ONE
+    status_note: P.L. 119-21 § 71107 moves non-exempt expansion adults to 6-month renewals; Oregon's 6-month OHP renewals start in late 2027 (OHA, Nov. 23, 2026).
+  us-wa:
+    from_label: Existing Apple Health (Medicaid) records
+    also_requires: Current Washington Apple Health member up for renewal with matching state electronic records.
+    official_url: https://www.wahealthplanfinder.org/
+    official_label: Confirm in Washington Healthplanfinder
+    status_note: Update your mailing address in Washington Healthplanfinder (19-64 MAGI) or Washington Connection (aged, blind, disabled) before your renewal month.
+  us-ut:
+    from_label: Existing Utah Medicaid records
+    also_requires: Current Utah Medicaid member up for renewal with matching DWS electronic records.
+    official_url: https://jobs.utah.gov/mycase-app/ui/
+    official_label: Confirm address in Utah myCase
+    status_note: Utah Department of Workforce Services (DWS) checks electronic wage data first before sending a myCase review form.

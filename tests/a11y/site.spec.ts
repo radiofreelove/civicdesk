@@ -2013,6 +2013,52 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await page.locator('.cd-seg-btn[role="radio"]', { hasText: "Free ID (unhoused)" }).click();
     await expect(page.locator('[data-cd-branch-item="4"]')).toContainText(/ORS 432\.450/i);
   });
+
+  test("PR 3A multi-state calendar engine, neutral safety .ics filename & date-input wipe", async ({
+    page,
+  }) => {
+    // 1. Safety-sensitive route uses neutral reminder-YYYYMMDD.ics filename & clears date input on Wipe
+    await page.goto("/or/safety-options/", { waitUntil: "networkidle" });
+    const safetyClockDate = page.locator('[data-cd-branch-item="0"] [data-cd-date-input]').first();
+    await safetyClockDate.fill("2026-12-04");
+    const safetyIcsBtn = page.locator('[data-cd-branch-item="0"] [data-cd-ics-btn]').first();
+    const safetyDlPromise = page.waitForEvent("download");
+    await safetyIcsBtn.click();
+    const safetyDl = await safetyDlPromise;
+    const dlAttr = safetyDl.suggestedFilename();
+    expect(dlAttr).toMatch(/^reminder-\d{8}\.ics$/);
+    expect(dlAttr).not.toMatch(/protective|safety|fapa/i);
+
+    // Switch to End lease early (which has PacketPrepSection + Wipe button)
+    await page.locator('.cd-seg-btn[role="radio"]', { hasText: "End lease early" }).click();
+    const branch1 = page.locator('[data-cd-branch-item="1"]');
+    const leaseDateInput = branch1.locator("[data-cd-date-input]").first();
+    await leaseDateInput.fill("2026-12-04");
+    const leasePkt = branch1.locator('[data-cd-packet="true"]').first();
+    await leasePkt.locator("summary").click();
+    await leasePkt.locator('[data-cd-wipe-vault="true"]').click();
+    await expect(leaseDateInput).toHaveValue("");
+
+    // 2. Client-side JS statutory calendar honors data-cd-jurisdiction for WA (RCW 1.16.050) & UT (§ 63G-1-301)
+    await page.goto("/or/family/served_papers/yes/", { waitUntil: "networkidle" });
+    const clockCard = page.locator(".cd-clock-box").first();
+    const dateInput = clockCard.locator("[data-cd-date-input]");
+
+    // Set jurisdiction to us-ut: +30d from 2026-06-24 = Fri Jul 24, 2026 (Pioneer Day) -> rolls to Mon Jul 27, 2026
+    await dateInput.evaluate((el) => el.setAttribute("data-cd-jurisdiction", "us-ut"));
+    await dateInput.fill("2026-06-24");
+    await expect(clockCard.locator("[data-cd-deadline-cell]")).toContainText("Mon, Jul 27, 2026");
+
+    // Set jurisdiction to us-or for same start date: Fri Jul 24, 2026 is NOT an Oregon holiday -> stays Fri Jul 24, 2026
+    await dateInput.evaluate((el) => el.setAttribute("data-cd-jurisdiction", "us-or"));
+    await dateInput.dispatchEvent("input");
+    await expect(clockCard.locator("[data-cd-deadline-cell]")).toContainText("Fri, Jul 24, 2026");
+
+    // Set jurisdiction to us-wa: +30d from 2026-10-28 = Fri Nov 27, 2026 (Native American Heritage Day) -> rolls to Mon Nov 30, 2026
+    await dateInput.evaluate((el) => el.setAttribute("data-cd-jurisdiction", "us-wa"));
+    await dateInput.fill("2026-10-28");
+    await expect(clockCard.locator("[data-cd-deadline-cell]")).toContainText("Mon, Nov 30, 2026");
+  });
 });
 
 
