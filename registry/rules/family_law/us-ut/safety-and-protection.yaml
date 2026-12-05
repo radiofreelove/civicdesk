@@ -86,7 +86,7 @@ criteria:
         - online
         - in_person
         - phone_711
-      official_url: https://www.utcourts.gov/en/self-help/case-categories/abuse-harassment/po.html
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/protect-order/protective-orders.html
       official_label: File $0 Utah order
       cover_slip_note: Filing sworn Request for Protective Order / Stalking Injunction under Utah Code Title 78B, Chapter 7. Under § 78B-7-105(4), $0 filing, certified-copy, or law-enforcement service fees apply.
 
@@ -136,7 +136,7 @@ criteria:
       channels:
         - in_person
         - mail
-      official_url: https://www.utcourts.gov/en/self-help/categories/housing/tenant/domestic-violence.html
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/housing.html
       official_label: Utah DV housing rights
       cover_slip_note: Notice of Crime Victim Lease Termination under Utah Code § 57-22-5.1(4) with statutory protective order or police report attached.
     sequence_note:
@@ -183,7 +183,7 @@ criteria:
       channels:
         - in_person
         - mail
-      official_url: https://www.utcourts.gov/en/self-help/categories/housing/tenant/domestic-violence.html
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/housing.html
       official_label: Lock-change steps
       cover_slip_note: Requesting dwelling lock change by end of next business day under Utah Code § 57-22-5.1(3) with qualifying documentation attached.
 

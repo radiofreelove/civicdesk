@@ -179,11 +179,11 @@ abstract final class JurisdictionRegistry {
     facilitatorLinks: [
       FacilitatorLink(
         label: 'WA Courts Courthouse Facilitators',
-        url: 'https://www.courts.wa.gov/court_dir/orgs/482.html',
+        url: 'https://www.courts.wa.gov/court_dir/?fa=court_dir.facils',
       ),
       FacilitatorLink(
         label: 'Northwest Justice Project (CLEAR)',
-        url: 'https://nwjustice.org/clear-hotline',
+        url: 'https://www.nwjustice.org/get-legal-help/clear-intake-line/',
       ),
       FacilitatorLink(
         label: 'Washington LawHelp',
@@ -227,11 +227,11 @@ abstract final class JurisdictionRegistry {
     facilitatorLinks: [
       FacilitatorLink(
         label: 'Utah Courts Self-Help Center',
-        url: 'https://www.utcourts.gov/en/self-help/services/shc.html',
+        url: 'https://www.utcourts.gov/en/self-help/services/contact.html',
       ),
       FacilitatorLink(
         label: 'Licensed Paralegal Practitioners (UCJA 15-701)',
-        url: 'https://www.licensedparalegalpractitioner.com/',
+        url: 'https://www.utahbar.org/licensed-paralegal-practitioner/',
       ),
       FacilitatorLink(
         label: 'Utah Legal Services',

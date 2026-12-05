@@ -145,7 +145,7 @@ criteria:
       channels:
         - in_person
         - online
-      official_url: https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=85
+      official_url: https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=87
       official_label: GR 34 form
       cover_slip_note: null
 
@@ -262,7 +262,7 @@ criteria:
       channels:
         - in_person
         - online
-      official_url: https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=85
+      official_url: https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=87
       official_label: GR 34 form
       cover_slip_note: Attached is active means-tested benefit proof requiring mandatory civil fee and surcharge waiver under Washington GR 34(a)(3)(A).
 
@@ -297,7 +297,7 @@ criteria:
       channels:
         - in_person
         - online
-      official_url: https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=85
+      official_url: https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=87
       official_label: GR 34 waiver form
       cover_slip_note: null
 
@@ -332,7 +332,7 @@ criteria:
       channels:
         - online
         - phone_711
-      official_url: https://www.dshs.wa.gov/esa/division-child-support
+      official_url: https://www.dshs.wa.gov/family-food-and-housing-services/child-support
       official_label: Open WA Child Support
       cover_slip_note: Requesting child support calculation applying the RCW 26.19.065(2) 125% FPL self-support reserve and excluding SSI, TANF, ABD, and SNAP under RCW 26.19.071(4).
 
@@ -410,7 +410,7 @@ criteria:
       channels:
         - in_person
         - online
-      official_url: https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=85
+      official_url: https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=87
       official_label: GR 34 waiver form
       cover_slip_note: null
 
@@ -444,6 +444,6 @@ criteria:
         effective_from: "2010-12-07"
       channels:
         - in_person
-      official_url: https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=85
+      official_url: https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=87
       official_label: GR 34 waiver form
       cover_slip_note: null

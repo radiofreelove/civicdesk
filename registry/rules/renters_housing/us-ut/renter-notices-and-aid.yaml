@@ -121,7 +121,7 @@ criteria:
       channels:
         - phone_711
         - online
-      official_url: https://www.utcourts.gov/en/self-help/categories/housing/landlord/eviction-tenant.html
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/housing/landlord/eviction-tenant.html
       official_label: Utah Courts eviction guide
       cover_slip_note: Under Utah Code § 78B-6-802(1)(c), a nonpayment notice requires 3 full business days (excluding Saturdays, Sundays, and Utah Code § 63G-1-301 legal holidays) during which timely payment cures default.
     sequence_note:
@@ -170,7 +170,7 @@ criteria:
       channels:
         - in_person
         - mail
-      official_url: https://www.utcourts.gov/en/self-help/categories/housing/landlord/eviction-tenant.html
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/housing/landlord/eviction-tenant.html
       official_label: Check 3-day notice rules
       cover_slip_note: Confirming full cure within 3 calendar days under Utah Code § 78B-6-802(1)(h).
 
@@ -215,7 +215,7 @@ criteria:
       channels:
         - mail
         - in_person
-      official_url: https://www.utcourts.gov/en/self-help/categories/housing/landlord/eviction-tenant.html
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/housing/landlord/eviction-tenant.html
       official_label: Check 15-day rules
       cover_slip_note: Under Utah Code § 78B-6-802(1)(b)(i), terminating a month-to-month tenancy requires written service at least 15 calendar days prior to the end of the rental period (or longer if required by lease).
 
@@ -252,7 +252,7 @@ criteria:
       channels:
         - phone_711
         - in_person
-      official_url: https://www.utcourts.gov/en/self-help/categories/housing/landlord/eviction-tenant.html
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/housing/landlord/eviction-tenant.html
       official_label: Utah wrongful lockout info
       cover_slip_note: Self-help lockouts and utility interruptions without a judicial Order of Restitution are unlawful forcible exclusions under Utah Code § 78B-6-814.
 
@@ -295,7 +295,7 @@ criteria:
       channels:
         - online
         - in_person
-      official_url: https://www.utcourts.gov/en/self-help/categories/housing/landlord/eviction-tenant.html
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/housing/landlord/eviction-tenant.html
       official_label: Free OCAP Answer
       cover_slip_note: Filing timely written Answer to Unlawful Detainer Summons within 3 business days under Utah Code § 78B-6-807(3) and requesting an evidentiary Occupancy Hearing under § 78B-6-810.
 
@@ -337,7 +337,7 @@ criteria:
       channels:
         - phone_711
         - in_person
-      official_url: https://www.utcourts.gov/en/self-help/case-categories/gc/fees/fee-waiver.html
+      official_url: https://www.utcourts.gov/en/self-help/legal-help/procedures/waiver.html
       official_label: Fee waiver
       cover_slip_note: null
 
@@ -370,7 +370,7 @@ criteria:
         effective_from: "2020-05-12"
       channels:
         - phone_711
-      official_url: https://www.utcourts.gov/en/self-help/categories/housing/landlord/eviction-tenant.html
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/housing/landlord/eviction-tenant.html
       official_label: Eviction defense
       cover_slip_note: null
 
@@ -406,7 +406,7 @@ criteria:
       channels:
         - online
         - in_person
-      official_url: https://www.utcourts.gov/en/self-help/categories/housing/landlord/expunge-eviction.html
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/housing/landlord/expunge.html
       official_label: Expunge Utah eviction
       cover_slip_note: Requesting eviction expungement under Utah Code §§ 78B-6-852–854, removing the case from public court records and tenant-screening reports.
 
@@ -449,7 +449,7 @@ criteria:
       channels:
         - mail
         - online
-      official_url: https://www.utcourts.gov/en/self-help/categories/housing/landlord/rent-increases.html
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/housing/landlord/eviction-tenant.html
       official_label: Utah rent-increase rules
       cover_slip_note: Under Utah law, rent cannot be increased during an active fixed-term lease absent contractual authorization, and month-to-month increases require timely advance written notice before the next rental period.
 
@@ -494,7 +494,7 @@ criteria:
       channels:
         - mail
         - in_person
-      official_url: https://www.utcourts.gov/en/self-help/categories/housing/tenant/refunding-deposits.html
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/housing/landlord/refunding-deposits.html
       official_label: Deposit rules
       cover_slip_note: Serving statutory Tenant's Notice to Provide Deposit Disposition under Utah Code § 57-17-5; failure to deliver refund or itemization within 5 business days forfeits deductions and triggers the $100 civil penalty.
 
@@ -537,7 +537,7 @@ criteria:
       channels:
         - online
         - in_person
-      official_url: https://www.utcourts.gov/en/self-help/case-categories/gc/fees/fee-waiver.html
+      official_url: https://www.utcourts.gov/en/self-help/legal-help/procedures/waiver.html
       official_label: Fee waiver
       cover_slip_note: null
 
@@ -573,6 +573,6 @@ criteria:
       channels:
         - online
         - in_person
-      official_url: https://www.utcourts.gov/en/self-help/categories/housing/tenant/refunding-deposits.html
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/housing/landlord/refunding-deposits.html
       official_label: Small Claims guide
       cover_slip_note: null

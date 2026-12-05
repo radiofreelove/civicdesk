@@ -421,7 +421,7 @@ criteria:
       channels:
         - phone_711
         - in_person
-      official_url: https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=85
+      official_url: https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=87
       official_label: GR 34 form
       cover_slip_note: null
 
@@ -667,7 +667,7 @@ criteria:
         effective_from: "2010-12-07"
       channels:
         - in_person
-      official_url: https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=85
+      official_url: https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=87
       official_label: GR 34 waiver form
       cover_slip_note: null
 
@@ -702,6 +702,6 @@ criteria:
         effective_from: "2010-12-07"
       channels:
         - in_person
-      official_url: https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=85
+      official_url: https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=87
       official_label: GR 34 waiver form
       cover_slip_note: null

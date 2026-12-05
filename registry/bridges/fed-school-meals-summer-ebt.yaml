@@ -36,7 +36,7 @@ state_overrides:
     from_label: Active Basic Food (SNAP), TANF, or Apple Health
     to_label: Free school meals and WA SUN Bucks
     also_requires: School-age child enrolled in a participating Washington school.
-    official_url: https://www.dshs.wa.gov/sunbucks
+    official_url: https://sunbucks.dshs.wa.gov/
     official_label: Check WA SUN Bucks rules
     status_note: Washington SUN Bucks ($120/child, expires in 122 days) auto-enrolls Basic Food, TANF, and income-eligible Apple Health students.
   us-ut:
