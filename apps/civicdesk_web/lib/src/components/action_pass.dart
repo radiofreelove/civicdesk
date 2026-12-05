@@ -251,26 +251,35 @@ class ActionPassBlock extends StatelessComponent {
                   label: 'Printable legal cover slip',
                 ),
                 div(classes: 'cd-details-body', [
-                  div(classes: 'cd-cover-slip', [
-                    const p(classes: 'cd-slip-heading', [
-                      strong([
+                  div(
+                    classes: 'cd-cover-slip',
+                    attributes: {
+                      'data-cd-slip-cites': evaluation.matchedCriteria
+                          .map((c) => c.cite)
+                          .toSet()
+                          .join('; '),
+                    },
+                    [
+                      const p(classes: 'cd-slip-heading', [
+                        strong([
+                          Component.text(
+                            'Cover slip (printed law-citation sheet to attach to your form or notice):',
+                          ),
+                        ]),
+                      ]),
+                      p([Component.text(coverNotes.join(' '))]),
+                      const p(classes: 'cd-slip-blanks', [
                         Component.text(
-                          'Cover slip (printed law-citation sheet to attach to your form or notice):',
+                          'Name: ________________________ \u00A0 Date: ______________ \u00A0 Case / ID #: __________________',
                         ),
                       ]),
-                    ]),
-                    p([Component.text(coverNotes.join(' '))]),
-                    const p(classes: 'cd-slip-blanks', [
-                      Component.text(
-                        'Name: ________________________ \u00A0 Date: ______________ \u00A0 Case / ID #: __________________',
-                      ),
-                    ]),
-                    p([
-                      Component.text(
-                        'Laws checked ${formatHumanDate(workflow.lastVerified)} via ${steward.siteName} (${workflow.workflowId}).',
-                      ),
-                    ]),
-                  ]),
+                      p([
+                        Component.text(
+                          'Laws checked ${formatHumanDate(workflow.lastVerified)} via ${steward.siteName} (${workflow.workflowId}).',
+                        ),
+                      ]),
+                    ],
+                  ),
                   const div(classes: 'cd-tools-row cd-no-print cd-js-only', [
                     button(
                       type: ButtonType.button,
@@ -288,6 +297,20 @@ class ActionPassBlock extends StatelessComponent {
                       [
                         IconSvg('copy', small: true),
                         span([Component.text('Copy cover slip')]),
+                      ],
+                    ),
+                    button(
+                      type: ButtonType.button,
+                      classes: 'cd-btn cd-btn-secondary',
+                      attributes: {
+                        'data-cd-slip-bilingual': 'true',
+                        'aria-pressed': 'false',
+                      },
+                      [
+                        IconSvg('globe', small: true),
+                        span(attributes: {'lang': 'es'}, [
+                          Component.text('Español / Bilingual'),
+                        ]),
                       ],
                     ),
                     span(

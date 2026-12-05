@@ -180,6 +180,8 @@ abstract final class CivicSiteBuilder {
       '- Declarative Forms & OOTS Previews (${forms.length} specs): ${steward.siteOrigin}/v1/forms.json',
       '- Verified Agency & Counter Drift Log (${driftEntries.length} checks): ${steward.siteOrigin}/v1/drift.json',
       '- Combined Conformance Suites: ${steward.siteOrigin}/v1/conformance.json',
+      '- Horizon 2 Open Benefit Attestation Profile (SD-JWT VC + W3C VC 2.0 + Bitstring Status List): ${steward.siteOrigin}/v1/attestations/index.json',
+      '- Clean-Slate Rebuild Note & Public Changelog: ${steward.siteOrigin}/about/rebuild/',
       '',
       '## JSON Schemas (Draft 2020-12)',
       for (final f in schemaFiles) '- $f: ${steward.siteOrigin}/v1/schemas/$f',
@@ -1095,7 +1097,7 @@ abstract final class CivicSiteBuilder {
     }
 
     // Pre-render all static Jaspr HTML pages
-    final routes = <String>['/open/', '/about/'];
+    final routes = <String>['/open/', '/about/', '/about/rebuild/'];
 
     if (!multiState) {
       final singleJur = activeStates.isNotEmpty
@@ -1155,6 +1157,19 @@ abstract final class CivicSiteBuilder {
     );
     _writeText(
       distDir,
+      'about/rebuild/index.html',
+      await JasprStaticRenderer.renderDocument(
+        RebuildNotePage(
+          assets: assets,
+          workflowCount: concreteWorkflows.length,
+          bridgeCount: bridgesList.length,
+          caseCount: totalCases,
+          stateRoutes: defaultStateRoutes,
+        ),
+      ),
+    );
+    _writeText(
+      distDir,
       '404.html',
       await JasprStaticRenderer.renderDocument(
         NotFoundPage(
@@ -1172,6 +1187,64 @@ abstract final class CivicSiteBuilder {
         ),
       ),
     );
+
+    // Emit pure-static Horizon 2 Open Benefit Attestation Profile (/v1/attestations/)
+    final attDir = Directory(p.join(rootDir, 'registry', 'attestations'));
+    final attSchemaNames = <String>[];
+    if (attDir.existsSync()) {
+      for (final name in const [
+        'profile.json',
+        'jwks-example.json',
+        'test-vectors.json',
+      ]) {
+        final src = File(p.join(attDir.path, name));
+        if (src.existsSync()) {
+          _writeText(distDir, 'v1/attestations/$name', src.readAsStringSync());
+        }
+      }
+      final attSchemaDir = Directory(p.join(attDir.path, 'schemas'));
+      if (attSchemaDir.existsSync()) {
+        attSchemaNames.addAll(
+          attSchemaDir
+              .listSync()
+              .whereType<File>()
+              .map((f) => p.basename(f.path))
+              .where((name) => p.extension(name) == '.json'),
+        );
+        attSchemaNames.sort();
+        for (final sName in attSchemaNames) {
+          _writeText(
+            distDir,
+            'v1/attestations/schemas/$sName',
+            File(p.join(attSchemaDir.path, sName)).readAsStringSync(),
+          );
+        }
+      }
+      _writeText(
+        distDir,
+        'v1/attestations/index.json',
+        _prettyJson.convert({
+          'schema_version': '1.0.0',
+          'profile_id': 'civicdesk-open-benefit-attestation-profile',
+          'built_as_of': asOf,
+          'build_id': buildId,
+          'hosting_model': {
+            'runtime_compute': 'none',
+            'camera_ui': 'none',
+            'permissions_policy':
+                'camera=(), microphone=(), geolocation=(), browsing-topics=()',
+          },
+          'endpoints': {
+            'profile': '/v1/attestations/profile.json',
+            'jwks_example': '/v1/attestations/jwks-example.json',
+            'test_vectors': '/v1/attestations/test-vectors.json',
+            'schemas': [
+              for (final s in attSchemaNames) '/v1/attestations/schemas/$s',
+            ],
+          },
+        }),
+      );
+    }
 
     routes.sort();
 
@@ -1229,6 +1302,9 @@ abstract final class CivicSiteBuilder {
         ],
         'drift_log_count': driftList.length,
         'schemas': [for (final f in schemaFiles) '/v1/schemas/$f'],
+        'attestation_schemas': [
+          for (final s in attSchemaNames) '/v1/attestations/schemas/$s',
+        ],
         'conformance_suites': [
           for (final s in reg.suites)
             {
@@ -1247,6 +1323,7 @@ abstract final class CivicSiteBuilder {
           'forms': '/v1/forms.json',
           'drift': '/v1/drift.json',
           'conformance': '/v1/conformance.json',
+          'attestations': '/v1/attestations/index.json',
           'llms_txt': '/llms.txt',
           'robots_txt': '/robots.txt',
           'sitemap_xml': '/sitemap.xml',

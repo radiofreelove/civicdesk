@@ -1,0 +1,147 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "civicdesk-open-benefit-attestation-profile",
+  "generated_as_of": "2026-12-04",
+  "vectors": [
+    {
+      "vector_id": "TV-SDJWT-BENEFIT-01",
+      "format": "dc+sd-jwt",
+      "description": "Oregon active means-tested benefit (OHP / Medicaid) selective-disclosure presentation unlocking ORS 21.682 court fee waiver while withholding agency_case_number.",
+      "fact_id": "active_means_tested_benefit",
+      "jurisdiction": "us-or",
+      "unlocks_bridge_ids": [
+        "or-court-fee-waiver",
+        "fed-wic-adjunct",
+        "fed-hud-hotma-safe-harbor"
+      ],
+      "issuer_kid": "example-state-benefit-issuer-es256-2026",
+      "holder_kid": "example-holder-ephemeral-es256-01",
+      "compact_sd_jwt_presentation": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImRjK3NkLWp3dCIsImtpZCI6ImV4YW1wbGUtc3RhdGUtYmVuZWZpdC1pc3N1ZXItZXMyNTYtMjAyNiJ9.eyJ2Y3QiOiJodHRwczovL2NpdmljZGVzay5uZXQvdjEvYXR0ZXN0YXRpb25zL3ZjdC9tZWFucy10ZXN0ZWQtYmVuZWZpdC92MSIsImlzcyI6Imh0dHBzOi8vaXNzdWVyLmV4YW1wbGUuZ292IiwiaWF0IjoxNzk2NDI4ODAwLCJleHAiOjE4MTQ0MDAwMDAsIl9zZF9hbGciOiJzaGEtMjU2IiwiX3NkIjpbIjJVT0FQNk5pODBPcFlabC10ZHhWRGZ5RXJfT0pLTkd5VXNxbWpsQ2YxNUEiLCI2YUhFUUtxLTRGVXhiYUZNaGdNcHNvd3l3b09kRjdoVkozRWpHSnNQRlRNIl0sImNuZiI6eyJqd2siOnsia3R5IjoiRUMiLCJjcnYiOiJQLTI1NiIsImtpZCI6ImV4YW1wbGUtaG9sZGVyLWVwaGVtZXJhbC1lczI1Ni0wMSIsIngiOiJLUWJTc0NtNUFzVWVtbVd4T1ZtQm1UUFEtTTBwRlc2TWFuNjdTYkJjMzFNIiwieSI6InlxLWk0Qm9pZlMxS0V0ek85bHljbDZ3ek9KUlVnSDVGZ2JtWVU5VkFVTWsifX0sInN0YXR1cyI6eyJzdGF0dXNfbGlzdCI6eyJpZHgiOjQyLCJ1cmkiOiJodHRwczovL2NpdmljZGVzay5uZXQvdjEvYXR0ZXN0YXRpb25zL3Rlc3QtdmVjdG9ycy5qc29uI3N0YXR1cy1saXN0LTAxIn19fQ.cu5Ldi5l6cBH7Ff4DjqZHTfVFgeecb4KNVhBJ_JEOBXTQubTapRVMObzYUaoh71HJqyq0wBmlWwv3XUNQD41Zw~WyJkOWYxYTNjNWI3ZTkwMTIzIiwiY2l2aWNkZXNrX2ZhY3QiLHsiZmFjdF9pZCI6ImFjdGl2ZV9tZWFuc190ZXN0ZWRfYmVuZWZpdCIsImp1cmlzZGljdGlvbiI6InVzLW9yIiwidmVyaWZpZWRfYm9vbGVhbiI6dHJ1ZSwicHJvb2ZfdG9rZW4iOiJtZWRpY2FpZCIsImVmZmVjdGl2ZV90aHJvdWdoIjoiMjAyNy0wNi0zMCJ9XQ~eyJhbGciOiJFUzI1NiIsInR5cCI6ImtiK2p3dCJ9.eyJpYXQiOjE3OTY0MjkxMDAsImF1ZCI6Imh0dHBzOi8vY2xlcmstdmVyaWZpZXIuY291cnRzLmV4YW1wbGUuZ292Iiwibm9uY2UiOiJjOGIyN2U5MS00ZjEwLTRjOWEtOWU4Mi0wMDExMjIzMzQ0NTUiLCJzZF9oYXNoIjoiY2JTUFZyZkdTTTJJbUxWNndGZFZ4VXBSNnU0c1hTMW00cTYwX2ZYaFktUSJ9.zXqs59_ePbne7oB-jQ9C_5fvLX77-9WJe-z4yAOYOOFWaChEYviiu5tnbLhJPvBKqyb8sVg5aiYbCVUbn0asNw",
+      "disclosed_entries_b64url": [
+        "WyJkOWYxYTNjNWI3ZTkwMTIzIiwiY2l2aWNkZXNrX2ZhY3QiLHsiZmFjdF9pZCI6ImFjdGl2ZV9tZWFuc190ZXN0ZWRfYmVuZWZpdCIsImp1cmlzZGljdGlvbiI6InVzLW9yIiwidmVyaWZpZWRfYm9vbGVhbiI6dHJ1ZSwicHJvb2ZfdG9rZW4iOiJtZWRpY2FpZCIsImVmZmVjdGl2ZV90aHJvdWdoIjoiMjAyNy0wNi0zMCJ9XQ"
+      ],
+      "withheld_digest_b64url": "6aHEQKq-4FUxbaFMhgMpsowywoOdF7hVJ3EjGJsPFTM",
+      "expected_verified_claims": {
+        "vct": "https://civicdesk.net/v1/attestations/vct/means-tested-benefit/v1",
+        "iss": "https://issuer.example.gov",
+        "iat": 1796428800,
+        "exp": 1814400000,
+        "_sd_alg": "sha-256",
+        "cnf": {
+          "jwk": {
+            "kty": "EC",
+            "crv": "P-256",
+            "kid": "example-holder-ephemeral-es256-01",
+            "x": "KQbSsCm5AsUemmWxOVmBmTPQ-M0pFW6Man67SbBc31M",
+            "y": "yq-i4BoifS1KEtzO9lycl6wzOJRUgH5FgbmYU9VAUMk"
+          }
+        },
+        "status": {
+          "status_list": {
+            "idx": 42,
+            "uri": "https://civicdesk.net/v1/attestations/test-vectors.json#status-list-01"
+          }
+        },
+        "civicdesk_fact": {
+          "fact_id": "active_means_tested_benefit",
+          "jurisdiction": "us-or",
+          "verified_boolean": true,
+          "proof_token": "medicaid",
+          "effective_through": "2027-06-30"
+        }
+      },
+      "expected_kb_payload": {
+        "iat": 1796429100,
+        "aud": "https://clerk-verifier.courts.example.gov",
+        "nonce": "c8b27e91-4f10-4c9a-9e82-001122334455",
+        "sd_hash": "cbSPVrfGSM2ImLV6wFdVxUpR6u4sXS1m4q60_fXhY-Q"
+      },
+      "expected_revocation_status": "valid"
+    },
+    {
+      "vector_id": "TV-W3CVC2-BENEFIT-02",
+      "format": "vc+json",
+      "description": "Washington Apple Health W3C VC Data Model 2.0 credential unlocking mandatory GR 34(a)(3)(A) court fee waiver and RCW 59.18.640 eviction counsel with BitstringStatusListEntry index 42 (active = 0).",
+      "fact_id": "active_means_tested_benefit",
+      "jurisdiction": "us-wa",
+      "unlocks_bridge_ids": [
+        "wa-gr34-fee-waiver",
+        "wa-rtc-eviction-counsel",
+        "fed-wic-adjunct"
+      ],
+      "credential": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2"
+        ],
+        "id": "urn:uuid:7a8f2e10-9c44-4d3b-8a15-202612040042",
+        "type": [
+          "VerifiableCredential",
+          "PublicBenefitAttestationCredential"
+        ],
+        "issuer": {
+          "id": "https://issuer.example.gov",
+          "name": "Example State Integrated Eligibility Agency (Non-Production Test Vector)",
+          "jurisdiction": "us-wa"
+        },
+        "validFrom": "2026-12-04T00:00:00Z",
+        "validUntil": "2027-06-30T23:59:59Z",
+        "credentialSubject": {
+          "id": "did:jwk:eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2In0",
+          "fact_id": "active_means_tested_benefit",
+          "jurisdiction": "us-wa",
+          "verified_boolean": true,
+          "proof_token": "medicaid",
+          "unlocks_bridge_ids": [
+            "wa-gr34-fee-waiver",
+            "wa-rtc-eviction-counsel",
+            "fed-wic-adjunct"
+          ]
+        },
+        "credentialStatus": {
+          "id": "https://civicdesk.net/v1/attestations/test-vectors.json#status-list-01-idx-42",
+          "type": "BitstringStatusListEntry",
+          "statusPurpose": "revocation",
+          "statusListIndex": "42",
+          "statusListCredential": "https://civicdesk.net/v1/attestations/test-vectors.json#status-list-01"
+        }
+      },
+      "expected_revocation_status": "valid"
+    },
+    {
+      "vector_id": "TV-STATUSLIST-REVOCATION-03",
+      "format": "vc+json",
+      "description": "131,072-bit (16 KiB uncompressed) W3C BitstringStatusListCredential where index 42 = 0 (active) and index 7 = 1 (revoked negative test case).",
+      "status_list_credential": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2"
+        ],
+        "id": "https://civicdesk.net/v1/attestations/test-vectors.json#status-list-01",
+        "type": [
+          "VerifiableCredential",
+          "BitstringStatusListCredential"
+        ],
+        "issuer": "https://issuer.example.gov",
+        "validFrom": "2026-12-04T00:00:00Z",
+        "validUntil": "2027-12-04T00:00:00Z",
+        "credentialSubject": {
+          "id": "https://civicdesk.net/v1/attestations/test-vectors.json#status-list-01-bits",
+          "type": "BitstringStatusList",
+          "statusPurpose": "revocation",
+          "encodedList": "uH4sIAAAAAAACA-3BIQEAAAACIP1_2hkWoAEAAAAAAAAAAAAAAAAAAADeBjn7xTYAQAAA"
+        }
+      },
+      "bit_assertions": [
+        {
+          "index": 42,
+          "expected_bit": 0,
+          "meaning": "active"
+        },
+        {
+          "index": 7,
+          "expected_bit": 1,
+          "meaning": "revoked"
+        }
+      ]
+    }
+  ]
+}

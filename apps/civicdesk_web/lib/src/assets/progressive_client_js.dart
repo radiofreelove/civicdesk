@@ -580,6 +580,35 @@ var parts=Array.prototype.slice.call(slip.querySelectorAll("p:not(.cd-slip-blank
 copyTextLocal(parts.join("\n\n")).then(function(){if(statusEl)statusEl.textContent="Copied cover slip text.";}).catch(function(){if(statusEl)statusEl.textContent="Select and copy the text above.";});
 });
 });
+document.querySelectorAll("[data-cd-slip-bilingual]").forEach(function(btn){
+btn.addEventListener("click",function(){
+var container=btn.closest(".cd-details-body");
+var slip=container?container.querySelector(".cd-cover-slip"):null;
+if(!slip)return;
+var headEl=slip.querySelector(".cd-slip-heading strong");
+var blanksEl=slip.querySelector(".cd-slip-blanks");
+var bodyEls=slip.querySelectorAll("p:not(.cd-slip-blanks):not(.cd-slip-heading)");
+var bodyEl=bodyEls[0];
+if(!bodyEl||!headEl||!blanksEl)return;
+if(!slip.hasAttribute("data-orig-head")){
+slip.setAttribute("data-orig-head",headEl.textContent||"");
+slip.setAttribute("data-orig-body",bodyEl.textContent||"");
+slip.setAttribute("data-orig-blanks",blanksEl.textContent||"");
+}
+var nextOn=btn.getAttribute("aria-pressed")!=="true";
+btn.setAttribute("aria-pressed",nextOn?"true":"false");
+if(nextOn){
+var cites=slip.getAttribute("data-cd-slip-cites")||"applicable law";
+headEl.textContent="Hoja de portada legal biling\u00FCe / Bilingual legal cover slip:";
+bodyEl.textContent="Espa\u00F1ol (resumen para usted): Presento esta solicitud o constancia escrita conforme a "+cites+"; solicito confirmaci\u00F3n escrita y aviso de mis derechos de apelaci\u00F3n o audiencia. / English (for clerk or agency): "+slip.getAttribute("data-orig-body");
+blanksEl.textContent="Nombre / Name: __________________ \u00A0 Fecha / Date: ____________ \u00A0 Caso / Case #: ______________";
+}else{
+headEl.textContent=slip.getAttribute("data-orig-head")||"";
+bodyEl.textContent=slip.getAttribute("data-orig-body")||"";
+blanksEl.textContent=slip.getAttribute("data-orig-blanks")||"";
+}
+});
+});
 document.querySelectorAll("[data-cd-branch-group]").forEach(function(group,gIdx){
 var items=Array.prototype.slice.call(group.querySelectorAll(":scope > [data-cd-branch-item]"));
 if(items.length<2)return;

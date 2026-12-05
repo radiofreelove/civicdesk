@@ -760,6 +760,11 @@ void main() {
           expect(File(p.join(tmp.path, 'dist', 'wa', 'bridges', 'index.html')).existsSync(), isTrue);
           expect(File(p.join(tmp.path, 'dist', 'ut', 'bridges', 'index.html')).existsSync(), isTrue);
           expect(File(p.join(tmp.path, 'dist', 'ut', 'helpers', 'flyer', 'index.html')).existsSync(), isTrue);
+          expect(File(p.join(tmp.path, 'dist', 'about', 'rebuild', 'index.html')).existsSync(), isTrue);
+          expect(File(p.join(tmp.path, 'dist', 'v1', 'attestations', 'index.json')).existsSync(), isTrue);
+          expect(File(p.join(tmp.path, 'dist', 'v1', 'attestations', 'profile.json')).existsSync(), isTrue);
+          expect(File(p.join(tmp.path, 'dist', 'v1', 'attestations', 'jwks-example.json')).existsSync(), isTrue);
+          expect(File(p.join(tmp.path, 'dist', 'v1', 'attestations', 'test-vectors.json')).existsSync(), isTrue);
         },
       );
     },

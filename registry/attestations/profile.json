@@ -1,0 +1,116 @@
+{
+  "profile_id": "civicdesk-open-benefit-attestation-profile",
+  "profile_version": "1.0.0",
+  "status": "published-static-reference",
+  "published_date": "2026-12-04",
+  "license": "CC-BY-4.0",
+  "hosting_model": {
+    "runtime_compute": "none",
+    "camera_ui": "none",
+    "permissions_policy": "camera=(), microphone=(), geolocation=(), browsing-topics=()",
+    "summary": "Pure static reference specification, JSON Schemas, example JWKS, and deterministic test vectors served via Cloudflare Workers Static Assets ($0, zero Worker compute routes, zero issuer callbacks, zero camera scanner UI)."
+  },
+  "normative_standards": [
+    {
+      "id": "RFC-9901",
+      "title": "Selective Disclosure for JSON Web Tokens (SD-JWT)",
+      "url": "https://www.rfc-editor.org/rfc/rfc9901.html"
+    },
+    {
+      "id": "SD-JWT-VC",
+      "title": "SD-JWT-based Verifiable Credentials (dc+sd-jwt)",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-oauth-sd-jwt-vc/"
+    },
+    {
+      "id": "W3C-VC-2.0",
+      "title": "W3C Verifiable Credentials Data Model v2.0",
+      "url": "https://www.w3.org/TR/vc-data-model-2.0/"
+    },
+    {
+      "id": "W3C-BITSTRING-STATUS-LIST-1.0",
+      "title": "W3C Bitstring Status List v1.0",
+      "url": "https://www.w3.org/TR/vc-bitstring-status-list/"
+    },
+    {
+      "id": "OPENID4VP-1.0",
+      "title": "OpenID for Verifiable Presentations 1.0 (DCQL Minimal-Disclosure Query)",
+      "url": "https://openid.net/specs/openid-4-verifiable-presentations-1_0.html"
+    }
+  ],
+  "privacy_invariants": [
+    "Once-Only Minimal Disclosure: Verifiers request only the boolean/tier fact required by statute (e.g., active_means_tested_benefit = true), never SSN, street address, wage amount, diagnosis, or full agency case file.",
+    "Zero Issuer Phone-Home: Revocation checks fetch a static compressed BitstringStatusListCredential (>=131,072 bits = 16 KiB uncompressed) with Referrer-Policy: no-referrer so the issuing agency never learns which court, utility, or housing provider verified a resident's proof.",
+    "Unlinkable Presentations: Holder key-binding JWTs (kb+jwt) bind each presentation to a single verifier nonce and audience without shared tracking identifiers across verifiers.",
+    "Paper Parity Guaranteed: Digital attestations are strictly optional Rung 5/6 accelerators alongside paper benefit letters and printable statutory cover slips; no resident may be required to own a smartphone or camera."
+  ],
+  "fact_mappings": [
+    {
+      "fact_id": "active_means_tested_benefit",
+      "vct": "https://civicdesk.net/v1/attestations/vct/means-tested-benefit/v1",
+      "w3c_vc_type": "PublicBenefitAttestationCredential",
+      "disclosed_claims": ["fact_id", "jurisdiction", "verified_boolean", "proof_token", "effective_through"],
+      "withheld_by_default": ["agency_case_number", "monthly_gross_income_usd", "household_member_names", "residential_address"],
+      "unlocks_bridge_ids": [
+        "fed-wic-adjunct",
+        "fed-school-meals-summer-ebt",
+        "fed-hud-hotma-safe-harbor",
+        "fed-msp-part-d-lis",
+        "fed-renter-weatherization",
+        "or-court-fee-waiver",
+        "or-benefits-child-support-relief",
+        "wa-gr34-fee-waiver",
+        "wa-rtc-eviction-counsel",
+        "ut-court-fee-waiver"
+      ]
+    },
+    {
+      "fact_id": "domestic_safety_verification",
+      "vct": "https://civicdesk.net/v1/attestations/vct/safety-protection-shield/v1",
+      "w3c_vc_type": "StatutorySafetyShieldCredential",
+      "disclosed_claims": ["fact_id", "jurisdiction", "verified_boolean", "proof_token"],
+      "withheld_by_default": ["incident_narrative", "respondent_name", "confidential_forwarding_address", "acp_actual_address"],
+      "unlocks_bridge_ids": [
+        "or-fapa-housing-support-shield",
+        "wa-protection-lease-shield",
+        "ut-protective-lease-shield"
+      ]
+    },
+    {
+      "fact_id": "legal_identity_and_name_order",
+      "vct": "https://civicdesk.net/v1/attestations/vct/legal-identity-update/v1",
+      "w3c_vc_type": "LegalIdentityOrderCredential",
+      "disclosed_claims": ["fact_id", "jurisdiction", "verified_boolean"],
+      "withheld_by_default": ["prior_sealed_name", "clinical_certification_record", "court_sealing_findings"],
+      "unlocks_bridge_ids": []
+    }
+  ],
+  "openid4vp_dcql_example": {
+    "credentials": [
+      {
+        "id": "fee_waiver_means_tested_proof",
+        "format": "dc+sd-jwt",
+        "meta": {
+          "vct_values": [
+            "https://civicdesk.net/v1/attestations/vct/means-tested-benefit/v1"
+          ]
+        },
+        "claims": [
+          { "path": ["civicdesk_fact", "fact_id"] },
+          { "path": ["civicdesk_fact", "jurisdiction"] },
+          { "path": ["civicdesk_fact", "verified_boolean"] },
+          { "path": ["civicdesk_fact", "proof_token"] }
+        ]
+      }
+    ]
+  },
+  "artifacts": {
+    "profile": "/v1/attestations/profile.json",
+    "jwks_example": "/v1/attestations/jwks-example.json",
+    "test_vectors": "/v1/attestations/test-vectors.json",
+    "schemas": [
+      "/v1/attestations/schemas/sd-jwt-vc-benefit.schema.json",
+      "/v1/attestations/schemas/w3c-vc2-benefit.schema.json",
+      "/v1/attestations/schemas/bitstring-status-list.schema.json"
+    ]
+  }
+}

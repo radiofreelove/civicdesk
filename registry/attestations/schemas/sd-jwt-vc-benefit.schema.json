@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://civicdesk.net/v1/attestations/schemas/sd-jwt-vc-benefit.schema.json",
+  "title": "CivicDesk Horizon 2 SD-JWT VC Benefit Attestation Claims",
+  "description": "JSON Schema (Draft 2020-12) for the verified claims payload of an IETF SD-JWT VC (dc+sd-jwt, RFC 9901) attesting a minimal-disclosure CivicDesk registry fact.",
+  "type": "object",
+  "required": [
+    "vct",
+    "iss",
+    "iat",
+    "exp",
+    "_sd_alg",
+    "cnf",
+    "status",
+    "civicdesk_fact"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "vct": {
+      "type": "string",
+      "enum": [
+        "https://civicdesk.net/v1/attestations/vct/means-tested-benefit/v1",
+        "https://civicdesk.net/v1/attestations/vct/safety-protection-shield/v1",
+        "https://civicdesk.net/v1/attestations/vct/legal-identity-update/v1"
+      ]
+    },
+    "iss": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "iat": {
+      "type": "integer",
+      "minimum": 1700000000
+    },
+    "nbf": {
+      "type": "integer",
+      "minimum": 1700000000
+    },
+    "exp": {
+      "type": "integer",
+      "minimum": 1700000000
+    },
+    "_sd_alg": {
+      "type": "string",
+      "const": "sha-256"
+    },
+    "_sd": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{43}$"
+      }
+    },
+    "cnf": {
+      "type": "object",
+      "required": ["jwk"],
+      "additionalProperties": false,
+      "properties": {
+        "jwk": {
+          "type": "object",
+          "required": ["kty", "crv", "x", "y"],
+          "properties": {
+            "kty": { "type": "string", "const": "EC" },
+            "crv": { "type": "string", "const": "P-256" },
+            "kid": { "type": "string", "minLength": 1 },
+            "x": { "type": "string", "minLength": 40 },
+            "y": { "type": "string", "minLength": 40 }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "status": {
+      "type": "object",
+      "required": ["status_list"],
+      "additionalProperties": false,
+      "properties": {
+        "status_list": {
+          "type": "object",
+          "required": ["idx", "uri"],
+          "additionalProperties": false,
+          "properties": {
+            "idx": { "type": "integer", "minimum": 0 },
+            "uri": { "type": "string", "format": "uri", "pattern": "^https://" }
+          }
+        }
+      }
+    },
+    "civicdesk_fact": {
+      "type": "object",
+      "required": ["fact_id", "jurisdiction", "verified_boolean"],
+      "additionalProperties": false,
+      "properties": {
+        "fact_id": {
+          "type": "string",
+          "enum": [
+            "active_means_tested_benefit",
+            "domestic_safety_verification",
+            "legal_identity_and_name_order"
+          ]
+        },
+        "jurisdiction": {
+          "type": "string",
+          "enum": ["us-fed", "us-or", "us-wa", "us-ut"]
+        },
+        "verified_boolean": {
+          "type": "boolean"
+        },
+        "proof_token": {
+          "type": "string",
+          "enum": [
+            "medicaid",
+            "snap",
+            "tanf",
+            "ssi",
+            "wic",
+            "liheap",
+            "msp",
+            "protective_order"
+          ]
+        },
+        "effective_through": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      }
+    }
+  }
+}

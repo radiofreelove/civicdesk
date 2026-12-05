@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
@@ -2130,6 +2131,82 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(utPkt.locator('[data-cd-form-heading="true"]')).toHaveText(
       "Tenant 5-Business-Day Notice to Provide Deposit Disposition (Utah Code §§ 57-17-3, 57-17-5)"
     );
+  });
+
+  test("PR 3C E2E: static /v1/attestations/ ES256 verification, /about/rebuild/ note, legacy 301s, camera=() lock & bilingual cover slips", async ({
+    page,
+    request,
+  }) => {
+    // 1. Static /v1/attestations/ endpoints + cryptographic ES256 signature & RFC 9901 SHA-256 verification
+    const attIdxRes = await request.get("/v1/attestations/index.json");
+    expect(attIdxRes.status()).toBe(200);
+    expect(attIdxRes.headers()["permissions-policy"]).toContain("camera=()");
+    const attIdx = await attIdxRes.json();
+    expect(attIdx.hosting_model.runtime_compute).toBe("none");
+    expect(attIdx.hosting_model.camera_ui).toBe("none");
+
+    const jwks = await (await request.get("/v1/attestations/jwks-example.json")).json();
+    const vectorsDoc = await (await request.get("/v1/attestations/test-vectors.json")).json();
+    const tv1 = vectorsDoc.vectors[0];
+    const [issuerJwt, discB64, kbJwt] = tv1.compact_sd_jwt_presentation.split("~");
+    const issuerJwk = jwks.keys.find((k: { kid: string }) => k.kid === tv1.issuer_kid);
+    const holderJwk = jwks.keys.find((k: { kid: string }) => k.kid === tv1.holder_kid);
+    const [ih, ip, isig] = issuerJwt.split(".");
+    expect(
+      crypto.verify(
+        "sha256",
+        Buffer.from(`${ih}.${ip}`, "utf8"),
+        { key: crypto.createPublicKey({ key: issuerJwk, format: "jwk" }), dsaEncoding: "ieee-p1363" },
+        Buffer.from(isig, "base64url")
+      )
+    ).toBe(true);
+    const [kh, kp, ksig] = kbJwt.split(".");
+    expect(
+      crypto.verify(
+        "sha256",
+        Buffer.from(`${kh}.${kp}`, "utf8"),
+        { key: crypto.createPublicKey({ key: holderJwk, format: "jwk" }), dsaEncoding: "ieee-p1363" },
+        Buffer.from(ksig, "base64url")
+      )
+    ).toBe(true);
+    const discDigest = crypto.createHash("sha256").update(discB64, "utf8").digest("base64url");
+    const decodedIssuerPayload = JSON.parse(Buffer.from(ip, "base64url").toString("utf8"));
+    expect(decodedIssuerPayload._sd).toContain(discDigest);
+
+    // 2. /about/ -> /about/rebuild/ transparency note & public changelog
+    await page.goto("/about/", { waitUntil: "networkidle" });
+    await page.locator('a[href="/about/rebuild/"]').click();
+    await expect(page).toHaveURL(/\/about\/rebuild\/$/);
+    await expect(page.locator("h1")).toHaveText("Why CivicDesk rebuilt from scratch");
+    await expect(page.locator("#changelog")).toContainText("Phase 3C");
+
+    // 3. Legacy civicdesk.net 301 redirects (/medicaid/*, /id-records/*, /changelog, /v1/attestations)
+    for (const [fromPath, expectedLocation] of [
+      ["/medicaid/renewal/", "/or/benefits/"],
+      ["/id-records/court/", "/or/id-records/"],
+      ["/changelog", "/about/rebuild/"],
+      ["/v1/attestations", "/v1/attestations/index.json"],
+    ] as const) {
+      const r = await request.get(fromPath, { maxRedirects: 0 });
+      expect(r.status(), `${fromPath} status`).toBe(301);
+      expect(r.headers()["location"], `${fromPath} location`).toBe(expectedLocation);
+    }
+
+    // 4. Bilingual (English / Español) printable legal cover slip toggle (preserves 2 body <p> count, zero storage)
+    await page.goto("/or/family/served_papers/yes/", { waitUntil: "networkidle" });
+    await page.getByText(/Printable legal cover slip/i).click();
+    const bilingualBtn = page.locator("[data-cd-slip-bilingual]");
+    await expect(bilingualBtn).toHaveAttribute("aria-pressed", "false");
+    await bilingualBtn.click();
+    await expect(bilingualBtn).toHaveAttribute("aria-pressed", "true");
+    const slipBodyPs = page.locator(".cd-cover-slip p:not(.cd-slip-heading):not(.cd-slip-blanks)");
+    await expect(slipBodyPs).toHaveCount(2);
+    await expect(slipBodyPs.first()).toContainText("Español (resumen para usted):");
+    await expect(slipBodyPs.first()).toContainText("English (for clerk or agency):");
+    await expect(page.locator(".cd-slip-blanks")).toContainText("Nombre / Name:");
+    await bilingualBtn.click();
+    await expect(bilingualBtn).toHaveAttribute("aria-pressed", "false");
+    await expect(slipBodyPs.first()).not.toContainText("Español (resumen para usted):");
   });
 });
 
