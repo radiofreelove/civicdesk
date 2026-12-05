@@ -23,7 +23,7 @@ triage_questions:
   - id: situation
     prompt: What do you need help with?
     scope_note:
-      text: "One benefit letter unlocks bridges: skip checks, request fee waivers. For SNAP periodic reports, use"
+      text: "Reuse one benefit letter to skip checks and fees. For SNAP periodic reports, use"
       link_label: Oregon ONE
       url: https://one.oregon.gov/
     options:
@@ -50,7 +50,7 @@ triage_questions:
     options:
       - value: expansion_19_64
         label: Adult 19–64, not exempt
-        cue: 2027 6-month & work-rule checks
+        cue: 6-month checks start late 2027
         icon: clock
       - value: exempt_or_other
         label: Exempt, parent, pregnant, 65+
@@ -76,30 +76,22 @@ triage_questions:
 criteria:
   - id: or_one_renewal_channel
     authority_layer: state_option
-    cite: OAR 410-200-0110; P.L. 119-21 § 71107
-    source_url: https://secure.sos.state.or.us/oard/displayDivisionRules.action?selectedDivision=1742
-    source_retrieved: "2026-11-30"
+    cite: OAR 410-200-0110; P.L. 119-21 §§ 71107, 71119; OHA federal changes notice (Nov. 23, 2026)
+    source_url: https://www.oregon.gov/oha/hsd/ohp/pages/federal-changes.aspx
+    source_retrieved: "2026-12-04"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: active_means_tested_benefit
-      legally_sufficient: Oregon ONE account update or phone confirmation; expansion adults move to 6-month renewals in 2027.
+      legally_sufficient: Oregon ONE account update or phone confirmation. Renewals stay yearly for now; 6-month renewals for expansion adults start in late 2027.
       proof_required: []
       common_oververification: null
-      rule_guardrail: Keep your mailing address updated in Oregon ONE so 6-month renewal notices reach you.
+      rule_guardrail: "OHA hold-harmless: work-rule grace period through June 30, 2027; no OHP closures for work rules before Oct. 1, 2027. 2027 exemptions are self-attested."
     when:
       and:
         - "==": [{ var: "situation" }, "renewal"]
         - "==": [{ var: "renewal_group" }, "expansion_19_64"]
-    clocks:
-      - trigger: renewal_cycle
-        start_label: Renewal starts
-        deadline_label: Every 6 months
-        after_label: Next review
-        consequence: 6-month renewals start in 2027.
-        days: 180
-        unit: calendar
-        ics_title: Oregon Health Plan 6-month renewal check
+    clocks: []
     unlocks_bridges:
       - fed-medicaid-ex-parte
       - bridge_id: or-court-fee-waiver
@@ -136,7 +128,7 @@ criteria:
       legally_sufficient: If electronic renewal did not complete, submit your renewal and self-attest your exemption in Oregon ONE or by phone (711) before the printed due date.
       proof_required: []
       common_oververification: Oregon ONE checks exemptions first; most exemptions allow self-attestation without doctor letters.
-      rule_guardrail: Parents of children 13 and younger, pregnant or postpartum members, disabled members, and adults 65+ are exempt from 2027 work rules.
+      rule_guardrail: "Exempt: parents of kids 13 and under, pregnant or postpartum, American Indian/Alaska Native, disabled or medically frail, 65+. Self-attest in 2027; no paper proof."
     when:
       and:
         - "==": [{ var: "situation" }, "renewal"]
@@ -144,6 +136,7 @@ criteria:
     clocks: []
     unlocks_bridges:
       - fed-medicaid-ex-parte
+      - fed-msp-part-d-lis
     action_step:
       order: 2
       label: If not auto-renewed, submit renewal and confirm address in Oregon ONE
@@ -235,7 +228,7 @@ criteria:
         - id: benefit_letter
           label: OHP, SNAP, or TANF letter
           icon: check
-      common_oververification: No pay stubs needed with active OHP, SNAP, or TANF.
+      common_oververification: No pay stubs needed with an active letter.
       rule_guardrail: WIC also requires pregnancy, postpartum/breastfeeding status, or a child under age 5.
     when:
       and:
@@ -245,6 +238,7 @@ criteria:
     unlocks_bridges:
       - fed-wic-adjunct
       - fed-school-meals-summer-ebt
+      - fed-msp-part-d-lis
     action_step:
       order: 1
       label: Show benefit letter at WIC
@@ -286,6 +280,7 @@ criteria:
     clocks: []
     unlocks_bridges:
       - fed-hud-hotma-safe-harbor
+      - fed-renter-weatherization
     action_step:
       order: 2
       label: Share 12-month letter with housing authority

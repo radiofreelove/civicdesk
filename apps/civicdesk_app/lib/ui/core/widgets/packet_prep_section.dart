@@ -1,13 +1,22 @@
+import 'dart:convert';
+
 import 'package:civicdesk_core/civicdesk_core.dart';
+import 'package:cryptography/cryptography.dart' show Sha256;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/civic_bundle_codec.dart';
+import '../../../data/packet_file_exporter.dart';
 import '../../../data/vault_memory_store.dart';
 import '../../core/theme/civic_theme.dart';
 import 'civic_icon.dart';
 
 /// Layer 2 OOTS Minimal-Disclosure Preview, RAM-only field entry, 1-tap portal
 /// transfer copy, and offline `%PDF-1.7` packet generator for Flutter 3.50.
+///
+/// Generated PDFs (court prep sheet + untouched blank court form, notices,
+/// transfer sheets) and encrypted `.civicbundle` files are handed to the
+/// device's own save dialog or share sheet; nothing is uploaded.
 class PacketPrepSection extends StatefulWidget {
   const PacketPrepSection({
     required this.workflow,
@@ -31,8 +40,15 @@ class PacketPrepSection extends StatefulWidget {
 class _PacketPrepSectionState extends State<PacketPrepSection> {
   late int _selectedFormIndex;
   bool _servedByMail = false;
+  // ignore: unused_field
   int _lastPdfBytes = 0;
+  bool _busy = false;
+  bool _showPass = false;
+  bool _statusIsError = false;
+  String? _status;
   final Map<String, TextEditingController> _controllers = {};
+  final TextEditingController _passCtrl = TextEditingController();
+  final CivicBundleCodec _codec = CivicBundleCodec();
 
   VaultMemoryStore get _store => widget.store ?? VaultMemoryStore.instance;
 
@@ -74,6 +90,7 @@ class _PacketPrepSectionState extends State<PacketPrepSection> {
       ctrl.dispose();
     }
     _controllers.clear();
+    _passCtrl.dispose();
     super.dispose();
   }
 
@@ -125,11 +142,13 @@ class _PacketPrepSectionState extends State<PacketPrepSection> {
     if (widget.forms.isEmpty) return const SizedBox.shrink();
 
     final palette = CivicPaletteExtension.of(context);
-    final form = widget.forms[_selectedFormIndex.clamp(0, widget.forms.length - 1)];
+    final form =
+        widget.forms[_selectedFormIndex.clamp(0, widget.forms.length - 1)];
     final usesDeeming = form.usesBenefitDeeming;
     final benefitDeeming =
         usesDeeming &&
-        (_store.benefitDeemingOverride ?? widget.evaluation.hasConfirmedBenefitLetter);
+        (_store.benefitDeemingOverride ??
+            widget.evaluation.hasConfirmedBenefitLetter);
     final preview = evaluateDisclosure(
       form,
       vaultFacts: _store.facts,
@@ -173,8 +192,7 @@ class _PacketPrepSectionState extends State<PacketPrepSection> {
                 borderRadius: BorderRadius.circular(CivicDesignTokens.radiusSm),
               ),
               child: Text(
-                form.sharedComputerWarning ??
-                    'Keep files only on a personal device you control. Use Exit this page to clear.',
+                form.sharedComputerWarning ?? 'Keep files only on a personal device you control. Use Exit this page to clear.',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
@@ -265,6 +283,9 @@ class _PacketPrepSectionState extends State<PacketPrepSection> {
                   ? TextField(
                       key: Key('vault-input-${item.field.fieldId}'),
                       controller: _controllerFor(item.field),
+                      autocorrect: false,
+                      enableSuggestions: false,
+                      enableIMEPersonalizedLearning: false,
                       maxLines:
                           item.field.inputType == FormFieldInputType.textarea
                           ? 2
@@ -311,6 +332,9 @@ class _PacketPrepSectionState extends State<PacketPrepSection> {
                           TextField(
                             key: Key('vault-input-${item.field.fieldId}'),
                             controller: _controllerFor(item.field),
+                            autocorrect: false,
+                            enableSuggestions: false,
+                            enableIMEPersonalizedLearning: false,
                             maxLines:
                                 item.field.inputType ==
                                     FormFieldInputType.textarea
@@ -377,7 +401,9 @@ class _PacketPrepSectionState extends State<PacketPrepSection> {
                       ? item.field.portalFieldLabel
                       : item.field.label,
                 ),
-                subtitle: Text(item.value.isEmpty ? '(enter above)' : item.value),
+                subtitle: Text(
+                  item.value.isEmpty ? '(enter above)' : item.value,
+                ),
                 trailing: IconButton(
                   tooltip:
                       'Copy ${form.targetType == FormTargetType.portalTransferSheet ? item.field.portalFieldLabel : item.field.label}',
@@ -388,7 +414,11 @@ class _PacketPrepSectionState extends State<PacketPrepSection> {
                             ClipboardData(text: item.value),
                           );
                         },
-                  icon: CivicIcon('copy', size: 18, color: palette.accentPrimary),
+                  icon: CivicIcon(
+                    'copy',
+                    size: 18,
+                    color: palette.accentPrimary,
+                  ),
                 ),
               ),
           ],
@@ -399,38 +429,9 @@ class _PacketPrepSectionState extends State<PacketPrepSection> {
             children: [
               FilledButton.icon(
                 key: const Key('generate-offline-pdf-btn'),
-                onPressed: () async {
-                  final dateIso = widget.asOfDate ?? resolveAsOfDate();
-                  final pdfBytes = buildCivicPacketPdf(
-                    form: form,
-                    preview: preview,
-                    generatedDateIso: dateIso,
-                    servedByMail: _servedByMail,
-                    overrides: {
-                      for (final it in preview.exportableFields)
-                        it.field.fieldId: _controllerFor(it.field).text,
-                    },
-                  );
-                  setState(() => _lastPdfBytes = pdfBytes.length);
-                  if (!context.mounted) return;
-                  await showDialog<void>(
-                    context: context,
-                    builder: (dCtx) => AlertDialog(
-                      title: const Text('Offline %PDF-1.7 packet ready'),
-                      content: Text(
-                        'Generated ${pdfBytes.length} bytes with ${preview.exportableFields.length} interactive AcroForm fields (${preview.withheldFields.length} left out).',
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.of(dCtx).pop(),
-                          child: const Text('Close'),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
-                label: const Text('Build offline %PDF-1.7'),
+                onPressed: _busy ? null : () => _savePacket(form, preview),
+                icon: const Icon(Icons.download_outlined, size: 18),
+                label: Text(_saveButtonLabel(form)),
               ),
               OutlinedButton.icon(
                 key: const Key('copy-packet-text-btn'),
@@ -444,12 +445,16 @@ class _PacketPrepSectionState extends State<PacketPrepSection> {
                   await Clipboard.setData(ClipboardData(text: text));
                   if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Copied packet lines to clipboard.')),
+                    const SnackBar(
+                      content: Text('Copied packet lines to clipboard.'),
+                    ),
                   );
                 },
                 icon: CivicIcon('copy', size: 17, color: palette.inkPrimary),
                 label: Text(
-                  form.noticeTemplate != null ? 'Copy notice text' : 'Copy lines',
+                  form.noticeTemplate != null
+                      ? 'Copy notice text'
+                      : 'Copy lines',
                 ),
               ),
               OutlinedButton.icon(
@@ -459,6 +464,7 @@ class _PacketPrepSectionState extends State<PacketPrepSection> {
                   setState(() {
                     _lastPdfBytes = 0;
                     _servedByMail = false;
+                    _status = null;
                   });
                 },
                 icon: const Icon(Icons.delete_sweep_outlined, size: 18),
@@ -466,18 +472,250 @@ class _PacketPrepSectionState extends State<PacketPrepSection> {
               ),
             ],
           ),
-          if (_lastPdfBytes > 0) ...[
+          if (_status case final status?) ...[
             const SizedBox(height: 8),
             Align(
               alignment: Alignment.centerLeft,
-              child: Text(
-                'Last offline PDF packet: $_lastPdfBytes bytes (clears when app closes).',
-                style: Theme.of(context).textTheme.bodySmall,
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  status,
+                  key: const Key('packet-save-status'),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: _statusIsError ? palette.inkPrimary : null,
+                    fontWeight: _statusIsError ? FontWeight.w700 : null,
+                  ),
+                ),
               ),
             ),
           ],
+          const SizedBox(height: 8),
+          _buildBundleDrawer(context, palette),
         ],
       ),
+    );
+  }
+
+  String _saveButtonLabel(FormDefinition form) => switch (form.targetType) {
+    FormTargetType.officialAcroformPdf => courtPrepSheetButtonLabel,
+    FormTargetType.printableStatutoryNotice => 'Save notice PDF',
+    FormTargetType.portalTransferSheet => 'Save transfer sheet PDF',
+  };
+
+  void _setStatus(String message, {bool error = false}) {
+    if (!mounted) return;
+    setState(() {
+      _status = message;
+      _statusIsError = error;
+    });
+  }
+
+  Future<Uint8List?> _loadBlankCourtForm(FormDefinition form) async {
+    final rel = form.bundledPdfAsset;
+    if (rel == null) return null;
+    final data = await rootBundle.load('assets/forms/${rel.split('/').last}');
+    final bytes = data.buffer.asUint8List(
+      data.offsetInBytes,
+      data.lengthInBytes,
+    );
+    final expected = form.bundledPdfSha256;
+    if (expected != null) {
+      final digest = await Sha256().hash(bytes);
+      final hex = digest.bytes
+          .map((b) => b.toRadixString(16).padLeft(2, '0'))
+          .join();
+      if (hex != expected) {
+        throw const CivicBundleException(
+          'Blank court form failed its SHA-256 check. Use the official link instead.',
+        );
+      }
+    }
+    return bytes;
+  }
+
+  Future<void> _savePacket(
+    FormDefinition form,
+    MinimalDisclosurePreview preview,
+  ) async {
+    setState(() => _busy = true);
+    try {
+      final dateIso = widget.asOfDate ?? resolveAsOfDate();
+      final pdfBytes = buildCivicPacketPdf(
+        form: form,
+        preview: preview,
+        generatedDateIso: dateIso,
+        servedByMail: _servedByMail,
+        overrides: {
+          for (final it in preview.exportableFields)
+            it.field.fieldId: _controllerFor(it.field).text,
+        },
+      );
+      final safety = form.safetySensitive || widget.workflow.safetySensitive;
+      final files = <ExportFile>[
+        ExportFile(
+          name: safety ? 'document.pdf' : packetDownloadFilename(form),
+          mimeType: 'application/pdf',
+          bytes: pdfBytes,
+        ),
+      ];
+      if (form.targetType == FormTargetType.officialAcroformPdf) {
+        final blank = await _loadBlankCourtForm(form);
+        if (blank != null) {
+          files.add(
+            ExportFile(
+              name: safety
+                  ? 'document-form.pdf'
+                  : form.bundledPdfAsset!.split('/').last,
+              mimeType: 'application/pdf',
+              bytes: blank,
+            ),
+          );
+        }
+      }
+      if (mounted) setState(() => _lastPdfBytes = pdfBytes.length);
+      final ok = await PacketFileExporter.instance.saveFiles(files);
+      _setStatus(
+        ok
+            ? (files.length > 1
+                  ? 'Saved prep sheet + blank court form (${files.length} files). Copy each line by hand.'
+                  : 'Saved ${files.first.name}.')
+            : 'Not saved. Nothing left this device. Try again.',
+        error: !ok,
+      );
+    } on Object catch (err) {
+      _setStatus(
+        err is CivicBundleException ? err.message : 'Could not save the PDF.',
+        error: true,
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _exportBundle() async {
+    final pass = _passCtrl.text;
+    setState(() => _busy = true);
+    try {
+      final json = await _codec.encrypt(
+        pass,
+        CivicBundlePayload(
+          facts: _store.facts,
+          omittedOptionalIds: _store.omittedOptionalIds,
+          benefitDeeming:
+              _store.benefitDeemingOverride ??
+              widget.evaluation.hasConfirmedBenefitLetter,
+        ),
+      );
+      _passCtrl.clear();
+      final ok = await PacketFileExporter.instance.saveFiles([
+        ExportFile(
+          name: 'civicdesk-vault.civicbundle',
+          mimeType: 'application/json',
+          bytes: Uint8List.fromList(utf8.encode(json)),
+        ),
+      ]);
+      _setStatus(
+        ok
+            ? 'Saved AES-256-GCM .civicbundle (600,000 PBKDF2 iterations).'
+            : 'Not saved. Try again.',
+        error: !ok,
+      );
+    } on CivicBundleException catch (err) {
+      _setStatus(err.message, error: true);
+    } on Object {
+      _setStatus('Could not encrypt .civicbundle.', error: true);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _importBundle() async {
+    setState(() => _busy = true);
+    try {
+      final bytes = await PacketFileExporter.instance.pickBundleFile();
+      if (bytes == null) return;
+      final payload = await _codec.decrypt(utf8.decode(bytes), _passCtrl.text);
+      _store.replaceAll(
+        facts: payload.facts,
+        omittedOptionalIds: payload.omittedOptionalIds,
+        benefitDeeming: payload.benefitDeeming,
+      );
+      _setStatus(
+        'Unlocked .civicbundle (${payload.facts.length} lines loaded).',
+      );
+    } on CivicBundleException catch (err) {
+      _setStatus('Unlock failed: ${err.message}', error: true);
+    } on Object {
+      _setStatus(
+        'Unlock failed: wrong passphrase or tampered bundle.',
+        error: true,
+      );
+    } finally {
+      _passCtrl.clear();
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Widget _buildBundleDrawer(
+    BuildContext context,
+    CivicPaletteExtension palette,
+  ) {
+    return ExpansionTile(
+      key: const Key('civicbundle-drawer'),
+      tilePadding: EdgeInsets.zero,
+      shape: const Border(),
+      collapsedShape: const Border(),
+      title: const Text(
+        'Save or load encrypted .civicbundle (personal device only)',
+        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+      ),
+      childrenPadding: const EdgeInsets.only(bottom: 8),
+      children: [
+        Text(
+          'A .civicbundle file holds your entered form facts, encrypted on this device with your passphrase. Only you can reopen it with that passphrase; CivicDesk never sees or stores it.',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          key: const Key('civicbundle-passphrase'),
+          controller: _passCtrl,
+          obscureText: !_showPass,
+          autocorrect: false,
+          enableSuggestions: false,
+          enableIMEPersonalizedLearning: false,
+          autofillHints: const [AutofillHints.newPassword],
+          decoration: InputDecoration(
+            labelText: 'Bundle passphrase (min 8 characters)',
+            border: const OutlineInputBorder(),
+            suffixIcon: IconButton(
+              tooltip: _showPass ? 'Hide passphrase' : 'Show passphrase',
+              onPressed: () => setState(() => _showPass = !_showPass),
+              icon: Icon(
+                _showPass
+                    ? Icons.visibility_off_outlined
+                    : Icons.visibility_outlined,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            OutlinedButton(
+              key: const Key('civicbundle-export-btn'),
+              onPressed: _busy ? null : _exportBundle,
+              child: const Text('Save encrypted .civicbundle'),
+            ),
+            OutlinedButton(
+              key: const Key('civicbundle-import-btn'),
+              onPressed: _busy ? null : _importBundle,
+              child: const Text('Load encrypted .civicbundle'),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -547,9 +785,8 @@ class _OptionalIncludeToggleState extends State<_OptionalIncludeToggle> {
                     ),
                     Text(
                       'Include',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(fontWeight: FontWeight.w700),
                     ),
                   ],
                 ),

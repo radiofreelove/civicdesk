@@ -140,7 +140,7 @@ criteria:
       legally_sufficient: State must check electronic 12-month claims and exemption data first across all 5 statutory frailty categories before requesting activity forms.
       proof_required: []
       common_oververification: Mass. v. Oz (Oct. 29, 2026) vacated CMS's extra 42 C.F.R. § 435.554(c)(5)(i) "significantly impairs ability to work" demand for medical frailty.
-      rule_guardrail: Partial summary judgment left the 5 statutory frailty categories and 12-month claims lookback intact; work rules start Jan. 1, 2027 for non-exempt adults 19–64.
+      rule_guardrail: Mass. v. Oz left the 5 statutory frailty categories and 12-month claims lookback intact; federal work rules start Jan. 1, 2027, but state enforcement timing varies.
     when:
       and:
         - "==": [{ var: "situation" }, "renewal"]

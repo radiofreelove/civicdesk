@@ -183,9 +183,9 @@ class _ActionPassCardState extends State<ActionPassCard> {
                                 if (onChangeScenario != null) ...[
                                   Text(
                                     '·',
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.bodySmall,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall,
                                   ),
                                   TextButton(
                                     key: const Key('scenario-change-btn'),
@@ -505,7 +505,9 @@ class _ActionPassCardState extends State<ActionPassCard> {
   }) {
     final followUps = c.actionStep.alsoUpdate;
     final hasPassportFollowUp =
-        followUps?.any((item) => item.label.toLowerCase().contains('passport')) ??
+        followUps?.any(
+          (item) => item.label.toLowerCase().contains('passport'),
+        ) ??
         false;
     final followUpsLabel = hasPassportFollowUp
         ? 'Also update: passport & birth record'
@@ -740,7 +742,9 @@ class _ActionPassCardState extends State<ActionPassCard> {
     List<RuleCriterion> matched,
   ) {
     final cites = matched.map((c) => c.cite).toSet().join('; ');
-    final stepTitles = matched.map((c) => c.actionStep.label).join(' ');
+    final stepTitles = matched
+        .map((c) => c.actionStep.coverSlipNote ?? c.actionStep.label)
+        .join(' ');
     final slipBody =
         'To Whom It May Concern: I am submitting this written request under '
         '$cites. $stepTitles Please provide written notice of your decision '
@@ -772,9 +776,8 @@ class _ActionPassCardState extends State<ActionPassCard> {
             alignment: Alignment.centerLeft,
             child: Text(
               'Cover slip (printed law-citation sheet to attach to your form or notice):',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(fontWeight: FontWeight.w700),
             ),
           ),
           const SizedBox(height: 6),
@@ -842,9 +845,8 @@ class _ActionPassCardState extends State<ActionPassCard> {
               children: [
                 Text(
                   'What the status labels mean',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 4),
                 for (final mode in DecisionMode.values)

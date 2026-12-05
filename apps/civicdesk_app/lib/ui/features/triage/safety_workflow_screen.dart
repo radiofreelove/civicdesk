@@ -25,6 +25,7 @@ class SafetyWorkflowScreen extends StatefulWidget {
     required this.onOpenBridge,
     this.forms = const [],
     this.asOfOverride,
+    this.onOpenInternalPath,
     super.key,
   });
 
@@ -36,6 +37,9 @@ class SafetyWorkflowScreen extends StatefulWidget {
   final VoidCallback onBackToTopics;
   final ValueChanged<String> onOpenBridge;
   final String? asOfOverride;
+
+  /// Opens a CivicDesk-internal sequence-note link (e.g. `/or/renters/`).
+  final ValueChanged<String>? onOpenInternalPath;
 
   @override
   State<SafetyWorkflowScreen> createState() => _SafetyWorkflowScreenState();
@@ -201,9 +205,8 @@ class _SafetyWorkflowScreenState extends State<SafetyWorkflowScreen> {
         const SizedBox(height: 6),
         Text(
           'Options stay in memory only so selections never leave this page.',
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(color: palette.inkSecondary),
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: palette.inkSecondary),
         ),
         if (state.visibleQuestions.isNotEmpty) ...[
           const SizedBox(height: 14),
@@ -226,9 +229,8 @@ class _SafetyWorkflowScreenState extends State<SafetyWorkflowScreen> {
                       const SizedBox(height: 4),
                       Text(
                         scopeNote.text,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: palette.inkSecondary,
-                        ),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: palette.inkSecondary),
                       ),
                     ],
                     const SizedBox(height: 6),
@@ -253,7 +255,8 @@ class _SafetyWorkflowScreenState extends State<SafetyWorkflowScreen> {
                         );
                         setState(() {
                           _answers[q.id] = nextVal;
-                          _liveBranchAnnouncement = 'Showing ${chosenOpt.label}';
+                          _liveBranchAnnouncement =
+                              'Showing ${chosenOpt.label}';
                         });
                       },
                     ),
@@ -270,9 +273,8 @@ class _SafetyWorkflowScreenState extends State<SafetyWorkflowScreen> {
                           padding: const EdgeInsets.only(bottom: 10),
                           child: Text(
                             q.hiddenNote!,
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: palette.inkSecondary,
-                            ),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: palette.inkSecondary),
                           ),
                         ),
                       ),
@@ -293,6 +295,7 @@ class _SafetyWorkflowScreenState extends State<SafetyWorkflowScreen> {
           evaluation: evaluation,
           launcher: widget.launcher,
           onOpenBridge: widget.onOpenBridge,
+          onOpenInternalPath: widget.onOpenInternalPath,
           headingOverride: headingOverride,
           headingLevel: 2,
           asOfDate: widget.asOfOverride ?? asOf,
@@ -303,9 +306,7 @@ class _SafetyWorkflowScreenState extends State<SafetyWorkflowScreen> {
                       f.criterionIds.any(
                         evaluation.matchedCriteriaIds.contains,
                       ) ||
-                      f.bridgeIds.any(
-                        evaluation.unlockedBridgeIds.contains,
-                      )))
+                      f.bridgeIds.any(evaluation.unlockedBridgeIds.contains)))
                 f,
           ],
         ),

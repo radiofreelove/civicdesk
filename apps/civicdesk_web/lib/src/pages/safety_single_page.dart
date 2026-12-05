@@ -107,6 +107,7 @@ class SafetySinglePage extends StatelessComponent {
               classes: 'cd-details cd-branch-details',
               open: idx == 0,
               attributes: {
+                'name': 'cd-safety-branch',
                 'data-cd-branch-item': '$idx',
                 'data-branch-label': passes[idx].summaryLabel,
                 if (passes[idx].answers.isNotEmpty)

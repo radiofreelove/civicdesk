@@ -9,7 +9,7 @@ from_proofs:
 from_label: SSI, TANF, or LIHEAP
 to_program: renter_weatherization
 to_label: Free rental home weatherization
-unlock_chip: Free rental weatherization
+unlock_chip: Free weatherization
 decision_mode: rule_bound
 discretion: null
 cite: 10 C.F.R. § 440.22

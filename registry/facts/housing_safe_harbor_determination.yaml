@@ -2,7 +2,7 @@ fact_id: housing_safe_harbor_determination
 label: Benefit income letter
 plain_description: Benefit agency letter dated within 12 months showing household size and annual income for HUD Safe Harbor reuse.
 authoritative_source:
-  agency: HUD / Public Housing Authority (reusing SNAP, Medicaid, TANF, WIC, SSI, or EITC)
+  agency: HUD / Public Housing Authority or Multifamily owner (reusing SNAP, Medicaid, TANF, WIC, SSI, or EITC)
   system: HOTMA Safe Harbor Verification (24 C.F.R. 5.609(c)(3))
   url: https://www.ecfr.gov/current/title-24/subtitle-A/part-5/subpart-F/section-5.609
 verification_mechanism: official_award_letter
@@ -10,5 +10,5 @@ volatility: point_in_time
 typical_validity_days: 365
 correction_process:
   summary: Request a fresh benefit summary letter from the issuing agency or ask the housing authority for standard review.
-  url: https://www.hud.gov/program_offices/public_indian_housing/programs/ph/hotma
-last_verified: "2026-11-30"
+  url: https://www.hud.gov/contactus/public-housing-contacts
+last_verified: "2026-12-04"

@@ -75,7 +75,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       const undersized = await page.evaluate(() => {
         const els = Array.from(
           document.querySelectorAll(
-            "a.cd-tile, a.cd-scenario-change, a.cd-official-link, a.cd-unlock-chip, a.cd-exit-btn, a.cd-back-link, a.cd-seg-btn, a.cd-support-link, button.cd-btn, button.cd-seg-btn, summary, .cd-nav a"
+            "a.cd-tile, a.cd-scenario-change, a.cd-scenario-chip, label.cd-pill, a.cd-official-link, a.cd-unlock-chip, a.cd-exit-btn, a.cd-back-link, a.cd-seg-btn, a.cd-support-link, button.cd-btn, button.cd-seg-btn, summary, .cd-nav a"
           )
         );
         const bad: string[] = [];
@@ -316,12 +316,12 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await page.goto("/or/renters/eviction_notice/no/");
     await expect(page.locator(".cd-unlock-chip")).toHaveCount(0);
 
-    // Multi-bridge yes-pass (/or/benefits/unlock/yes/) retains .cd-unlock-box with all 4 links
+    // Multi-bridge yes-pass (/or/benefits/unlock/yes/) retains .cd-unlock-box with all 6 links (incl. Medicare Extra Help + weatherization)
     await page.goto("/or/benefits/unlock/yes/");
     await expect(page.locator(".cd-unlock-box .cd-section-label")).toHaveText(
       "With your benefit letter, you can also:"
     );
-    await expect(page.locator(".cd-unlock-chip")).toHaveCount(4);
+    await expect(page.locator(".cd-unlock-chip")).toHaveCount(6);
 
     // 2. Family Court triage flow (linked Lease & Safety + 30-day response + folded fee waiver) with zero JS
     await page.goto("/");
@@ -502,7 +502,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(deadlineCell).toHaveText("Fri, Dec 11, 2026");
 
     // Switch to 13-day (day 5-7) and check Mailed (+3d) => +16 days = Thu, Dec 17, 2026
-    await page.locator("[data-cd-days-select]").first().selectOption("13");
+    await page.locator('[data-cd-days-radio][value="13"]').first().check();
     await page.locator("[data-cd-mail-extra-for]").first().check();
     await expect(preview).toContainText("Thu, Dec 17, 2026 (+16 days");
     await expect(deadlineCell).toHaveText("Thu, Dec 17, 2026");
@@ -713,8 +713,10 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     );
     await expect(page.locator("[data-cd-date-input]")).toHaveCount(1);
     await expect(page.locator(".cd-date-label")).toHaveText("Notice date");
-    await expect(page.locator(".cd-schedule-box")).toContainText(
-      /6-month renewals start in 2027/i
+    // OHA hold-harmless (Nov. 23, 2026): no recurring 180-day schedule box until late 2027.
+    await expect(page.locator(".cd-schedule-box")).toHaveCount(0);
+    await expect(page.locator(".cd-pass").first()).toContainText(
+      /6-month renewals for expansion adults start in late 2027/i
     );
     await expect(page.locator(".cd-pass-help")).toContainText("211");
     await expect(page.locator(".cd-pass-disclaimer")).toContainText(
@@ -755,7 +757,8 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     });
     const fedDeadlineCell = page.locator("[data-cd-deadline-cell]");
     await expect(fedDeadlineCell).toHaveText("15 days (nonpayment)");
-    await page.locator("[data-cd-days-select]").selectOption("7");
+    await page.locator('[data-cd-days-radio][value="7"]').check();
+    await expect(page.locator('[data-cd-days-radio][value="7"]')).toBeChecked();
     await expect(fedDeadlineCell).toHaveText("Other cause (7d)");
     await expect(page.locator(".cd-unlock-box")).toHaveCount(0);
 
@@ -1523,7 +1526,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await pktDetails.locator('input[data-cd-vault-field="county_circuit_court"]').fill("Multnomah");
     await pktDetails.locator('input[data-cd-vault-field="case_or_filing_type"]').fill("26DR00123");
 
-    // Real pdf-lib AcroForm + verified OJD official PDF merge download
+    // Prep sheet + verified, untouched OJD official PDF merge download
     const [pdfDownload] = await Promise.all([
       page.waitForEvent("download"),
       pktDetails.locator('[data-cd-download-pdf="true"]').click(),
@@ -1534,9 +1537,17 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     expect(pdfBytes.subarray(0, 5).toString("latin1")).toBe("%PDF-");
     const parsedPdf = await PDFDocument.load(pdfBytes);
     expect(parsedPdf.getPageCount()).toBeGreaterThan(1);
+    // Option (A) honest prep sheet: no fillable fields or coordinate overlays;
+    // box-by-box answers on page 1, untouched OJD form pages appended after.
+    expect(pdfDownload.suggestedFilename()).toBe(
+      "or-ojd-fee-waiver-prep-sheet-and-blank-form.pdf"
+    );
     const pdfForm = parsedPdf.getForm();
-    expect(pdfForm.getTextField("applicant_full_name").getText()).toBe("Alex Rivera");
+    expect(pdfForm.getFields().some((f) => f.getName() === "applicant_full_name")).toBe(false);
     expect(pdfForm.getFields().some((f) => f.getName() === "monthly_gross_wages")).toBe(false);
+    await expect(pktDetails.locator('[data-cd-download-pdf="true"]')).toHaveText(
+      /Download prep sheet \+ blank court form/
+    );
 
     // Web Crypto PBKDF2-SHA256 600,000-iter AES-256-GCM .civicbundle export -> wrong pass -> tampered -> valid unlock
     await pktDetails.locator('summary:has-text(".civicbundle")').click();
@@ -1621,11 +1632,11 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     // Item 4: benefit letter -> bridges -> fee waivers chain on home & benefits index
     await page.goto("/", { waitUntil: "networkidle" });
     await expect(page.locator(".cd-chain-note")).toContainText(
-      /One benefit letter unlocks bridges: skip checks, request fee waivers\./i
+      /Reuse one benefit letter to skip checks and fees\./i
     );
     await page.goto("/or/benefits/", { waitUntil: "networkidle" });
     await expect(page.locator(".cd-scope-note")).toContainText(
-      /One benefit letter unlocks bridges: skip checks, request fee waivers\./i
+      /Reuse one benefit letter to skip checks and fees\./i
     );
 
     // Item 1: bridge defined on /bridges/, bridges mentioned on /helpers/ & /helpers/flyer/
@@ -1707,7 +1718,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       "Steps below: Challenged in court \u00B7 Case-by-case \u00B7 Set by law."
     );
     await expect(visiblePass).toContainText(/Existing updated\/X passports stay valid until expiration/i);
-    await expect(visiblePass.locator(".cd-step-callout-in_court")).toContainText(/Do not mail.*SS-5\/DS forms/i);
+    await expect(visiblePass.locator(".cd-step-callout-in_court")).toContainText(/Don.t mail a valid passport; DS-82\/DS-5504 require mailing it/i);
 
     // Item 11: Child support yes-pass explains no separate court fee-waiver form is needed
     await page.goto("/or/family/child_support/yes/", { waitUntil: "networkidle" });
@@ -1727,12 +1738,13 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       "Your pass checklist: print or show at the counter."
     );
     await expect(page.locator(".cd-pass-purpose")).not.toContainText(/Step 1 of 1 done/i);
+    // Illegal self-help lockouts (ORS 90.375) link out to legal help, not the safety workflow.
     await expect(page.locator(".cd-sequence-note")).toContainText(
-      /This page covers a court-ordered writ\. If your landlord changed the locks without a court order, see/i
+      /Locks changed with no court order\? Illegal under ORS 90\.375\. Get help:/i
     );
     await expect(
-      page.locator('.cd-sequence-note a[href="/or/safety-options/"]')
-    ).toHaveText("Lease & Safety");
+      page.locator('.cd-sequence-note a[href="https://oregonlawhelp.org/"]')
+    ).toHaveText("Oregon Law Help");
 
     // Item 3: unlock/no names next stage (unlock/yes)
     await page.goto("/or/benefits/unlock/no/", { waitUntil: "networkidle" });

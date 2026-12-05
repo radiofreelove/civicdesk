@@ -14,7 +14,7 @@ programs:
     program_name: Oregon Health Plan (Medicaid MAGI)
     definition: IRS Modified Adjusted Gross Income (MAGI), excluding SSI, child support received, and most nontaxable veterans benefits.
     household_boundary: Federal tax filing unit (plus non-filer household rules).
-    window: Current monthly or projected annual income (6-month renewal for expansion adults starting 2027).
+    window: Current monthly or projected annual income (6-month renewals for expansion adults; Oregon starts them in late 2027).
     cite: 42 C.F.R. § 435.603; P.L. 119-21 § 71107
     source_url: https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-G/section-435.603
   - program_id: us-or-snap
@@ -52,7 +52,7 @@ programs:
   - program_id: us-or-child-support
     jurisdiction: us-or
     program_name: Oregon Child Support Guidelines
-    definition: Gross wages, recurring overtime, SSDI, VA disability, and UI minus $1,729/mo (2026) self-support reserve, mandatory union dues, parent health insurance, and non-joint children; excludes SNAP and child benefits; may impute unearned potential income unless disabled or incarcerated; TANF/SSI/OSIP/GA carry a $0 non-accrual rebuttable presumption.
+    definition: Gross wages, recurring overtime, SSDI, VA disability, and UI minus $1,729/mo self-support reserve (July 2026 to June 2027), mandatory union dues, parent health insurance, and non-joint children; excludes SNAP and child benefits; may impute unearned potential income unless disabled or incarcerated; TANF/SSI/OSIP/GA carry a $0 non-accrual rebuttable presumption.
     household_boundary: Joint children plus legally responsible non-joint minor or 18-year-old high-school children.
     window: Current monthly actual or imputed income (periodic review every 35 months or earlier on substantial change).
     cite: OAR 137-050-0715; OAR 137-050-0745; ORS 25.245

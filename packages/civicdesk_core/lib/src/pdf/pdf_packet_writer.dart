@@ -5,8 +5,30 @@ import '../engine/disclosure_evaluator.dart';
 import '../models/enums.dart';
 import '../models/form_definition.dart';
 
-/// Builds a self-contained, offline `%PDF-1.7` packet with interactive `/AcroForm`
-/// fields for cover sheets, statutory tenant notices, or portal transfer sheets.
+/// How-to lines printed on every court prep sheet (mirrors the web packet in
+/// `src/client/vault_packet.ts`). CivicDesk never draws onto flat court forms.
+const List<String> courtPrepSheetSteps = [
+  '1. CivicDesk did not fill in or change the court form. The official blank court form is saved with this sheet, untouched.',
+  '2. Find each box named below on the court form. Copy the answer by hand in blue or black ink.',
+  '3. Leave a box blank if it does not apply. Read the court form\'s own instructions before you sign.',
+  '4. File only the court form pages. Keep this prep sheet for yourself - do not file it.',
+];
+
+/// Button copy for official court forms on every surface.
+const String courtPrepSheetButtonLabel =
+    'Download prep sheet + blank court form';
+
+/// Neutral filename for generated packets (no form id when safety-sensitive).
+String packetDownloadFilename(FormDefinition form) {
+  if (form.safetySensitive) return 'document.pdf';
+  return form.targetType == FormTargetType.officialAcroformPdf
+      ? '${form.formId}-prep-sheet.pdf'
+      : '${form.formId}-packet.pdf';
+}
+
+/// Builds a self-contained, offline `%PDF-1.7` packet: interactive `/AcroForm`
+/// fields for statutory tenant notices and portal transfer sheets, or a plain
+/// box-by-box prep sheet (no fillable fields) for flat official court forms.
 ///
 /// Generated strictly in RAM from [MinimalDisclosurePreview] without network
 /// requests, third-party fonts, or persistent storage.
@@ -18,6 +40,7 @@ Uint8List buildCivicPacketPdf({
   Map<String, String> overrides = const {},
 }) {
   final writer = _PdfPacketBuilder();
+  final isPrepSheet = form.targetType == FormTargetType.officialAcroformPdf;
   final resolvedValues = <String, String>{
     for (final item in preview.exportableFields)
       item.field.fieldId: overrides[item.field.fieldId] ?? item.value,
@@ -25,7 +48,7 @@ Uint8List buildCivicPacketPdf({
 
   final headerSubtitle = switch (form.targetType) {
     FormTargetType.officialAcroformPdf =>
-      'CIVICDESK FILING & STATUTORY DEEMING COVER SHEET',
+      'COURT FORM PREP SHEET - COPY EACH LINE ONTO THE BLANK COURT FORM',
     FormTargetType.printableStatutoryNotice =>
       'OREGON STATUTORY NOTICE - PRINT, SIGN & SERVE',
     FormTargetType.portalTransferSheet =>
@@ -81,25 +104,58 @@ Uint8List buildCivicPacketPdf({
     writer.moveDown(4);
   }
 
-  writer.drawHeading(
-    'INCLUDED FIELDS (${preview.exportableFields.length} of ${form.fields.length})',
-    size: 10,
-    bold: true,
-  );
-  for (final item in preview.exportableFields) {
-    final val = resolvedValues[item.field.fieldId] ?? '';
-    writer.drawFormFieldRow(
-      fieldId: item.field.fieldId,
-      label: item.field.portalFieldLabel,
-      value: val,
-      multiline: item.field.inputType == FormFieldInputType.textarea,
+  if (isPrepSheet) {
+    writer.drawHeading('HOW TO USE THIS SHEET', size: 10, bold: true);
+    for (final step in courtPrepSheetSteps) {
+      writer.drawWrappedText(step, size: 9.5, bold: false, lineGap: 3);
+    }
+    writer.moveDown(6);
+    writer.drawHeading(
+      'BOX-BY-BOX ANSWERS (${preview.exportableFields.length} of ${form.fields.length})',
+      size: 10,
+      bold: true,
     );
+    var n = 0;
+    for (final item in preview.exportableFields) {
+      n++;
+      final val = (resolvedValues[item.field.fieldId] ?? '').trim();
+      writer.drawWrappedText(
+        '$n. ${item.field.portalFieldLabel}:',
+        size: 9.5,
+        bold: true,
+        lineGap: 2,
+      );
+      writer.drawWrappedText(
+        val.isEmpty ? '________________' : val,
+        size: 10,
+        bold: false,
+        lineGap: 5,
+        indent: 14,
+      );
+    }
+  } else {
+    writer.drawHeading(
+      'INCLUDED FIELDS (${preview.exportableFields.length} of ${form.fields.length})',
+      size: 10,
+      bold: true,
+    );
+    for (final item in preview.exportableFields) {
+      final val = resolvedValues[item.field.fieldId] ?? '';
+      writer.drawFormFieldRow(
+        fieldId: item.field.fieldId,
+        label: item.field.portalFieldLabel,
+        value: val,
+        multiline: item.field.inputType == FormFieldInputType.textarea,
+      );
+    }
   }
 
   if (preview.withheldFields.isNotEmpty) {
     writer.moveDown(6);
     writer.drawHeading(
-      'WITHHELD FIELDS (${preview.withheldFields.length} - OOTS MINIMAL DISCLOSURE)',
+      isPrepSheet
+          ? 'LEAVE THESE BOXES BLANK (${preview.withheldFields.length} - NOT NEEDED BY LAW)'
+          : 'WITHHELD FIELDS (${preview.withheldFields.length} - OOTS MINIMAL DISCLOSURE)',
       size: 10,
       bold: true,
     );
@@ -129,7 +185,9 @@ Uint8List buildCivicPacketPdf({
     writer.drawRule();
     if (form.bundledPdfAsset != null) {
       writer.drawWrappedText(
-        'Attach behind this sheet: ${form.bundledPdfAsset} (SHA-256 verified offline bundle)',
+        isPrepSheet
+            ? 'Blank court form saved with this sheet: ${form.bundledPdfAsset!.split('/').last} (SHA-256 checked, untouched)'
+            : 'Attach behind this sheet: ${form.bundledPdfAsset} (SHA-256 verified offline bundle)',
         size: 8.5,
         bold: false,
         lineGap: 2,
@@ -336,10 +394,12 @@ class _PdfPacketBuilder {
 
     final fieldRefsStr = [for (final id in fieldObjIds) '$id 0 R'].join(' ');
     objectBodies[1] = latin1.encode(
-      '<< /Type /Catalog /Pages 2 0 R '
-      '/AcroForm << /Fields [$fieldRefsStr] '
-      '/NeedAppearances true '
-      '/DR << /Font << /F1 3 0 R /F2 4 0 R >> >> >> >>',
+      _fields.isEmpty
+          ? '<< /Type /Catalog /Pages 2 0 R >>'
+          : '<< /Type /Catalog /Pages 2 0 R '
+                '/AcroForm << /Fields [$fieldRefsStr] '
+                '/NeedAppearances true '
+                '/DR << /Font << /F1 3 0 R /F2 4 0 R >> >> >> >>',
     );
 
     final kidsStr = [for (final id in pageObjIds) '$id 0 R'].join(' ');

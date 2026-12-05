@@ -54,16 +54,14 @@ class HomeScreen extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           'Pick a topic. Nothing saved. · ${jurisdiction.name} laws checked $checkedMonth',
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(color: palette.inkSecondary),
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: palette.inkSecondary),
         ),
         const SizedBox(height: 6),
         Text(
           'One benefit letter unlocks bridges: skip checks, request fee waivers.',
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: palette.inkSecondary),
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: palette.inkSecondary),
         ),
         const SizedBox(height: 20),
         LayoutBuilder(

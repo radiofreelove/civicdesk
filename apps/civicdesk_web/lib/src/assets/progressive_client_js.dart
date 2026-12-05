@@ -319,19 +319,27 @@ added++;
 }
 return d;
 }
+function checkedDaysRadio(id){
+return id?document.querySelector('input[data-cd-days-radio="'+id+'"]:checked'):null;
+}
+function rollToCourtDay(d){
+var c=new Date(d.getTime());
+while(c.getUTCDay()===0||c.getUTCDay()===6||isOregonHolidayUtc(c))c.setUTCDate(c.getUTCDate()+1);
+return c;
+}
 function computeTargetDate(inputEl,overrideDays,overrideUnit){
 var base=parseInputDateUtc(inputEl.value);
 if(!base)return {error:"missing",target:null};
 if(isDateOutOfBounds(base))return {error:"bounds",target:null};
 var id=inputEl.id;
 var days=parseInt(overrideDays||inputEl.getAttribute("data-ics-days")||"10",10);
-var selectEl=id?document.querySelector('[data-cd-days-select="'+id+'"]'):null;
-if(selectEl&&selectEl.value)days=parseInt(selectEl.value,10)||days;
+var radioEl=checkedDaysRadio(id);
+if(radioEl&&radioEl.value)days=parseInt(radioEl.value,10)||days;
 var mailEl=id?document.querySelector('[data-cd-mail-extra-for="'+id+'"]'):null;
 var mailExtra=mailEl&&mailEl.checked?parseInt(mailEl.getAttribute("data-mail-days")||"0",10):0;
 var totalDays=days+mailExtra;
 var unit=overrideUnit||inputEl.getAttribute("data-ics-unit")||"calendar";
-var target=unit==="judicial"?addWorkingDays(base,totalDays,true):unit==="business"?addWorkingDays(base,totalDays,false):addCalendarDays(base,totalDays);
+var target=unit==="judicial"?addWorkingDays(base,totalDays,true):unit==="business"?addWorkingDays(base,totalDays,false):unit==="calendar_court"?rollToCourtDay(addCalendarDays(base,totalDays)):addCalendarDays(base,totalDays);
 var advisory="";
 if(isFridayAfterThanksgivingUtc(target)){
 advisory=" Note: Friday after Thanksgiving. Oregon offices and courts may be closed (ORS 174.120).";
@@ -367,8 +375,8 @@ function getDeadlineCells(id){
 return id?Array.prototype.slice.call(document.querySelectorAll('[data-cd-deadline-cell="'+id+'"]')):[];
 }
 function resetDeadlineCells(id){
-var sel=id?document.querySelector('[data-cd-days-select="'+id+'"]'):null;
-var altLabel=sel&&sel.selectedIndex>0?sel.options[sel.selectedIndex].text:null;
+var r=checkedDaysRadio(id);
+var altLabel=r&&r.getAttribute("data-alt")==="true"?r.getAttribute("data-days-label"):null;
 getDeadlineCells(id).forEach(function(cell){
 var def=cell.getAttribute("data-default-label");
 if(altLabel){cell.textContent=altLabel;}else if(def!==null){cell.textContent=def;}
@@ -473,8 +481,7 @@ inputEl.addEventListener("input",onChange);
 inputEl.addEventListener("change",onChange);
 var id=inputEl.id;
 if(id){
-var s=document.querySelector('[data-cd-days-select="'+id+'"]');
-if(s)s.addEventListener("change",onChange);
+document.querySelectorAll('[data-cd-days-radio="'+id+'"]').forEach(function(r){r.addEventListener("change",onChange);});
 var m=document.querySelector('[data-cd-mail-extra-for="'+id+'"]');
 if(m)m.addEventListener("change",onChange);
 }
@@ -531,11 +538,15 @@ if(!det.open){det.setAttribute("data-cd-temp-open","true");det.open=true;}
 }
 function restoreDrawersAfterPrint(){
 document.querySelectorAll('[data-cd-temp-open="true"]').forEach(function(det){det.open=false;det.removeAttribute("data-cd-temp-open");});
+document.querySelectorAll('[data-cd-print-target="true"]').forEach(function(el){el.removeAttribute("data-cd-print-target");});
+document.body.removeAttribute("data-cd-printing-card");
 }
 window.addEventListener("beforeprint",openDrawersForPrint);
 window.addEventListener("afterprint",restoreDrawersAfterPrint);
 document.querySelectorAll("[data-cd-print]").forEach(function(btn){
-btn.addEventListener("click",function(){openDrawersForPrint();window.print();});
+btn.addEventListener("click",function(){
+if(btn.getAttribute("data-cd-print-scope")==="card"){var card=btn.closest("[data-cd-print-card]");if(card){card.setAttribute("data-cd-print-target","true");document.body.setAttribute("data-cd-printing-card","true");}}
+openDrawersForPrint();window.print();});
 });
 function copyTextLocal(text){
 if(navigator.clipboard&&typeof navigator.clipboard.writeText==="function")return navigator.clipboard.writeText(text);

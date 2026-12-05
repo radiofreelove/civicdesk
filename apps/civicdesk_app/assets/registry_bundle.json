@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "build_id": "70aad625",
+  "build_id": "81cf2a9d",
   "conformance_cases_passed": 58,
   "workflows": [
     {
@@ -31,7 +31,7 @@
           "id": "situation",
           "prompt": "What do you need help with?",
           "scope_note": {
-            "text": "One benefit letter unlocks bridges: skip checks, request fee waivers. For SNAP periodic reports, use",
+            "text": "Reuse one benefit letter to skip checks and fees. For SNAP periodic reports, use",
             "link_label": "Oregon ONE",
             "url": "https://one.oregon.gov/"
           },
@@ -76,7 +76,7 @@
             {
               "value": "expansion_19_64",
               "label": "Adult 19–64, not exempt",
-              "cue": "2027 6-month & work-rule checks",
+              "cue": "6-month checks start late 2027",
               "icon": "clock"
             },
             {
@@ -206,7 +206,7 @@
             "legally_sufficient": "State must check electronic 12-month claims and exemption data first across all 5 statutory frailty categories before requesting activity forms.",
             "proof_required": [],
             "common_oververification": "Mass. v. Oz (Oct. 29, 2026) vacated CMS's extra 42 C.F.R. § 435.554(c)(5)(i) \"significantly impairs ability to work\" demand for medical frailty.",
-            "rule_guardrail": "Partial summary judgment left the 5 statutory frailty categories and 12-month claims lookback intact; work rules start Jan. 1, 2027 for non-exempt adults 19–64."
+            "rule_guardrail": "Mass. v. Oz left the 5 statutory frailty categories and 12-month claims lookback intact; federal work rules start Jan. 1, 2027, but state enforcement timing varies."
           },
           "when": {
             "and": [
@@ -254,17 +254,17 @@
         {
           "id": "or_one_renewal_channel",
           "authority_layer": "state_option",
-          "cite": "OAR 410-200-0110; P.L. 119-21 § 71107",
-          "source_url": "https://secure.sos.state.or.us/oard/displayDivisionRules.action?selectedDivision=1742",
-          "source_retrieved": "2026-11-30",
+          "cite": "OAR 410-200-0110; P.L. 119-21 §§ 71107, 71119; OHA federal changes notice (Nov. 23, 2026)",
+          "source_url": "https://www.oregon.gov/oha/hsd/ohp/pages/federal-changes.aspx",
+          "source_retrieved": "2026-12-04",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "active_means_tested_benefit",
-            "legally_sufficient": "Oregon ONE account update or phone confirmation; expansion adults move to 6-month renewals in 2027.",
+            "legally_sufficient": "Oregon ONE account update or phone confirmation. Renewals stay yearly for now; 6-month renewals for expansion adults start in late 2027.",
             "proof_required": [],
             "common_oververification": null,
-            "rule_guardrail": "Keep your mailing address updated in Oregon ONE so 6-month renewal notices reach you."
+            "rule_guardrail": "OHA hold-harmless: work-rule grace period through June 30, 2027; no OHP closures for work rules before Oct. 1, 2027. 2027 exemptions are self-attested."
           },
           "when": {
             "and": [
@@ -286,18 +286,7 @@
               }
             ]
           },
-          "clocks": [
-            {
-              "trigger": "renewal_cycle",
-              "start_label": "Renewal starts",
-              "deadline_label": "Every 6 months",
-              "after_label": "Next review",
-              "consequence": "6-month renewals start in 2027.",
-              "days": 180,
-              "unit": "calendar",
-              "ics_title": "Oregon Health Plan 6-month renewal check"
-            }
-          ],
+          "clocks": [],
           "unlocks_bridges": [
             "fed-medicaid-ex-parte",
             {
@@ -347,7 +336,7 @@
             "legally_sufficient": "If electronic renewal did not complete, submit your renewal and self-attest your exemption in Oregon ONE or by phone (711) before the printed due date.",
             "proof_required": [],
             "common_oververification": "Oregon ONE checks exemptions first; most exemptions allow self-attestation without doctor letters.",
-            "rule_guardrail": "Parents of children 13 and younger, pregnant or postpartum members, disabled members, and adults 65+ are exempt from 2027 work rules."
+            "rule_guardrail": "Exempt: parents of kids 13 and under, pregnant or postpartum, American Indian/Alaska Native, disabled or medically frail, 65+. Self-attest in 2027; no paper proof."
           },
           "when": {
             "and": [
@@ -371,7 +360,8 @@
           },
           "clocks": [],
           "unlocks_bridges": [
-            "fed-medicaid-ex-parte"
+            "fed-medicaid-ex-parte",
+            "fed-msp-part-d-lis"
           ],
           "action_step": {
             "order": 2,
@@ -493,7 +483,7 @@
                 "icon": "check"
               }
             ],
-            "common_oververification": "No pay stubs needed with active OHP, SNAP, or TANF.",
+            "common_oververification": "No pay stubs needed with an active letter.",
             "rule_guardrail": "WIC also requires pregnancy, postpartum/breastfeeding status, or a child under age 5."
           },
           "when": {
@@ -519,7 +509,8 @@
           "clocks": [],
           "unlocks_bridges": [
             "fed-wic-adjunct",
-            "fed-school-meals-summer-ebt"
+            "fed-school-meals-summer-ebt",
+            "fed-msp-part-d-lis"
           ],
           "action_step": {
             "order": 1,
@@ -585,7 +576,8 @@
           },
           "clocks": [],
           "unlocks_bridges": [
-            "fed-hud-hotma-safe-harbor"
+            "fed-hud-hotma-safe-harbor",
+            "fed-renter-weatherization"
           ],
           "action_step": {
             "order": 2,
@@ -1254,10 +1246,10 @@
           "discretion": null,
           "verification": {
             "fact_ref": "ohp_hrsn_housing_approval",
-            "legally_sufficient": "Motion and declaration with redacted OHA/CCO OHP HRSN housing-support approval letter (for a parent of an infant under 12 months) filed at least 3 judicial days before nonpayment trial.",
+            "legally_sufficient": "Motion and declaration with redacted OHP HRSN approval letter (parent of infant under 12 months), filed 3+ judicial days before trial; give the landlord the redacted letter by filing.",
             "proof_required": [],
             "common_oververification": "Only redacted HRSN approval letter required, not health records.",
-            "rule_guardrail": "Applies only to nonpayment FEDs with a child under 12 months living in the home; temporary law repeals September 28, 2027."
+            "rule_guardrail": "Nonpayment FEDs only, with a child under 12 months at home. OHP Plus only (OHP Bridge excludes HRSN). Temporary law repeals Sept. 28, 2027."
           },
           "when": {
             "and": [
@@ -1297,7 +1289,7 @@
             ],
             "official_url": "https://www.oregon.gov/oha/hsd/medicaid-policy/pages/hrsn.aspx",
             "official_label": "OHP stay",
-            "cover_slip_note": "Under Oregon Laws 2025, chapter 598 (SB 690), a parent of a child under 12 months approved for OHP HRSN housing supports is entitled to reschedule a nonpayment eviction trial 90–104 days by motion at least 3 judicial days before trial."
+            "cover_slip_note": "Under Or. Laws 2025, ch. 598 (SB 690), a parent of a child under 12 months approved for OHP HRSN housing supports may reschedule a nonpayment eviction trial 90–104 days by motion 3+ judicial days before trial. Redacted approval letter given to landlord by filing."
           }
         },
         {
@@ -1381,7 +1373,7 @@
           "discretion": null,
           "verification": {
             "fact_ref": "eviction_court_record",
-            "legally_sufficient": "Notice of Restitution (and landlord's Declaration of Noncompliance if based on a stipulated agreement) plus timely ORS 105.148 Request for Hearing filed before a Writ of Execution issues.",
+            "legally_sufficient": "After a stipulated agreement (ORS 105.146) and Declaration of Noncompliance, file an ORS 105.148 hearing request before Day 4 ends. After trial or default (ORS 105.153), no compliance hearing.",
             "proof_required": [
               {
                 "id": "notice_of_restitution",
@@ -1395,7 +1387,7 @@
               }
             ],
             "common_oververification": "No filing fee for ORS 105.148 hearing form.",
-            "rule_guardrail": "Day 4 ends 11:59 p.m. (extends past weekends/holidays, ORS 105.159(1)). Compliance hearings cannot retry original eviction defenses (ORS 105.149(2))."
+            "rule_guardrail": "A weekend or holiday Day 4 ends 11:59 p.m. the day before the next judicial day, so a sheriff may act Monday (ORS 105.159(1)(b)). No retrying old defenses (ORS 105.149(2))."
           },
           "when": {
             "==": [
@@ -1411,7 +1403,7 @@
               "start_label": "Notice served",
               "deadline_label": "4 days (11:59 p.m.)",
               "after_label": "Sheriff writ risk",
-              "consequence": "Move out or file ORS 105.148 hearing request before 11:59 p.m. Day 4.",
+              "consequence": "Ends 11:59 p.m. Day 4. Weekend or holiday: ends the night before the next court day.",
               "days": 4,
               "unit": "calendar",
               "ics_title": "Oregon 4-day Notice of Restitution deadline"
@@ -1420,7 +1412,7 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "File ORS 105.148 hearing request before Day 4",
+            "label": "Broke a stipulated agreement? File ORS 105.148 hearing request before Day 4",
             "fee_label": "$0 hearing form",
             "fee": {
               "amount_usd": 0,
@@ -1436,15 +1428,15 @@
             "cover_slip_note": "Requesting compliance hearing under ORS 105.148 before expiration of the 4-day Notice of Restitution under ORS 105.159. If disputing noncompliance, specify proof of compliance, agreed modification, or landlord breach under ORS 105.149(2)."
           },
           "sequence_note": {
-            "text": "This page covers a court-ordered writ. If your landlord changed the locks without a court order, see",
-            "link_label": "Lease & Safety",
-            "url": "/or/safety-options/"
+            "text": "Locks changed with no court order? Illegal under ORS 90.375. Get help:",
+            "link_label": "Oregon Law Help",
+            "url": "https://oregonlawhelp.org/"
           }
         },
         {
           "id": "or_fed_local_ex_parte_screening",
           "authority_layer": "local_memo",
-          "cite": "ORS 105.148(3); ORS 105.149(3)",
+          "cite": "ORS 105.146(6); ORS 105.148(1)(b); ORS 105.149(3)",
           "source_url": "https://www.courts.oregon.gov/forms/Pages/landlord-tenant.aspx",
           "source_retrieved": "2026-12-03",
           "decision_mode": "local_varies",
@@ -1524,7 +1516,7 @@
               "after_label": "Order seals record",
               "consequence": "Former landlord has 30 days after service to file a written objection (ORS 105.163(2)); if none, court seals the record.",
               "days": 30,
-              "unit": "calendar",
+              "unit": "calendar_court",
               "ics_title": "Check Oregon eviction set-aside 30-day objection window"
             }
           ],
@@ -1713,7 +1705,7 @@
               }
             ],
             "common_oververification": "Landlords must give a written itemized statement, not lump-sum deductions.",
-            "rule_guardrail": "No normal wear-and-tear deductions (ORS 90.300(7)). Small claims covers up to $10,000 ($57 <=$2,500; $102 >$2,500) and fits Licensed Paralegal scope (RLP 11.2(b)(1))."
+            "rule_guardrail": "No normal wear-and-tear deductions (ORS 90.300(7)). Small claims covers up to $10,000 ($57 <=$2,500; $102 >$2,500) and fits Licensed Paralegal scope (RLP 11.2(a)(4))."
           },
           "when": {
             "==": [
@@ -2078,7 +2070,7 @@
               "after_label": "Default risk",
               "consequence": "File written Response (or send Notice of Intent to Appear) within 30 days of service to prevent default.",
               "days": 30,
-              "unit": "calendar",
+              "unit": "calendar_court",
               "ics_title": "Oregon family court 30-day Response deadline"
             }
           ],
@@ -2289,7 +2281,7 @@
               "after_label": "Dismissal notice",
               "consequence": "File proof of service within 63 days of filing or the court sends a 28-day dismissal notice (UTCR 7.020(2)).",
               "days": 63,
-              "unit": "calendar",
+              "unit": "calendar_court",
               "ics_title": "Oregon family court 63-day proof-of-service deadline"
             }
           ],
@@ -2645,7 +2637,7 @@
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Oregon DOJ Child Support Program, OAH Administrative Law Judge, or Circuit Court Judge",
-            "bounds": "The base guideline formula and 2026 $1,729/month self-support reserve (OAR 137-050-0745) are set by rule, while potential-income imputation (OAR 137-050-0715(6)) and guideline rebuttals (OAR 137-050-0760) require case-by-case written findings.",
+            "bounds": "The base guideline formula and $1,729/month self-support reserve (OAR 137-050-0745, July 1, 2026 to June 30, 2027) are set by rule, while potential-income imputation (OAR 137-050-0715(6)) and guideline rebuttals (OAR 137-050-0760) require case-by-case written findings.",
             "required_record": "Recent pay stubs, tax returns, childcare/health insurance receipts, and disability proof if unable to work full-time"
           },
           "verification": {
@@ -2691,19 +2683,19 @@
           ],
           "action_step": {
             "order": 2,
-            "label": "Use 2026 calculator ($1,729 self-support reserve)",
+            "label": "Use DOJ calculator ($1,729 self-support reserve)",
             "fee_label": "$0",
             "fee": {
               "amount_usd": 0,
               "cite": "OAR 137-050-0745",
-              "effective_from": "2026-01-01"
+              "effective_from": "2026-07-01"
             },
             "channels": [
               "online"
             ],
-            "official_url": "https://www.doj.state.or.us/child-support/calculators-guidelines/",
+            "official_url": "https://www.doj.state.or.us/child-support/calculators-laws/child-support-calculator/",
             "official_label": "Open calculator",
-            "cover_slip_note": "Requesting Oregon Child Support Guideline review applying the 2026 $1,729/month self-support reserve (OAR 137-050-0745), non-joint child deduction (OAR 137-050-0720), and imputation bars under OAR 137-050-0715(8) where applicable."
+            "cover_slip_note": "Requesting Oregon Child Support Guideline review applying the $1,729/month self-support reserve in effect July 1, 2026 to June 30, 2027 (OAR 137-050-0745), non-joint child deduction (OAR 137-050-0720), and imputation bars under OAR 137-050-0715(8) where applicable."
           }
         },
         {
@@ -3006,7 +2998,7 @@
               }
             ],
             "common_oververification": "No doctor letter or newspaper notice.",
-            "rule_guardrail": "Request 2+ certified copies. Oregon-born adults amending gender identity on birth records may use notarized Form OHA 2673 (ORS 432.235) with no court order."
+            "rule_guardrail": "Get 2+ certified copies. Sex-change records seal on request (ORS 33.420(4)); name-only changes seal only for ACP members (ORS 33.420(3)(a)). Birth record: Form OHA 2673."
           },
           "when": {
             "==": [
@@ -3197,7 +3189,7 @@
               }
             ],
             "common_oververification": "Social Security requires a certified court copy, not a plain photocopy, and charges $0 to update your name card.",
-            "rule_guardrail": "Oregon DMV checks legal names against SSA (required for REAL ID); wait 1–2 business days after SSA updates. Federal SSA sex-marker updates remain paused."
+            "rule_guardrail": "DMV checks names against SSA; wait 1–2 business days after SSA updates. SSA records sex at birth only (POMS RM 10212.200, eff. June 5, 2026)."
           },
           "when": {
             "==": [
@@ -3235,7 +3227,7 @@
           "discretion": null,
           "verification": {
             "fact_ref": "legal_identity_and_name_order",
-            "legally_sufficient": "Certified court judgment for legal name (OAR 735-062-0014) and self-selected M, F, or X marker (OAR 735-062-0013). $30 license, $40 ID card, +$30 REAL ID.",
+            "legally_sufficient": "Certified court judgment for legal name (OAR 735-062-0014) and self-selected M, F, or X marker (OAR 735-062-0013). $30 license, $40 ID card, +$30 each time a REAL ID is issued or replaced.",
             "proof_required": [
               {
                 "id": "certified_court_order",
@@ -3244,7 +3236,7 @@
               }
             ],
             "common_oververification": "Oregon DMV does not require a court order or doctor note for M, F, or X sex markers; replacement ID card fee is waived for verified homelessness (ORS 807.410).",
-            "rule_guardrail": "Replacement driver license is $30 (ORS 807.370); replacement ID card is $40 (ORS 807.410, waived with homelessness verification); optional REAL ID adds $30 (ORS 807.460)."
+            "rule_guardrail": "Replacement license $30 (ORS 807.370); ID card $40 (ORS 807.410, waived if homeless). REAL ID adds $30 each issue or replacement (ORS 807.460): $60 or $70."
           },
           "when": {
             "==": [
@@ -3271,7 +3263,7 @@
             ],
             "official_url": "https://www.oregon.gov/odot/dmv/pages/dv/chgname.aspx",
             "official_label": "DMV steps",
-            "cover_slip_note": "Presenting certified name-change judgment under OAR 735-062-0014 (and self-selected M, F, or X marker under OAR 735-062-0013). Replacement fees are $30 license (ORS 807.370) or $40 ID card (ORS 807.410, homelessness waiver available), plus +$30 optional REAL ID (ORS 807.460).",
+            "cover_slip_note": "Presenting certified name-change judgment under OAR 735-062-0014 (and self-selected M, F, or X marker under OAR 735-062-0013). Fees are $30 license (ORS 807.370) or $40 ID card (ORS 807.410, homelessness waiver), +$30 per REAL ID issuance (ORS 807.460).",
             "also_update": [
               {
                 "label": "Oregon birth certificate",
@@ -3296,7 +3288,7 @@
           "discretion": null,
           "verification": {
             "fact_ref": "legal_identity_and_name_order",
-            "legally_sufficient": "DMV replacement application self-selecting M, F, or X, with zero court order or medical proof ($30 license ORS 807.370, $40 ID ORS 807.410, +$30 REAL ID ORS 807.460).",
+            "legally_sufficient": "DMV replacement application self-selecting M, F, or X, with zero court order or medical proof ($30 license ORS 807.370, $40 ID ORS 807.410, +$30 per REAL ID issuance or replacement ORS 807.460).",
             "proof_required": [
               {
                 "id": "current_id_card",
@@ -3305,7 +3297,7 @@
               }
             ],
             "common_oververification": "Oregon DMV does not require a court order, SSA change, or doctor letter for M, F, or X sex markers; homelessness waives the $40 replacement ID fee (ORS 807.410).",
-            "rule_guardrail": "Optional federal REAL ID compliance adds $30 (ORS 807.460) once."
+            "rule_guardrail": "Optional REAL ID adds $30 every time it is issued, renewed, or replaced (ORS 807.460), so keeping REAL ID on a replacement costs $60 (license) or $70 (ID card)."
           },
           "when": {
             "==": [
@@ -3332,7 +3324,7 @@
             ],
             "official_url": "https://www.oregon.gov/odot/dmv/pages/dv/chgname.aspx",
             "official_label": "DMV steps",
-            "cover_slip_note": "Under OAR 735-062-0013(3)(c) and (4), M, F, or X sex designation on an Oregon license ($30 ORS 807.370) or ID card ($40 ORS 807.410, homelessness waiver available; +$30 REAL ID ORS 807.460) updates by applicant selection without court or medical proof.",
+            "cover_slip_note": "Under OAR 735-062-0013(3)(c) and (4), M, F, or X sex designation on an Oregon license ($30 ORS 807.370) or ID card ($40 ORS 807.410, homelessness waiver available; +$30 per REAL ID issuance or replacement ORS 807.460) updates by applicant selection without court or medical proof.",
             "also_update": [
               {
                 "label": "Oregon birth certificate (optional)",
@@ -3352,7 +3344,7 @@
           "discretion": null,
           "verification": {
             "fact_ref": "ssa_identity_record",
-            "legally_sufficient": "Legal name changes process on Form SS-5 ($0, 20 C.F.R. 422.110) and DS-82/DS-11/DS-5504; updated or X federal sex markers are paused under Supreme Court stay.",
+            "legally_sufficient": "Free Form SS-5 updates your SSA name without sending a passport (20 C.F.R. 422.110). DS-82/DS-5504 mean mailing your passport; new ones print sex at birth only.",
             "proof_required": [],
             "common_oververification": "Federal passport rules currently require sex assigned at birth; do not mail an existing updated or X passport because renewal or name update can revert the marker.",
             "rule_guardrail": "Existing updated or X passports remain valid until expiration under travel.state.gov guidance while Orr v. Trump (No. 1:25-cv-10313, D. Mass.) remains ongoing."
@@ -3379,8 +3371,8 @@
             ],
             "official_url": "https://travel.state.gov/content/travel/en/passports/have-passport/change-correct.html",
             "official_label": "Travel.State.gov",
-            "callout_note": "Do not mail passport during stay; use SS-5/DS forms.",
-            "cover_slip_note": "Under EO 14168 and the Nov. 6, 2025 stay in Trump v. Orr (D. Mass. No. 1:25-cv-10313), travel.state.gov issues U.S. passports only with sex assigned at birth; prior passports stay valid until expiration and name updates continue on SS-5 ($0) and DS-82/11/5504."
+            "callout_note": "Don't mail a valid passport; DS-82/DS-5504 require mailing it.",
+            "cover_slip_note": "Under EO 14168 and the Nov. 6, 2025 stay in Trump v. Orr, passports issue only with sex at birth; prior passports stay valid until expiration. SSA name updates use free Form SS-5 with no passport; DS-82/DS-5504 require surrendering the passport."
           }
         }
       ]
@@ -3524,7 +3516,7 @@
               "after_label": "5d custody / 21d hearing",
               "consequence": "Respondent has 30 days after service to request a hearing (5 days if contesting temporary custody; 21 days otherwise).",
               "days": 30,
-              "unit": "calendar",
+              "unit": "calendar_court",
               "ics_title": "Oregon FAPA 30-day contested-hearing window"
             }
           ],
@@ -3781,25 +3773,26 @@
       "jurisdiction": "us-fed",
       "from_proofs": [
         "snap",
-        "tanf"
+        "tanf",
+        "medicaid"
       ],
-      "from_label": "Active SNAP or TANF",
+      "from_label": "Active SNAP, TANF, or OHP",
       "to_program": "school_meals_summer_ebt",
       "to_label": "Free school meals and SUN Bucks",
-      "unlock_chip": "Get automatic free school meals",
+      "unlock_chip": "Free school meals",
       "decision_mode": "rule_bound",
-      "cite": "42 U.S.C. §§ 1758(b)(4), 1762",
+      "cite": "42 U.S.C. §§ 1758(b)(4), 1758(b)(15), 1762",
       "source_url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title42-section1758&num=0&edition=prelim",
       "also_requires": "School-age child enrolled in a participating Oregon school.",
       "official_url": "https://www.oregon.gov/ode/students-and-family/childnutrition/pages/default.aspx",
       "official_label": "Check Oregon school meal rules",
-      "friction_bypassed": "Schools enroll eligible children automatically from SNAP or TANF records without a meal form.",
-      "cover_slip_text": "Under 42 U.S.C. §§ 1758(b)(4) and 1762 (7 C.F.R. §§ 245.6(b), 292.12), children in active SNAP or TANF households qualify for direct certification for free school meals and Summer EBT (SUN Bucks) without a separate income application.",
-      "oververification_warning": "Schools must not require a paper income form when a SNAP or TANF case number is provided.",
-      "status_note": "Contact your school nutrition office if your child did not receive an automatic confirmation letter.",
+      "friction_bypassed": "Schools enroll eligible children automatically from SNAP, TANF, or OHP (Medicaid) records without a meal form.",
+      "cover_slip_text": "Under 42 U.S.C. §§ 1758(b)(4), 1758(b)(15), and 1762 (7 C.F.R. §§ 245.6(b), 292.12), children in active SNAP or TANF households, and Medicaid (OHP) households under 185% of the poverty line, qualify for direct certification for school meals and Summer EBT (SUN Bucks) without a separate income application.",
+      "oververification_warning": "Schools must not require a paper income form when a SNAP or TANF case number is provided or OHP records already match.",
+      "status_note": "Oregon calls Summer EBT \"SUN Bucks.\" OHP matching covers households under 185% of the poverty line. Contact your school nutrition office if your child did not receive an automatic confirmation letter.",
       "effective_from": "2022-12-29",
       "effective_to": null,
-      "last_verified": "2026-11-30"
+      "last_verified": "2026-12-04"
     },
     {
       "bridge_id": "fed-medicaid-ex-parte",
@@ -3822,10 +3815,10 @@
       "friction_bypassed": "State renews coverage automatically from electronic records before asking you to mail paper proof.",
       "cover_slip_text": "Under 42 C.F.R. §§ 435.916, 435.948, and 435.952, the Medicaid agency must first attempt automatic (ex parte) renewal using available electronic data sources and may not require additional paper documentation when electronic data confirms eligibility.",
       "oververification_warning": "Ask why electronic records could not confirm your income before gathering extra pay stubs or employer letters.",
-      "status_note": "P.L. 119-21 § 71107 requires 6-month renewals for non-exempt expansion adults starting January 2027.",
+      "status_note": "P.L. 119-21 § 71107 moves non-exempt expansion adults to 6-month renewals; Oregon's 6-month OHP renewals start in late 2027 (OHA, Nov. 23, 2026).",
       "effective_from": "2014-01-01",
       "effective_to": null,
-      "last_verified": "2026-11-30"
+      "last_verified": "2026-12-04"
     },
     {
       "bridge_id": "fed-hud-hotma-safe-harbor",
@@ -3851,16 +3844,16 @@
       },
       "cite": "24 C.F.R. § 5.609(c)(3)",
       "source_url": "https://www.ecfr.gov/current/title-24/subtitle-A/part-5/subpart-F/section-5.609",
-      "also_requires": "Already living in HUD-subsidized housing whose local housing authority adopted Safe Harbor.",
+      "also_requires": "Already living in HUD-subsidized housing whose housing authority or Multifamily owner adopted Safe Harbor.",
       "official_url": "https://www.hud.gov/contactus/public-housing-contacts",
       "official_label": "Find your local housing authority",
       "friction_bypassed": "Participating housing authorities accept your 12-month benefit income letter instead of asking for pay stubs.",
       "cover_slip_text": "Attached is a means-tested federal benefit income determination dated within the past 12 months showing household size and annual income. Under 24 C.F.R. § 5.609(c)(3) (HOTMA Safe Harbor), please confirm whether this housing authority accepts this determination without additional pay stubs or employer letters.",
       "oververification_warning": "Once a housing authority applies Safe Harbor, it cannot demand extra pay stubs or bank statements on top.",
-      "status_note": "Optional for each Public Housing Authority (PHA); does not apply to private-market landlords.",
+      "status_note": "Optional for each Public Housing Authority (PHA) and HUD Multifamily owner; HUD set Jan. 1, 2027 as the HOTMA income-rule compliance date (FR Doc. 2025-23989). Does not apply to private-market landlords.",
       "effective_from": "2024-01-01",
       "effective_to": null,
-      "last_verified": "2026-12-01"
+      "last_verified": "2026-12-04"
     },
     {
       "bridge_id": "fed-msp-part-d-lis",
@@ -3875,7 +3868,7 @@
       "from_label": "Active Medicaid, MSP, or SSI",
       "to_program": "medicare_part_d_lis",
       "to_label": "Extra Help for Medicare drugs",
-      "unlock_chip": "Medicare drug Extra Help",
+      "unlock_chip": "Medicare Extra Help",
       "decision_mode": "rule_bound",
       "cite": "42 C.F.R. § 423.773(c)(1)",
       "source_url": "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-P/section-423.773",
@@ -3903,7 +3896,7 @@
       "from_label": "SSI, TANF, or LIHEAP",
       "to_program": "renter_weatherization",
       "to_label": "Free rental home weatherization",
-      "unlock_chip": "Free rental weatherization",
+      "unlock_chip": "Free weatherization",
       "decision_mode": "rule_bound",
       "cite": "10 C.F.R. § 440.22",
       "source_url": "https://www.ecfr.gov/current/title-10/chapter-II/subchapter-D/part-440/section-440.22",
@@ -4064,7 +4057,7 @@
       "label": "Benefit income letter",
       "plain_description": "Benefit agency letter dated within 12 months showing household size and annual income for HUD Safe Harbor reuse.",
       "authoritative_source": {
-        "agency": "HUD / Public Housing Authority (reusing SNAP, Medicaid, TANF, WIC, SSI, or EITC)",
+        "agency": "HUD / Public Housing Authority or Multifamily owner (reusing SNAP, Medicaid, TANF, WIC, SSI, or EITC)",
         "system": "HOTMA Safe Harbor Verification (24 C.F.R. 5.609(c)(3))",
         "url": "https://www.ecfr.gov/current/title-24/subtitle-A/part-5/subpart-F/section-5.609"
       },
@@ -4073,9 +4066,9 @@
       "typical_validity_days": 365,
       "correction_process": {
         "summary": "Request a fresh benefit summary letter from the issuing agency or ask the housing authority for standard review.",
-        "url": "https://www.hud.gov/program_offices/public_indian_housing/programs/ph/hotma"
+        "url": "https://www.hud.gov/contactus/public-housing-contacts"
       },
-      "last_verified": "2026-11-30"
+      "last_verified": "2026-12-04"
     },
     {
       "fact_id": "landlord_written_notice",
@@ -4317,7 +4310,7 @@
           "program_name": "Oregon Health Plan (Medicaid MAGI)",
           "definition": "IRS Modified Adjusted Gross Income (MAGI), excluding SSI, child support received, and most nontaxable veterans benefits.",
           "household_boundary": "Federal tax filing unit (plus non-filer household rules).",
-          "window": "Current monthly or projected annual income (6-month renewal for expansion adults starting 2027).",
+          "window": "Current monthly or projected annual income (6-month renewals for expansion adults; Oregon starts them in late 2027).",
           "cite": "42 C.F.R. § 435.603; P.L. 119-21 § 71107",
           "source_url": "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-G/section-435.603"
         },
@@ -4365,7 +4358,7 @@
           "program_id": "us-or-child-support",
           "jurisdiction": "us-or",
           "program_name": "Oregon Child Support Guidelines",
-          "definition": "Gross wages, recurring overtime, SSDI, VA disability, and UI minus $1,729/mo (2026) self-support reserve, mandatory union dues, parent health insurance, and non-joint children; excludes SNAP and child benefits; may impute unearned potential income unless disabled or incarcerated; TANF/SSI/OSIP/GA carry a $0 non-accrual rebuttable presumption.",
+          "definition": "Gross wages, recurring overtime, SSDI, VA disability, and UI minus $1,729/mo self-support reserve (July 2026 to June 2027), mandatory union dues, parent health insurance, and non-joint children; excludes SNAP and child benefits; may impute unearned potential income unless disabled or incarcerated; TANF/SSI/OSIP/GA carry a $0 non-accrual rebuttable presumption.",
           "household_boundary": "Joint children plus legally responsible non-joint minor or 18-year-old high-school children.",
           "window": "Current monthly actual or imputed income (periodic review every 35 months or earlier on substantial change).",
           "cite": "OAR 137-050-0715; OAR 137-050-0745; ORS 25.245",
@@ -4391,7 +4384,7 @@
       "cite": "ORS 33.410; ORS 33.460; ORS 21.145",
       "source_url": "https://www.courts.oregon.gov/programs/family/forms/pages/name-sex-change.aspx",
       "source_retrieved": "2026-12-03",
-      "form_revision_date": "2025-01",
+      "form_revision_date": "2026-10",
       "official_pdf_url": "https://www.courts.oregon.gov/forms/Documents/Name-and-Sex-Change-Packet-Adult.pdf",
       "bundled_pdf_asset": "/assets/forms/Name-and-Sex-Change-Packet-Adult.pdf",
       "bundled_pdf_sha256": "23b05b61e734cce722d4b259b6bf3f4ef49e5b7337bce0e826b451fd34e013cb",
@@ -4449,13 +4442,14 @@
         },
         {
           "field_id": "request_sealed_record_note",
-          "label": "Seal request note (if safety applies)",
-          "portal_field_label": "Sealed Record Request (ORS 33.420/33.460)",
+          "label": "Seal request note (sex change or ACP)",
+          "portal_field_label": "Sealed Record Request (ORS 33.420(3)(a)/(4))",
           "input_type": "text",
           "fact_ref": "domestic_safety_verification",
           "optional": true,
           "sensitive": true,
-          "placeholder": "Optional note requesting sealed record access"
+          "placeholder": "Sex change, or name change as ACP participant",
+          "help_note": "Sex-change records seal on request (ORS 33.420(4)). Name-only changes seal only for Address Confidentiality Program participants (ORS 33.420(3)(a))."
         },
         {
           "field_id": "medical_transition_records",
@@ -4465,7 +4459,7 @@
           "fact_ref": "legal_identity_and_name_order",
           "optional": true,
           "sensitive": true,
-          "deeming_reason": "Not required - withheld under ORS 33.460(3) (no medical proof required)"
+          "deeming_reason": "Not required - withheld under ORS 33.460(1) (no medical proof required)"
         },
         {
           "field_id": "newspaper_publication_proof",
@@ -4496,7 +4490,7 @@
       "cite": "ORS 21.682; ORS 21.685",
       "source_url": "https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx",
       "source_retrieved": "2026-12-03",
-      "form_revision_date": "2025-01",
+      "form_revision_date": "2026-08",
       "official_pdf_url": "https://www.courts.oregon.gov/forms/Documents/Gen-FeeWaiver-Applic-Decl.pdf",
       "bundled_pdf_asset": "/assets/forms/Gen-FeeWaiver-Applic-Decl.pdf",
       "bundled_pdf_sha256": "da6483363ee0e4f116cfbf1fb6bcb66d44d9c9364301f823477f374d49886bc8",
@@ -4742,7 +4736,6 @@
       "notice_template": {
         "heading": "31-Day Security Deposit Accounting & Refund Demand (ORS 90.300)",
         "statutory_recipient_label": "Landlord or Property Manager",
-        "supports_mail_plus_days": 3,
         "body_paragraphs": [
           "Under ORS 90.300(13), I, {{tenant_full_name}}, surrendered possession of {{former_rental_address}} on {{possession_surrender_date}} after paying a ${{deposit_amount_paid}} security deposit.",
           "Over 31 days have passed without a full refund or timely written accounting. Disputed deductions or balance details: {{disputed_deductions_note}}. Under ORS 90.300(16), wrongful retention makes the landlord liable for twice the amount wrongfully withheld.",
@@ -4868,7 +4861,7 @@
         "body_paragraphs": [
           "Under ORS 90.453, I, {{tenant_full_name}}, give written notice releasing my tenancy at {{rental_unit_address}} effective {{termination_release_date}} (at least 14 days from delivery; add +3 calendar days if served by first-class mail under ORS 90.155).",
           "Attached is qualifying third-party verification ({{verification_document_type}}). Immediate family members included in this release: {{protected_household_members}}.",
-          "Pursuant to ORS 90.453(6), no early-termination fee or penalty applies, and landlord must keep this notice and verification confidential under ORS 90.453(4)."
+          "Under ORS 90.453(4)(b), no early-termination fee or penalty applies, and under ORS 90.453(6) the landlord must keep this notice and verification confidential."
         ],
         "signature_label": "Tenant Signature"
       },
@@ -4985,7 +4978,7 @@
         "heading": "Prompt Lock-Change Request (ORS 90.459)",
         "statutory_recipient_label": "Landlord or Property Manager",
         "body_paragraphs": [
-          "Under ORS 90.459, I, {{tenant_full_name}}, request that the locks on {{rental_unit_address}} be changed promptly at landlord cost after my written request dated {{request_date}}.",
+          "Under ORS 90.459, I, {{tenant_full_name}}, request that the locks on {{rental_unit_address}} be changed or rekeyed promptly after my written request dated {{request_date}}. I understand ORS 90.459(2) makes the lock change my expense, and I ask to receive a new key.",
           "Co-tenant exclusion note: {{excluded_restrained_party_note}}. Per ORS 90.459(1), no protective order or police report is required unless excluding a restrained co-tenant."
         ],
         "signature_label": "Tenant Signature"
@@ -5225,7 +5218,7 @@
       "observed_practice": "Interim final rule added an extra requirement that medical frailty must significantly impair ability to work for expansion exemption eligibility.",
       "legal_requirement": "On Oct. 29, 2026 in Commonwealth of Massachusetts v. Oz (No. 1:26-cv-12962, D. Mass.), the court vacated 42 C.F.R. § 435.554(c)(5)(i) while leaving five frailty categories and 12-month claims lookback intact.",
       "cite": "Commonwealth of Massachusetts v. Oz, No. 1:26-cv-12962 (D. Mass. Oct. 29, 2026); 42 C.F.R. § 435.554",
-      "source_url": "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-G/section-435.554",
+      "source_url": "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-F/subject-group-ECFRae6babdeed513af/section-435.554",
       "resolution_status": "monitoring_in_court",
       "resolution_summary": "Marked community-engagement criterion Rule in court with Mass. v. Oz vacatur details, plus automated CourtListener docket 1:26-cv-12962 tracking.",
       "conformance_test_case": "OR-BEN-11"

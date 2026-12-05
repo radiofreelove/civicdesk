@@ -240,15 +240,17 @@ class _FlyerPreviewCard extends StatelessWidget {
     final textScale = MediaQuery.textScalerOf(context).scale(14.0) / 14.0;
     final concrete = bundle.workflows;
 
-    Widget buildItem(String iconName, String title, String summary, {bool wide = false}) {
+    Widget buildItem(
+      String iconName,
+      String title,
+      String summary, {
+      bool wide = false,
+    }) {
       return DecoratedBox(
         decoration: BoxDecoration(
           color: paperSubtle,
           borderRadius: BorderRadius.circular(CivicDesignTokens.radiusMd),
-          border: Border.all(
-            color: borderSubtle,
-            width: 1.0,
-          ),
+          border: Border.all(color: borderSubtle, width: 1.0),
         ),
         child: Padding(
           padding: const EdgeInsets.all(12),
@@ -272,10 +274,7 @@ class _FlyerPreviewCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       summary,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: inkSecondary,
-                      ),
+                      style: TextStyle(fontSize: 14, color: inkSecondary),
                     ),
                   ],
                 ),
@@ -303,9 +302,8 @@ class _FlyerPreviewCard extends StatelessWidget {
               headingLevel: 2,
               child: Text(
                 'Included offline topics',
-                style: Theme.of(
-                  context,
-                ).textTheme.titleLarge?.copyWith(color: inkPrimary),
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(color: inkPrimary),
               ),
             ),
             const SizedBox(height: 4),
@@ -316,8 +314,7 @@ class _FlyerPreviewCard extends StatelessWidget {
             const SizedBox(height: 12),
             LayoutBuilder(
               builder: (context, constraints) {
-                final twoCol =
-                    constraints.maxWidth >= 544.0 && textScale < 1.5;
+                final twoCol = constraints.maxWidth >= 544.0 && textScale < 1.5;
                 if (!twoCol) {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -343,7 +340,9 @@ class _FlyerPreviewCard extends StatelessWidget {
                 final rows = <Widget>[];
                 for (var i = 0; i < concrete.length; i += 2) {
                   final left = concrete[i];
-                  final right = i + 1 < concrete.length ? concrete[i + 1] : null;
+                  final right = i + 1 < concrete.length
+                      ? concrete[i + 1]
+                      : null;
                   rows.add(
                     IntrinsicHeight(
                       child: Row(

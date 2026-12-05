@@ -100,7 +100,7 @@ criteria:
         after_label: 5d custody / 21d hearing
         consequence: Respondent has 30 days after service to request a hearing (5 days if contesting temporary custody; 21 days otherwise).
         days: 30
-        unit: calendar
+        unit: calendar_court
         ics_title: Oregon FAPA 30-day contested-hearing window
     unlocks_bridges: []
     action_step:

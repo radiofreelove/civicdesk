@@ -64,7 +64,7 @@ criteria:
           label: Photo ID
           icon: id_card
       common_oververification: No doctor letter or newspaper notice.
-      rule_guardrail: Request 2+ certified copies. Oregon-born adults amending gender identity on birth records may use notarized Form OHA 2673 (ORS 432.235) with no court order.
+      rule_guardrail: "Get 2+ certified copies. Sex-change records seal on request (ORS 33.420(4)); name-only changes seal only for ACP members (ORS 33.420(3)(a)). Birth record: Form OHA 2673."
     when:
       "==": [{ var: "id_goal" }, "court_order"]
     clocks: []
@@ -186,7 +186,7 @@ criteria:
           label: Certified judgment
           icon: document
       common_oververification: Social Security requires a certified court copy, not a plain photocopy, and charges $0 to update your name card.
-      rule_guardrail: Oregon DMV checks legal names against SSA (required for REAL ID); wait 1–2 business days after SSA updates. Federal SSA sex-marker updates remain paused.
+      rule_guardrail: DMV checks names against SSA; wait 1–2 business days after SSA updates. SSA records sex at birth only (POMS RM 10212.200, eff. June 5, 2026).
     when:
       "==": [{ var: "id_goal" }, "court_order"]
     clocks: []
@@ -214,13 +214,13 @@ criteria:
     discretion: null
     verification:
       fact_ref: legal_identity_and_name_order
-      legally_sufficient: Certified court judgment for legal name (OAR 735-062-0014) and self-selected M, F, or X marker (OAR 735-062-0013). $30 license, $40 ID card, +$30 REAL ID.
+      legally_sufficient: Certified court judgment for legal name (OAR 735-062-0014) and self-selected M, F, or X marker (OAR 735-062-0013). $30 license, $40 ID card, +$30 each time a REAL ID is issued or replaced.
       proof_required:
         - id: certified_court_order
           label: Certified judgment
           icon: document
       common_oververification: Oregon DMV does not require a court order or doctor note for M, F, or X sex markers; replacement ID card fee is waived for verified homelessness (ORS 807.410).
-      rule_guardrail: Replacement driver license is $30 (ORS 807.370); replacement ID card is $40 (ORS 807.410, waived with homelessness verification); optional REAL ID adds $30 (ORS 807.460).
+      rule_guardrail: "Replacement license $30 (ORS 807.370); ID card $40 (ORS 807.410, waived if homeless). REAL ID adds $30 each issue or replacement (ORS 807.460): $60 or $70."
     when:
       "==": [{ var: "id_goal" }, "court_order"]
     clocks: []
@@ -238,7 +238,7 @@ criteria:
         - in_person
       official_url: https://www.oregon.gov/odot/dmv/pages/dv/chgname.aspx
       official_label: DMV steps
-      cover_slip_note: Presenting certified name-change judgment under OAR 735-062-0014 (and self-selected M, F, or X marker under OAR 735-062-0013). Replacement fees are $30 license (ORS 807.370) or $40 ID card (ORS 807.410, homelessness waiver available), plus +$30 optional REAL ID (ORS 807.460).
+      cover_slip_note: Presenting certified name-change judgment under OAR 735-062-0014 (and self-selected M, F, or X marker under OAR 735-062-0013). Fees are $30 license (ORS 807.370) or $40 ID card (ORS 807.410, homelessness waiver), +$30 per REAL ID issuance (ORS 807.460).
       also_update:
         - label: Oregon birth certificate
           detail: ORS 432.235 ($35 + $25/$30 copy); Form OHA 2673 needs no court order.
@@ -256,13 +256,13 @@ criteria:
     discretion: null
     verification:
       fact_ref: legal_identity_and_name_order
-      legally_sufficient: DMV replacement application self-selecting M, F, or X, with zero court order or medical proof ($30 license ORS 807.370, $40 ID ORS 807.410, +$30 REAL ID ORS 807.460).
+      legally_sufficient: DMV replacement application self-selecting M, F, or X, with zero court order or medical proof ($30 license ORS 807.370, $40 ID ORS 807.410, +$30 per REAL ID issuance or replacement ORS 807.460).
       proof_required:
         - id: current_id_card
           label: Current Oregon ID or license
           icon: id_card
       common_oververification: Oregon DMV does not require a court order, SSA change, or doctor letter for M, F, or X sex markers; homelessness waives the $40 replacement ID fee (ORS 807.410).
-      rule_guardrail: Optional federal REAL ID compliance adds $30 (ORS 807.460) once.
+      rule_guardrail: Optional REAL ID adds $30 every time it is issued, renewed, or replaced (ORS 807.460), so keeping REAL ID on a replacement costs $60 (license) or $70 (ID card).
     when:
       "==": [{ var: "id_goal" }, "dmv_update"]
     clocks: []
@@ -280,7 +280,7 @@ criteria:
         - in_person
       official_url: https://www.oregon.gov/odot/dmv/pages/dv/chgname.aspx
       official_label: DMV steps
-      cover_slip_note: Under OAR 735-062-0013(3)(c) and (4), M, F, or X sex designation on an Oregon license ($30 ORS 807.370) or ID card ($40 ORS 807.410, homelessness waiver available; +$30 REAL ID ORS 807.460) updates by applicant selection without court or medical proof.
+      cover_slip_note: Under OAR 735-062-0013(3)(c) and (4), M, F, or X sex designation on an Oregon license ($30 ORS 807.370) or ID card ($40 ORS 807.410, homelessness waiver available; +$30 per REAL ID issuance or replacement ORS 807.460) updates by applicant selection without court or medical proof.
       also_update:
         - label: Oregon birth certificate (optional)
           detail: Amend birth-record name/sex under ORS 432.235 ($35 + $25/$30 copy) using notarized Form OHA 2673 without court order.
@@ -295,7 +295,7 @@ criteria:
     discretion: null
     verification:
       fact_ref: ssa_identity_record
-      legally_sufficient: Legal name changes process on Form SS-5 ($0, 20 C.F.R. 422.110) and DS-82/DS-11/DS-5504; updated or X federal sex markers are paused under Supreme Court stay.
+      legally_sufficient: Free Form SS-5 updates your SSA name without sending a passport (20 C.F.R. 422.110). DS-82/DS-5504 mean mailing your passport; new ones print sex at birth only.
       proof_required: []
       common_oververification: Federal passport rules currently require sex assigned at birth; do not mail an existing updated or X passport because renewal or name update can revert the marker.
       rule_guardrail: Existing updated or X passports remain valid until expiration under travel.state.gov guidance while Orr v. Trump (No. 1:25-cv-10313, D. Mass.) remains ongoing.
@@ -312,5 +312,5 @@ criteria:
         - online
       official_url: https://travel.state.gov/content/travel/en/passports/have-passport/change-correct.html
       official_label: Travel.State.gov
-      callout_note: "Do not mail passport during stay; use SS-5/DS forms."
-      cover_slip_note: "Under EO 14168 and the Nov. 6, 2025 stay in Trump v. Orr (D. Mass. No. 1:25-cv-10313), travel.state.gov issues U.S. passports only with sex assigned at birth; prior passports stay valid until expiration and name updates continue on SS-5 ($0) and DS-82/11/5504."
+      callout_note: "Don't mail a valid passport; DS-82/DS-5504 require mailing it."
+      cover_slip_note: "Under EO 14168 and the Nov. 6, 2025 stay in Trump v. Orr, passports issue only with sex at birth; prior passports stay valid until expiration. SSA name updates use free Form SS-5 with no passport; DS-82/DS-5504 require surrendering the passport."

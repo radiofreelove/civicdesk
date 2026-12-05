@@ -10,7 +10,7 @@ criterion_ids:
 cite: ORS 33.410; ORS 33.460; ORS 21.145
 source_url: https://www.courts.oregon.gov/programs/family/forms/pages/name-sex-change.aspx
 source_retrieved: "2026-12-03"
-form_revision_date: "2025-01"
+form_revision_date: "2026-10"
 official_pdf_url: https://www.courts.oregon.gov/forms/Documents/Name-and-Sex-Change-Packet-Adult.pdf
 bundled_pdf_asset: /assets/forms/Name-and-Sex-Change-Packet-Adult.pdf
 bundled_pdf_sha256: 23b05b61e734cce722d4b259b6bf3f4ef49e5b7337bce0e826b451fd34e013cb
@@ -58,13 +58,14 @@ fields:
     sensitive: false
     placeholder: Male, Female, Nonbinary, or leave blank
   - field_id: request_sealed_record_note
-    label: Seal request note (if safety applies)
-    portal_field_label: Sealed Record Request (ORS 33.420/33.460)
+    label: Seal request note (sex change or ACP)
+    portal_field_label: Sealed Record Request (ORS 33.420(3)(a)/(4))
     input_type: text
     fact_ref: domestic_safety_verification
     optional: true
     sensitive: true
-    placeholder: Optional note requesting sealed record access
+    placeholder: Sex change, or name change as ACP participant
+    help_note: Sex-change records seal on request (ORS 33.420(4)). Name-only changes seal only for Address Confidentiality Program participants (ORS 33.420(3)(a)).
   - field_id: medical_transition_records
     label: Medical or surgical transition records
     portal_field_label: Medical Records
@@ -72,7 +73,7 @@ fields:
     fact_ref: legal_identity_and_name_order
     optional: true
     sensitive: true
-    deeming_reason: Not required - withheld under ORS 33.460(3) (no medical proof required)
+    deeming_reason: Not required - withheld under ORS 33.460(1) (no medical proof required)
   - field_id: newspaper_publication_proof
     label: Newspaper publication affidavit
     portal_field_label: Newspaper Notice

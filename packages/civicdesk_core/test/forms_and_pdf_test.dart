@@ -163,124 +163,130 @@ void main() {
       },
     );
 
-    test(
-      'buildCivicPacketPdf generates valid %PDF-1.7 AcroForm without leaking withheld values',
-      () {
-        final preview = evaluateDisclosure(
-          feeWaiverForm,
-          vaultFacts: {
-            'applicant_full_name': 'Alex Rivera',
-            'county_circuit_court': 'Multnomah',
-            'monthly_gross_wages': 'SECRET_WAGE_1950',
-          },
-          hasBenefitDeeming: true,
-        );
-        final pdfBytes = buildCivicPacketPdf(
-          form: feeWaiverForm,
-          preview: preview,
-          generatedDateIso: '2026-12-03',
-        );
-        final pdfText = latin1.decode(pdfBytes);
+    test('buildCivicPacketPdf builds a court prep sheet (no AcroForm) without leaking withheld values', () {
+      final preview = evaluateDisclosure(
+        feeWaiverForm,
+        vaultFacts: {
+          'applicant_full_name': 'Alex Rivera',
+          'county_circuit_court': 'Multnomah',
+          'monthly_gross_wages': 'SECRET_WAGE_1950',
+        },
+        hasBenefitDeeming: true,
+      );
+      final pdfBytes = buildCivicPacketPdf(
+        form: feeWaiverForm,
+        preview: preview,
+        generatedDateIso: '2026-12-03',
+      );
+      final pdfText = latin1.decode(pdfBytes);
 
-        expect(pdfText.startsWith('%PDF-1.7\n'), isTrue);
-        expect(pdfText.trimRight().endsWith('%%EOF'), isTrue);
-        expect(pdfText, contains('/AcroForm'));
-        expect(pdfText, contains('/T (applicant_full_name) /V (Alex Rivera)'));
-        expect(pdfText, contains('[WITHHELD] Monthly Gross Wages'));
-        expect(pdfText, isNot(contains('SECRET_WAGE_1950')));
-      },
-    );
+      expect(pdfText.startsWith('%PDF-1.7\n'), isTrue);
+      expect(pdfText.trimRight().endsWith('%%EOF'), isTrue);
+      // Flat court forms get an honest prep sheet: no fillable fields and
+      // no coordinate overlays, just box-by-box answers to copy by hand.
+      expect(pdfText, isNot(contains('/AcroForm')));
+      expect(pdfText, contains('COURT FORM PREP SHEET'));
+      expect(pdfText, contains('1. CivicDesk did not fill in or change'));
+      expect(pdfText, contains('BOX-BY-BOX ANSWERS'));
+      expect(pdfText, contains('1. Applicant Name:'));
+      expect(pdfText, contains('(Alex Rivera)'));
+      expect(pdfText, contains('[WITHHELD] Monthly Gross Wages'));
+      expect(pdfText, contains('Gen-FeeWaiver-Applic-Decl.pdf'));
+      expect(pdfText, isNot(contains('SECRET_WAGE_1950')));
+      expect(
+        packetDownloadFilename(feeWaiverForm),
+        equals('or-ojd-fee-waiver-prep-sheet.pdf'),
+      );
+      expect(packetDownloadFilename(noticeForm), equals('document.pdf'));
+      expect(
+        courtPrepSheetButtonLabel,
+        equals('Download prep sheet + blank court form'),
+      );
+    });
 
-    test(
-      'buildCivicPacketPdf includes +3d ORS 90.155 mail rule and keeps forwarding address withheld',
-      () {
-        final preview = evaluateDisclosure(
-          noticeForm,
-          vaultFacts: {
-            'tenant_full_name': 'Jordan Lee',
-            'forwarding_safe_address': '999 SECRET SAFE AVE',
-          },
-        );
-        final pdfBytes = buildCivicPacketPdf(
-          form: noticeForm,
-          preview: preview,
-          generatedDateIso: '2026-12-03',
-          servedByMail: true,
-        );
-        final pdfText = latin1.decode(pdfBytes);
+    test('buildCivicPacketPdf includes +3d ORS 90.155 mail rule and keeps forwarding address withheld', () {
+      final preview = evaluateDisclosure(
+        noticeForm,
+        vaultFacts: {
+          'tenant_full_name': 'Jordan Lee',
+          'forwarding_safe_address': '999 SECRET SAFE AVE',
+        },
+      );
+      final pdfBytes = buildCivicPacketPdf(
+        form: noticeForm,
+        preview: preview,
+        generatedDateIso: '2026-12-03',
+        servedByMail: true,
+      );
+      final pdfText = latin1.decode(pdfBytes);
 
-        expect(pdfText, contains('+3 calendar days per ORS 90.155'));
-        expect(pdfText, contains('Jordan Lee'));
-        expect(pdfText, isNot(contains('999 SECRET SAFE AVE')));
-      },
-    );
+      expect(pdfText, contains('/AcroForm'));
+      expect(pdfText, contains('/T (tenant_full_name) /V (Jordan Lee)'));
+      expect(pdfText, contains('+3 calendar days per ORS 90.155'));
+      expect(pdfText, contains('Jordan Lee'));
+      expect(pdfText, isNot(contains('999 SECRET SAFE AVE')));
+    });
 
-    test(
-      'DecisionMode.mixedHeaderLabel and mixedSublineFor preserve canonical labels and order',
-      () {
-        expect(DecisionMode.ruleBound.label, equals('Set by law'));
-        expect(
-          DecisionMode.ruleBound.shortMeaning,
-          equals('Applies if you meet rules.'),
-        );
-        expect(DecisionMode.judgmentBound.label, equals('Case-by-case'));
-        expect(
-          DecisionMode.judgmentBound.shortMeaning,
-          equals('Judge or worker decides.'),
-        );
-        expect(DecisionMode.inCourt.label, equals('Challenged in court'));
-        expect(
-          DecisionMode.inCourt.shortMeaning,
-          equals('Active lawsuit affects rule.'),
-        );
-        expect(DecisionMode.localVaries.label, equals('Varies locally'));
-        expect(
-          DecisionMode.localVaries.shortMeaning,
-          equals('Depends on local office.'),
-        );
+    test('DecisionMode.mixedHeaderLabel and mixedSublineFor preserve canonical labels and order', () {
+      expect(DecisionMode.ruleBound.label, equals('Set by law'));
+      expect(
+        DecisionMode.ruleBound.shortMeaning,
+        equals('Applies if you meet rules.'),
+      );
+      expect(DecisionMode.judgmentBound.label, equals('Case-by-case'));
+      expect(
+        DecisionMode.judgmentBound.shortMeaning,
+        equals('Judge or worker decides.'),
+      );
+      expect(DecisionMode.inCourt.label, equals('Challenged in court'));
+      expect(
+        DecisionMode.inCourt.shortMeaning,
+        equals('Active lawsuit affects rule.'),
+      );
+      expect(DecisionMode.localVaries.label, equals('Varies locally'));
+      expect(
+        DecisionMode.localVaries.shortMeaning,
+        equals('Depends on local office.'),
+      );
 
-        expect(DecisionMode.mixedHeaderLabel, equals('Mixed rule types'));
-        expect(DecisionMode.mixedSublineFor(const []), isEmpty);
-        expect(
-          DecisionMode.mixedSublineFor(const [
-            DecisionMode.ruleBound,
-            DecisionMode.ruleBound,
-          ]),
-          equals('Applies if you meet rules.'),
-        );
-        expect(
-          DecisionMode.mixedSublineFor(const [
-            DecisionMode.ruleBound,
-            DecisionMode.inCourt,
-            DecisionMode.judgmentBound,
-            DecisionMode.inCourt,
-          ]),
-          equals(
-            'Steps below: Challenged in court \u00B7 Case-by-case \u00B7 Set by law.',
-          ),
-        );
-      },
-    );
+      expect(DecisionMode.mixedHeaderLabel, equals('Mixed rule types'));
+      expect(DecisionMode.mixedSublineFor(const []), isEmpty);
+      expect(
+        DecisionMode.mixedSublineFor(const [
+          DecisionMode.ruleBound,
+          DecisionMode.ruleBound,
+        ]),
+        equals('Applies if you meet rules.'),
+      );
+      expect(
+        DecisionMode.mixedSublineFor(const [
+          DecisionMode.ruleBound,
+          DecisionMode.inCourt,
+          DecisionMode.judgmentBound,
+          DecisionMode.inCourt,
+        ]),
+        equals(
+          'Steps below: Challenged in court \u00B7 Case-by-case \u00B7 Set by law.',
+        ),
+      );
+    });
 
-    test(
-      'FormDefinition scopes usesBenefitDeeming and deduplicates displayHeading citations',
-      () {
-        expect(feeWaiverForm.usesBenefitDeeming, isTrue);
-        expect(noticeForm.usesBenefitDeeming, isFalse);
-        expect(
-          noticeForm.displayHeading,
-          equals('14-Day Lease Release Notice (ORS 90.453)'),
-        );
-        final multiCiteForm = FormDefinition.fromJson({
-          ...noticeForm.toJson(),
-          'title': '14-Day Survivor Lease Release Notice (ORS 90.453)',
-          'cite': 'ORS 90.453; ORS 90.456',
-        });
-        expect(
-          multiCiteForm.displayHeading,
-          equals('14-Day Survivor Lease Release Notice (ORS 90.453; ORS 90.456)'),
-        );
-      },
-    );
+    test('FormDefinition scopes usesBenefitDeeming and deduplicates displayHeading citations', () {
+      expect(feeWaiverForm.usesBenefitDeeming, isTrue);
+      expect(noticeForm.usesBenefitDeeming, isFalse);
+      expect(
+        noticeForm.displayHeading,
+        equals('14-Day Lease Release Notice (ORS 90.453)'),
+      );
+      final multiCiteForm = FormDefinition.fromJson({
+        ...noticeForm.toJson(),
+        'title': '14-Day Survivor Lease Release Notice (ORS 90.453)',
+        'cite': 'ORS 90.453; ORS 90.456',
+      });
+      expect(
+        multiCiteForm.displayHeading,
+        equals('14-Day Survivor Lease Release Notice (ORS 90.453; ORS 90.456)'),
+      );
+    });
   });
 }

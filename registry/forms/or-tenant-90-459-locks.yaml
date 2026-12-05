@@ -24,7 +24,7 @@ notice_template:
   statutory_recipient_label: Landlord or Property Manager
   supports_mail_plus_days: null
   body_paragraphs:
-    - "Under ORS 90.459, I, {{tenant_full_name}}, request that the locks on {{rental_unit_address}} be changed promptly at landlord cost after my written request dated {{request_date}}."
+    - "Under ORS 90.459, I, {{tenant_full_name}}, request that the locks on {{rental_unit_address}} be changed or rekeyed promptly after my written request dated {{request_date}}. I understand ORS 90.459(2) makes the lock change my expense, and I ask to receive a new key."
     - "Co-tenant exclusion note: {{excluded_restrained_party_note}}. Per ORS 90.459(1), no protective order or police report is required unless excluding a restrained co-tenant."
   signature_label: Tenant Signature
 fields:

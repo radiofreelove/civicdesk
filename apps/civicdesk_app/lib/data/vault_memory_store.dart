@@ -43,6 +43,22 @@ class VaultMemoryStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Replaces every entered fact with a decrypted `.civicbundle` payload.
+  void replaceAll({
+    required Map<String, String> facts,
+    Set<String> omittedOptionalIds = const {},
+    bool? benefitDeeming,
+  }) {
+    _facts
+      ..clear()
+      ..addAll(facts);
+    _omittedOptionalIds
+      ..clear()
+      ..addAll(omittedOptionalIds);
+    _benefitDeemingOverride = benefitDeeming;
+    notifyListeners();
+  }
+
   void wipe() {
     if (_facts.isEmpty &&
         _omittedOptionalIds.isEmpty &&

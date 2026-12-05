@@ -3,6 +3,8 @@ import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 export const BUNDLE_FORMAT = "civicbundle-v1";
 export const BUNDLE_VERSION = 1;
 export const PBKDF2_ITERATIONS = 600_000;
+/** Upper bound on imported bundle iterations so a crafted file cannot freeze the tab. */
+export const PBKDF2_MAX_ITERATIONS = 10_000_000;
 export const SALT_BYTES = 16;
 export const IV_BYTES = 12;
 
@@ -103,6 +105,11 @@ function toAb(bytes: Uint8Array): ArrayBuffer {
   const copy = new Uint8Array(bytes.byteLength);
   copy.set(bytes);
   return copy.buffer;
+}
+
+/** Zero an ArrayBuffer copy that held passphrase or plaintext bytes. */
+function zeroAb(buf: ArrayBuffer): void {
+  new Uint8Array(buf).fill(0);
 }
 
 function bytesToBase64(bytes: Uint8Array): string {
@@ -265,6 +272,7 @@ export async function exportCivicBundle(
   const salt = crypto.getRandomValues(new Uint8Array(SALT_BYTES));
   const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
   const passBytes = encoder.encode(passphrase);
+  const passAb = toAb(passBytes);
   const payloadObj: Record<string, string> = {};
   vaultFacts.forEach((val, key) => {
     if (val.length > 0) payloadObj[key] = val;
@@ -277,11 +285,12 @@ export async function exportCivicBundle(
       benefit_deeming: extraMeta?.benefitDeeming ?? benefitDeemingOverride,
     })
   );
+  const plainAb = toAb(plainBytes);
 
   try {
     const baseKey = await crypto.subtle.importKey(
       "raw",
-      toAb(passBytes),
+      passAb,
       "PBKDF2",
       false,
       ["deriveKey"]
@@ -301,7 +310,7 @@ export async function exportCivicBundle(
     const cipherBuf = await crypto.subtle.encrypt(
       { name: "AES-GCM", iv: toAb(iv), tagLength: 128 },
       aesKey,
-      toAb(plainBytes)
+      plainAb
     );
     return {
       format: BUNDLE_FORMAT,
@@ -316,6 +325,8 @@ export async function exportCivicBundle(
   } finally {
     passBytes.fill(0);
     plainBytes.fill(0);
+    zeroAb(passAb);
+    zeroAb(plainAb);
   }
 }
 
@@ -338,7 +349,8 @@ export async function importCivicBundle(
     parsed.kdf !== "PBKDF2-SHA256" ||
     parsed.cipher !== "AES-256-GCM" ||
     typeof parsed.iterations !== "number" ||
-    parsed.iterations < PBKDF2_ITERATIONS
+    parsed.iterations < PBKDF2_ITERATIONS ||
+    parsed.iterations > PBKDF2_MAX_ITERATIONS
   ) {
     throw new Error("Unsupported or downgraded .civicbundle parameters.");
   }
@@ -352,11 +364,12 @@ export async function importCivicBundle(
 
   const encoder = new TextEncoder();
   const passBytes = encoder.encode(passphrase);
+  const passAb = toAb(passBytes);
   let decryptedBytes: Uint8Array | null = null;
   try {
     const baseKey = await crypto.subtle.importKey(
       "raw",
-      toAb(passBytes),
+      passAb,
       "PBKDF2",
       false,
       ["deriveKey"]
@@ -407,6 +420,7 @@ export async function importCivicBundle(
     return count;
   } finally {
     passBytes.fill(0);
+    zeroAb(passAb);
     if (decryptedBytes) decryptedBytes.fill(0);
   }
 }
@@ -468,6 +482,21 @@ function interpolateNotice(
   });
 }
 
+const COURT_PREP_SHEET_STEPS: readonly string[] = [
+  "1. CivicDesk did not fill in or change the court form. The official blank form follows this sheet, untouched.",
+  "2. Find each box named below on the court form. Copy the answer by hand in blue or black ink.",
+  "3. Leave a box blank if it does not apply. Read the court form's own instructions before you sign.",
+  "4. File only the court form pages. Keep this prep sheet for yourself - do not file it.",
+];
+
+/** Neutral filename for safety-sensitive downloads (no form id in the name). */
+export function packetDownloadFilename(form: FormDefinition): string {
+  if (form.safety_sensitive) return "document.pdf";
+  return form.target_type === "official_acroform_pdf"
+    ? `${form.form_id}-prep-sheet-and-blank-form.pdf`
+    : `${form.form_id}-packet.pdf`;
+}
+
 async function generatePacketPdfBytes(
   form: FormDefinition,
   preview: DisclosurePreview,
@@ -514,9 +543,13 @@ async function generatePacketPdfBytes(
     }
   };
 
+  // Official OJD court PDFs are flat (no /AcroForm fields). CivicDesk never
+  // draws onto them: it builds an honest prep sheet and appends the untouched
+  // official form so the person copies each answer into the matching box.
+  const isCourtPrepSheet = form.target_type === "official_acroform_pdf";
   const subtitle =
-    form.target_type === "official_acroform_pdf"
-      ? "CIVICDESK FILING & STATUTORY DEEMING COVER SHEET"
+    isCourtPrepSheet
+      ? "CIVICDESK PREP SHEET - COPY ONTO THE BLANK COURT FORM THAT FOLLOWS"
       : form.target_type === "printable_statutory_notice"
         ? "OREGON STATUTORY NOTICE - PRINT, SIGN & SERVE"
         : "CIVICDESK PORTAL TRANSFER & MINIMAL-DISCLOSURE SHEET";
@@ -527,6 +560,14 @@ async function generatePacketPdfBytes(
     `Authority: ${form.cite} | Prepared UTC: ${new Date().toISOString().slice(0, 10)}`,
     { size: 9, gap: 6 }
   );
+
+  if (isCourtPrepSheet) {
+    drawTextLines("HOW TO USE THIS PREP SHEET", { size: 10, bold: true, gap: 3 });
+    for (const line of COURT_PREP_SHEET_STEPS) {
+      drawTextLines(line, { size: 9.5, gap: 3 });
+    }
+    y -= 4;
+  }
 
   if (preview.benefitDeemingActive && form.deeming_summary) {
     drawTextLines(`STATUTORY DEEMING ACTIVE: ${form.deeming_summary}`, {
@@ -561,11 +602,27 @@ async function generatePacketPdfBytes(
   }
 
   drawTextLines(
-    `INCLUDED FIELDS (${preview.exportable.length} of ${form.fields.length})`,
+    isCourtPrepSheet
+      ? `BOX-BY-BOX ANSWERS (${preview.exportable.length} of ${form.fields.length})`
+      : `INCLUDED FIELDS (${preview.exportable.length} of ${form.fields.length})`,
     { size: 10, bold: true, gap: 4 }
   );
 
-  for (const item of preview.exportable) {
+  if (isCourtPrepSheet) {
+    preview.exportable.forEach((item, idx) => {
+      drawTextLines(`${idx + 1}. Court form box: ${item.field.portal_field_label}`, {
+        size: 9.5,
+        bold: true,
+        gap: 2,
+      });
+      drawTextLines(
+        `   Write: ${asciiSafe(item.value) || "(left blank - fill in by hand)"}`,
+        { size: 10, gap: 5 }
+      );
+    });
+  }
+
+  for (const item of isCourtPrepSheet ? [] : preview.exportable) {
     const isTextarea = item.field.input_type === "textarea";
     const fieldH = isTextarea ? 38 : 22;
     ensureSpace(fieldH + 22);
@@ -876,9 +933,12 @@ export async function mountPacketPanel(detailsEl: HTMLDetailsElement): Promise<v
             ? document.createElement("textarea")
             : document.createElement("input");
         input.id = inputId;
-        input.name = item.field.field_id;
+        // No `name`: keeps PII out of browser form-history autofill.
         input.className = "cd-pkt-input";
         input.setAttribute("autocomplete", "off");
+        // Enhanced cloud spellcheckers can transmit typed text off-device.
+        input.spellcheck = false;
+        input.setAttribute("autocorrect", "off");
         input.dataset.cdVaultField = item.field.field_id;
         if (input instanceof HTMLInputElement) {
           input.type = item.field.input_type === "date" ? "date" : "text";
@@ -973,7 +1033,7 @@ export async function mountPacketPanel(detailsEl: HTMLDetailsElement): Promise<v
         previewHead.className = "cd-section-label";
         previewHead.textContent = isPortal
           ? "Portal transfer values"
-          : "Packet preview (included fields only)";
+          : "Prep sheet: copy each line onto the court form";
         dynamicContainer.appendChild(previewHead);
 
         const list = document.createElement("ul");
@@ -1028,13 +1088,13 @@ export async function mountPacketPanel(detailsEl: HTMLDetailsElement): Promise<v
     pdfBtn.dataset.cdDownloadPdf = "true";
     pdfBtn.textContent =
       selectedForm.target_type === "official_acroform_pdf"
-        ? "Download prefilled PDF packet"
+        ? "Download prep sheet + blank court form"
         : selectedForm.target_type === "printable_statutory_notice"
           ? "Download fillable notice PDF"
           : "Download PDF summary";
     pdfBtn.addEventListener("click", async () => {
       try {
-        setStatus("Building packet PDF on this device...");
+        setStatus("Building PDF on this device...");
         const curPreview = evaluateFormDisclosure(
           selectedForm,
           resolveActiveDeeming()
@@ -1044,12 +1104,9 @@ export async function mountPacketPanel(detailsEl: HTMLDetailsElement): Promise<v
           curPreview,
           mailPlusSelected
         );
-        triggerDownload(
-          bytes,
-          `${selectedForm.form_id}-packet.pdf`,
-          "application/pdf"
-        );
-        setStatus(`Prepared ${selectedForm.form_id}-packet.pdf (${bytes.byteLength} bytes).`);
+        const filename = packetDownloadFilename(selectedForm);
+        triggerDownload(bytes, filename, "application/pdf");
+        setStatus(`Prepared ${filename} (${bytes.byteLength} bytes).`);
       } catch (err) {
         setStatus(
           err instanceof Error ? err.message : "Could not generate PDF.",

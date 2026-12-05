@@ -28,7 +28,7 @@ notice_template:
   body_paragraphs:
     - "Under ORS 90.453, I, {{tenant_full_name}}, give written notice releasing my tenancy at {{rental_unit_address}} effective {{termination_release_date}} (at least 14 days from delivery; add +3 calendar days if served by first-class mail under ORS 90.155)."
     - "Attached is qualifying third-party verification ({{verification_document_type}}). Immediate family members included in this release: {{protected_household_members}}."
-    - "Pursuant to ORS 90.453(6), no early-termination fee or penalty applies, and landlord must keep this notice and verification confidential under ORS 90.453(4)."
+    - "Under ORS 90.453(4)(b), no early-termination fee or penalty applies, and under ORS 90.453(6) the landlord must keep this notice and verification confidential."
   signature_label: Tenant Signature
 fields:
   - field_id: tenant_full_name

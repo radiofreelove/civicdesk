@@ -108,7 +108,11 @@ class BridgesPage extends StatelessComponent {
   Component _buildBridgeCard(LegalBridge b) {
     final skipType = b.rung == 6 ? 'Automatic agency match' : 'Counts as proof';
     final srcLabel = '${b.cite} (${sourceHostLabel(b.sourceUrl)})';
-    return article(id: b.bridgeId, classes: 'cd-card', [
+    return article(
+        id: b.bridgeId,
+        classes: 'cd-card',
+        attributes: const {'data-cd-print-card': 'true'},
+        [
       div(classes: 'cd-pass-head', [
         h2([Component.text(b.toLabel)]),
         PassHeaderAuthority(modes: [b.decisionMode], primary: b.decisionMode),
@@ -178,8 +182,11 @@ class BridgesPage extends StatelessComponent {
             const div(classes: 'cd-tools-row cd-no-print', [
               button(
                 type: ButtonType.button,
-                classes: 'cd-btn cd-btn-secondary',
-                attributes: {'data-cd-print': 'true'},
+                classes: 'cd-btn cd-btn-secondary cd-js-only',
+                attributes: {
+                  'data-cd-print': 'true',
+                  'data-cd-print-scope': 'card',
+                },
                 [
                   IconSvg('printer', small: true),
                   span([Component.text('Print slip')]),

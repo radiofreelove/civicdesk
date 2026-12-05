@@ -266,8 +266,18 @@ enum ClockTrigger {
   };
 }
 
+/// How a [RuleClock] counts days.
+///
+/// - [calendar]: consecutive calendar days with no roll-forward (ORS Ch. 90
+///   landlord-tenant notices, ORS 90.160(1)).
+/// - [calendarCourt]: consecutive calendar days, but a final day on a
+///   Saturday, Sunday, or legal holiday (ORS 187.010) rolls forward to the next
+///   court day (ORS 174.120; ORCP 10 A).
+/// - [business]: weekdays only.
+/// - [judicial]: weekdays excluding statutory holidays.
 enum ClockUnit {
   calendar('calendar'),
+  calendarCourt('calendar_court'),
   business('business'),
   judicial('judicial');
 
@@ -277,6 +287,7 @@ enum ClockUnit {
 
   static ClockUnit fromWire(String value) => switch (value) {
     'calendar' => ClockUnit.calendar,
+    'calendar_court' => ClockUnit.calendarCourt,
     'business' => ClockUnit.business,
     'judicial' => ClockUnit.judicial,
     _ => throw FormatException('Unknown clock unit: "$value"'),
