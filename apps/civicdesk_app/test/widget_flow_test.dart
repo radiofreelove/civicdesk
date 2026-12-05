@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:civicdesk_app/data/packet_file_exporter.dart';
 import 'package:civicdesk_app/data/vault_memory_store.dart';
 import 'package:civicdesk_app/main.dart';
 import 'package:civicdesk_app/ui/core/theme/theme_controller.dart';
@@ -9,6 +10,20 @@ import 'package:civicdesk_core/civicdesk_core.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// Captures files handed to the OS save / share sheet without platform channels.
+class _FakePacketFileExporter extends PacketFileExporter {
+  final List<ExportFile> saved = [];
+
+  @override
+  Future<bool> saveFiles(List<ExportFile> files) async {
+    saved.addAll(files);
+    return true;
+  }
+
+  @override
+  Future<Uint8List?> pickBundleFile() async => null;
+}
 
 CivicRegistryBundle _loadLiveBundle() {
   final file = File('assets/registry_bundle.json');
@@ -616,11 +631,39 @@ void main() {
         );
         await tester.ensureVisible(pdfBtn);
         await tester.pumpAndSettle();
-        await tester.tap(pdfBtn);
+        expect(
+          find.text('Download prep sheet + blank court form'),
+          findsOneWidget,
+        );
+        final fakeExporter = _FakePacketFileExporter();
+        final previousExporter = PacketFileExporter.instance;
+        PacketFileExporter.instance = fakeExporter;
+        addTearDown(() => PacketFileExporter.instance = previousExporter);
+        await tester.runAsync(() async {
+          await tester.tap(pdfBtn);
+          for (var i = 0; i < 50 && fakeExporter.saved.isEmpty; i++) {
+            await Future<void>.delayed(const Duration(milliseconds: 20));
+          }
+        });
         await tester.pumpAndSettle();
-        expect(find.text('Offline %PDF-1.7 packet ready'), findsOneWidget);
-        await tester.tap(find.text('Close'));
-        await tester.pumpAndSettle();
+        // Prep sheet + untouched, SHA-checked blank OJD form are both saved.
+        expect(fakeExporter.saved.length, equals(2));
+        expect(
+          fakeExporter.saved.first.name,
+          equals('or-ojd-fee-waiver-prep-sheet.pdf'),
+        );
+        expect(
+          latin1.decode(fakeExporter.saved.first.bytes),
+          isNot(contains('/AcroForm')),
+        );
+        expect(
+          fakeExporter.saved.last.name,
+          equals('Gen-FeeWaiver-Applic-Decl.pdf'),
+        );
+        expect(
+          find.byKey(const Key('packet-save-status')),
+          findsOneWidget,
+        );
 
         // Switch to Safety route & trigger Quick Exit -> VaultMemoryStore wiped clean
         await tester.tap(find.byKey(const Key('brand-home-btn')));

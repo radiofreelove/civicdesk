@@ -272,4 +272,46 @@ void main() {
       });
     });
   });
+
+  group('ClockUnit.calendarCourt (ORS 174.120 / ORCP 10 A roll-forward)', () {
+    test('parses the calendar_court wire value', () {
+      expect(ClockUnit.fromWire('calendar_court'), ClockUnit.calendarCourt);
+      expect(ClockUnit.calendarCourt.wireValue, 'calendar_court');
+    });
+
+    test('Sunday final day rolls to Monday; plain calendar does not', () {
+      final start = DateTime.utc(2026, 11, 27); // +30d = Sun, Dec 27, 2026
+      final court = DeadlineCalculator.compute(
+        startDateUtc: start,
+        baseDays: 30,
+        unit: ClockUnit.calendarCourt,
+      );
+      final plain = DeadlineCalculator.compute(
+        startDateUtc: start,
+        baseDays: 30,
+        unit: ClockUnit.calendar,
+      );
+      expect(court.targetDateUtc, DateTime.utc(2026, 12, 28));
+      expect(plain.targetDateUtc, DateTime.utc(2026, 12, 27));
+    });
+
+    test('ORS 187.010 holiday final day rolls past the weekend', () {
+      // +30d = Fri, Dec 25, 2026 (Christmas) -> Sat, Sun -> Mon, Dec 28.
+      final calc = DeadlineCalculator.compute(
+        startDateUtc: DateTime.utc(2026, 11, 25),
+        baseDays: 30,
+        unit: ClockUnit.calendarCourt,
+      );
+      expect(calc.targetDateUtc, DateTime.utc(2026, 12, 28));
+    });
+
+    test('weekday final day is unchanged', () {
+      final calc = DeadlineCalculator.compute(
+        startDateUtc: DateTime.utc(2026, 12, 1),
+        baseDays: 30,
+        unit: ClockUnit.calendarCourt,
+      );
+      expect(calc.targetDateUtc, DateTime.utc(2026, 12, 31));
+    });
+  });
 }

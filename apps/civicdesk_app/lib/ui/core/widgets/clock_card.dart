@@ -194,8 +194,9 @@ class _ClockCardState extends State<ClockCard> {
     final alt = clock.alternateDays;
     final mailExtra = clock.mailExtraDays;
     final textScale = MediaQuery.textScalerOf(context).scale(14.0) / 14.0;
-    final defaultDeadlineLabel =
-        alt != null && _selectedDays == alt.days ? alt.label : clock.deadlineLabel;
+    final defaultDeadlineLabel = alt != null && _selectedDays == alt.days
+        ? alt.label
+        : clock.deadlineLabel;
     final deadlineDisplay = _calculation != null
         ? (_isPastDeadline
               ? '${formatHumanWeekdayDate(_calculation!.targetDateUtc)} (passed)'
@@ -598,8 +599,7 @@ class _UnifiedClockCardState extends State<UnifiedClockCard> {
         _trackStatuses = List<String?>.filled(widget.clocks.length, null);
         _isWarning = true;
         _errorText = 'Use YYYY-MM-DD (for example 2026-12-01)';
-        _sharedWarning =
-            'Warning: Enter a valid date as YYYY-MM-DD (for example 2026-12-01).';
+        _sharedWarning = 'Warning: Enter a valid date as YYYY-MM-DD (for example 2026-12-01).';
       });
       return;
     }
@@ -610,8 +610,7 @@ class _UnifiedClockCardState extends State<UnifiedClockCard> {
         _trackStatuses = List<String?>.filled(widget.clocks.length, null);
         _isWarning = true;
         _errorText = 'Must be within the past year or next 5 years';
-        _sharedWarning =
-            'Warning: Check the year: enter a start date within the past year or next 5 years.';
+        _sharedWarning = 'Warning: Check the year: enter a start date within the past year or next 5 years.';
       });
       return;
     }
@@ -673,8 +672,7 @@ class _UnifiedClockCardState extends State<UnifiedClockCard> {
         setState(() {
           _isWarning = true;
           _errorText = 'Enter a start date or tap Today';
-          _sharedWarning =
-              'Warning: Enter the start date first (or tap Today) to calculate the right deadline.';
+          _sharedWarning = 'Warning: Enter the start date first (or tap Today) to calculate the right deadline.';
         });
       }
       return;
@@ -870,8 +868,7 @@ class _UnifiedClockCardState extends State<UnifiedClockCard> {
                 Semantics(
                   container: true,
                   liveRegion: true,
-                  child:
-                      i < _trackStatuses.length && _trackStatuses[i] != null
+                  child: i < _trackStatuses.length && _trackStatuses[i] != null
                       ? Padding(
                           padding: const EdgeInsets.only(top: 10),
                           child: DecoratedBox(
@@ -886,8 +883,7 @@ class _UnifiedClockCardState extends State<UnifiedClockCard> {
                                   : Border(
                                       left: BorderSide(
                                         color: palette.accentPrimary,
-                                        width:
-                                            CivicDesignTokens.accentBarWidth,
+                                        width: CivicDesignTokens.accentBarWidth,
                                       ),
                                     ),
                             ),

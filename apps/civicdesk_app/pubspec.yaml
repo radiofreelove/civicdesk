@@ -9,11 +9,14 @@ environment:
 dependencies:
   civicdesk_core:
     path: ../../packages/civicdesk_core
+  cryptography: ^2.9.0
+  file_selector: ^1.1.0
   flutter:
     sdk: flutter
   flutter_svg: ^2.5.1
   go_router: ^18.1.5
   material_ui: ^1.12.0
+  share_plus: ^13.3.1
   url_launcher: ^6.3.3
 
 dev_dependencies:
@@ -25,3 +28,4 @@ flutter:
   uses-material-design: true
   assets:
     - assets/registry_bundle.json
+    - assets/forms/

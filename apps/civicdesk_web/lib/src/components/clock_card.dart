@@ -148,12 +148,35 @@ class ClockStack extends StatelessComponent {
     ]),
   ]);
 
+  Component _daysPill({
+    required String inputId,
+    required int days,
+    required String text,
+    required bool checked,
+    required bool isAlternate,
+  }) {
+    final pillId = '$inputId-days-$days';
+    return label(classes: 'cd-inline-check cd-pill', [
+      input(
+        id: pillId,
+        type: InputType.radio,
+        name: '$inputId-days',
+        value: '$days',
+        attributes: {
+          'data-cd-days-radio': inputId,
+          'data-days-label': text,
+          if (isAlternate) 'data-alt': 'true',
+          if (checked) 'checked': '',
+        },
+      ),
+      span([Component.text(text)]),
+    ]);
+  }
+
   Component _buildComputableClock(RuleClock clk, int idx, bool multiClock) {
     final inputId = 'cd-date-$passId-$idx';
     if (clk.days <= 0) {
-      return div(classes: 'cd-clock-box', [
-        _buildTrack(clk, inputId),
-      ]);
+      return div(classes: 'cd-clock-box', [_buildTrack(clk, inputId)]);
     }
     final baseLabel = clk.trigger.baseDateLabel;
     final dateLabel = multiClock ? '$baseLabel (${clk.days}d)' : baseLabel;
@@ -163,6 +186,29 @@ class ClockStack extends StatelessComponent {
         p(classes: 'cd-section-label', [Component.text(clk.deadlineLabel)]),
       _buildTrack(clk, inputId),
       div(classes: 'cd-clock-field cd-no-print', [
+        if (clk.alternateDays case final alt?)
+          // Two native radio pills (>=44px) instead of a 2-option <select>:
+          // both choices stay visible and need one tap, not two.
+          div(
+            classes: 'cd-pill-group',
+            attributes: {'role': 'radiogroup', 'aria-label': 'Notice period'},
+            [
+              _daysPill(
+                inputId: inputId,
+                days: clk.days,
+                text: clk.baseOptionLabel ?? '${clk.days}-day',
+                checked: true,
+                isAlternate: false,
+              ),
+              _daysPill(
+                inputId: inputId,
+                days: alt.days,
+                text: alt.label,
+                checked: false,
+                isAlternate: true,
+              ),
+            ],
+          ),
         label(htmlFor: inputId, classes: 'cd-date-label', [
           Component.text(dateLabel),
         ]),
@@ -177,20 +223,6 @@ class ClockStack extends StatelessComponent {
               'data-ics-unit': clk.unit.wireValue,
             },
           ),
-          if (clk.alternateDays case final alt?)
-            select(
-              classes: 'cd-inline-select',
-              attributes: {
-                'aria-label': 'Notice period',
-                'data-cd-days-select': inputId,
-              },
-              [
-                option(value: '${clk.days}', [
-                  Component.text(clk.baseOptionLabel ?? '${clk.days}-day'),
-                ]),
-                option(value: '${alt.days}', [Component.text(alt.label)]),
-              ],
-            ),
           if (clk.mailExtraDays case final mailExtra? when mailExtra > 0)
             label(classes: 'cd-inline-check', [
               input(

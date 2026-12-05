@@ -102,7 +102,7 @@ criteria:
         after_label: Default risk
         consequence: File written Response (or send Notice of Intent to Appear) within 30 days of service to prevent default.
         days: 30
-        unit: calendar
+        unit: calendar_court
         ics_title: Oregon family court 30-day Response deadline
     unlocks_bridges: []
     action_step:
@@ -236,7 +236,7 @@ criteria:
         after_label: Dismissal notice
         consequence: File proof of service within 63 days of filing or the court sends a 28-day dismissal notice (UTCR 7.020(2)).
         days: 63
-        unit: calendar
+        unit: calendar_court
         ics_title: Oregon family court 63-day proof-of-service deadline
     unlocks_bridges: []
     action_step:
@@ -471,7 +471,7 @@ criteria:
     decision_mode: judgment_bound
     discretion:
       authority_holder: Oregon DOJ Child Support Program, OAH Administrative Law Judge, or Circuit Court Judge
-      bounds: The base guideline formula and 2026 $1,729/month self-support reserve (OAR 137-050-0745) are set by rule, while potential-income imputation (OAR 137-050-0715(6)) and guideline rebuttals (OAR 137-050-0760) require case-by-case written findings.
+      bounds: The base guideline formula and $1,729/month self-support reserve (OAR 137-050-0745, July 1, 2026 to June 30, 2027) are set by rule, while potential-income imputation (OAR 137-050-0715(6)) and guideline rebuttals (OAR 137-050-0760) require case-by-case written findings.
       required_record: Recent pay stubs, tax returns, childcare/health insurance receipts, and disability proof if unable to work full-time
     verification:
       fact_ref: or_uniform_support_declaration
@@ -490,17 +490,17 @@ criteria:
           "==": [{ var: "has_support_benefit_letter" }, "yes"]
     action_step:
       order: 2
-      label: Use 2026 calculator ($1,729 self-support reserve)
+      label: Use DOJ calculator ($1,729 self-support reserve)
       fee_label: $0
       fee:
         amount_usd: 0
         cite: OAR 137-050-0745
-        effective_from: "2026-01-01"
+        effective_from: "2026-07-01"
       channels:
         - online
-      official_url: https://www.doj.state.or.us/child-support/calculators-guidelines/
+      official_url: https://www.doj.state.or.us/child-support/calculators-laws/child-support-calculator/
       official_label: Open calculator
-      cover_slip_note: Requesting Oregon Child Support Guideline review applying the 2026 $1,729/month self-support reserve (OAR 137-050-0745), non-joint child deduction (OAR 137-050-0720), and imputation bars under OAR 137-050-0715(8) where applicable.
+      cover_slip_note: Requesting Oregon Child Support Guideline review applying the $1,729/month self-support reserve in effect July 1, 2026 to June 30, 2027 (OAR 137-050-0745), non-joint child deduction (OAR 137-050-0720), and imputation bars under OAR 137-050-0715(8) where applicable.
 
   - id: or_family_modify_enforce_rules
     authority_layer: statute

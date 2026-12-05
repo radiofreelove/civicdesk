@@ -53,7 +53,7 @@ class FlyerPage extends StatelessComponent {
           ]),
           button(
             type: ButtonType.button,
-            classes: 'cd-btn',
+            classes: 'cd-btn cd-js-only',
             attributes: {'data-cd-print': 'true'},
             [
               IconSvg('printer', small: true),

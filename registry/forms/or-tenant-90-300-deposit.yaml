@@ -23,7 +23,7 @@ redacted_by_default_fields:
 notice_template:
   heading: 31-Day Security Deposit Accounting & Refund Demand (ORS 90.300)
   statutory_recipient_label: Landlord or Property Manager
-  supports_mail_plus_days: 3
+  supports_mail_plus_days: null
   body_paragraphs:
     - "Under ORS 90.300(13), I, {{tenant_full_name}}, surrendered possession of {{former_rental_address}} on {{possession_surrender_date}} after paying a ${{deposit_amount_paid}} security deposit."
     - "Over 31 days have passed without a full refund or timely written accounting. Disputed deductions or balance details: {{disputed_deductions_note}}. Under ORS 90.300(16), wrongful retention makes the landlord liable for twice the amount wrongfully withheld."

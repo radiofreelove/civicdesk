@@ -315,10 +315,10 @@ criteria:
     discretion: null
     verification:
       fact_ref: ohp_hrsn_housing_approval
-      legally_sufficient: Motion and declaration with redacted OHA/CCO OHP HRSN housing-support approval letter (for a parent of an infant under 12 months) filed at least 3 judicial days before nonpayment trial.
+      legally_sufficient: Motion and declaration with redacted OHP HRSN approval letter (parent of infant under 12 months), filed 3+ judicial days before trial; give the landlord the redacted letter by filing.
       proof_required: []
       common_oververification: Only redacted HRSN approval letter required, not health records.
-      rule_guardrail: Applies only to nonpayment FEDs with a child under 12 months living in the home; temporary law repeals September 28, 2027.
+      rule_guardrail: Nonpayment FEDs only, with a child under 12 months at home. OHP Plus only (OHP Bridge excludes HRSN). Temporary law repeals Sept. 28, 2027.
     when:
       and:
         - "==": [{ var: "renter_issue" }, "eviction_court"]
@@ -338,7 +338,7 @@ criteria:
         - in_person
       official_url: https://www.oregon.gov/oha/hsd/medicaid-policy/pages/hrsn.aspx
       official_label: OHP stay
-      cover_slip_note: Under Oregon Laws 2025, chapter 598 (SB 690), a parent of a child under 12 months approved for OHP HRSN housing supports is entitled to reschedule a nonpayment eviction trial 90–104 days by motion at least 3 judicial days before trial.
+      cover_slip_note: Under Or. Laws 2025, ch. 598 (SB 690), a parent of a child under 12 months approved for OHP HRSN housing supports may reschedule a nonpayment eviction trial 90–104 days by motion 3+ judicial days before trial. Redacted approval letter given to landlord by filing.
 
   - id: or_fed_answer_income_waiver
     authority_layer: statute
@@ -389,7 +389,7 @@ criteria:
     discretion: null
     verification:
       fact_ref: eviction_court_record
-      legally_sufficient: Notice of Restitution (and landlord's Declaration of Noncompliance if based on a stipulated agreement) plus timely ORS 105.148 Request for Hearing filed before a Writ of Execution issues.
+      legally_sufficient: After a stipulated agreement (ORS 105.146) and Declaration of Noncompliance, file an ORS 105.148 hearing request before Day 4 ends. After trial or default (ORS 105.153), no compliance hearing.
       proof_required:
         - id: notice_of_restitution
           label: Restitution notice
@@ -398,7 +398,7 @@ criteria:
           label: Stipulated agreement
           icon: document
       common_oververification: No filing fee for ORS 105.148 hearing form.
-      rule_guardrail: Day 4 ends 11:59 p.m. (extends past weekends/holidays, ORS 105.159(1)). Compliance hearings cannot retry original eviction defenses (ORS 105.149(2)).
+      rule_guardrail: A weekend or holiday Day 4 ends 11:59 p.m. the day before the next judicial day, so a sheriff may act Monday (ORS 105.159(1)(b)). No retrying old defenses (ORS 105.149(2)).
     when:
       "==": [{ var: "renter_issue" }, "lockout_notice"]
     clocks:
@@ -406,14 +406,14 @@ criteria:
         start_label: Notice served
         deadline_label: 4 days (11:59 p.m.)
         after_label: Sheriff writ risk
-        consequence: Move out or file ORS 105.148 hearing request before 11:59 p.m. Day 4.
+        consequence: "Ends 11:59 p.m. Day 4. Weekend or holiday: ends the night before the next court day."
         days: 4
         unit: calendar
         ics_title: Oregon 4-day Notice of Restitution deadline
     unlocks_bridges: []
     action_step:
       order: 1
-      label: File ORS 105.148 hearing request before Day 4
+      label: Broke a stipulated agreement? File ORS 105.148 hearing request before Day 4
       fee_label: $0 hearing form
       fee:
         amount_usd: 0
@@ -426,13 +426,13 @@ criteria:
       official_label: Hearing form
       cover_slip_note: Requesting compliance hearing under ORS 105.148 before expiration of the 4-day Notice of Restitution under ORS 105.159. If disputing noncompliance, specify proof of compliance, agreed modification, or landlord breach under ORS 105.149(2).
     sequence_note:
-      text: This page covers a court-ordered writ. If your landlord changed the locks without a court order, see
-      link_label: Lease & Safety
-      url: /or/safety-options/
+      text: "Locks changed with no court order? Illegal under ORS 90.375. Get help:"
+      link_label: Oregon Law Help
+      url: https://oregonlawhelp.org/
 
   - id: or_fed_local_ex_parte_screening
     authority_layer: local_memo
-    cite: ORS 105.148(3); ORS 105.149(3)
+    cite: ORS 105.146(6); ORS 105.148(1)(b); ORS 105.149(3)
     source_url: https://www.courts.oregon.gov/forms/Pages/landlord-tenant.aspx
     source_retrieved: "2026-12-03"
     decision_mode: local_varies
@@ -490,7 +490,7 @@ criteria:
         after_label: Order seals record
         consequence: Former landlord has 30 days after service to file a written objection (ORS 105.163(2)); if none, court seals the record.
         days: 30
-        unit: calendar
+        unit: calendar_court
         ics_title: Check Oregon eviction set-aside 30-day objection window
     unlocks_bridges: []
     action_step:
@@ -629,7 +629,7 @@ criteria:
           label: Deposit receipt or lease
           icon: document
       common_oververification: Landlords must give a written itemized statement, not lump-sum deductions.
-      rule_guardrail: No normal wear-and-tear deductions (ORS 90.300(7)). Small claims covers up to $10,000 ($57 <=$2,500; $102 >$2,500) and fits Licensed Paralegal scope (RLP 11.2(b)(1)).
+      rule_guardrail: No normal wear-and-tear deductions (ORS 90.300(7)). Small claims covers up to $10,000 ($57 <=$2,500; $102 >$2,500) and fits Licensed Paralegal scope (RLP 11.2(a)(4)).
     when:
       "==": [{ var: "renter_issue" }, "deposit"]
     clocks:

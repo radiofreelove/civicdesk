@@ -65,9 +65,8 @@ class HomePage extends StatelessComponent {
           Component.text('${jurisdiction.name} laws checked $checkedMonth'),
         ]),
         const p(classes: 'cd-chain-note', [
-          Component.text('One benefit letter unlocks '),
-          a(href: '/bridges/', [Component.text('bridges')]),
-          Component.text(': skip checks, request fee waivers.'),
+          a(href: '/bridges/', [Component.text('Reuse one benefit letter')]),
+          Component.text(' to skip checks and fees.'),
         ]),
         TopicTileGrid(
           workflows: workflows,

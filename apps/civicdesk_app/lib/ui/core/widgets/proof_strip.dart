@@ -181,11 +181,7 @@ class ProofStrip extends StatelessWidget {
     final row = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        CivicIcon(
-          chip.icon.wireValue,
-          size: 16,
-          color: palette.accentPrimary,
-        ),
+        CivicIcon(chip.icon.wireValue, size: 16, color: palette.accentPrimary),
         const SizedBox(width: 6),
         Flexible(
           child: Text(

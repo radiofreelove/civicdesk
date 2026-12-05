@@ -767,6 +767,24 @@ abstract final class CivicSiteBuilder {
       );
       appBundleFile.parent.createSync(recursive: true);
       appBundleFile.writeAsStringSync(bundleJson);
+      for (final form in formsList) {
+        if (form.bundledPdfAsset case final relAsset?) {
+          final assetParts = relAsset.split('/').where((s) => s.isNotEmpty);
+          final src = File(p.joinAll([rootDir, 'site-root', ...assetParts]));
+          final dest = File(
+            p.join(
+              rootDir,
+              'apps',
+              'civicdesk_app',
+              'assets',
+              'forms',
+              p.basename(relAsset),
+            ),
+          );
+          dest.parent.createSync(recursive: true);
+          src.copySync(dest.path);
+        }
+      }
     }
 
     _writeText(

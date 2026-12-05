@@ -761,6 +761,17 @@ abstract final class CivicStylesheet {
         ('color', 'var(--accent-primary)'),
         ('border-radius', 'var(--radius-sm)'),
       ]).render(),
+      const _CssBlock('.cd-scenario-chip', [
+        ('display', 'inline-flex'),
+        ('align-items', 'center'),
+        ('min-height', '44px'),
+        ('min-width', '44px'),
+        ('margin-block', '-0.45rem'),
+        ('color', 'inherit'),
+        ('text-decoration', 'underline'),
+        ('text-underline-offset', '0.18em'),
+        ('border-radius', 'var(--radius-sm)'),
+      ]).render(),
       const _CssBlock('.cd-pass-section', [
         ('padding-block-start', '1rem'),
         ('border-block-start', '1px solid var(--border-subtle)'),
@@ -1237,6 +1248,16 @@ abstract final class CivicStylesheet {
         ('font-size', 'var(--text-sm)'),
         ('font-weight', '700'),
         ('cursor', 'pointer'),
+      ]).render(),
+      const _CssBlock('.cd-pill-group', [
+        ('display', 'flex'),
+        ('flex-wrap', 'wrap'),
+        ('gap', '0.4rem'),
+        ('margin-block-end', '0.6rem'),
+      ]).render(),
+      const _CssBlock('.cd-pill:has(input:checked)', [
+        ('border-color', 'var(--accent-primary)'),
+        ('box-shadow', 'inset 0 0 0 1px var(--accent-primary)'),
       ]).render(),
       const _CssBlock('.cd-inline-check input', [
         ('width', '1.15rem'),
@@ -1873,6 +1894,10 @@ abstract final class CivicStylesheet {
         const _CssBlock('body[data-cd-printing-notice="true"] [data-cd-packet="true"]', [
           ('display', 'block !important'),
         ]),
+        const _CssBlock(
+          'body[data-cd-printing-card="true"] [data-cd-print-card]:not([data-cd-print-target="true"]),body[data-cd-printing-card="true"] main h1,body[data-cd-printing-card="true"] .cd-lead,body[data-cd-printing-card="true"] .cd-status-row',
+          [('display', 'none !important')],
+        ),
         const _CssBlock('.cd-official-link', [
           ('border', '0'),
           ('padding', '0'),

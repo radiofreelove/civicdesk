@@ -1,4 +1,5 @@
 import 'package:civicdesk_core/civicdesk_core.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/civic_theme.dart';
@@ -95,9 +96,8 @@ class _BridgesScreenState extends State<BridgesScreen> {
           'A bridge lets one document prove the same fact in another program, '
           'so you do not prove it twice. Pick a letter or order to see what it '
           'unlocks.',
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(color: palette.inkSecondary),
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: palette.inkSecondary),
         ),
         const SizedBox(height: 14),
         DecoratedBox(
@@ -309,7 +309,7 @@ class _BridgesScreenState extends State<BridgesScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Rung ${bridge.rung} · ${bridge.cite}',
+              '${bridge.rung == 6 ? 'Automatic agency match' : 'Counts as proof'} · ${bridge.cite}',
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 8),
@@ -332,6 +332,40 @@ class _BridgesScreenState extends State<BridgesScreen> {
               ),
             ],
             const SizedBox(height: 10),
+            ExpansionTile(
+              key: Key('bridge-cover-slip-${bridge.bridgeId}'),
+              tilePadding: EdgeInsets.zero,
+              shape: const Border(),
+              collapsedShape: const Border(),
+              title: const Text(
+                'Legal cover slip',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+              ),
+              childrenPadding: const EdgeInsets.only(bottom: 8),
+              expandedCrossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  bridge.coverSlipText,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  key: Key('copy-bridge-slip-${bridge.bridgeId}'),
+                  onPressed: () async {
+                    await Clipboard.setData(
+                      ClipboardData(text: bridge.coverSlipText),
+                    );
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Copied cover slip text.')),
+                    );
+                  },
+                  icon: CivicIcon('copy', size: 17, color: palette.inkPrimary),
+                  label: const Text('Copy cover slip'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
             Wrap(
               spacing: 8,
               runSpacing: 8,

@@ -52,6 +52,21 @@ abstract final class DeadlineCalculator {
     return cursor;
   }
 
+  /// Rolls [dateUtc] forward past Saturdays, Sundays, and [calendar] holidays
+  /// to the next court day (ORS 174.120; ORCP 10 A).
+  static DateTime rollForwardToCourtDay(
+    DateTime dateUtc,
+    HolidayCalendar calendar,
+  ) {
+    var cursor = DateTime.utc(dateUtc.year, dateUtc.month, dateUtc.day);
+    while (cursor.weekday == DateTime.saturday ||
+        cursor.weekday == DateTime.sunday ||
+        calendar.isHoliday(cursor)) {
+      cursor = DateTime.utc(cursor.year, cursor.month, cursor.day + 1);
+    }
+    return cursor;
+  }
+
   /// Computes a deadline for [startDateUtc], optional [mailExtraDays], and [unit].
   ///
   /// Flags Oregon ORS 174.120 Friday-after-Thanksgiving closure variance if the
@@ -72,6 +87,10 @@ abstract final class DeadlineCalculator {
       ),
       ClockUnit.business => addWorkingDays(startDateUtc, totalDays),
       ClockUnit.calendar => addCalendarDays(startDateUtc, totalDays),
+      ClockUnit.calendarCourt => rollForwardToCourtDay(
+        addCalendarDays(startDateUtc, totalDays),
+        statutoryCalendar,
+      ),
     };
 
     String? advisory = statutoryCalendar.closureVarianceAdvisory(target);

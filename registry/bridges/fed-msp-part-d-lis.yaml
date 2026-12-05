@@ -9,7 +9,7 @@ from_proofs:
 from_label: Active Medicaid, MSP, or SSI
 to_program: medicare_part_d_lis
 to_label: Extra Help for Medicare drugs
-unlock_chip: Medicare drug Extra Help
+unlock_chip: Medicare Extra Help
 decision_mode: rule_bound
 discretion: null
 cite: 42 C.F.R. § 423.773(c)(1)

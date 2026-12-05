@@ -123,7 +123,9 @@ class ActionPassBlock extends StatelessComponent {
                 p(classes: 'cd-scenario-line', [
                   for (var i = 0; i < chips.length; i++) ...[
                     if (i > 0) const RawText(' &middot; '),
-                    Component.text(chips[i].label),
+                    a(href: chips[i].editHref, classes: 'cd-scenario-chip', [
+                      Component.text(chips[i].label),
+                    ]),
                   ],
                   const RawText(' &middot; '),
                   a(href: chips.last.editHref, classes: 'cd-scenario-change', [
@@ -164,6 +166,9 @@ class ActionPassBlock extends StatelessComponent {
               ]),
               const Component.text('.'),
             ]),
+          // Step 1 sits directly under the header (matching Flutter's
+          // ActionPassCard); clocks and proof follow as supporting detail.
+          _buildStepsSection(),
           if (workflow.noticeMatcher case final nm? when hasNoticeClock)
             div(classes: 'cd-notice-box', [
               RawText(CivicIcons.renderNoticeMatcherSvg(nm.highlightLabel)),
@@ -186,7 +191,6 @@ class ActionPassBlock extends StatelessComponent {
               const strong([Component.text('Proof check:')]),
               Component.text(' ${evaluation.oververificationWarnings.first}'),
             ]),
-          _buildStepsSection(),
           if (showUnlockBox)
             div(classes: 'cd-unlock-box', [
               p(classes: 'cd-section-label', [
