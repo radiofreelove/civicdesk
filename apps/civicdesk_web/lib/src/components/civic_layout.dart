@@ -27,6 +27,7 @@ class CivicLayout extends StatelessComponent {
     this.jsonLd,
     this.workflowId,
     this.jurisdiction = JurisdictionRegistry.defaultJurisdiction,
+    this.stateRoutes = StateRoutePaths.singleStateRoot,
     this.steward = JurisdictionRegistry.steward,
     super.key,
   });
@@ -42,17 +43,18 @@ class CivicLayout extends StatelessComponent {
   final Map<String, Object?>? jsonLd;
   final String? workflowId;
   final JurisdictionConfig jurisdiction;
+  final StateRoutePaths stateRoutes;
   final SiteStewardConfig steward;
 
   static const String ogImageAlt =
-      'CivicDesk: Free, plain-language Oregon legal steps, deadlines, and benefit bridges.';
+      'CivicDesk: Free, plain-language legal steps, deadlines, and benefit bridges.';
 
   @override
   Component build(BuildContext context) {
     final activeNav = navKeyForRoute(routePath);
-    const navItems = <(NavKey, String, String)>[
-      (NavKey.topics, '/', 'Topics'),
-      (NavKey.bridges, '/bridges/', 'Reuse one benefit letter'),
+    final navItems = <(NavKey, String, String)>[
+      (NavKey.topics, stateRoutes.topicsHref, 'Topics'),
+      (NavKey.bridges, stateRoutes.bridgesHref, 'Reuse one benefit letter'),
       (NavKey.open, '/open/', 'Open rules'),
       (NavKey.about, '/about/', 'About'),
     ];
@@ -127,9 +129,10 @@ class CivicLayout extends StatelessComponent {
           attributes: {'property': 'og:image:height'},
           content: '630',
         ),
-        const meta(
-          attributes: {'property': 'og:image:alt'},
-          content: ogImageAlt,
+        meta(
+          attributes: const {'property': 'og:image:alt'},
+          content:
+              'CivicDesk: Free, plain-language ${jurisdiction.name} legal steps, deadlines, and benefit bridges.',
         ),
         const meta(
           name: 'twitter:card',
@@ -235,8 +238,10 @@ class CivicLayout extends StatelessComponent {
             if (assets.buildStamp case final stamp?)
               p(classes: 'cd-build-stamp', [Component.text('Build: $stamp')]),
             div(classes: 'cd-footer-links', [
-              if (routePath != '/')
-                const a(href: '/helpers/', [Component.text('Helping someone?')]),
+              if (routePath != '/' && routePath != stateRoutes.topicsHref)
+                a(href: stateRoutes.helpersHref, const [
+                  Component.text('Helping someone?'),
+                ]),
               const a(href: '/v1/index.json', [Component.text('JSON API')]),
               const a(href: '/llms.txt', [
                 Component.text('AI rules (llms.txt)'),

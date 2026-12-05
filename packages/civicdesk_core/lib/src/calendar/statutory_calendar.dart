@@ -166,6 +166,64 @@ final class OregonStatutoryCalendar extends HolidayCalendar {
   }
 }
 
+/// Washington statutory legal holiday calendar under **RCW 1.16.050**.
+///
+/// - Includes the 10 shared statutory holidays PLUS **Native American Heritage
+///   Day** (the Friday immediately following the 4th Thursday in November,
+///   RCW 1.16.050(1)(j)), with Saturday->Friday and Sunday->Monday shifts
+///   (RCW 1.16.050(2)–(3)).
+/// - Excludes Columbus Day (not a legal holiday under RCW 1.16.050).
+final class WashingtonStatutoryCalendar extends HolidayCalendar {
+  const WashingtonStatutoryCalendar();
+
+  @override
+  String get calendarId => 'us-wa-rcw-1-16-050';
+
+  @override
+  bool isHoliday(DateTime utcDate) {
+    if (HolidayCalendar._isSharedTenHoliday(utcDate)) return true;
+    final thanksgiving = HolidayCalendar._nthWeekdayOfMonth(
+      utcDate.year,
+      11,
+      DateTime.thursday,
+      4,
+    );
+    final nativeAmericanHeritageDay = thanksgiving.add(
+      const Duration(days: 1),
+    );
+    return HolidayCalendar._matchesSameUtcDay(
+      utcDate,
+      nativeAmericanHeritageDay,
+    );
+  }
+}
+
+/// Utah statutory legal holiday calendar under **Utah Code § 63G-1-301**.
+///
+/// - Includes the 10 shared statutory holidays PLUS **Pioneer Day** (July 24,
+///   observed Friday July 23 when Saturday / Monday July 25 when Sunday under
+///   § 63G-1-301(2)) AND **Columbus Day** (2nd Monday in October,
+///   § 63G-1-301(1)(a)(viii)).
+final class UtahStatutoryCalendar extends HolidayCalendar {
+  const UtahStatutoryCalendar();
+
+  @override
+  String get calendarId => 'us-ut-63g-1-301';
+
+  @override
+  bool isHoliday(DateTime utcDate) {
+    if (HolidayCalendar._isSharedTenHoliday(utcDate)) return true;
+    if (HolidayCalendar._isObservedFixed(utcDate, 7, 24)) return true;
+    final columbusDay = HolidayCalendar._nthWeekdayOfMonth(
+      utcDate.year,
+      10,
+      DateTime.monday,
+      2,
+    );
+    return HolidayCalendar._matchesSameUtcDay(utcDate, columbusDay);
+  }
+}
+
 /// Federal USPS postal holiday calendar under **5 U.S.C. § 6103**.
 ///
 /// Includes all 11 federal holidays (adding **Columbus Day**, 2nd Monday in

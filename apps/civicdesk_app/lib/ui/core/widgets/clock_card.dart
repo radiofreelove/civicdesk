@@ -16,6 +16,8 @@ class ClockCard extends StatefulWidget {
     required this.workflowId,
     required this.dateLabel,
     required this.index,
+    this.jurisdictionCode = 'us-or',
+    this.safetySensitive = false,
     this.onPastLeadStepChanged,
     super.key,
   });
@@ -25,6 +27,8 @@ class ClockCard extends StatefulWidget {
   final String workflowId;
   final String dateLabel;
   final int index;
+  final String jurisdictionCode;
+  final bool safetySensitive;
   final ValueChanged<int?>? onPastLeadStepChanged;
 
   @override
@@ -109,6 +113,9 @@ class _ClockCardState extends State<ClockCard> {
       baseDays: _selectedDays,
       mailExtraDays: _mailedExtra ? (widget.clock.mailExtraDays ?? 0) : 0,
       unit: widget.clock.unit,
+      statutoryCalendar: DeadlineCalculator.calendarForJurisdiction(
+        widget.jurisdictionCode,
+      ),
     );
 
     final readable = formatHumanWeekdayDate(calc.targetDateUtc);
@@ -174,7 +181,7 @@ class _ClockCardState extends State<ClockCard> {
       note:
           '${widget.clock.deadlineLabel}: ${widget.clock.consequence} '
           '(${widget.workflowTitle}; calculated locally on CivicDesk, not legal advice).',
-      uidPrefix: widget.workflowId,
+      uidPrefix: widget.safetySensitive ? 'reminder' : widget.workflowId,
     );
     await Clipboard.setData(ClipboardData(text: ics));
     if (!mounted) return;
@@ -537,6 +544,8 @@ class UnifiedClockCard extends StatefulWidget {
     required this.workflowTitle,
     required this.workflowId,
     required this.dateLabel,
+    this.jurisdictionCode = 'us-or',
+    this.safetySensitive = false,
     super.key,
   });
 
@@ -544,6 +553,8 @@ class UnifiedClockCard extends StatefulWidget {
   final String workflowTitle;
   final String workflowId;
   final String dateLabel;
+  final String jurisdictionCode;
+  final bool safetySensitive;
 
   @override
   State<UnifiedClockCard> createState() => _UnifiedClockCardState();
@@ -623,6 +634,9 @@ class _UnifiedClockCardState extends State<UnifiedClockCard> {
         baseDays: clk.days,
         mailExtraDays: 0,
         unit: clk.unit,
+        statutoryCalendar: DeadlineCalculator.calendarForJurisdiction(
+          widget.jurisdictionCode,
+        ),
       );
       calcs.add(calc);
       final readable = formatHumanWeekdayDate(calc.targetDateUtc);
@@ -686,7 +700,7 @@ class _UnifiedClockCardState extends State<UnifiedClockCard> {
       note:
           '${clk.deadlineLabel}: ${clk.consequence} '
           '(${widget.workflowTitle}; calculated locally on CivicDesk, not legal advice).',
-      uidPrefix: widget.workflowId,
+      uidPrefix: widget.safetySensitive ? 'reminder' : widget.workflowId,
     );
     await Clipboard.setData(ClipboardData(text: ics));
     if (!mounted) return;

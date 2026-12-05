@@ -11,12 +11,16 @@ class ClockStack extends StatelessComponent {
     required this.clocks,
     required this.workflowId,
     required this.passId,
+    this.jurisdictionCode = 'us-or',
+    this.safetySensitive = false,
     super.key,
   });
 
   final List<RuleClock> clocks;
   final String workflowId;
   final String passId;
+  final String jurisdictionCode;
+  final bool safetySensitive;
 
   @override
   Component build(BuildContext context) {
@@ -71,7 +75,10 @@ class ClockStack extends StatelessComponent {
             id: inputId,
             type: InputType.date,
             classes: 'cd-date-input',
-            attributes: {'data-cd-date-input': 'true'},
+            attributes: {
+              'data-cd-date-input': 'true',
+              'data-cd-jurisdiction': jurisdictionCode,
+            },
           ),
           button(
             type: ButtonType.button,
@@ -95,6 +102,7 @@ class ClockStack extends StatelessComponent {
                 'data-cd-ics-btn': 'true',
                 'data-date-input': inputId,
                 'data-ics-slug': workflowId,
+                if (safetySensitive) 'data-ics-safety': 'true',
                 'data-ics-title': clk.icsTitle,
                 'data-ics-days': '${clk.days}',
                 'data-ics-unit': clk.unit.wireValue,
@@ -219,6 +227,7 @@ class ClockStack extends StatelessComponent {
             classes: 'cd-date-input',
             attributes: {
               'data-cd-date-input': 'true',
+              'data-cd-jurisdiction': jurisdictionCode,
               'data-ics-days': '${clk.days}',
               'data-ics-unit': clk.unit.wireValue,
             },
@@ -247,6 +256,7 @@ class ClockStack extends StatelessComponent {
               'data-cd-ics-btn': 'true',
               'data-date-input': inputId,
               'data-ics-slug': workflowId,
+              if (safetySensitive) 'data-ics-safety': 'true',
               'data-ics-title': clk.icsTitle,
               'data-ics-days': '${clk.days}',
               'data-ics-unit': clk.unit.wireValue,

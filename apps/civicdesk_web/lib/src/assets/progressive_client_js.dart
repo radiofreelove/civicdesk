@@ -32,7 +32,7 @@ const String progressiveClientJs = r'''(function(){
 document.documentElement.setAttribute("data-cd-js","true");
 function wipeVaultDom(){
 if(window.__cdVaultWipe)try{window.__cdVaultWipe();}catch(_e){}
-document.querySelectorAll("[data-cd-packet] input,[data-cd-packet] textarea,[data-cd-packet] select").forEach(function(el){
+document.querySelectorAll("[data-cd-packet] input,[data-cd-packet] textarea,[data-cd-packet] select,[data-cd-date-input]").forEach(function(el){
 if(el.type==="checkbox")el.checked=false;else el.value="";
 });
 }
@@ -44,6 +44,7 @@ var triggerExit=function(ev){
 if(ev)ev.preventDefault();
 wipeVaultDom();
 try{window.name="";}catch(_e){}
+try{history.replaceState(null,"","/");}catch(_e){}
 document.title="Weather";
 if(document.body)document.body.textContent="";
 window.location.replace(dest);
@@ -294,27 +295,34 @@ if(m===8&&day===nthWeekdayUtc(y,8,1,1))return true;
 if(m===10&&day===nthWeekdayUtc(y,10,4,4))return true;
 return false;
 }
-function isOregonHolidayUtc(d){return isSharedTenHolidayUtc(d);}
-function isPostalHolidayUtc(d){
-if(isSharedTenHolidayUtc(d))return true;
-return d.getUTCMonth()===9&&d.getUTCDate()===nthWeekdayUtc(d.getUTCFullYear(),9,1,2);
-}
 function isFridayAfterThanksgivingUtc(d){
 return d.getUTCMonth()===10&&d.getUTCDate()===nthWeekdayUtc(d.getUTCFullYear(),10,4,4)+1;
+}
+function isColumbusDayUtc(d){
+return d.getUTCMonth()===9&&d.getUTCDate()===nthWeekdayUtc(d.getUTCFullYear(),9,1,2);
+}
+function isStateHolidayUtc(d,jur){
+if(isSharedTenHolidayUtc(d))return true;
+if(jur==="us-wa")return isFridayAfterThanksgivingUtc(d);
+if(jur==="us-ut")return isObservedFixed(d,6,24)||isColumbusDayUtc(d);
+return false;
+}
+function isPostalHolidayUtc(d){
+return isSharedTenHolidayUtc(d)||isColumbusDayUtc(d);
 }
 function addCalendarDays(baseDate,days){
 var d=new Date(baseDate.getTime());
 d.setUTCDate(d.getUTCDate()+days);
 return d;
 }
-function addWorkingDays(baseDate,days,skipOregonHolidays){
+function addWorkingDays(baseDate,days,jur){
 var d=new Date(baseDate.getTime());
 var added=0;
 while(added<days){
 d.setUTCDate(d.getUTCDate()+1);
 var wd=d.getUTCDay();
 if(wd===0||wd===6)continue;
-if(skipOregonHolidays&&isOregonHolidayUtc(d))continue;
+if(jur&&isStateHolidayUtc(d,jur))continue;
 added++;
 }
 return d;
@@ -322,9 +330,9 @@ return d;
 function checkedDaysRadio(id){
 return id?document.querySelector('input[data-cd-days-radio="'+id+'"]:checked'):null;
 }
-function rollToCourtDay(d){
+function rollToCourtDay(d,jur){
 var c=new Date(d.getTime());
-while(c.getUTCDay()===0||c.getUTCDay()===6||isOregonHolidayUtc(c))c.setUTCDate(c.getUTCDate()+1);
+while(c.getUTCDay()===0||c.getUTCDay()===6||isStateHolidayUtc(c,jur||"us-or"))c.setUTCDate(c.getUTCDate()+1);
 return c;
 }
 function computeTargetDate(inputEl,overrideDays,overrideUnit){
@@ -332,6 +340,7 @@ var base=parseInputDateUtc(inputEl.value);
 if(!base)return {error:"missing",target:null};
 if(isDateOutOfBounds(base))return {error:"bounds",target:null};
 var id=inputEl.id;
+var jur=inputEl.getAttribute("data-cd-jurisdiction")||"us-or";
 var days=parseInt(overrideDays||inputEl.getAttribute("data-ics-days")||"10",10);
 var radioEl=checkedDaysRadio(id);
 if(radioEl&&radioEl.value)days=parseInt(radioEl.value,10)||days;
@@ -339,9 +348,9 @@ var mailEl=id?document.querySelector('[data-cd-mail-extra-for="'+id+'"]'):null;
 var mailExtra=mailEl&&mailEl.checked?parseInt(mailEl.getAttribute("data-mail-days")||"0",10):0;
 var totalDays=days+mailExtra;
 var unit=overrideUnit||inputEl.getAttribute("data-ics-unit")||"calendar";
-var target=unit==="judicial"?addWorkingDays(base,totalDays,true):unit==="business"?addWorkingDays(base,totalDays,false):unit==="calendar_court"?rollToCourtDay(addCalendarDays(base,totalDays)):addCalendarDays(base,totalDays);
+var target=unit==="judicial"?addWorkingDays(base,totalDays,jur):unit==="business"?addWorkingDays(base,totalDays,""):unit==="calendar_court"?rollToCourtDay(addCalendarDays(base,totalDays),jur):addCalendarDays(base,totalDays);
 var advisory="";
-if(isFridayAfterThanksgivingUtc(target)){
+if(jur==="us-or"&&isFridayAfterThanksgivingUtc(target)){
 advisory=" Note: Friday after Thanksgiving. Oregon offices and courts may be closed (ORS 174.120).";
 }else if(mailExtra>0&&isPostalHolidayUtc(target)){
 advisory=" Note: USPS postal holiday (no mail delivery).";
@@ -518,7 +527,8 @@ return;
 var calc=computeTargetDate(inputEl,btnDays,btnUnit);
 if(!calc.target){updateDeadlinePreview(inputEl);inputEl.focus();return;}
 var target=calc.target,endDay=addCalendarDays(target,1),stamp=formatUtcTimestamp(new Date()),ymd=formatIcsDate(target);
-var fileName="deadline-"+wfSlug+"-"+ymd+".ics";
+var isSafetyIcs=btn.getAttribute("data-ics-safety")==="true";
+var fileName=isSafetyIcs?"reminder-"+ymd+".ics":"deadline-"+wfSlug+"-"+ymd+".ics";
 var lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//CivicDesk//Local Reminder//EN","BEGIN:VEVENT","UID:civicdesk-"+Date.now()+"-"+ymd+"@civicdesk.net","DTSTAMP:"+stamp,"DTSTART;VALUE=DATE:"+ymd,"DTEND;VALUE=DATE:"+formatIcsDate(endDay),"SUMMARY:"+escapeIcsText(title),"DESCRIPTION:"+escapeIcsText(note),"BEGIN:VALARM","ACTION:DISPLAY","TRIGGER:-P2D","DESCRIPTION:"+escapeIcsText("2 days until "+title),"END:VALARM","END:VEVENT","END:VCALENDAR"].map(foldIcsLine);
 var blob=new Blob([lines.join("\r\n")+"\r\n"],{type:"text/calendar;charset=utf-8"});
 var url=URL.createObjectURL(blob);

@@ -171,7 +171,35 @@ function evalSimpleJsonLogic(
 }
 
 const TRAILING_CITE_SUFFIX_RE =
-  /\s*\((?:[^()]|\([^()]*\))*(?:ORS|OAR|C\.F\.R\.|U\.S\.C\.)(?:[^()]|\([^()]*\))*\)\s*$/;
+  /\s*\((?:[^()]|\([^()]*\))*(?:ORS|OAR|RCW|WAC|Utah Code|UCJA|GR|C\.F\.R\.|U\.S\.C\.)(?:[^()]|\([^()]*\))*\)\s*$/;
+
+function resolveNoticeJurisdictionMeta(jurisdiction: string): {
+  header: string;
+  mailCite: string;
+} {
+  switch (jurisdiction) {
+    case "us-or":
+      return {
+        header: "OREGON STATUTORY NOTICE - PRINT, SIGN & SERVE",
+        mailCite: "ORS 90.155",
+      };
+    case "us-wa":
+      return {
+        header: "WASHINGTON STATUTORY NOTICE - PRINT, SIGN & SERVE",
+        mailCite: "RCW 59.12.040",
+      };
+    case "us-ut":
+      return {
+        header: "UTAH STATUTORY NOTICE - PRINT, SIGN & SERVE",
+        mailCite: "Utah Code Sec. 78B-6-805",
+      };
+    default:
+      return {
+        header: "STATUTORY NOTICE - PRINT, SIGN & SERVE",
+        mailCite: "state mail-service rule",
+      };
+  }
+}
 
 export function formUsesBenefitDeeming(form: FormDefinition): boolean {
   const mentionsBenefitVar = (node: unknown): boolean => {
@@ -429,6 +457,16 @@ export function wipeVaultMemory(): void {
   vaultFacts.clear();
   omittedOptional.clear();
   benefitDeemingOverride = null;
+  if (typeof document !== "undefined") {
+    document
+      .querySelectorAll<HTMLInputElement>("[data-cd-date-input]")
+      .forEach((inp) => {
+        if (inp.value) {
+          inp.value = "";
+          inp.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      });
+  }
   mountedPanels.forEach((h) => {
     h.refreshFromVault();
     h.setStatus("Entered facts wiped from browser memory.");
@@ -546,12 +584,13 @@ async function generatePacketPdfBytes(
   // Official OJD court PDFs are flat (no /AcroForm fields). CivicDesk never
   // draws onto them: it builds an honest prep sheet and appends the untouched
   // official form so the person copies each answer into the matching box.
+  const jurMeta = resolveNoticeJurisdictionMeta(form.jurisdiction);
   const isCourtPrepSheet = form.target_type === "official_acroform_pdf";
   const subtitle =
     isCourtPrepSheet
       ? "CIVICDESK PREP SHEET - COPY ONTO THE BLANK COURT FORM THAT FOLLOWS"
       : form.target_type === "printable_statutory_notice"
-        ? "OREGON STATUTORY NOTICE - PRINT, SIGN & SERVE"
+        ? jurMeta.header
         : "CIVICDESK PORTAL TRANSFER & MINIMAL-DISCLOSURE SHEET";
 
   drawTextLines(subtitle, { size: 9, bold: true });
@@ -591,7 +630,7 @@ async function generatePacketPdfBytes(
     });
     if (servedByMail && nt.supports_mail_plus_days != null) {
       drawTextLines(
-        `First-class mail service selected: add +${nt.supports_mail_plus_days} calendar days under ORS 90.155.`,
+        `First-class mail service selected: add +${nt.supports_mail_plus_days} calendar days under ${jurMeta.mailCite}.`,
         { size: 10, bold: true, gap: 4 }
       );
     }
@@ -939,6 +978,7 @@ export async function mountPacketPanel(detailsEl: HTMLDetailsElement): Promise<v
         // Enhanced cloud spellcheckers can transmit typed text off-device.
         input.spellcheck = false;
         input.setAttribute("autocorrect", "off");
+        input.setAttribute("autocapitalize", "none");
         input.dataset.cdVaultField = item.field.field_id;
         if (input instanceof HTMLInputElement) {
           input.type = item.field.input_type === "date" ? "date" : "text";
@@ -980,6 +1020,7 @@ export async function mountPacketPanel(detailsEl: HTMLDetailsElement): Promise<v
 
       if (selectedForm.notice_template) {
         const nt = selectedForm.notice_template;
+        const jurMeta = resolveNoticeJurisdictionMeta(selectedForm.jurisdiction);
         if (nt.supports_mail_plus_days != null) {
           const mailRow = document.createElement("div");
           mailRow.className = "cd-pkt-check-row";
@@ -993,7 +1034,7 @@ export async function mountPacketPanel(detailsEl: HTMLDetailsElement): Promise<v
           });
           const mLbl = document.createElement("label");
           mLbl.htmlFor = mChk.id;
-          mLbl.textContent = `Served by first-class mail (+${nt.supports_mail_plus_days} calendar days under ORS 90.155)`;
+          mLbl.textContent = `Served by first-class mail (+${nt.supports_mail_plus_days} calendar days under ${jurMeta.mailCite})`;
           mailRow.append(mChk, mLbl);
           dynamicContainer.appendChild(mailRow);
         }
@@ -1010,7 +1051,7 @@ export async function mountPacketPanel(detailsEl: HTMLDetailsElement): Promise<v
         noticeBox.appendChild(recP);
         if (mailPlusSelected && nt.supports_mail_plus_days != null) {
           const mailP = document.createElement("p");
-          mailP.textContent = `First-class mail service applied (+${nt.supports_mail_plus_days} days per ORS 90.155).`;
+          mailP.textContent = `First-class mail service applied (+${nt.supports_mail_plus_days} days per ${jurMeta.mailCite}).`;
           noticeBox.appendChild(mailP);
         }
         for (const para of nt.body_paragraphs) {
@@ -1169,7 +1210,12 @@ export async function mountPacketPanel(detailsEl: HTMLDetailsElement): Promise<v
     wipeBtn.className = "cd-btn cd-btn-secondary";
     wipeBtn.dataset.cdWipeVault = "true";
     wipeBtn.textContent = "Wipe entered facts";
-    wipeBtn.addEventListener("click", wipeVaultMemory);
+    wipeBtn.addEventListener("click", () => {
+      wipeVaultMemory();
+      if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText("").catch(() => {});
+      }
+    });
     actionsRow.appendChild(wipeBtn);
 
     root.appendChild(actionsRow);
@@ -1209,7 +1255,10 @@ export async function mountPacketPanel(detailsEl: HTMLDetailsElement): Promise<v
     passInput.type = "password";
     passInput.minLength = 8;
     passInput.className = "cd-pkt-input";
-    passInput.setAttribute("autocomplete", "new-password");
+    passInput.setAttribute("autocomplete", "off");
+    passInput.spellcheck = false;
+    passInput.setAttribute("autocorrect", "off");
+    passInput.setAttribute("autocapitalize", "none");
     passInput.setAttribute("aria-describedby", cryptoHelp.id);
     passInput.dataset.cdBundlePassphrase = "true";
     const togglePassBtn = document.createElement("button");
@@ -1241,9 +1290,12 @@ export async function mountPacketPanel(detailsEl: HTMLDetailsElement): Promise<v
           benefitDeeming: benefitDeemingOverride ?? initialDeeming,
         });
         passInput.value = "";
+        const bundleFilename = selectedForm.safety_sensitive
+          ? "backup.civicbundle"
+          : "civicdesk-vault.civicbundle";
         triggerDownload(
           JSON.stringify(bundle, null, 2),
-          "civicdesk-vault.civicbundle",
+          bundleFilename,
           "application/json"
         );
         setStatus("Saved AES-256-GCM .civicbundle (600,000 PBKDF2 iterations).");

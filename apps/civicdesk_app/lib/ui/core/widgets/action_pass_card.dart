@@ -305,6 +305,8 @@ class _ActionPassCardState extends State<ActionPassCard> {
                       workflowTitle: workflow.shortTitle,
                       workflowId: workflow.workflowId,
                       dateLabel: trackClocks.first.trigger.baseDateLabel,
+                      jurisdictionCode: workflow.jurisdiction,
+                      safetySensitive: workflow.safetySensitive,
                     )
                   else
                     for (var i = 0; i < trackClocks.length; i++) ...[
@@ -317,6 +319,8 @@ class _ActionPassCardState extends State<ActionPassCard> {
                           trackClocks.where((c) => c.days > 0).length,
                         ),
                         index: i,
+                        jurisdictionCode: workflow.jurisdiction,
+                        safetySensitive: workflow.safetySensitive,
                         onPastLeadStepChanged: (lead) {
                           if (_pastLeadStepOrder != lead) {
                             setState(() => _pastLeadStepOrder = lead);
@@ -503,6 +507,9 @@ class _ActionPassCardState extends State<ActionPassCard> {
     bool isLeadStep = false,
     bool isPastStep = false,
   }) {
+    final jurisdiction = JurisdictionRegistry.resolve(
+      widget.workflow.jurisdiction,
+    );
     final followUps = c.actionStep.alsoUpdate;
     final hasPassportFollowUp =
         followUps?.any(
@@ -511,7 +518,7 @@ class _ActionPassCardState extends State<ActionPassCard> {
         false;
     final followUpsLabel = hasPassportFollowUp
         ? 'Also update: passport & birth record'
-        : 'Also update: Oregon birth record';
+        : 'Also update: ${jurisdiction.name} birth record';
     final feeText = normalizeFeeLabel(c.actionStep.feeLabel);
     final channelText = formatChannelsPhrase(c.actionStep.channels);
     final officialUrl = c.actionStep.officialUrl;

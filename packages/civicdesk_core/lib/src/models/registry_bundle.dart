@@ -5,6 +5,7 @@ import 'enums.dart';
 import 'evaluation.dart';
 import 'fact.dart';
 import 'form_definition.dart';
+import 'jurisdiction.dart';
 import 'rule.dart';
 
 /// Compiled offline bundle of resolved Searchlight civic rules, bridges,
@@ -79,6 +80,48 @@ class const CivicRegistryBundle({
   Map<String, FormDefinition> get formsById => {
     for (final f in forms) f.formId: f,
   };
+
+  List<JurisdictionConfig> get activeJurisdictions {
+    final codes = <String>{for (final w in workflows) w.jurisdiction};
+    final ordered = <JurisdictionConfig>[
+      for (final state in JurisdictionRegistry.allStates)
+        if (codes.contains(state.code)) state,
+    ];
+    for (final code in codes) {
+      if (!ordered.any((s) => s.code == code)) {
+        ordered.add(JurisdictionRegistry.resolve(code));
+      }
+    }
+    return ordered.isNotEmpty
+        ? ordered
+        : const [JurisdictionRegistry.defaultJurisdiction];
+  }
+
+  List<RuleWorkflow> workflowsForJurisdiction(String jurisdictionCode) {
+    final matching = [
+      for (final w in workflows)
+        if (w.jurisdiction == jurisdictionCode) w,
+    ];
+    matching.sort((a, b) => (a.homeOrder ?? 99).compareTo(b.homeOrder ?? 99));
+    return matching;
+  }
+
+  List<LegalBridge> bridgesForJurisdiction(String jurisdictionCode) => [
+    for (final b in bridges)
+      if (b.isEnabledForJurisdiction(jurisdictionCode))
+        b.forJurisdiction(jurisdictionCode),
+  ];
+
+  List<ProofToken> availableProofTokensForJurisdiction(
+    String jurisdictionCode,
+  ) {
+    final activeBridges = bridgesForJurisdiction(jurisdictionCode);
+    final used = <ProofToken>{for (final b in activeBridges) ...b.fromProofs};
+    return [
+      for (final tok in ProofToken.displayOrder)
+        if (used.contains(tok)) tok,
+    ];
+  }
 
   List<RuleWorkflow> get safetyWorkflows => [
     for (final w in workflows)

@@ -218,6 +218,19 @@ enum ProofToken {
   final String wireValue;
   final String label;
 
+  /// Returns a jurisdiction-appropriate filter label without Oregon-only leaks.
+  String labelForJurisdiction(String? jurisdictionCode) =>
+      switch ((this, jurisdictionCode)) {
+        (ProofToken.medicaid, 'us-or') => 'OHP / Medicaid',
+        (ProofToken.medicaid, 'us-wa') => 'Apple Health / Medicaid',
+        (ProofToken.medicaid, 'us-ut') => 'Utah Medicaid',
+        (ProofToken.medicaid, _) => 'Medicaid',
+        (ProofToken.protectiveOrder, 'us-or') => 'Protective order (FAPA)',
+        (ProofToken.protectiveOrder, 'us-wa') => 'Protection order (RCW 7.105)',
+        (ProofToken.protectiveOrder, _) => 'Protective order',
+        _ => label,
+      };
+
   static const List<ProofToken> displayOrder = [
     ProofToken.medicaid,
     ProofToken.snap,

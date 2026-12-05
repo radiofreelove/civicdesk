@@ -17,6 +17,7 @@ class BridgesPage extends StatelessComponent {
     required this.availableProofs,
     required this.routePath,
     required this.assets,
+    this.stateRoutes = StateRoutePaths.singleStateRoot,
     this.jurisdiction = JurisdictionRegistry.defaultJurisdiction,
     super.key,
   });
@@ -27,21 +28,31 @@ class BridgesPage extends StatelessComponent {
   final List<ProofToken> availableProofs;
   final String routePath;
   final AssetPaths assets;
+  final StateRoutePaths stateRoutes;
   final JurisdictionConfig jurisdiction;
 
   @override
   Component build(BuildContext context) {
+    final activeProofLabel = activeProof?.labelForJurisdiction(
+      jurisdiction.code,
+    );
     final statusText = activeProof == null
         ? 'Showing all ${displayedBridges.length} legal bridges.'
-        : '${activeProof!.label} unlocks ${displayedBridges.length} of ${allBridges.length} legal bridges.';
+        : '$activeProofLabel unlocks ${displayedBridges.length} of ${allBridges.length} legal bridges.';
 
     final activeTitle = activeProof == null
-        ? 'Reuse One Benefit Letter: Automatic Proof Skips'
-        : '${activeProof!.label}: Reuse One Benefit Letter';
+        ? 'Reuse One Benefit Letter: ${jurisdiction.name} Proof Skips'
+        : '$activeProofLabel: Reuse One Benefit Letter (${jurisdiction.name})';
 
+    final medicaidLabel = ProofToken.medicaid.labelForJurisdiction(
+      jurisdiction.code,
+    );
+    final poLabel = ProofToken.protectiveOrder.labelForJurisdiction(
+      jurisdiction.code,
+    );
     final description = activeProof == null
-        ? 'Already have an OHP, SNAP, TANF, SSI, WIC, LIHEAP, MSP, or FAPA protective order record? See which repeat checks, fees, and delays it can skip in ${jurisdiction.name}. Free. Nothing saved.'
-        : 'See which ${displayedBridges.length} ${jurisdiction.name} programs, court waivers, and protections accept your ${activeProof!.label}. Printable slips included. Free. Nothing saved.';
+        ? 'Already have an active $medicaidLabel, SNAP, TANF, SSI, WIC, LIHEAP, MSP, or $poLabel record? See which repeat checks, fees, and delays it can skip in ${jurisdiction.name}. Free. Nothing saved.'
+        : 'See which ${displayedBridges.length} ${jurisdiction.name} programs, court waivers, and protections accept your $activeProofLabel. Printable slips included. Free. Nothing saved.';
 
     return CivicLayout(
       title: activeTitle,
@@ -52,6 +63,7 @@ class BridgesPage extends StatelessComponent {
       canonicalPath: routePath,
       assets: assets,
       jurisdiction: jurisdiction,
+      stateRoutes: stateRoutes,
       children: [
         const h1([Component.text('Reuse one benefit letter.')]),
         const p(classes: 'cd-lead', [
@@ -68,7 +80,7 @@ class BridgesPage extends StatelessComponent {
             ]),
             div(classes: 'cd-seg-track cd-seg-track-wrap', [
               a(
-                href: '/bridges/',
+                href: stateRoutes.bridgesHref,
                 classes: 'cd-seg-btn',
                 attributes: activeProof == null
                     ? const {'aria-current': 'page'}
@@ -77,12 +89,12 @@ class BridgesPage extends StatelessComponent {
               ),
               for (final tok in availableProofs)
                 a(
-                  href: '/bridges/${tok.wireValue}/',
+                  href: '${stateRoutes.bridgesHref}${tok.wireValue}/',
                   classes: 'cd-seg-btn',
                   attributes: activeProof == tok
                       ? const {'aria-current': 'page'}
                       : null,
-                  [Component.text(tok.label)],
+                  [Component.text(tok.labelForJurisdiction(jurisdiction.code))],
                 ),
             ]),
           ],
@@ -92,10 +104,10 @@ class BridgesPage extends StatelessComponent {
             Component.text(statusText),
           ]),
           if (activeProof != null)
-            const a(
-              href: '/bridges/',
+            a(
+              href: stateRoutes.bridgesHref,
               classes: 'cd-btn cd-btn-secondary cd-btn-compact cd-no-print',
-              [Component.text('Clear selection')],
+              const [Component.text('Clear selection')],
             ),
         ]),
         div(classes: 'cd-card-stack', [

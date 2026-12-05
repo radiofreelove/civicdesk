@@ -27,10 +27,16 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = CivicPaletteExtension.of(context);
-    final workflows = bundle.workflows;
-    final jurisdiction = JurisdictionRegistry.resolve(
-      workflows.isNotEmpty ? workflows.first.jurisdiction : null,
-    );
+    final scopedWorkflows = bundle.workflowsForJurisdiction(jurisdiction.code);
+    final workflows = scopedWorkflows.isNotEmpty
+        ? scopedWorkflows
+        : bundle.workflows;
+    final bridgeCount = bundle.bridgesForJurisdiction(jurisdiction.code).length;
+    final effectiveJurisdiction = scopedWorkflows.isNotEmpty
+        ? jurisdiction
+        : JurisdictionRegistry.resolve(
+            workflows.isNotEmpty ? workflows.first.jurisdiction : null,
+          );
     final retrievedDates = <String>[
       for (final w in workflows)
         for (final c in w.criteria)
@@ -53,7 +59,7 @@ class HomeScreen extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'Pick a topic. Nothing saved. · ${jurisdiction.name} laws checked $checkedMonth',
+          'Pick a topic. Nothing saved. · ${effectiveJurisdiction.name} laws checked $checkedMonth',
           style: Theme.of(context).textTheme.bodyMedium
               ?.copyWith(color: palette.inkSecondary),
         ),
@@ -88,7 +94,7 @@ class HomeScreen extends StatelessWidget {
                     key: const Key('topic-tile-bridges'),
                     iconName: 'spark',
                     title: 'Reuse one benefit letter',
-                    cue: 'Unlock up to ${bundle.bridges.length} programs',
+                    cue: 'Unlock up to $bridgeCount programs',
                     onTap: onOpenBridges,
                   ),
                 ],
@@ -136,7 +142,7 @@ class HomeScreen extends StatelessWidget {
                 key: const Key('topic-tile-bridges'),
                 iconName: 'spark',
                 title: 'Reuse one benefit letter',
-                cue: 'Unlock up to ${bundle.bridges.length} programs',
+                cue: 'Unlock up to $bridgeCount programs',
                 onTap: onOpenBridges,
               ),
             );

@@ -353,7 +353,12 @@ class const RuleCriterion({
   RuleCriterion copyWith({
     String? id,
     String? replaces,
+    String? cite,
+    String? sourceUrl,
+    String? sourceRetrieved,
+    CriterionVerification? verification,
     Map<String, Object?>? when,
+    ActionStep? actionStep,
   }) => RuleCriterion(
     id: id ?? this.id,
     replaces: replaces ?? this.replaces,
@@ -361,19 +366,117 @@ class const RuleCriterion({
     effectiveTo: effectiveTo,
     hasExplicitEffectiveTo: hasExplicitEffectiveTo,
     authorityLayer: authorityLayer,
-    cite: cite,
-    sourceUrl: sourceUrl,
-    sourceRetrieved: sourceRetrieved,
+    cite: cite ?? this.cite,
+    sourceUrl: sourceUrl ?? this.sourceUrl,
+    sourceRetrieved: sourceRetrieved ?? this.sourceRetrieved,
     decisionMode: decisionMode,
     discretion: discretion,
-    verification: verification,
+    verification: verification ?? this.verification,
     when: when ?? this.when,
     clocks: clocks,
     unlocksBridges: unlocksBridges,
-    actionStep: actionStep,
+    actionStep: actionStep ?? this.actionStep,
     sequenceNote: sequenceNote,
     backgroundReference: backgroundReference,
   );
+
+  RuleCriterion applyOverride(CriterionOverride ov) => copyWith(
+    cite: ov.cite,
+    sourceUrl: ov.sourceUrl,
+    sourceRetrieved: ov.sourceRetrieved,
+    verification: CriterionVerification(
+      factRef: verification.factRef,
+      legallySufficient: verification.legallySufficient,
+      proofRequired: verification.proofRequired,
+      proofAnyOf: verification.proofAnyOf,
+      commonOververification: ov.hasExplicitCommonOververification
+          ? ov.commonOververification
+          : verification.commonOververification,
+      ruleGuardrail: ov.hasExplicitRuleGuardrail
+          ? ov.ruleGuardrail
+          : verification.ruleGuardrail,
+    ),
+    actionStep: ActionStep(
+      order: actionStep.order,
+      label: ov.label ?? actionStep.label,
+      feeLabel: ov.feeLabel ?? actionStep.feeLabel,
+      fee: actionStep.fee,
+      channels: actionStep.channels,
+      officialUrl: ov.hasExplicitOfficialUrl
+          ? ov.officialUrl
+          : actionStep.officialUrl,
+      officialLabel: ov.hasExplicitOfficialLabel
+          ? ov.officialLabel
+          : actionStep.officialLabel,
+      calloutNote: ov.hasExplicitCalloutNote
+          ? ov.calloutNote
+          : actionStep.calloutNote,
+      coverSlipNote: ov.hasExplicitCoverSlipNote
+          ? ov.coverSlipNote
+          : actionStep.coverSlipNote,
+      alsoUpdate: actionStep.alsoUpdate,
+    ),
+  );
+}
+
+class const CriterionOverride({
+  required final String id,
+  final String? cite,
+  final String? sourceUrl,
+  final String? sourceRetrieved,
+  final String? label,
+  final String? officialUrl,
+  final bool hasExplicitOfficialUrl = false,
+  final String? officialLabel,
+  final bool hasExplicitOfficialLabel = false,
+  final String? calloutNote,
+  final bool hasExplicitCalloutNote = false,
+  final String? coverSlipNote,
+  final bool hasExplicitCoverSlipNote = false,
+  final String? feeLabel,
+  final String? commonOververification,
+  final bool hasExplicitCommonOververification = false,
+  final String? ruleGuardrail,
+  final bool hasExplicitRuleGuardrail = false,
+}) {
+  factory fromJson(Map<String, Object?> json) => CriterionOverride(
+    id: json['id'] as String,
+    cite: json['cite'] as String?,
+    sourceUrl: json['source_url'] as String?,
+    sourceRetrieved: json['source_retrieved'] as String?,
+    label: json['label'] as String?,
+    officialUrl: json['official_url'] as String?,
+    hasExplicitOfficialUrl: json.containsKey('official_url'),
+    officialLabel: json['official_label'] as String?,
+    hasExplicitOfficialLabel: json.containsKey('official_label'),
+    calloutNote: json['callout_note'] as String?,
+    hasExplicitCalloutNote: json.containsKey('callout_note'),
+    coverSlipNote: json['cover_slip_note'] as String?,
+    hasExplicitCoverSlipNote: json.containsKey('cover_slip_note'),
+    feeLabel: json['fee_label'] as String?,
+    commonOververification: json['common_oververification'] as String?,
+    hasExplicitCommonOververification: json.containsKey(
+      'common_oververification',
+    ),
+    ruleGuardrail: json['rule_guardrail'] as String?,
+    hasExplicitRuleGuardrail: json.containsKey('rule_guardrail'),
+  );
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    if (cite != null) 'cite': cite,
+    if (sourceUrl != null) 'source_url': sourceUrl,
+    if (sourceRetrieved != null) 'source_retrieved': sourceRetrieved,
+    if (label != null) 'label': label,
+    if (hasExplicitOfficialUrl) 'official_url': officialUrl,
+    if (hasExplicitOfficialLabel) 'official_label': officialLabel,
+    if (hasExplicitCalloutNote) 'callout_note': calloutNote,
+    if (hasExplicitCoverSlipNote) 'cover_slip_note': coverSlipNote,
+    if (feeLabel != null) 'fee_label': feeLabel,
+    if (hasExplicitCommonOververification)
+      'common_oververification': commonOververification,
+    if (hasExplicitRuleGuardrail) 'rule_guardrail': ruleGuardrail,
+  };
 }
 
 class const TriageOption({
@@ -510,6 +613,7 @@ class const RuleWorkflow({
   final NoticeMatcher? noticeMatcher,
   required final List<TriageQuestion> triageQuestions,
   required final List<RuleCriterion> criteria,
+  final List<CriterionOverride>? criterionOverrides,
 }) {
   factory fromJson(Map<String, Object?> json) => RuleWorkflow(
     workflowId: json['workflow_id'] as String,
@@ -545,6 +649,12 @@ class const RuleWorkflow({
       for (final c in json['criteria'] as List<Object?>)
         RuleCriterion.fromJson(c as Map<String, Object?>),
     ],
+    criterionOverrides: json['criterion_overrides'] == null
+        ? null
+        : [
+            for (final ov in json['criterion_overrides'] as List<Object?>)
+              CriterionOverride.fromJson(ov as Map<String, Object?>),
+          ],
   );
 
   Map<String, Object?> toJson() => {
@@ -569,6 +679,8 @@ class const RuleWorkflow({
     'notice_matcher': noticeMatcher?.toJson(),
     'triage_questions': [for (final q in triageQuestions) q.toJson()],
     'criteria': [for (final c in criteria) c.toJson()],
+    if (criterionOverrides != null && criterionOverrides!.isNotEmpty)
+      'criterion_overrides': [for (final ov in criterionOverrides!) ov.toJson()],
   };
 
   RuleWorkflow copyWith({
@@ -598,5 +710,6 @@ class const RuleWorkflow({
     noticeMatcher: noticeMatcher ?? this.noticeMatcher,
     triageQuestions: triageQuestions ?? this.triageQuestions,
     criteria: criteria ?? this.criteria,
+    criterionOverrides: criterionOverrides,
   );
 }

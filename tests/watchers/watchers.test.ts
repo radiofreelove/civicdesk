@@ -8,6 +8,8 @@ import test from "node:test";
 import {
   checkCourtListener,
   checkLegiScan,
+  checkRegistryCitationHashes,
+  collectRegistryCitations,
   extractDasRentCaps,
   extractOrsSessionLawNotes,
   parseCourtListenerDockets,
@@ -92,6 +94,85 @@ test("checkLegiScan and checkCourtListener return SKIPPED_NO_API_KEY without sec
   assert.ok(cl.every((c) => c.status === "SKIPPED_NO_API_KEY"));
   assert.ok(cl.some((c) => c.source.includes("1:26-cv-12962")));
   assert.ok(cl.some((c) => c.source.includes("1:25-cv-10313")));
+});
+
+test("checkLegiScan tracks per-state dataset hashes and flags session/dataset drift", async () => {
+  const baseline: Record<string, string> = {};
+  const next1: Record<string, string> = {};
+  const first = await checkLegiScan(
+    { LEGISCAN_API_KEY: "demo-key" },
+    async (url) => ({
+      status: "OK",
+      sessions: [
+        {
+          session_id: 2026,
+          session_name: url.includes("state=WA") ? "2026 Regular" : "2026 Session",
+          dataset_hash: "hash-v1",
+        },
+      ],
+    }),
+    baseline,
+    next1,
+    ["OR", "WA"]
+  );
+  assert.equal(first.status, "ok");
+  assert.ok(next1["legiscan:OR"]);
+  assert.ok(next1["legiscan:WA"]);
+
+  const next2: Record<string, string> = {};
+  const second = await checkLegiScan(
+    { LEGISCAN_API_KEY: "demo-key" },
+    async (url) => ({
+      status: "OK",
+      sessions: [
+        {
+          session_id: 2026,
+          session_name: url.includes("state=WA") ? "2026 Regular" : "2026 Session",
+          dataset_hash: url.includes("state=WA") ? "hash-v2-amended" : "hash-v1",
+        },
+      ],
+    }),
+    next1,
+    next2,
+    ["OR", "WA"]
+  );
+  assert.equal(second.status, "drift_detected");
+  assert.match(second.detail, /WA/);
+});
+
+test("checkRegistryCitationHashes distinguishes HTTP 404/410 broken_url from WAF HTTP 403", async () => {
+  const urlMap = new Map<string, Set<string>>([
+    ["https://www.oregon.gov/dead-page", new Set(["ORS 90.100"])],
+    ["https://doh.wa.gov/protected-wic", new Set(["7 C.F.R. § 246.7"])],
+  ]);
+  const res = await checkRegistryCitationHashes(
+    urlMap,
+    {},
+    {},
+    async (url) => {
+      if (url.includes("dead-page")) {
+        throw new Error(`HTTP 404 from ${url}`);
+      }
+      throw new Error(`HTTP 403 from ${url}`);
+    }
+  );
+  assert.equal(res.length, 2);
+  const dead = res.find((r) => r.source.includes("dead-page"));
+  const waf = res.find((r) => r.source.includes("protected-wic"));
+  assert.equal(dead?.status, "broken_url");
+  assert.equal(dead?.branch, "state_law");
+  assert.equal(waf?.status, "error");
+  assert.equal(waf?.branch, "state_law");
+});
+
+test("collectRegistryCitations flags stale dates across facts, bridges, and forms", () => {
+  const live = collectRegistryCitations(process.cwd(), Date.parse("2026-12-04T12:00:00Z"));
+  assert.equal(live.staleEntries.length, 0);
+
+  const future = collectRegistryCitations(process.cwd(), Date.parse("2027-06-15T12:00:00Z"));
+  assert.ok(future.staleEntries.some((s) => s.id.startsWith("fact:")));
+  assert.ok(future.staleEntries.some((s) => s.id.startsWith("bridge:")));
+  assert.ok(future.staleEntries.some((s) => s.id.startsWith("form:")));
 });
 
 test("parseCourtListenerDockets detects docket changes against baseline hash", () => {

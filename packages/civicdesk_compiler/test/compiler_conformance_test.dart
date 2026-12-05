@@ -625,6 +625,114 @@ void main() {
           expect(bd.getUint32(20), equals(630));
         },
       );
+
+      test(
+        'partitions / into StateFrontDoorPage and /<state>/* hubs when multiple jurisdictions are present',
+        () async {
+          final tmp = Directory.systemTemp.createTempSync('cd_multistate_test_');
+          addTearDown(() {
+            if (tmp.existsSync()) tmp.deleteSync(recursive: true);
+          });
+
+          void copyTree(Directory src, Directory dst) {
+            dst.createSync(recursive: true);
+            for (final entity in src.listSync()) {
+              final targetPath = p.join(dst.path, p.basename(entity.path));
+              if (entity is Directory) {
+                copyTree(entity, Directory(targetPath));
+              } else if (entity is File) {
+                entity.copySync(targetPath);
+              }
+            }
+          }
+
+          copyTree(Directory(p.join(root, 'registry')), Directory(p.join(tmp.path, 'registry')));
+          copyTree(Directory(p.join(root, 'site-root')), Directory(p.join(tmp.path, 'site-root')));
+
+          // Add a minimal valid Washington overlay sharing home_order: 1 with Oregon
+          final waRuleFile = File(
+            p.join(tmp.path, 'registry', 'rules', 'benefits', 'us-wa', 'benefits.yaml'),
+          )..parent.createSync(recursive: true);
+          waRuleFile.writeAsStringSync('''
+workflow_id: us-wa-benefits-test
+extends: us-fed-medicaid-floor
+abstract: false
+home_order: 1
+domain: benefits
+jurisdiction: us-wa
+jurisdiction_label: Washington
+slug: wa/benefits
+title: Washington Apple Health & Food Benefits
+short_title: Health & Food
+home_cue: Apple Health, Basic Food, WIC
+summary_line: Keep Apple Health or Basic Food active and reuse one benefit letter.
+icon: health
+safety_sensitive: false
+effective_from: "2026-01-01"
+effective_to: null
+last_verified: "2026-12-04"
+triage_questions:
+  - id: situation
+    prompt: What benefit step do you face?
+    options:
+      - value: renewal
+        label: Renew Apple Health
+        icon: check
+      - value: denied_or_cut
+        label: Benefit denied or cut
+        icon: alert
+criteria: []
+criterion_overrides:
+  - id: fed_ex_parte_data_first
+    cite: 42 C.F.R. § 435.916; WAC 182-504-0035
+    label: Check Washington Healthplanfinder renewal status
+    official_url: https://www.wahealthplanfinder.org/
+    official_label: Open Healthplanfinder
+    cover_slip_note: Requesting ex parte Apple Health renewal under 42 C.F.R. § 435.916 and WAC 182-504-0035.
+''');
+
+          final waTestFile = File(
+            p.join(tmp.path, 'registry', 'tests', 'us-wa-benefits-test.test.yaml'),
+          );
+          waTestFile.writeAsStringSync('''
+suite_id: us-wa-benefits-test-conformance
+workflow_id: us-wa-benefits-test
+cases:
+  - id: WA-BEN-TEST-01
+    description: Washington Apple Health renewal inherits federal ex parte check with WA Healthplanfinder override
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      situation: renewal
+    expect:
+      matched_criteria_ids:
+        - fed_ex_parte_data_first
+      decision_modes:
+        - rule_bound
+      unlocked_bridge_ids:
+        - fed-medicaid-ex-parte
+      must_not_unlock_bridge_ids: []
+''');
+
+          final summary = await CivicSiteBuilder.build(
+            rootDir: tmp.path,
+            cliAsOf: '2026-12-04',
+            environment: const {'WORKERS_CI_COMMIT_SHA': '12345678'},
+          );
+          expect(summary.workflowCount, equals(6));
+
+          final rootHtml = File(p.join(tmp.path, 'dist', 'index.html')).readAsStringSync();
+          expect(rootHtml, contains('Pick your state.'));
+          expect(rootHtml, contains('href="/or/"'));
+          expect(rootHtml, contains('href="/wa/"'));
+
+          final orHub = File(p.join(tmp.path, 'dist', 'or', 'index.html')).readAsStringSync();
+          expect(orHub, contains('Oregon laws checked'));
+          expect(File(p.join(tmp.path, 'dist', 'or', 'bridges', 'index.html')).existsSync(), isTrue);
+          expect(File(p.join(tmp.path, 'dist', 'wa', 'bridges', 'index.html')).existsSync(), isTrue);
+          expect(File(p.join(tmp.path, 'dist', 'wa', 'helpers', 'index.html')).existsSync(), isTrue);
+        },
+      );
     },
   );
 }

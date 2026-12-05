@@ -88,7 +88,6 @@ Map<String, Object?> _parseAndValidateYaml(String filePath, JsonSchema schema) {
 /// YAML document against Draft 2020-12 JSON Schemas, resolves inheritance, and
 /// enforces Question Protocol and oververification linters.
 LoadedRegistry loadAndValidateRegistry(String rootDir, {String? asOf}) {
-  final effectiveAsOf = asOf ?? resolveAsOfDate();
   final regDir = p.join(rootDir, 'registry');
   final schemaDir = p.join(regDir, 'schemas');
 
@@ -121,16 +120,20 @@ LoadedRegistry loadAndValidateRegistry(String rootDir, {String? asOf}) {
   }
 
   final bridges = <String, LegalBridge>{};
-  final bridgeOrders = <int>{};
+  final bridgeOrdersByJur = <String, Set<int>>{};
   for (final file in _walkYamlFiles(p.join(regDir, 'bridges'))) {
     final json = _parseAndValidateYaml(file, bridgeSchema);
     final entry = LegalBridge.fromJson(json);
     if (bridges.containsKey(entry.bridgeId)) {
       throw StateError('Duplicate bridge_id "${entry.bridgeId}" in $file');
     }
-    if (!bridgeOrders.add(entry.displayOrder)) {
+    final jurOrders = bridgeOrdersByJur.putIfAbsent(
+      entry.jurisdiction,
+      () => <int>{},
+    );
+    if (!jurOrders.add(entry.displayOrder)) {
       throw StateError(
-        'Duplicate bridge display_order ${entry.displayOrder} in $file',
+        'Duplicate bridge display_order ${entry.displayOrder} in jurisdiction "${entry.jurisdiction}" ($file)',
       );
     }
     validateBridgeInvariants(entry);
@@ -148,7 +151,7 @@ LoadedRegistry loadAndValidateRegistry(String rootDir, {String? asOf}) {
   }
 
   final resolvedWorkflows = <String, RuleWorkflow>{};
-  final homeOrders = <int>{};
+  final homeOrdersByJur = <String, Set<int>>{};
   for (final MapEntry(key: id, value: wf) in rawWorkflows.entries) {
     final resolved = resolveWorkflowInheritance(wf, rawWorkflows);
     if (!resolved.isAbstract) {
@@ -158,15 +161,26 @@ LoadedRegistry loadAndValidateRegistry(String rootDir, {String? asOf}) {
           'Concrete workflow "$id" must specify a numeric home_order',
         );
       }
-      if (!homeOrders.add(order)) {
-        throw StateError('Duplicate home_order $order on workflow "$id"');
+      final jurHomeOrders = homeOrdersByJur.putIfAbsent(
+        resolved.jurisdiction,
+        () => <int>{},
+      );
+      if (!jurHomeOrders.add(order)) {
+        throw StateError(
+          'Duplicate home_order $order in jurisdiction "${resolved.jurisdiction}" on workflow "$id"',
+        );
       }
     }
+    final wfAsOf =
+        asOf ??
+        resolveAsOfDate(
+          jurisdiction: JurisdictionRegistry.resolve(resolved.jurisdiction),
+        );
     validateResolvedWorkflow(
       resolved,
       facts: facts,
       bridges: bridges,
-      asOf: effectiveAsOf,
+      asOf: wfAsOf,
     );
     resolvedWorkflows[id] = resolved;
   }

@@ -11,6 +11,8 @@ class FlyerPage extends StatelessComponent {
   const FlyerPage({
     required this.workflows,
     required this.assets,
+    this.routePath = '/helpers/flyer/',
+    this.stateRoutes = StateRoutePaths.singleStateRoot,
     this.jurisdiction = JurisdictionRegistry.defaultJurisdiction,
     this.steward = JurisdictionRegistry.steward,
     super.key,
@@ -18,6 +20,8 @@ class FlyerPage extends StatelessComponent {
 
   final List<RuleWorkflow> workflows;
   final AssetPaths assets;
+  final String routePath;
+  final StateRoutePaths stateRoutes;
   final JurisdictionConfig jurisdiction;
   final SiteStewardConfig steward;
 
@@ -29,29 +33,43 @@ class FlyerPage extends StatelessComponent {
             (left.homeOrder ?? 99).compareTo(right.homeOrder ?? 99),
       );
 
+    final baseOrigin = steward.siteOrigin.replaceFirst(RegExp(r'/+$'), '');
+    final qrTarget = stateRoutes.topicsHref == '/'
+        ? steward.siteOrigin
+        : '$baseOrigin${stateRoutes.topicsHref}';
+    final qrDisplayHost = stateRoutes.topicsHref == '/'
+        ? steward.siteHost
+        : '${steward.siteHost}${stateRoutes.topicsHref}';
     final qrSvg = QrEncoder.renderSvg(
-      steward.siteOrigin,
-      'QR code linking to ${steward.siteOrigin}',
+      qrTarget,
+      'QR code linking to $qrTarget',
+    );
+    final medicaidLabel = ProofToken.medicaid.labelForJurisdiction(
+      jurisdiction.code,
+    );
+    final poLabel = ProofToken.protectiveOrder.labelForJurisdiction(
+      jurisdiction.code,
     );
 
     return CivicLayout(
-      title: 'Printable One-Page Flyer',
+      title: 'Printable One-Page Flyer (${jurisdiction.name})',
       description:
           'Print a one-page ${jurisdiction.name} ${steward.siteName} flyer with a scannable QR code for clinics, libraries, community centers, and court self-help desks.',
       safetySensitive: false,
       surface: 'reference',
-      routePath: '/helpers/flyer/',
-      canonicalPath: '/helpers/flyer/',
+      routePath: routePath,
+      canonicalPath: routePath,
       assets: assets,
       jurisdiction: jurisdiction,
+      stateRoutes: stateRoutes,
       steward: steward,
       children: [
-        const div(classes: 'cd-step-meta cd-no-print', [
-          a(href: '/helpers/', classes: 'cd-back-link', [
+        div(classes: 'cd-step-meta cd-no-print', [
+          a(href: stateRoutes.helpersHref, classes: 'cd-back-link', const [
             IconSvg('arrow_left', small: true),
             span([Component.text('Helper guide')]),
           ]),
-          button(
+          const button(
             type: ButtonType.button,
             classes: 'cd-btn cd-js-only',
             attributes: {'data-cd-print': 'true'},
@@ -79,12 +97,12 @@ class FlyerPage extends StatelessComponent {
                     'Action passes with deadlines, required proof, and printable cover slips. Free. No account. Nothing entered is saved.',
                   ),
                 ]),
-                p(classes: 'cd-flyer-url', [Component.text(steward.siteHost)]),
+                p(classes: 'cd-flyer-url', [Component.text(qrDisplayHost)]),
               ]),
               div(classes: 'cd-qr-box', [
                 RawText(qrSvg),
                 p(classes: 'cd-qr-caption', [
-                  Component.text('Scan for ${steward.siteHost}'),
+                  Component.text('Scan for $qrDisplayHost'),
                 ]),
               ]),
             ]),
@@ -94,11 +112,13 @@ class FlyerPage extends StatelessComponent {
                   h2([Component.text(w.shortTitle)]),
                   p([Component.text(w.summaryLine)]),
                 ]),
-              const li(classes: 'cd-flyer-item cd-flyer-item-wide', [
-                h2([Component.text('Legal bridges (reuse one benefit letter)')]),
+              li(classes: 'cd-flyer-item cd-flyer-item-wide', [
+                const h2([
+                  Component.text('Legal bridges (reuse one benefit letter)'),
+                ]),
                 p([
                   Component.text(
-                    'Use an active OHP, SNAP, TANF, SSI, WIC, LIHEAP, MSP, or FAPA protective order record to skip repeat checks or ask to waive court fees.',
+                    'Use an active $medicaidLabel, SNAP, TANF, SSI, WIC, LIHEAP, MSP, or $poLabel record to skip repeat checks or ask to waive court fees.',
                   ),
                 ]),
               ]),

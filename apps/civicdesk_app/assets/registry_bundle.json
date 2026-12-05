@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "build_id": "995d2f34",
+  "build_id": "7ee0a0d4",
   "conformance_cases_passed": 71,
   "workflows": [
     {
@@ -194,7 +194,7 @@
           "background_reference": {
             "label": "Medicaid.gov",
             "url": "https://www.medicaid.gov/",
-            "note": "Federal Medicaid overview of automatic state data renewal rules (use Oregon ONE above to manage your Oregon case)."
+            "note": "Federal Medicaid overview of automatic state data renewal rules (use your state Medicaid portal above to manage your case)."
           }
         },
         {
@@ -4959,23 +4959,43 @@
         "snap",
         "tanf"
       ],
-      "from_label": "OHP (Medicaid), SNAP, or TANF",
+      "from_label": "Medicaid, SNAP, or TANF",
       "to_program": "wic",
       "to_label": "WIC nutrition benefits",
       "unlock_chip": "Skip WIC income math",
       "decision_mode": "rule_bound",
       "cite": "7 C.F.R. § 246.7(d)(2)(vi)",
       "source_url": "https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-A/part-246/subpart-C/section-246.7",
-      "also_requires": "Pregnant, postpartum, breastfeeding, or child under age 5 living in Oregon.",
-      "official_url": "https://www.oregon.gov/oha/ph/healthypeoplefamilies/wic/pages/index.aspx",
-      "official_label": "Find local Oregon WIC clinic",
+      "also_requires": "Pregnant, postpartum, breastfeeding, or child under age 5 living in the state.",
+      "official_url": "https://www.fns.usda.gov/wic",
+      "official_label": "Find local WIC clinic",
       "friction_bypassed": "Counts as income proof so you skip pay stubs and separate income math.",
-      "cover_slip_text": "Attached is current proof of Medicaid (OHP), SNAP, or TANF enrollment. Under 7 C.F.R. § 246.7(d)(2)(vi), the applicant is automatically income-eligible for WIC through adjunct eligibility; separate pay stubs or income calculations are not required.",
+      "cover_slip_text": "Attached is current proof of Medicaid, SNAP, or TANF enrollment. Under 7 C.F.R. § 246.7(d)(2)(vi), the applicant is automatically income-eligible for WIC through adjunct eligibility; separate pay stubs or income calculations are not required.",
       "oververification_warning": "WIC clinics must not ask for pay stubs when active Medicaid, SNAP, or TANF proof is shown.",
-      "status_note": "Oregon residency, categorical status (pregnant/postpartum or child under 5), and nutrition screening still apply. SSI recipients qualify using their linked OHP coverage.",
+      "status_note": "State residency, categorical status (pregnant/postpartum or child under 5), and nutrition screening still apply. SSI recipients qualify using linked Medicaid coverage.",
       "effective_from": "1989-11-10",
       "effective_to": null,
-      "last_verified": "2026-11-30"
+      "last_verified": "2026-12-04",
+      "state_overrides": {
+        "us-or": {
+          "from_label": "OHP (Medicaid), SNAP, or TANF",
+          "also_requires": "Pregnant, postpartum, breastfeeding, or child under age 5 living in Oregon.",
+          "official_url": "https://www.oregon.gov/oha/ph/healthypeoplefamilies/wic/pages/index.aspx",
+          "official_label": "Find local Oregon WIC clinic"
+        },
+        "us-wa": {
+          "from_label": "Apple Health (Medicaid), Basic Food (SNAP), or TANF",
+          "also_requires": "Pregnant, postpartum, breastfeeding, or child under age 5 living in Washington.",
+          "official_url": "https://doh.wa.gov/you-and-your-family/wic",
+          "official_label": "Find Washington WIC clinic"
+        },
+        "us-ut": {
+          "from_label": "Utah Medicaid, SNAP, or FEP (TANF)",
+          "also_requires": "Pregnant, postpartum, breastfeeding, or child under age 5 living in Utah.",
+          "official_url": "https://wic.utah.gov/",
+          "official_label": "Find Utah WIC clinic"
+        }
+      }
     },
     {
       "bridge_id": "or-court-fee-waiver",
@@ -5022,23 +5042,49 @@
         "tanf",
         "medicaid"
       ],
-      "from_label": "Active SNAP, TANF, or OHP",
+      "from_label": "Active SNAP, TANF, or Medicaid",
       "to_program": "school_meals_summer_ebt",
-      "to_label": "Free school meals and SUN Bucks",
+      "to_label": "Free school meals and Summer EBT",
       "unlock_chip": "Free school meals",
       "decision_mode": "rule_bound",
       "cite": "42 U.S.C. §§ 1758(b)(4), 1758(b)(15), 1762",
-      "source_url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title42-section1758&num=0&edition=prelim",
-      "also_requires": "School-age child enrolled in a participating Oregon school.",
-      "official_url": "https://www.oregon.gov/ode/students-and-family/childnutrition/pages/default.aspx",
-      "official_label": "Check Oregon school meal rules",
-      "friction_bypassed": "Schools enroll eligible children automatically from SNAP, TANF, or OHP (Medicaid) records without a meal form.",
-      "cover_slip_text": "Under 42 U.S.C. §§ 1758(b)(4), 1758(b)(15), and 1762 (7 C.F.R. §§ 245.6(b), 292.12), children in active SNAP or TANF households, and Medicaid (OHP) households under 185% of the poverty line, qualify for direct certification for school meals and Summer EBT (SUN Bucks) without a separate income application.",
-      "oververification_warning": "Schools must not require a paper income form when a SNAP or TANF case number is provided or OHP records already match.",
-      "status_note": "Oregon calls Summer EBT \"SUN Bucks.\" OHP matching covers households under 185% of the poverty line. Contact your school nutrition office if your child did not receive an automatic confirmation letter.",
+      "source_url": "https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap13-sec1758.htm",
+      "also_requires": "School-age child enrolled in a participating school.",
+      "official_url": "https://www.fns.usda.gov/nslp",
+      "official_label": "Check school meal rules",
+      "friction_bypassed": "Schools enroll eligible children automatically from SNAP, TANF, or Medicaid records without a meal form.",
+      "cover_slip_text": "Under 42 U.S.C. §§ 1758(b)(4), 1758(b)(15), and 1762 (7 C.F.R. §§ 245.6(b), 292.12), children in active SNAP or TANF households, and qualifying Medicaid households, receive direct certification for free school meals (and Summer EBT in participating states) without a separate income application.",
+      "oververification_warning": "Schools must not require a paper income form when a SNAP or TANF case number is provided or Medicaid records already match.",
+      "status_note": "Direct school meal certification applies nationwide; Summer EBT ($120/child, expires in 122 days) depends on state participation.",
       "effective_from": "2022-12-29",
       "effective_to": null,
-      "last_verified": "2026-12-04"
+      "last_verified": "2026-12-04",
+      "state_overrides": {
+        "us-or": {
+          "from_label": "Active SNAP, TANF, or OHP",
+          "to_label": "Free school meals and Oregon Summer EBT",
+          "also_requires": "School-age child enrolled in a participating Oregon school.",
+          "official_url": "https://www.oregon.gov/odhs/food/pages/sebt.aspx",
+          "official_label": "Check Oregon Summer EBT rules",
+          "status_note": "Oregon Summer EBT ($120/child, expires in 122 days) auto-enrolls SNAP, TANF, and OHP <185% FPL children; ODHS notes Summer EBT may count in public-charge reviews after Sept. 18, 2026."
+        },
+        "us-wa": {
+          "from_label": "Active Basic Food (SNAP), TANF, or Apple Health",
+          "to_label": "Free school meals and WA SUN Bucks",
+          "also_requires": "School-age child enrolled in a participating Washington school.",
+          "official_url": "https://www.dshs.wa.gov/sunbucks",
+          "official_label": "Check WA SUN Bucks rules",
+          "status_note": "Washington SUN Bucks ($120/child, expires in 122 days) auto-enrolls Basic Food, TANF, and income-eligible Apple Health students."
+        },
+        "us-ut": {
+          "from_label": "Active SNAP, FEP (TANF), or Utah Medicaid",
+          "to_label": "Free school meals (direct match)",
+          "also_requires": "School-age child enrolled in a participating Utah school.",
+          "official_url": "https://www.schools.utah.gov/cnp",
+          "official_label": "Check Utah school meal rules",
+          "status_note": "Utah opted out of Summer EBT (SUN Bucks) for 2026, but Utah schools directly certify SNAP, FEP (TANF), and qualifying Medicaid students for free school meals with no paper form."
+        }
+      }
     },
     {
       "bridge_id": "fed-medicaid-ex-parte",
@@ -5048,23 +5094,46 @@
       "from_proofs": [
         "medicaid"
       ],
-      "from_label": "Existing OHP (Medicaid) records",
+      "from_label": "Existing Medicaid records",
       "to_program": "medicaid_auto_renewal",
       "to_label": "Automatic Medicaid renewal",
       "unlock_chip": "Agency checks data first",
       "decision_mode": "rule_bound",
       "cite": "42 C.F.R. §§ 435.916, 435.952",
       "source_url": "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-J/section-435.916",
-      "also_requires": "Current Oregon Health Plan member up for renewal with matching state electronic records.",
-      "official_url": "https://one.oregon.gov/",
-      "official_label": "Confirm address in Oregon ONE",
+      "also_requires": "Current Medicaid member up for renewal with matching state electronic records.",
+      "official_url": "https://www.medicaid.gov/",
+      "official_label": "Check state Medicaid renewal",
       "friction_bypassed": "State renews coverage automatically from electronic records before asking you to mail paper proof.",
       "cover_slip_text": "Under 42 C.F.R. §§ 435.916, 435.948, and 435.952, the Medicaid agency must first attempt automatic (ex parte) renewal using available electronic data sources and may not require additional paper documentation when electronic data confirms eligibility.",
       "oververification_warning": "Ask why electronic records could not confirm your income before gathering extra pay stubs or employer letters.",
-      "status_note": "P.L. 119-21 § 71107 moves non-exempt expansion adults to 6-month renewals; Oregon's 6-month OHP renewals start in late 2027 (OHA, Nov. 23, 2026).",
+      "status_note": "P.L. 119-21 § 71107 moves non-exempt expansion adults to 6-month renewals starting in 2027, subject to state rollout schedules.",
       "effective_from": "2014-01-01",
       "effective_to": null,
-      "last_verified": "2026-12-04"
+      "last_verified": "2026-12-04",
+      "state_overrides": {
+        "us-or": {
+          "from_label": "Existing OHP (Medicaid) records",
+          "also_requires": "Current Oregon Health Plan member up for renewal with matching state electronic records.",
+          "official_url": "https://one.oregon.gov/",
+          "official_label": "Confirm address in Oregon ONE",
+          "status_note": "P.L. 119-21 § 71107 moves non-exempt expansion adults to 6-month renewals; Oregon's 6-month OHP renewals start in late 2027 (OHA, Nov. 23, 2026)."
+        },
+        "us-wa": {
+          "from_label": "Existing Apple Health (Medicaid) records",
+          "also_requires": "Current Washington Apple Health member up for renewal with matching state electronic records.",
+          "official_url": "https://www.wahealthplanfinder.org/",
+          "official_label": "Confirm in Washington Healthplanfinder",
+          "status_note": "Update your mailing address in Washington Healthplanfinder (19-64 MAGI) or Washington Connection (aged, blind, disabled) before your renewal month."
+        },
+        "us-ut": {
+          "from_label": "Existing Utah Medicaid records",
+          "also_requires": "Current Utah Medicaid member up for renewal with matching DWS electronic records.",
+          "official_url": "https://jobs.utah.gov/mycase-app/ui/",
+          "official_label": "Confirm address in Utah myCase",
+          "status_note": "Utah Department of Workforce Services (DWS) checks electronic wage data first before sending a myCase review form."
+        }
+      }
     },
     {
       "bridge_id": "fed-hud-hotma-safe-harbor",
@@ -5124,10 +5193,21 @@
       "friction_bypassed": "Counts automatically for full prescription drug Extra Help without a separate application.",
       "cover_slip_text": "Under 42 C.F.R. § 423.773(c)(1), full-benefit Medicaid, Medicare Savings Program (QMB, SLMB, or QI), and SSI recipients automatically qualify for full Medicare Part D Low-Income Subsidy (Extra Help) without filing a separate application.",
       "oververification_warning": "Social Security must not require a separate Extra Help income form when Medicaid, MSP, or SSI is active.",
-      "status_note": "P.L. 119-21 § 71101 paused automatic SSI-to-MSP enrollment through Sept. 30, 2034, so apply directly with Oregon ONE if you also want MSP premium help.",
+      "status_note": "P.L. 119-21 § 71101 paused automatic SSI-to-MSP enrollment through Sept. 30, 2034, so apply with your state Medicaid agency if you also want MSP Part B premium help.",
       "effective_from": "2024-01-01",
       "effective_to": null,
-      "last_verified": "2026-11-30"
+      "last_verified": "2026-12-04",
+      "state_overrides": {
+        "us-or": {
+          "status_note": "P.L. 119-21 § 71101 paused automatic SSI-to-MSP enrollment through Sept. 30, 2034, so apply directly with Oregon ONE if you also want MSP premium help."
+        },
+        "us-wa": {
+          "status_note": "P.L. 119-21 § 71101 paused automatic SSI-to-MSP enrollment through Sept. 30, 2034, so apply on Washington Connection if you also want MSP Part B premium help."
+        },
+        "us-ut": {
+          "status_note": "P.L. 119-21 § 71101 paused automatic SSI-to-MSP enrollment through Sept. 30, 2034, so apply in Utah myCase if you also want MSP Part B premium help."
+        }
+      }
     },
     {
       "bridge_id": "fed-renter-weatherization",
@@ -5147,7 +5227,7 @@
       "cite": "10 C.F.R. § 440.22",
       "source_url": "https://www.ecfr.gov/current/title-10/chapter-II/subchapter-D/part-440/section-440.22",
       "also_requires": "Written permission from your landlord and an open slot with your local weatherization agency.",
-      "official_url": "https://www.oregon.gov/ohcs/energy-weatherization/pages/weatherization-services.aspx",
+      "official_url": "https://www.energy.gov/scep/wap/how-apply-weatherization-assistance",
       "official_label": "Find local weatherization agency",
       "friction_bypassed": "Counts as income proof so you skip full household wage checks for insulation and heating upgrades.",
       "cover_slip_text": "Attached is proof of SSI, TANF, or LIHEAP receipt within the past 12 months. Under 10 C.F.R. § 440.22(a)(2), this rental dwelling unit is categorically income-eligible for the Weatherization Assistance Program upon landlord written consent.",
@@ -5155,7 +5235,22 @@
       "status_note": "Rental units require written landlord consent; local waitlist priority rules may apply.",
       "effective_from": "2000-12-08",
       "effective_to": null,
-      "last_verified": "2026-11-30"
+      "last_verified": "2026-12-04",
+      "state_overrides": {
+        "us-or": {
+          "official_url": "https://www.oregon.gov/ohcs/energy-weatherization/pages/weatherization-services.aspx",
+          "official_label": "Find Oregon weatherization agency"
+        },
+        "us-wa": {
+          "official_url": "https://www.commerce.wa.gov/weatherization/",
+          "official_label": "Find WA weatherization agency"
+        },
+        "us-ut": {
+          "from_label": "SSI, FEP (TANF), or HEAT (LIHEAP)",
+          "official_url": "https://jobs.utah.gov/community/scso/wap/index.html",
+          "official_label": "Find Utah weatherization agency"
+        }
+      }
     },
     {
       "bridge_id": "or-ohp-hrsn-eviction-stay",
@@ -5568,7 +5663,7 @@
           "household_boundary": "People living together who customarily purchase and prepare meals together.",
           "window": "Recent 30-day / monthly income.",
           "cite": "7 U.S.C. § 2014; 7 C.F.R. § 273.9",
-          "source_url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title7-section2014&num=0&edition=prelim"
+          "source_url": "https://www.govinfo.gov/content/pkg/USCODE-2024-title7/html/USCODE-2024-title7-chap51-sec2014.htm"
         },
         {
           "program_id": "us-fed-wic",

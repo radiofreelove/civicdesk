@@ -198,4 +198,175 @@ void main() {
       );
     });
   });
+
+  group('Multi-state JurisdictionRegistry, ProofToken, Bridge & Rule Inheritance', () {
+    test('resolves OR, WA, and UT jurisdictions and localized proof labels', () {
+      expect(JurisdictionRegistry.fromRoutePath('/wa/renters/')?.code, 'us-wa');
+      expect(JurisdictionRegistry.fromRoutePath('/ut/benefits/')?.code, 'us-ut');
+      expect(JurisdictionRegistry.fromRoutePath('/or/family/')?.code, 'us-or');
+      expect(JurisdictionRegistry.fromRoutePath('/open/'), isNull);
+
+      expect(ProofToken.medicaid.labelForJurisdiction('us-or'), 'OHP / Medicaid');
+      expect(
+        ProofToken.medicaid.labelForJurisdiction('us-wa'),
+        'Apple Health / Medicaid',
+      );
+      expect(ProofToken.medicaid.labelForJurisdiction('us-ut'), 'Utah Medicaid');
+      expect(ProofToken.medicaid.labelForJurisdiction('us-fed'), 'Medicaid');
+
+      expect(
+        ProofToken.protectiveOrder.labelForJurisdiction('us-wa'),
+        'Protection order (RCW 7.105)',
+      );
+      expect(
+        ProofToken.protectiveOrder.labelForJurisdiction('us-ut'),
+        'Protective order',
+      );
+    });
+
+    test('projects federal LegalBridge state_overrides and disabled states', () {
+      final fedBridge = LegalBridge.fromJson({
+        'bridge_id': 'fed-sample',
+        'display_order': 1,
+        'rung': 6,
+        'jurisdiction': 'us-fed',
+        'from_proofs': ['medicaid'],
+        'from_label': 'Active Medicaid',
+        'to_program': 'sample',
+        'to_label': 'Federal sample',
+        'unlock_chip': 'Sample',
+        'decision_mode': 'rule_bound',
+        'cite': '42 C.F.R. § 435.916',
+        'source_url': 'https://www.ecfr.gov/',
+        'also_requires': 'Renewal due.',
+        'official_url': 'https://www.medicaid.gov/',
+        'official_label': 'Medicaid',
+        'friction_bypassed': 'Auto renewal.',
+        'cover_slip_text': 'Federal cover slip.',
+        'effective_from': '2026-01-01',
+        'last_verified': '2026-12-04',
+        'state_overrides': {
+          'us-wa': {
+            'from_label': 'Active Apple Health',
+            'official_url': 'https://www.wahealthplanfinder.org/',
+            'official_label': 'Check Healthplanfinder',
+          },
+          'us-xx': {'enabled': false},
+        },
+      });
+
+      expect(fedBridge.isEnabledForJurisdiction('us-wa'), isTrue);
+      expect(fedBridge.isEnabledForJurisdiction('us-xx'), isFalse);
+      final waProjected = fedBridge.forJurisdiction('us-wa');
+      expect(waProjected.fromLabel, 'Active Apple Health');
+      expect(waProjected.officialUrl, 'https://www.wahealthplanfinder.org/');
+      expect(waProjected.toLabel, 'Federal sample');
+    });
+
+    test('inherits parent triage_questions and applies criterion_overrides', () {
+      final parent = RuleWorkflow.fromJson({
+        'workflow_id': 'us-fed-base',
+        'abstract': true,
+        'domain': 'benefits',
+        'jurisdiction': 'us-fed',
+        'jurisdiction_label': 'Federal',
+        'slug': 'fed/base',
+        'title': 'Base',
+        'short_title': 'Base',
+        'summary_line': 'Base summary.',
+        'icon': 'health',
+        'safety_sensitive': false,
+        'effective_from': '2026-01-01',
+        'last_verified': '2026-12-04',
+        'triage_questions': [
+          {
+            'id': 'q1',
+            'prompt': 'Pick one?',
+            'options': [
+              {'value': 'a', 'label': 'Option A', 'icon': 'check'},
+              {'value': 'b', 'label': 'Option B', 'icon': 'shield'},
+            ],
+          },
+        ],
+        'criteria': [
+          {
+            'id': 'fed_c1',
+            'authority_layer': 'regulation',
+            'cite': '42 C.F.R. § 435.916',
+            'source_url': 'https://www.ecfr.gov/',
+            'source_retrieved': '2026-12-04',
+            'decision_mode': 'rule_bound',
+            'verification': {
+              'fact_ref': 'household_tax_income',
+              'legally_sufficient': 'Hub match.',
+              'proof_required': <Object?>[],
+            },
+            'when': {
+              '==': [
+                {'var': 'q1'},
+                'a',
+              ],
+            },
+            'clocks': <Object?>[],
+            'unlocks_bridges': <Object?>[],
+            'action_step': {
+              'order': 1,
+              'label': 'Check portal',
+              'fee_label': '\$0',
+              'channels': ['online'],
+              'official_url': 'https://www.medicaid.gov/',
+              'official_label': 'Medicaid',
+              'cover_slip_note': 'Federal note.',
+            },
+          },
+        ],
+      });
+
+      final child = RuleWorkflow.fromJson({
+        'workflow_id': 'us-wa-child',
+        'extends': 'us-fed-base',
+        'abstract': false,
+        'home_order': 1,
+        'domain': 'benefits',
+        'jurisdiction': 'us-wa',
+        'jurisdiction_label': 'Washington',
+        'slug': 'wa/benefits',
+        'title': 'Washington Benefits',
+        'short_title': 'Benefits',
+        'summary_line': 'WA summary.',
+        'icon': 'health',
+        'safety_sensitive': false,
+        'effective_from': '2026-01-01',
+        'last_verified': '2026-12-04',
+        'triage_questions': <Object?>[],
+        'criteria': <Object?>[],
+        'criterion_overrides': [
+          {
+            'id': 'fed_c1',
+            'cite': '42 C.F.R. § 435.916; WAC 182-504-0035',
+            'label': 'Check Washington Healthplanfinder',
+            'official_url': 'https://www.wahealthplanfinder.org/',
+            'official_label': 'Open Healthplanfinder',
+            'cover_slip_note': 'WA cover slip.',
+          },
+        ],
+      });
+
+      final wa = resolveWorkflowInheritance(child, {
+        parent.workflowId: parent,
+        child.workflowId: child,
+      });
+      expect(wa.triageQuestions.length, 1);
+      expect(wa.triageQuestions.first.id, 'q1');
+      expect(wa.criteria.single.cite, '42 C.F.R. § 435.916; WAC 182-504-0035');
+      expect(
+        wa.criteria.single.actionStep.label,
+        'Check Washington Healthplanfinder',
+      );
+      expect(
+        wa.criteria.single.actionStep.officialUrl,
+        'https://www.wahealthplanfinder.org/',
+      );
+    });
+  });
 }
