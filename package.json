@@ -12,6 +12,7 @@
     "test:watchers": "node --import tsx --test tests/watchers/watchers.test.ts",
     "test:a11y": "playwright test",
     "check": "npm run build && npm run test:rules && npm run test:html && npm run test:simplicity && npm run test:a11y",
+    "check:urls": "node scripts/check_external_urls.mjs",
     "watch:sources": "tsx src/watchers/run.ts",
     "drift:scaffold": "tsx src/watchers/scaffold-drift.ts",
     "preview": "npx serve dist -l 4173"

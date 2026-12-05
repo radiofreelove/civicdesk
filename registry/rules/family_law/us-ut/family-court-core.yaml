@@ -108,7 +108,7 @@ criteria:
         - online
         - in_person
         - mail
-      official_url: https://www.utcourts.gov/en/self-help/case-categories/family/divorce/answer.html
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/family/answer.html
       official_label: Free Answer
       cover_slip_note: Filing timely written Answer under Utah Rule of Civil Procedure 12(a) and 6(a) (21 days in-state; 30 days out-of-state) to prevent entry of default.
 
@@ -150,7 +150,7 @@ criteria:
       channels:
         - online
         - in_person
-      official_url: https://www.utcourts.gov/en/self-help/case-categories/gc/fees/fee-waiver.html
+      official_url: https://www.utcourts.gov/en/self-help/legal-help/procedures/waiver.html
       official_label: Fee waiver
       cover_slip_note: null
 
@@ -186,7 +186,7 @@ criteria:
       channels:
         - online
         - phone_711
-      official_url: https://www.utcourts.gov/en/self-help/case-categories/family/divorce/education.html
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/family/dived.html
       official_label: Divorce classes
       cover_slip_note: null
 
@@ -272,7 +272,7 @@ criteria:
       channels:
         - online
         - in_person
-      official_url: https://www.utcourts.gov/en/self-help/case-categories/gc/fees/fee-waiver.html
+      official_url: https://www.utcourts.gov/en/self-help/legal-help/procedures/waiver.html
       official_label: Fee waiver
       cover_slip_note: Requesting Utah Code § 78A-2-302 civil fee waiver and § 81-4-105(7)(f) divorce education fee waiver supported by active DWS means-tested benefit proof.
 
@@ -310,7 +310,7 @@ criteria:
       channels:
         - online
         - in_person
-      official_url: https://www.utcourts.gov/en/self-help/case-categories/gc/fees/fee-waiver.html
+      official_url: https://www.utcourts.gov/en/self-help/legal-help/procedures/waiver.html
       official_label: Utah fee-waiver forms
       cover_slip_note: null
 
@@ -385,7 +385,7 @@ criteria:
       channels:
         - online
         - in_person
-      official_url: https://www.utcourts.gov/en/self-help/case-categories/family/modification.html
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/family/modification/divorce.html
       official_label: Utah modify/enforce forms
       cover_slip_note: null
 
@@ -427,7 +427,7 @@ criteria:
       channels:
         - online
         - in_person
-      official_url: https://www.utcourts.gov/en/self-help/case-categories/gc/fees/fee-waiver.html
+      official_url: https://www.utcourts.gov/en/self-help/legal-help/procedures/waiver.html
       official_label: Utah fee-waiver forms
       cover_slip_note: null
 
@@ -465,6 +465,6 @@ criteria:
       channels:
         - online
         - in_person
-      official_url: https://www.utcourts.gov/en/self-help/case-categories/gc/fees/fee-waiver.html
+      official_url: https://www.utcourts.gov/en/self-help/legal-help/procedures/waiver.html
       official_label: Utah fee-waiver forms
       cover_slip_note: null

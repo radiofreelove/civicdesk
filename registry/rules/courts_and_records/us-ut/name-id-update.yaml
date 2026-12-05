@@ -88,7 +88,7 @@ criteria:
       channels:
         - online
         - in_person
-      official_url: https://www.utcourts.gov/en/self-help/case-categories/gc/name-change/adult.html
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/family/name-change/sex-change.html
       official_label: Name-change packet
       cover_slip_note: Filing verified Petition for Adult Name Change under Utah Code § 42-1-1 with required Department of Corrections registry certification attached.
 
@@ -130,7 +130,7 @@ criteria:
       channels:
         - online
         - in_person
-      official_url: https://www.utcourts.gov/en/self-help/case-categories/gc/fees/fee-waiver.html
+      official_url: https://www.utcourts.gov/en/self-help/legal-help/procedures/waiver.html
       official_label: Fee waiver
       cover_slip_note: null
 
@@ -168,7 +168,7 @@ criteria:
       channels:
         - online
         - in_person
-      official_url: https://www.utcourts.gov/en/self-help/case-categories/gc/fees/fee-waiver.html
+      official_url: https://www.utcourts.gov/en/self-help/legal-help/procedures/waiver.html
       official_label: Fee waiver
       cover_slip_note: null
 
@@ -244,7 +244,7 @@ criteria:
       channels:
         - online
         - in_person
-      official_url: https://www.utcourts.gov/en/self-help/case-categories/gc/name-change/sex-change.html
+      official_url: https://www.utcourts.gov/en/self-help/case-categories/family/name-change/sex-change.html
       official_label: Utah § 26B-8-111 forms
       cover_slip_note: Petitioning Utah District Court under Utah Code § 26B-8-111 (combining adult name change under § 42-1-1 if requested under a single filing fee).
 

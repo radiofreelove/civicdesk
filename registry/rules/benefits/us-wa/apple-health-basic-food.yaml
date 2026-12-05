@@ -308,7 +308,7 @@ criteria:
       channels:
         - online
         - in_person
-      official_url: https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=85
+      official_url: https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=87
       official_label: GR 34 waiver form
       cover_slip_note: Presenting active means-tested benefit verification for mandatory court fee waiver (GR 34(a)(3)(A)), WIC adjunctive income eligibility (7 C.F.R. § 246.7(d)(2)(vi)), and eviction counsel screening (RCW 59.18.640).
 
