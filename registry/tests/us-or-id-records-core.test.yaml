@@ -197,3 +197,54 @@ cases:
       matched_criteria_ids: []
       unlocked_bridge_ids: []
       safety_sensitive: true
+
+  - id: OR-ID-11
+    description: Oregon-born resident using administrative Form OHA 2673 gets $60 ($35+$25) Vital Records step, SSA/DMV sequence, and in_court passport warning without court petition
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      id_goal: birth_record
+    expect:
+      matched_criteria_ids:
+        - or_oha_2673_admin_birth_record
+        - or_birth_record_ssa_dmv_sequence
+        - fed_passport_ssa_sex_marker_litigation
+      step_decision_modes:
+        - rule_bound
+        - rule_bound
+        - in_court
+      unlocked_bridge_ids: []
+      must_not_unlock_bridge_ids:
+        - or-court-fee-waiver
+      required_proof_ids:
+        - notarized_oha_2673
+        - photo_id
+      fee_amounts_usd:
+        - 60
+        - 0
+      has_oververification_warning: true
+      safety_sensitive: true
+
+  - id: OR-ID-12
+    description: Unhoused Oregonian gets $0 non-REAL ID DMV card waiver (ORS 807.410(3)) with ACP note and $0 certified Oregon birth certificate waiver (ORS 432.450)
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      id_goal: free_homeless_id
+    expect:
+      matched_criteria_ids:
+        - or_homeless_free_dmv_id
+        - or_homeless_free_birth_certificate
+      step_decision_modes:
+        - rule_bound
+        - rule_bound
+      unlocked_bridge_ids: []
+      must_not_unlock_bridge_ids:
+        - or-court-fee-waiver
+      required_proof_ids:
+        - homeless_provider_form
+      fee_amounts_usd:
+        - 0
+        - 0
+      has_oververification_warning: true
+      safety_sensitive: true

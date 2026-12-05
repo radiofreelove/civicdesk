@@ -212,8 +212,6 @@ class _SafetyWorkflowScreenState extends State<SafetyWorkflowScreen> {
           const SizedBox(height: 14),
           LayoutBuilder(
             builder: (context, constraints) {
-              final verticalSegments =
-                  constraints.maxWidth < 420 || textScale >= 1.5;
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -236,7 +234,10 @@ class _SafetyWorkflowScreenState extends State<SafetyWorkflowScreen> {
                     const SizedBox(height: 6),
                     SegmentedButton<String>(
                       key: Key('safety-segment-${q.id}'),
-                      direction: verticalSegments
+                      direction:
+                          (constraints.maxWidth < 420 ||
+                              textScale >= 1.5 ||
+                              q.options.length > 3)
                           ? Axis.vertical
                           : Axis.horizontal,
                       segments: [

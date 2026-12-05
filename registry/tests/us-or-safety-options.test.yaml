@@ -156,3 +156,60 @@ cases:
       clock_days:
         - 14
       safety_sensitive: true
+
+  - id: OR-SAFE-10
+    description: Non-family/non-partner survivor selecting Other protection order gets $0 SAPO, Stalking, and EPPDAPA court orders plus 30-day calendar_court contest clock
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      safety_goal: other_order
+    expect:
+      matched_criteria_ids:
+        - or_sapo_and_stalking_orders
+        - or_eppdapa_elder_disability_order
+      step_decision_modes:
+        - judgment_bound
+        - judgment_bound
+      unlocked_bridge_ids: []
+      clock_days:
+        - 30
+      required_proof_ids:
+        - non_fapa_petition
+      fee_amounts_usd:
+        - 0
+        - 0
+      has_oververification_warning: true
+      safety_sensitive: true
+
+  - id: OR-SAFE-11
+    description: Survivor hiding home address gets free Oregon DOJ ACP (ORS 192.820) plus 2026 HB 4123 landlord record shield
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      safety_goal: address_privacy
+    expect:
+      matched_criteria_ids:
+        - or_doj_acp_substitute_address
+        - or_safety_hb4123_landlord_privacy
+      step_decision_modes:
+        - rule_bound
+        - rule_bound
+      unlocked_bridge_ids: []
+      required_proof_ids:
+        - acp_assistant_application
+      fee_amounts_usd:
+        - 0
+        - 0
+      has_oververification_warning: true
+      safety_sensitive: true
+
+  - id: OR-SAFE-12
+    description: Temporal gate on June 4, 2026 (prior to HB 4123 June 5, 2026 effective date) surfaces Oregon DOJ ACP only
+    origin: baseline
+    as_of: "2026-06-04"
+    inputs:
+      safety_goal: address_privacy
+    expect:
+      matched_criteria_ids:
+        - or_doj_acp_substitute_address
+      safety_sensitive: true

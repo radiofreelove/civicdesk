@@ -25,7 +25,7 @@ triage_questions:
     options:
       - value: eviction_notice
         label: Eviction notice
-        cue: 10/13-day rent, 30-day, 90-day
+        cue: 10/13d, 30d, 90d, 24h, lockout
         icon: alert
       - value: eviction_court
         label: Court summons
@@ -47,12 +47,41 @@ triage_questions:
         label: Security deposit
         cue: 31-day return & small claims
         icon: document
+  - id: notice_type
+    prompt: Which notice or lockout happened?
+    show_if:
+      "==": [{ var: "renter_issue" }, "eviction_notice"]
+    options:
+      - value: nonpayment
+        label: Unpaid rent notice
+        cue: 10-day, 13-day, or 72-hour
+        icon: mail
+      - value: for_cause_30d
+        label: 30-day rule notice
+        cue: 14 days to fix issue
+        icon: alert
+      - value: no_cause_90d
+        label: 90-day landlord notice
+        cue: Move-out or 60-day home sale
+        icon: calendar
+      - value: urgent_24h
+        label: 24-hour notice
+        cue: Urgent harm or safety defense
+        icon: clock
+      - value: illegal_lockout
+        label: Locks or utilities cut
+        cue: No court order, 2x rent
+        icon: key
   - id: has_benefit_letter
     prompt: Do you have an OHP, SNAP, TANF, SSI, or WIC letter?
     show_if:
-      in: [{ var: "renter_issue" }, ["eviction_notice", "eviction_court", "deposit"]]
+      or:
+        - and:
+            - "==": [{ var: "renter_issue" }, "eviction_notice"]
+            - "==": [{ var: "notice_type" }, "nonpayment"]
+        - in: [{ var: "renter_issue" }, ["eviction_court", "deposit"]]
     scope_note:
-      text: Any of these five helps waive court fees; OHP with HRSN approval can also delay a new parent's eviction trial.
+      text: Any of these five helps waive court fees; OHP Plus HRSN approval can also delay a new parent's eviction trial.
     options:
       - value: yes
         label: Have benefit letter
@@ -65,14 +94,14 @@ triage_questions:
 criteria:
   - id: or_nonpayment_notice_clock
     authority_layer: statute
-    cite: ORS 90.394(2); ORS 90.395(2)–(3); ORS 90.155(2)
+    cite: ORS 90.394(2); ORS 90.394(1); ORS 90.395(2)–(3); Or Laws 2026, ch 23 § 3 (SB 1523)
     source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors090.html
-    source_retrieved: "2026-12-03"
+    source_retrieved: "2026-12-04"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: landlord_written_notice
-      legally_sufficient: Written 10-day (day 8+) or 13-day (day 5–7) notice (+3 days if mailed alone) with OJD's ORS 105.136 eviction-help notice attached.
+      legally_sufficient: Written 10-day (day 8+) or 13-day (day 5–7) monthly notice (72h week-to-week after day 4), +3d if mailed alone, with OJD's ORS 105.136 eviction-help notice attached.
       proof_required:
         - id: landlord_notice
           label: Landlord notice
@@ -81,15 +110,17 @@ criteria:
           label: Mailed envelope
           icon: calendar
       common_oververification: Cannot demand late fees; must attach ORS 105.136.
-      rule_guardrail: For-cause notices take 30 days with 14-day cure (ORS 90.392); after year 1, landlord reasons need 90 days + 1 month rent for >4 units (60d + extra month for sale, ORS 90.427).
+      rule_guardrail: Tendering rent or rent-aid proof dismisses nonpayment (ORS 90.395(3)); refusing a paper check bars late fees or eviction (Or Laws 2026, ch 23 § 3, eff. June 5, 2026).
     when:
-      "==": [{ var: "renter_issue" }, "eviction_notice"]
+      and:
+        - "==": [{ var: "renter_issue" }, "eviction_notice"]
+        - "==": [{ var: "notice_type" }, "nonpayment"]
     clocks:
       - trigger: notice_date
         start_label: Notice date
         deadline_label: "Earliest: 10 days"
         after_label: Court filing risk
-        consequence: Earliest cure date for nonpayment. Add 3 days if mailed alone (13-day notice if given day 5–7).
+        consequence: Earliest cure date (+3d mailed; 13d if given day 5–7).
         days: 10
         unit: calendar
         mail_extra_days: 3
@@ -101,7 +132,7 @@ criteria:
     unlocks_bridges: []
     action_step:
       order: 1
-      label: Check notice days, ORS 105.136, and rent-aid dismissal
+      label: Check notice days, ORS 105.136, and rent aid
       fee_label: $0
       fee:
         amount_usd: 0
@@ -111,22 +142,22 @@ criteria:
         - online
         - phone_711
       official_url: https://oregonlawhelp.org/
-      official_label: Check notice defenses
-      cover_slip_note: Under ORS 90.394(2), 90.260(4), and 90.395(2)–(3), nonpayment notices require 10 days (day 8+) or 13 days (day 5–7), +3 days if mailed alone, cannot demand late fees, must attach the ORS 105.136 notice, and dismiss on rent or rent-aid tender.
+      official_label: Notice defenses
+      cover_slip_note: Under ORS 90.394(2), 90.395(2)–(3), and Or Laws 2026, ch 23 § 3 (SB 1523, eff. June 5, 2026), nonpayment notices require 10/13 days (+3d mailed), ORS 105.136 attached, no late fees, check acceptance, and dismissal on rent or rent-aid tender.
     sequence_note:
-      text: Already filed in court? See
+      text: Sued in court?
       link_label: Court summons
       url: /or/renters/eviction_court/
     background_reference:
-      label: Oregon Legal Referral & Licensed Paralegals
-      url: https://www.osbar.org/public/ris/
-      note: Oregon Licensed Paralegals (RLP 11.2) and Legal Aid can advise on residential ORS Ch. 90 notices and eviction defenses; call 211 for county emergency rent aid.
+      label: 2026 SB 1523 & Oregon Legal Referral (LPs)
+      url: https://www.oregonlegislature.gov/bills_laws/lawsstatutes/2026orLaw0023.pdf
+      note: Or Laws 2026, ch 23 (eff. June 5, 2026) guarantees non-electronic rent payment and non-portal access. Call 211 for rent aid or OSB Legal Referral for Licensed Paralegals.
 
   - id: or_eviction_court_waiver
     authority_layer: statute
     cite: ORS 21.682; ORS 105.130(3)
     source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors021.html
-    source_retrieved: "2026-12-03"
+    source_retrieved: "2026-12-04"
     decision_mode: judgment_bound
     discretion:
       authority_holder: Oregon Circuit Court Judge or Trial Court Administrator
@@ -139,11 +170,12 @@ criteria:
         - id: benefit_letter
           label: Benefit letter
           icon: check
-      common_oververification: Clerks should not ask for bank statements when an active benefit letter is attached.
-      rule_guardrail: Under ORS 90.395(3), call 211 right away for emergency rent aid; tendering rent or assistance requires dismissal even after filing.
+      common_oververification: null
+      rule_guardrail: Call 211 right away for emergency rent aid (ORS 90.395(3)); clerks should not ask for bank statements when an active benefit letter is attached.
     when:
       and:
         - "==": [{ var: "renter_issue" }, "eviction_notice"]
+        - "==": [{ var: "notice_type" }, "nonpayment"]
         - "==": [{ var: "has_benefit_letter" }, "yes"]
     clocks: []
     unlocks_bridges:
@@ -151,7 +183,7 @@ criteria:
     action_step:
       order: 2
       label: Call 211; save letter for fee waiver if sued
-      fee_label: $0 aid call
+      fee_label: $0
       fee:
         amount_usd: 88
         waiver_eligible: true
@@ -161,14 +193,14 @@ criteria:
         - phone_711
         - in_person
       official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
-      official_label: Fee waiver form
+      official_label: Waiver form
       cover_slip_note: Attached is active benefit proof requesting waiver (or deferral) of the $88 residential eviction answer fee (ORS 105.130(3)) under ORS 21.682.
 
   - id: or_eviction_income_waiver
     authority_layer: statute
     cite: ORS 21.682; ORS 105.130(3)
     source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors021.html
-    source_retrieved: "2026-12-03"
+    source_retrieved: "2026-12-04"
     decision_mode: judgment_bound
     discretion:
       authority_holder: Oregon Circuit Court Judge or Trial Court Administrator
@@ -178,11 +210,12 @@ criteria:
       fact_ref: landlord_written_notice
       legally_sufficient: Completed OJD financial declaration showing inability to pay the $88 answer fee (application itself is $0 under ORS 21.685).
       proof_required: []
-      common_oververification: You do not need a benefit letter to request a court fee waiver by income.
-      rule_guardrail: Under ORS 90.395(3), call 211 right away for emergency rent aid; tendering rent or assistance requires dismissal even after filing.
+      common_oververification: null
+      rule_guardrail: Call 211 right away for emergency rent aid (ORS 90.395(3)); no benefit letter is required to request an income fee waiver.
     when:
       and:
         - "==": [{ var: "renter_issue" }, "eviction_notice"]
+        - "==": [{ var: "notice_type" }, "nonpayment"]
         - "==": [{ var: "has_benefit_letter" }, "no"]
     clocks: []
     unlocks_bridges:
@@ -191,8 +224,8 @@ criteria:
           "==": [{ var: "has_benefit_letter" }, "yes"]
     action_step:
       order: 2
-      label: Call 211 for rent aid; income waiver form applies if sued
-      fee_label: $0 aid call
+      label: Call 211; income waiver applies if sued
+      fee_label: $0
       fee:
         amount_usd: 88
         waiver_eligible: true
@@ -202,8 +235,324 @@ criteria:
         - phone_711
         - in_person
       official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
-      official_label: Income waiver form
+      official_label: Waiver form
       cover_slip_note: Requesting waiver or deferral of the $88 residential eviction answer fee (ORS 105.130(3)) based on inability to pay under ORS 21.682.
+
+  - id: or_sb1523_non_electronic_payment_and_portal
+    effective_from: "2026-06-05"
+    authority_layer: statute
+    cite: Or Laws 2026, ch 23 (SB 1523); ORS 90.320(1)(m)
+    source_url: https://www.oregonlegislature.gov/bills_laws/lawsstatutes/2026orLaw0023.pdf
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: landlord_written_notice
+      legally_sufficient: Effective June 5, 2026 (91st day post-sine-die), landlords must accept check or non-electronic rent payment and cannot require a tenant portal for addenda, ID, or door locks (2026 c.23 §§ 2, 3, 6).
+      proof_required: []
+      common_oververification: null
+      rule_guardrail: Written portal-alternative denials owe actual damages or $100 minimum (2026 c.23 § 2(4)); locks/common doors must offer a key, fob, card, or code outside a portal.
+    when:
+      and:
+        - "==": [{ var: "renter_issue" }, "eviction_notice"]
+        - "==": [{ var: "notice_type" }, "for_cause_30d"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 2
+      label: Forced onto a portal, app lock, or e-pay? Cite SB 1523
+      fee_label: $100+ damages
+      fee:
+        amount_usd: 0
+        cite: Or Laws 2026, ch 23 §§ 2–3, 6
+        effective_from: "2026-06-05"
+      channels:
+        - mail
+        - in_person
+      official_url: https://www.oregonlegislature.gov/bills_laws/lawsstatutes/2026orLaw0023.pdf
+      official_label: SB 1523
+      cover_slip_note: Under Oregon Laws 2026, chapter 23 §§ 2–3 and ORS 90.320(1)(m) (SB 1523, eff. June 5, 2026), landlords must accept check or non-electronic payment, may not evict or charge late fees after refusing it, and must provide non-portal document and lock access.
+
+  - id: or_30day_for_cause_notice
+    authority_layer: statute
+    cite: ORS 90.392; ORS 90.155(2); ORS 90.449
+    source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors090.html
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: landlord_written_notice
+      legally_sufficient: Written 30-day for-cause notice (+3 days if mailed alone) stating specific acts/omissions and giving at least 14 days to cure (or 10-day repeat-violation notice within 6 months).
+      proof_required:
+        - id: landlord_notice
+          label: 30-day written notice
+          icon: mail
+        - id: cure_proof
+          label: Cure photos or letter
+          icon: check
+      common_oververification: Cannot demand move-out on a vague notice without cure facts.
+      rule_guardrail: Under ORS 90.449, landlords cannot evict or penalize you for domestic violence, sexual assault, bias crime, or stalking incidents or 911 calls.
+    when:
+      and:
+        - "==": [{ var: "renter_issue" }, "eviction_notice"]
+        - "==": [{ var: "notice_type" }, "for_cause_30d"]
+    clocks:
+      - trigger: notice_date
+        start_label: Notice date
+        deadline_label: "Cure issue: 14 days"
+        after_label: Cure window ends
+        consequence: At least 14 days (+3 days if mailed alone) to fix a curable violation before the 30-day notice ends.
+        days: 14
+        unit: calendar
+        mail_extra_days: 3
+        base_option_label: Cure window (14d)
+        alternate_days:
+          days: 30
+          label: Termination (30d)
+        ics_title: Oregon 30-day for-cause cure deadline
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: Cure in writing within 14 days and save dated proof
+      fee_label: $0
+      fee:
+        amount_usd: 0
+        cite: ORS 90.392
+        effective_from: "2024-01-01"
+      channels:
+        - mail
+        - in_person
+      official_url: https://oregonlawhelp.org/
+      official_label: Check 30-day defenses
+      cover_slip_note: Confirming cure within the ORS 90.392(4) cure period (+3 days if mailed alone under ORS 90.155(2)). Under ORS 90.392(3)–(4), timely cure terminates the 30-day for-cause notice.
+    sequence_note:
+      text: Already filed in court? See
+      link_label: Court summons
+      url: /or/renters/eviction_court/
+
+  - id: or_90day_landlord_reason_notice
+    authority_layer: statute
+    cite: ORS 90.427(3)–(6); ORS 90.155(2)
+    source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors090.html
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: landlord_written_notice
+      legally_sufficient: After year 1, written 90-day notice (+3d mailed) stating 1 of 4 landlord reasons plus 1 month's rent paid with notice if >4 units (60d + 1 month for home buyer sale).
+      proof_required:
+        - id: landlord_notice
+          label: 90-day or 60-day notice
+          icon: mail
+        - id: lease_start_date
+          label: Lease start date
+          icon: calendar
+      common_oververification: After year 1, landlords cannot demand 30-day no-cause move-outs (ORS 90.427).
+      rule_guardrail: Unlawful ORS 90.427 landlord-reason notices owe 3 months' rent plus actual damages and barred eviction (ORS 90.427(9)).
+    when:
+      and:
+        - "==": [{ var: "renter_issue" }, "eviction_notice"]
+        - "==": [{ var: "notice_type" }, "no_cause_90d"]
+    clocks:
+      - trigger: notice_date
+        start_label: Notice date
+        deadline_label: 90 full days
+        after_label: Move-out date
+        consequence: Requires 90 full days (+3d mailed) and 1 month's rent if >4 units (60d if accepted buyer moves in).
+        days: 90
+        unit: calendar
+        mail_extra_days: 3
+        base_option_label: Landlord reason (90d)
+        alternate_days:
+          days: 60
+          label: Home buyer sale (60d)
+        ics_title: Oregon 90-day landlord-reason notice deadline
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: Check occupancy year, 4-reason limit, and 1-month rent payment
+      fee_label: $0 check
+      fee:
+        amount_usd: 0
+        cite: ORS 90.427(5)–(6)
+        effective_from: "2019-02-28"
+      channels:
+        - online
+        - phone_711
+      official_url: https://oregonlawhelp.org/
+      official_label: Check 90-day rules
+      cover_slip_note: Under ORS 90.427(5)–(6), after year 1 of occupancy a landlord-reason termination requires 90 days written notice (+3d mailed), a qualifying statutory reason, and 1 month's rent paid with the notice if the landlord has an ownership interest in >4 units.
+
+  - id: or_local_relocation_no_cause
+    authority_layer: local_memo
+    cite: Portland City Code 30.01.085; Eugene Code 8.425
+    source_url: https://www.portland.gov/phb/rental-services/renter-relocation-assistance
+    source_retrieved: "2026-12-04"
+    decision_mode: local_varies
+    discretion:
+      authority_holder: City of Portland Housing Bureau or City of Eugene
+      bounds: Portland PCC 30.01.085 requires $2,900 to $4,500 relocation pay 45+ days before a no-cause or qualifying landlord-reason end unless the landlord holds an approved PHB exemption; Eugene EC 8.425 requires 2 months' rent.
+      required_record: Rental unit address inside Portland or Eugene city limits and copy of termination notice
+    verification:
+      fact_ref: landlord_written_notice
+      legally_sufficient: Termination notice for a non-exempt unit inside Portland ($2,900–$4,500 paid 45+ days before termination) or Eugene (2 months' rent).
+      proof_required: []
+      common_oververification: null
+      rule_guardrail: Small landlords (<=4 units) still owe Portland/Eugene relocation unless they attach an approved city exemption; elsewhere state ORS 90.427 (>4 units) governs.
+    when:
+      and:
+        - "==": [{ var: "renter_issue" }, "eviction_notice"]
+        - "==": [{ var: "notice_type" }, "no_cause_90d"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 2
+      label: In Portland or Eugene? Check mandatory city relocation pay
+      fee_label: $2,900–$4,500 (PDX)
+      fee:
+        amount_usd: 0
+        cite: Portland City Code 30.01.085
+        effective_from: "2018-03-02"
+      channels:
+        - online
+        - phone_711
+      official_url: https://www.portland.gov/phb/rental-services/renter-relocation-assistance
+      official_label: Check Portland relocation
+      cover_slip_note: Requesting mandatory city relocation assistance compliance under Portland City Code 30.01.085 ($2,900–$4,500 due 45+ days before termination unless PHB exemption copy attached) or Eugene Code 8.425.
+
+  - id: or_24hour_notice_and_dv_defense
+    authority_layer: statute
+    cite: ORS 90.396; ORS 90.449; ORS 90.155(2)
+    source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors090.html
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: landlord_written_notice
+      legally_sufficient: Written 24-hour notice (+3 days if mailed alone) stating specific date, time, and outrageous act, intentional substantial damage, or serious threat of personal injury (ORS 90.396).
+      proof_required:
+        - id: landlord_notice
+          label: 24-hour written notice
+          icon: alert
+      common_oververification: Cannot demand 24h move-out for rent or abuse against you.
+      rule_guardrail: Curable pet damage or drug/alcohol-free housing violations have narrow 24h/48h cure rights (ORS 90.396(1)(d), 90.398). Call Legal Aid immediately.
+    when:
+      and:
+        - "==": [{ var: "renter_issue" }, "eviction_notice"]
+        - "==": [{ var: "notice_type" }, "urgent_24h"]
+    clocks:
+      - trigger: notice_date
+        start_label: Notice served
+        deadline_label: "24 hours (+3d mailed)"
+        after_label: Court filing risk
+        consequence: Earliest court filing (landlord still cannot change locks).
+        days: 1
+        unit: calendar
+        mail_extra_days: 3
+        base_option_label: 24-hour notice (1d)
+        alternate_days:
+          days: 2
+          label: Drug/alcohol program (48h)
+        ics_title: Oregon 24-hour eviction notice deadline
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: Call Legal Aid today; abuse against you is an ORS 90.449 defense
+      fee_label: $0 legal aid
+      fee:
+        amount_usd: 0
+        cite: ORS 90.396; ORS 90.449
+        effective_from: "2024-01-01"
+      channels:
+        - phone_711
+        - online
+      official_url: https://oregonlawhelp.org/
+      official_label: Urgent eviction help
+      cover_slip_note: Disputing 24-hour termination notice under ORS 90.396 and/or asserting survivor eviction protection under ORS 90.449 (acts of domestic violence, sexual assault, bias crime, or stalking against a tenant are not grounds for termination).
+    sequence_note:
+      text: "Need a restraining order or lock change?"
+      link_label: Lease & safety options
+      url: /or/safety-options/
+
+  - id: or_illegal_lockout_and_essential_services
+    authority_layer: statute
+    cite: ORS 90.375; ORS 90.365; ORS 90.320(1)(m) (2026 c.23)
+    source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors090.html
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: landlord_written_notice
+      legally_sufficient: Photos, texts, or witness notes showing the landlord changed locks, cut portal/key access (2026 c.23 § 6), removed doors, or shut off water, heat, or electricity without a sheriff writ.
+      proof_required:
+        - id: lockout_evidence
+          label: Photos, texts, or witness note
+          icon: key
+      common_oververification: Only a county sheriff enforcing a court order (Writ of Execution) after an FED case can lock out a residential tenant (ORS 105.161).
+      rule_guardrail: Under ORS 90.375 and ORS 90.365, illegal lockouts or utility shutoffs let you recover possession (or end the lease) plus up to 2x monthly rent or twice actual damages.
+    when:
+      and:
+        - "==": [{ var: "renter_issue" }, "eviction_notice"]
+        - "==": [{ var: "notice_type" }, "illegal_lockout"]
+    clocks:
+      - trigger: notice_date
+        start_label: Lockout or shutoff
+        deadline_label: Immediate right (0 days)
+        after_label: Claim 2x monthly rent
+        consequence: Self-help lockouts and utility shutoffs are illegal immediately; demand reentry or call Legal Aid right away.
+        days: 0
+        unit: calendar
+        ics_title: Document illegal lockout under ORS 90.375
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: Demand immediate reentry/utilities and call Legal Aid (2x rent claim)
+      fee_label: 2x rent damages
+      fee:
+        amount_usd: 0
+        cite: ORS 90.375; ORS 90.365
+        effective_from: "2024-01-01"
+      channels:
+        - phone_711
+        - in_person
+      official_url: https://oregonlawhelp.org/
+      official_label: Emergency lockout help
+      cover_slip_note: Demand for immediate restoration of possession/essential services under ORS 90.375, ORS 90.365, and ORS 90.320(1)(m) (2026 c.23). Self-help lockouts without a sheriff writ under ORS 105.161 carry statutory damages up to twice monthly rent.
+
+  - id: or_hb4123_confidential_records_shield
+    effective_from: "2026-06-05"
+    authority_layer: statute
+    cite: Or Laws 2026, ch 61 (HB 4123)
+    source_url: https://www.oregonlegislature.gov/bills_laws/lawsstatutes/2026orLaw0061.pdf
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: landlord_written_notice
+      legally_sufficient: Effective June 5, 2026 (91st day post-sine-die), landlords cannot share immigration, survivor (ORS 90.449/453/459), benefit, ID, or disability records without written consent or judicial warrant.
+      proof_required: []
+      common_oververification: Administrative warrants cannot force record sharing; judicial order required.
+      rule_guardrail: Knowing landlord disclosure of confidential tenant or household records owes twice the monthly rent (2x monthly rent, 2026 c.61 § 2(3)).
+    when:
+      and:
+        - "==": [{ var: "renter_issue" }, "eviction_notice"]
+        - in: [{ var: "notice_type" }, ["urgent_24h", "illegal_lockout"]]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 2
+      label: Record or immigration threat? Cite HB 4123
+      fee_label: 2x rent damages
+      fee:
+        amount_usd: 0
+        cite: Or Laws 2026, ch 61 § 2
+        effective_from: "2026-06-05"
+      channels:
+        - mail
+        - phone_711
+      official_url: https://www.oregonlegislature.gov/bills_laws/lawsstatutes/2026orLaw0061.pdf
+      official_label: HB 4123 text
+      cover_slip_note: Under Oregon Laws 2026, chapter 61 § 2 (HB 4123, eff. June 5, 2026), landlords may not disclose confidential immigration, survivor, benefit, ID, or disability information without separate written consent or a judicial warrant (2x monthly rent statutory damages).
 
   - id: or_fed_first_appearance
     authority_layer: statute
@@ -426,9 +775,9 @@ criteria:
       official_label: Hearing form
       cover_slip_note: Requesting compliance hearing under ORS 105.148 before expiration of the 4-day Notice of Restitution under ORS 105.159. If disputing noncompliance, specify proof of compliance, agreed modification, or landlord breach under ORS 105.149(2).
     sequence_note:
-      text: "Locks changed with no court order? Illegal under ORS 90.375. Get help:"
-      link_label: Oregon Law Help
-      url: https://oregonlawhelp.org/
+      text: "Locks changed with no court order? Illegal under ORS 90.375:"
+      link_label: Illegal lockout steps
+      url: /or/renters/eviction_notice/illegal_lockout/
 
   - id: or_fed_local_ex_parte_screening
     authority_layer: local_memo
@@ -519,12 +868,12 @@ criteria:
     authority_layer: statute
     cite: ORS 90.323; ORS 90.324; ORS 90.600 (2025 c.387)
     source_url: https://www.oregon.gov/das/oea/pages/rent-stabilization.aspx
-    source_retrieved: "2026-12-03"
+    source_retrieved: "2026-12-04"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: landlord_written_notice
-      legally_sufficient: Written 90-day notice (+3d mailed), no year-1 raise; max 9.5% if effective in 2026 (10.0% if effective in 2027); 6.0% cap for >30-space manufactured parks/marinas.
+      legally_sufficient: Written 90-day notice (+3d mailed), no year-1 raise; max 10.0% if taking effect in 2027 (9.5% in 2026); 6.0% cap for >30-space manufactured parks/marinas.
       proof_required:
         - id: rent_raise_notice
           label: Rent raise notice
@@ -532,8 +881,8 @@ criteria:
         - id: lease_start_date
           label: Lease start date
           icon: calendar
-      common_oververification: Landlords cannot demand hikes above Oregon's effective-year cap without stating exemption facts on the written notice.
-      rule_guardrail: The cap matches the calendar year the raise takes effect (late-2026 notices effective in 2027 use 10.0%). Unlawful raises owe 3 months' rent (ORS 90.323(6)).
+      common_oververification: Cannot demand above-cap rent without written ORS 90.323(5) exemption.
+      rule_guardrail: 90-day notices served Oct. 3 to Dec. 31, 2026 take effect in 2027 (10.0% cap). Unlawful raises owe 3 months' rent plus damages (ORS 90.323(6)).
     when:
       "==": [{ var: "renter_issue" }, "rent_increase"]
     clocks:
@@ -549,7 +898,7 @@ criteria:
     unlocks_bridges: []
     action_step:
       order: 1
-      label: Check 90-day notice and Oregon's 9.5% 2026 cap (6% >30-space parks)
+      label: Check 90-day notice and cap (9.5% in 2026; 10.0% effective 2027; 6% parks)
       fee_label: $0 free
       fee:
         amount_usd: 0
@@ -568,7 +917,7 @@ criteria:
     authority_layer: statute
     cite: ORS 90.323; ORS 90.324; ORS 90.600 (2025 c.387)
     source_url: https://www.oregon.gov/das/oea/pages/rent-stabilization.aspx
-    source_retrieved: "2026-12-03"
+    source_retrieved: "2026-12-04"
     decision_mode: rule_bound
     discretion: null
     verification:
@@ -581,8 +930,8 @@ criteria:
         - id: lease_start_date
           label: Lease start date
           icon: calendar
-      common_oververification: Landlords cannot demand hikes above Oregon's 10.0% 2027 cap without stating exemption facts on the written notice.
-      rule_guardrail: The 2027 10.0% cap governs 90-day notices served in late 2026 that take effect in 2027; unlawful increases carry a 3-months'-rent penalty (ORS 90.323(6)).
+      common_oververification: Cannot demand above-cap rent without written ORS 90.323(5) exemption.
+      rule_guardrail: The 2027 10.0% cap governs 90-day notices taking effect in 2027; unlawful increases carry a 3-months'-rent penalty plus damages (ORS 90.323(6)).
     when:
       "==": [{ var: "renter_issue" }, "rent_increase"]
     clocks:
@@ -610,6 +959,41 @@ criteria:
       official_url: https://www.oregon.gov/das/oea/pages/rent-stabilization.aspx
       official_label: Check annual Oregon rent cap
       cover_slip_note: Under ORS 90.323, ORS 90.324, and ORS 90.600 (2025 c.387), covered tenancies require 90 days written notice (+3d mailed), no raise in year 1, and cap increases taking effect in 2027 (including late-2026 notices) at 10.0% (6.0% for >30-space parks/marinas).
+
+  - id: or_portland_rent_relocation_intersection
+    authority_layer: local_memo
+    cite: Portland City Code 30.01.085; ORS 90.323(5)(a)
+    source_url: https://www.portland.gov/phb/rental-services/renter-relocation-assistance
+    source_retrieved: "2026-12-04"
+    decision_mode: local_varies
+    discretion:
+      authority_holder: City of Portland Housing Bureau (PHB)
+      bounds: Because Oregon's 2027 statewide cap is 10.0% (and <15-year buildings under ORS 90.323(5)(a) can exceed 10%), a lawful 10.0%+ raise inside Portland city limits triggers $2,900 to $4,500 mandatory Renter Relocation Assistance unless PHB-exempt.
+      required_record: Written tenant notice to landlord within 45 days of receiving a 10.0%+ rent increase notice inside Portland city limits
+    verification:
+      fact_ref: landlord_written_notice
+      legally_sufficient: Written notice to your landlord within 45 calendar days after receiving a 10.0%+ rolling 12-month increase inside Portland city limits; landlord must pay within 31 days.
+      proof_required: []
+      common_oververification: null
+      rule_guardrail: Applies even when a 10.0% 2027 raise or <15-year building hike is lawful statewide unless PHB-exempt; after payment, you have 6 months to move or repay and stay.
+    when:
+      "==": [{ var: "renter_issue" }, "rent_increase"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 2
+      label: Portland 10.0%+ raise? Ask for relocation in 45d
+      fee_label: $2,900–$4,500 (PDX)
+      fee:
+        amount_usd: 0
+        cite: Portland City Code 30.01.085
+        effective_from: "2018-03-02"
+      channels:
+        - mail
+        - online
+      official_url: https://www.portland.gov/phb/rental-services/renter-relocation-assistance
+      official_label: Portland relocation
+      cover_slip_note: Notice requesting mandatory Renter Relocation Assistance ($2,900–$4,500) within 45 days of receiving a 10.0% or greater 12-month rent increase under Portland City Code 30.01.085 (payable within 31 days unless an approved PHB exemption acknowledgment is attached).
 
   - id: or_security_deposit_31_day
     authority_layer: statute

@@ -2,11 +2,12 @@ suite_id: us-or-renters-core-conformance
 workflow_id: us-or-renters-core
 cases:
   - id: OR-RENT-01
-    description: Renter with eviction notice and active benefit letter gets 10-day earliest clock and judgment_bound $88 ORS 105.130(3) fee-waiver request
+    description: Renter with nonpayment eviction notice and active benefit letter gets 10-day earliest clock and judgment_bound $88 ORS 105.130(3) fee-waiver request
     origin: baseline
-    as_of: "2026-12-03"
+    as_of: "2026-12-04"
     inputs:
       renter_issue: eviction_notice
+      notice_type: nonpayment
       has_benefit_letter: "yes"
     expect:
       matched_criteria_ids:
@@ -30,11 +31,12 @@ cases:
       safety_sensitive: false
 
   - id: OR-RENT-02
-    description: Renter with eviction notice and NO benefit letter gets income-based $88 fee waiver and MUST NOT unlock benefit-letter bridge
+    description: Renter with nonpayment eviction notice and NO benefit letter gets income-based $88 fee waiver and MUST NOT unlock benefit-letter bridge
     origin: algedonic_report
-    as_of: "2026-12-03"
+    as_of: "2026-12-04"
     inputs:
       renter_issue: eviction_notice
+      notice_type: nonpayment
       has_benefit_letter: "no"
     expect:
       matched_criteria_ids:
@@ -175,7 +177,7 @@ cases:
       safety_sensitive: false
 
   - id: OR-RENT-08
-    description: Temporal boundary on Dec 31, 2026 applies 2026 9.5% rent cap and 90-day clock
+    description: Temporal boundary on Dec 31, 2026 applies 2026 rent cap criterion, Portland 10%+ relocation intersection, and 90-day clock
     origin: baseline
     as_of: "2026-12-31"
     inputs:
@@ -183,8 +185,10 @@ cases:
     expect:
       matched_criteria_ids:
         - or_rent_increase_cap_2026
+        - or_portland_rent_relocation_intersection
       step_decision_modes:
         - rule_bound
+        - local_varies
       clock_days:
         - 90
       required_proof_ids:
@@ -193,7 +197,7 @@ cases:
       has_oververification_warning: true
 
   - id: OR-RENT-09
-    description: Temporal cutover on Jan 1, 2027 switches rent increase criterion to 2027 10.0% cap
+    description: Temporal cutover on Jan 1, 2027 switches rent increase criterion to 2027 10.0% cap while preserving Portland PCC 30.01.085 relocation intersection
     origin: baseline
     as_of: "2027-01-01"
     inputs:
@@ -201,6 +205,10 @@ cases:
     expect:
       matched_criteria_ids:
         - or_rent_increase_cap_2027
+        - or_portland_rent_relocation_intersection
+      step_decision_modes:
+        - rule_bound
+        - local_varies
       clock_days:
         - 90
 
@@ -252,18 +260,19 @@ cases:
         - 57
 
   - id: OR-RENT-12
-    description: Pre-2026 temporal check and unrecognized renter_issue return empty criteria
+    description: Pre-2026 temporal check returns empty criteria
     origin: baseline
     as_of: "2025-12-31"
     inputs:
       renter_issue: eviction_notice
+      notice_type: nonpayment
       has_benefit_letter: "yes"
     expect:
       matched_criteria_ids: []
       unlocked_bridge_ids: []
 
   - id: OR-RENT-13
-    description: Mid-December 2026 rent increase check (2026-12-15) applies 9.5% 2026 cap criterion while noting 2027 effective-year rollover
+    description: Mid-December 2026 rent increase check (2026-12-15) applies 2026/2027 cap criterion plus local_varies Portland relocation check
     origin: baseline
     as_of: "2026-12-15"
     inputs:
@@ -271,15 +280,17 @@ cases:
     expect:
       matched_criteria_ids:
         - or_rent_increase_cap_2026
+        - or_portland_rent_relocation_intersection
       step_decision_modes:
         - rule_bound
+        - local_varies
       clock_days:
         - 90
       has_oververification_warning: true
       safety_sensitive: false
 
   - id: OR-RENT-14
-    description: Early-January 2027 check (2027-01-02) enforces 10.0% 2027 rent cap for late-2026 notices taking effect in 2027
+    description: Early-January 2027 check (2027-01-02) enforces 10.0% 2027 rent cap and Portland >=10% relocation warning
     origin: baseline
     as_of: "2027-01-02"
     inputs:
@@ -287,8 +298,10 @@ cases:
     expect:
       matched_criteria_ids:
         - or_rent_increase_cap_2027
+        - or_portland_rent_relocation_intersection
       step_decision_modes:
         - rule_bound
+        - local_varies
       clock_days:
         - 90
       has_oververification_warning: true
@@ -300,6 +313,7 @@ cases:
     as_of: "2027-01-02"
     inputs:
       renter_issue: eviction_notice
+      notice_type: nonpayment
       has_benefit_letter: "yes"
     expect:
       matched_criteria_ids:
@@ -309,4 +323,114 @@ cases:
         - or-court-fee-waiver
       clock_days:
         - 10
+      safety_sensitive: false
+
+  - id: OR-RENT-16
+    description: 30-day for-cause notice (ORS 90.392) renders 14-day cure clock, ORS 90.449 survivor guardrail, and 2026 SB 1523 portal/payment rights
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      renter_issue: eviction_notice
+      notice_type: for_cause_30d
+    expect:
+      matched_criteria_ids:
+        - or_30day_for_cause_notice
+        - or_sb1523_non_electronic_payment_and_portal
+      step_decision_modes:
+        - rule_bound
+        - rule_bound
+      clock_days:
+        - 14
+      required_proof_ids:
+        - landlord_notice
+        - cure_proof
+      has_oververification_warning: true
+      safety_sensitive: false
+
+  - id: OR-RENT-17
+    description: 90-day landlord-reason notice (ORS 90.427) renders 90-day clock plus local_varies Portland/Eugene relocation step
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      renter_issue: eviction_notice
+      notice_type: no_cause_90d
+    expect:
+      matched_criteria_ids:
+        - or_90day_landlord_reason_notice
+        - or_local_relocation_no_cause
+      step_decision_modes:
+        - rule_bound
+        - local_varies
+      clock_days:
+        - 90
+      has_oververification_warning: true
+      safety_sensitive: false
+
+  - id: OR-RENT-18
+    description: 24-hour notice (ORS 90.396) renders 1-day clock, ORS 90.449 DV defense, and 2026 HB 4123 confidential-record shield
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      renter_issue: eviction_notice
+      notice_type: urgent_24h
+    expect:
+      matched_criteria_ids:
+        - or_24hour_notice_and_dv_defense
+        - or_hb4123_confidential_records_shield
+      step_decision_modes:
+        - rule_bound
+        - rule_bound
+      clock_days:
+        - 1
+      has_oververification_warning: true
+      safety_sensitive: false
+
+  - id: OR-RENT-19
+    description: Illegal self-help lockout or utility shutoff (ORS 90.375 / 90.365) renders immediate reentry/2x rent step plus HB 4123 judicial-warrant shield
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      renter_issue: eviction_notice
+      notice_type: illegal_lockout
+    expect:
+      matched_criteria_ids:
+        - or_illegal_lockout_and_essential_services
+        - or_hb4123_confidential_records_shield
+      step_decision_modes:
+        - rule_bound
+        - rule_bound
+      clock_days: []
+      required_proof_ids:
+        - lockout_evidence
+      fee_amounts_usd:
+        - 0
+        - 0
+      has_oververification_warning: true
+      safety_sensitive: false
+
+  - id: OR-RENT-20
+    description: Temporal gate on June 4, 2026 (before June 5, 2026 91st-day effective date of 2026 Regular Session laws) omits HB 4123
+    origin: baseline
+    as_of: "2026-06-04"
+    inputs:
+      renter_issue: eviction_notice
+      notice_type: illegal_lockout
+    expect:
+      matched_criteria_ids:
+        - or_illegal_lockout_and_essential_services
+      clock_days: []
+      safety_sensitive: false
+
+  - id: OR-RENT-21
+    description: Temporal gate on June 4, 2026 omits SB 1523 before its June 5, 2026 91st-day post-sine-die effective date
+    origin: baseline
+    as_of: "2026-06-04"
+    inputs:
+      renter_issue: eviction_notice
+      notice_type: for_cause_30d
+    expect:
+      matched_criteria_ids:
+        - or_30day_for_cause_notice
+      clock_days:
+        - 14
       safety_sensitive: false

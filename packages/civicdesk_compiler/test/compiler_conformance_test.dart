@@ -109,6 +109,7 @@ void main() {
           renters,
           const {
             'renter_issue': 'eviction_notice',
+            'notice_type': 'nonpayment',
             'has_benefit_letter': 'yes',
           },
           '2025-01-01',
@@ -124,7 +125,10 @@ void main() {
         );
         expect(
           cap2026.matchedCriteriaIds,
-          equals(['or_rent_increase_cap_2026']),
+          equals([
+            'or_rent_increase_cap_2026',
+            'or_portland_rent_relocation_intersection',
+          ]),
         );
 
         final cap2027 = evaluateWorkflow(
@@ -135,7 +139,10 @@ void main() {
         );
         expect(
           cap2027.matchedCriteriaIds,
-          equals(['or_rent_increase_cap_2027']),
+          equals([
+            'or_rent_increase_cap_2027',
+            'or_portland_rent_relocation_intersection',
+          ]),
         );
 
         final sb690Active = evaluateWorkflow(
@@ -191,7 +198,11 @@ void main() {
         final renters = reg.resolvedWorkflows['us-or-renters-core']!;
         final withoutLetter = evaluateWorkflow(
           renters,
-          const {'renter_issue': 'eviction_notice', 'has_benefit_letter': 'no'},
+          const {
+            'renter_issue': 'eviction_notice',
+            'notice_type': 'nonpayment',
+            'has_benefit_letter': 'no',
+          },
           '2026-11-30',
           reg.bridges,
         );
@@ -205,6 +216,7 @@ void main() {
           renters,
           const {
             'renter_issue': 'eviction_notice',
+            'notice_type': 'nonpayment',
             'has_benefit_letter': 'yes',
           },
           '2026-11-30',
