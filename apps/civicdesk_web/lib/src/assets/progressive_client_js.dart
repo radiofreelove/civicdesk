@@ -43,6 +43,7 @@ var dest=exitLinks[0].getAttribute("href")||"https://www.weather.gov";
 var triggerExit=function(ev){
 if(ev)ev.preventDefault();
 wipeVaultDom();
+if(navigator.clipboard&&navigator.clipboard.writeText)try{navigator.clipboard.writeText("").catch(function(){});}catch(_e){}
 try{window.name="";}catch(_e){}
 try{history.replaceState(null,"","/");}catch(_e){}
 document.title="Weather";
@@ -591,8 +592,10 @@ var bodyEls=slip.querySelectorAll("p:not(.cd-slip-blanks):not(.cd-slip-heading)"
 var bodyEl=bodyEls[0];
 if(!bodyEl||!headEl||!blanksEl)return;
 if(!slip.hasAttribute("data-orig-head")){
+var enEl=bodyEl.querySelector(".cd-slip-en");
 slip.setAttribute("data-orig-head",headEl.textContent||"");
 slip.setAttribute("data-orig-body",bodyEl.textContent||"");
+slip.setAttribute("data-orig-en",enEl?(enEl.textContent||""):(bodyEl.textContent||""));
 slip.setAttribute("data-orig-blanks",blanksEl.textContent||"");
 }
 var nextOn=btn.getAttribute("aria-pressed")!=="true";
@@ -600,7 +603,7 @@ btn.setAttribute("aria-pressed",nextOn?"true":"false");
 if(nextOn){
 var cites=slip.getAttribute("data-cd-slip-cites")||"applicable law";
 headEl.textContent="Hoja de portada legal biling\u00FCe / Bilingual legal cover slip:";
-bodyEl.textContent="Espa\u00F1ol (resumen para usted): Presento esta solicitud o constancia escrita conforme a "+cites+"; solicito confirmaci\u00F3n escrita y aviso de mis derechos de apelaci\u00F3n o audiencia. / English (for clerk or agency): "+slip.getAttribute("data-orig-body");
+bodyEl.textContent="Espa\u00F1ol (resumen para usted): Presento esta solicitud o constancia escrita conforme a "+cites+"; solicito confirmaci\u00F3n escrita y aviso de mis derechos de apelaci\u00F3n o audiencia. / English (for clerk or agency): "+(slip.getAttribute("data-orig-en")||"");
 blanksEl.textContent="Nombre / Name: __________________ \u00A0 Fecha / Date: ____________ \u00A0 Caso / Case #: ______________";
 }else{
 headEl.textContent=slip.getAttribute("data-orig-head")||"";

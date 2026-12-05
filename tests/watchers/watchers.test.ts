@@ -256,3 +256,28 @@ test("scaffold-drift CLI validates against registry workflow, criterion, and tes
     /Unknown conformance_test_case/
   );
 });
+
+test("vault_packet.ts evalSimpleJsonLogic supports !=, in, !, <, <=, >, >= and throws on unknown operator", async () => {
+  const { evalSimpleJsonLogic, importCivicBundle } = await import(
+    "../../src/client/vault_packet.js"
+  );
+  assert.equal(evalSimpleJsonLogic({ "!=": [{ var: "a" }, "x"] }, { a: "y" }), true);
+  assert.equal(evalSimpleJsonLogic({ in: [{ var: "a" }, ["x", "y"]] }, { a: "y" }), true);
+  assert.equal(evalSimpleJsonLogic({ "!": { "==": [{ var: "a" }, "x"] } }, { a: "y" }), true);
+  assert.equal(evalSimpleJsonLogic({ "<": [{ var: "n" }, 10] }, { n: 5 }), true);
+  assert.equal(evalSimpleJsonLogic({ "<=": [{ var: "n" }, 5] }, { n: 5 }), true);
+  assert.equal(evalSimpleJsonLogic({ ">": [{ var: "n" }, 5] }, { n: 6 }), true);
+  assert.equal(evalSimpleJsonLogic({ ">=": [{ var: "n" }, 6] }, { n: 6 }), true);
+  assert.throws(
+    () => evalSimpleJsonLogic({ bogus: [1, 2] }, {}),
+    /Unsupported JSON-Logic operator/
+  );
+  await assert.rejects(
+    () =>
+      importCivicBundle(
+        JSON.stringify({ format: "civicbundle-v99" }),
+        "correct-horse-battery"
+      ),
+    /Unsupported \.civicbundle format version/
+  );
+});

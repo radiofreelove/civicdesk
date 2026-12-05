@@ -14,7 +14,7 @@ icon: scale
 safety_sensitive: false
 effective_from: "2026-01-01"
 effective_to: null
-last_verified: "2026-12-03"
+last_verified: "2026-12-05"
 notice_matcher:
   title: Date served
   highlight_label: Date Served

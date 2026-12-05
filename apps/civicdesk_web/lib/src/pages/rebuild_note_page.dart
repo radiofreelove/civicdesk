@@ -46,7 +46,7 @@ class RebuildNotePage extends StatelessComponent {
         const h1([Component.text('Why CivicDesk rebuilt from scratch')]),
         p(classes: 'cd-lead', [
           Component.text(
-            'We replaced hand-edited prose guides with $workflowCount executable open-rule workflows, $bridgeCount cross-program proof bridges, and $caseCount automated scenario tests across Oregon, Washington, and Utah.',
+            'We replaced hand-edited prose guides with $workflowCount executable open-rule workflows, $bridgeCount statutory bridges (shared federal + state rules: 10 in OR, 9 in WA, 8 in UT), and $caseCount automated scenario tests across Oregon, Washington, and Utah.',
           ),
         ]),
         const div(classes: 'cd-card-stack', [

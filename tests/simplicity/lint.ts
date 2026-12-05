@@ -756,6 +756,21 @@ function main(): void {
     }
   }
 
+  const assetsDir = path.join(DIST, "assets");
+  const vaultBundles = fs.existsSync(assetsDir)
+    ? fs.readdirSync(assetsDir).filter((f) => /^vault-packet\.[0-9a-f]+\.js$/.test(f))
+    : [];
+  if (vaultBundles.length === 0) {
+    errors.push("dist/assets/vault-packet.*.js is missing (esbuild bundle must be compiled into dist/assets/)");
+  } else {
+    for (const f of vaultBundles) {
+      const stat = fs.statSync(path.join(assetsDir, f));
+      if (stat.size === 0) {
+        errors.push(`dist/assets/${f} is empty (0 bytes)`);
+      }
+    }
+  }
+
   if (errors.length > 0) {
     console.error(
       "SIMPLICITY LINTER FAILED:\n" + errors.map((e) => "  - " + e).join("\n")

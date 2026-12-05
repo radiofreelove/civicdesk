@@ -23,7 +23,7 @@ oververification_warning: Schools must not require a paper income form when a SN
 status_note: Direct school meal certification applies nationwide; Summer EBT ($120/child, expires in 122 days) depends on state participation.
 effective_from: "2022-12-29"
 effective_to: null
-last_verified: "2026-12-04"
+last_verified: "2026-12-05"
 state_overrides:
   us-or:
     from_label: Active SNAP, TANF, or OHP

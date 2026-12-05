@@ -2,9 +2,9 @@ suite_id: us-ut-id-records-core-conformance
 workflow_id: us-ut-id-records-core
 cases:
   - id: UT-ID-01
-    description: Utah District Court adult name change with benefit letter surfaces DOC Offender Registry prerequisite, § 78A-2-302 waiver, and SSA -> Utah DLD sequence
+    description: Utah District Court adult name change with benefit letter surfaces DOC Offender Registry prerequisite, § 78A-2-302 waiver, and SSA ($0) -> Utah DLD ($23) sequence
     origin: baseline
-    as_of: "2026-12-04"
+    as_of: "2026-12-05"
     inputs:
       id_goal: court_name
       has_benefit_letter: "yes"
@@ -16,6 +16,10 @@ cases:
       decision_modes:
         - judgment_bound
         - rule_bound
+      fee_amounts_usd:
+        - 375
+        - 0
+        - 23
       unlocked_bridge_ids:
         - ut-court-fee-waiver
       has_oververification_warning: true
@@ -24,7 +28,7 @@ cases:
   - id: UT-ID-02
     description: Utah District Court adult name change without benefit letter surfaces <=150% FPL § 78A-2-302 option without unlocking benefit bridge
     origin: baseline
-    as_of: "2026-12-04"
+    as_of: "2026-12-05"
     inputs:
       id_goal: court_name
       has_benefit_letter: "no"
@@ -39,7 +43,7 @@ cases:
   - id: UT-ID-03
     description: Utah § 26B-8-111 sex-designation petition with benefit letter discloses clinical-evidence + 6-month requirement and birth-record amendment history note
     origin: algedonic_report
-    as_of: "2026-12-04"
+    as_of: "2026-12-05"
     inputs:
       id_goal: sex_designation
       has_benefit_letter: "yes"
@@ -57,7 +61,7 @@ cases:
   - id: UT-ID-04
     description: Utah § 26B-8-111 sex-designation petition without benefit letter omits benefit bridge
     origin: baseline
-    as_of: "2026-12-04"
+    as_of: "2026-12-05"
     inputs:
       id_goal: sex_designation
       has_benefit_letter: "no"
@@ -69,9 +73,9 @@ cases:
       safety_sensitive: true
 
   - id: UT-ID-05
-    description: Unhoused Utah ID path surfaces 100% $0 Utah birth certificate (§ 26B-8-113) and $0 Utah ID / Class D license (§§ 53-3-105(39), 53-3-808)
+    description: Unhoused Utah ID path surfaces 100% $0 Utah birth certificate (§ 26B-8-113) and $0 Utah ID card (§§ 53-3-105(30)(c)(ii), 53-3-808); § 53-3-105(39) Class D waiver is under-26 foster youth only
     origin: baseline
-    as_of: "2026-12-04"
+    as_of: "2026-12-05"
     inputs:
       id_goal: free_homeless_id
     expect:

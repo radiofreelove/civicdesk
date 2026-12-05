@@ -256,8 +256,17 @@ abstract final class JurisdictionRegistry {
     'ut': utah,
   };
 
-  static JurisdictionConfig resolve(String? jurisdictionCode) =>
-      byCode[jurisdictionCode] ?? defaultJurisdiction;
+  static JurisdictionConfig resolve(String? jurisdictionCode) {
+    if (jurisdictionCode == null || jurisdictionCode.isEmpty) {
+      return defaultJurisdiction;
+    }
+    return byCode[jurisdictionCode] ??
+        (throw ArgumentError.value(
+          jurisdictionCode,
+          'jurisdictionCode',
+          'Unknown jurisdiction code',
+        ));
+  }
 
   static JurisdictionConfig? fromRoutePath(String routePath) {
     final trimmed = routePath.replaceFirst(RegExp(r'^/+'), '');

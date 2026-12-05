@@ -37,7 +37,7 @@ class OpenRulesScreen extends StatelessWidget {
         Text(
           '${bundle.workflows.length} active workflows · ${bundle.bridges.length} '
           'legal bridges · ${bundle.conformanceCasesPassed} executable conformance '
-          'tests passed · Bundle ${bundle.buildId}.',
+          'tests passed · Bundle ${bundle.registryDigest}.',
           style: Theme.of(context).textTheme.bodyMedium
               ?.copyWith(color: palette.inkSecondary),
         ),

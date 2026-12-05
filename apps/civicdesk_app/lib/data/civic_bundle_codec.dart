@@ -131,8 +131,12 @@ class CivicBundleCodec {
       throw const CivicBundleException('Invalid .civicbundle JSON file.');
     }
     if (parsed is! Map<String, dynamic> ||
-        parsed['format'] != civicBundleFormat ||
-        parsed['kdf'] != 'PBKDF2-SHA256' ||
+        parsed['format'] != civicBundleFormat) {
+      throw const CivicBundleException(
+        'Unsupported .civicbundle format version.',
+      );
+    }
+    if (parsed['kdf'] != 'PBKDF2-SHA256' ||
         parsed['cipher'] != 'AES-256-GCM' ||
         parsed['iterations'] is! int ||
         (parsed['iterations'] as int) < civicBundlePbkdf2Iterations ||

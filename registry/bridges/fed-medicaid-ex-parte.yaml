@@ -21,7 +21,7 @@ oververification_warning: Ask why electronic records could not confirm your inco
 status_note: P.L. 119-21 § 71107 moves non-exempt expansion adults to 6-month renewals starting in 2027, subject to state rollout schedules.
 effective_from: "2014-01-01"
 effective_to: null
-last_verified: "2026-12-04"
+last_verified: "2026-12-05"
 state_overrides:
   us-or:
     from_label: Existing OHP (Medicaid) records

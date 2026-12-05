@@ -136,20 +136,56 @@ export async function sha256Hex(bytes: Uint8Array): Promise<string> {
   ).join("");
 }
 
-function evalSimpleJsonLogic(
+export function evalSimpleJsonLogic(
   rule: Record<string, unknown>,
   data: Record<string, unknown>
 ): boolean {
+  const resolve = (node: unknown): unknown => {
+    if (node && typeof node === "object" && !Array.isArray(node) && "var" in node) {
+      const key = (node as { var: unknown }).var;
+      return typeof key === "string" ? data[key] : undefined;
+    }
+    return node;
+  };
+
   if ("==" in rule && Array.isArray(rule["=="])) {
     const [left, right] = rule["=="] as [unknown, unknown];
-    const resolve = (node: unknown): unknown => {
-      if (node && typeof node === "object" && "var" in node) {
-        const key = (node as { var: unknown }).var;
-        return typeof key === "string" ? data[key] : undefined;
-      }
-      return node;
-    };
     return resolve(left) === resolve(right);
+  }
+  if ("!=" in rule && Array.isArray(rule["!="])) {
+    const [left, right] = rule["!="] as [unknown, unknown];
+    return resolve(left) !== resolve(right);
+  }
+  if ("in" in rule && Array.isArray(rule.in)) {
+    const [needle, haystack] = rule.in as [unknown, unknown];
+    const n = resolve(needle);
+    const h = resolve(haystack);
+    if (Array.isArray(h)) return h.includes(n);
+    if (typeof h === "string" && typeof n === "string") return h.includes(n);
+    return false;
+  }
+  if ("!" in rule) {
+    const inner = rule["!"];
+    if (inner && typeof inner === "object" && !Array.isArray(inner)) {
+      return !evalSimpleJsonLogic(inner as Record<string, unknown>, data);
+    }
+    return !resolve(inner);
+  }
+  if ("<" in rule && Array.isArray(rule["<"])) {
+    const [a, b] = rule["<"] as [unknown, unknown];
+    return Number(resolve(a)) < Number(resolve(b));
+  }
+  if ("<=" in rule && Array.isArray(rule["<="])) {
+    const [a, b] = rule["<="] as [unknown, unknown];
+    return Number(resolve(a)) <= Number(resolve(b));
+  }
+  if (">" in rule && Array.isArray(rule[">"])) {
+    const [a, b] = rule[">"] as [unknown, unknown];
+    return Number(resolve(a)) > Number(resolve(b));
+  }
+  if (">=" in rule && Array.isArray(rule[">="])) {
+    const [a, b] = rule[">="] as [unknown, unknown];
+    return Number(resolve(a)) >= Number(resolve(b));
   }
   if ("and" in rule && Array.isArray(rule.and)) {
     return rule.and.every(
@@ -167,7 +203,7 @@ function evalSimpleJsonLogic(
         evalSimpleJsonLogic(item as Record<string, unknown>, data)
     );
   }
-  return false;
+  throw new Error(`Unsupported JSON-Logic operator: ${Object.keys(rule).join(",")}`);
 }
 
 const TRAILING_CITE_SUFFIX_RE =
@@ -371,9 +407,12 @@ export async function importCivicBundle(
   } catch {
     throw new Error("Invalid .civicbundle JSON file.");
   }
+  if (!parsed || parsed.format !== BUNDLE_FORMAT) {
+    throw new Error(
+      `Unsupported .civicbundle format version: ${String(parsed?.format ?? "unknown")}.`
+    );
+  }
   if (
-    !parsed ||
-    parsed.format !== BUNDLE_FORMAT ||
     parsed.kdf !== "PBKDF2-SHA256" ||
     parsed.cipher !== "AES-256-GCM" ||
     typeof parsed.iterations !== "number" ||
@@ -473,8 +512,10 @@ export function wipeVaultMemory(): void {
   });
 }
 
-(window as unknown as { __cdVaultWipe?: () => void }).__cdVaultWipe =
-  wipeVaultMemory;
+if (typeof window !== "undefined") {
+  (window as unknown as { __cdVaultWipe?: () => void }).__cdVaultWipe =
+    wipeVaultMemory;
+}
 
 function asciiSafe(text: string): string {
   return text
