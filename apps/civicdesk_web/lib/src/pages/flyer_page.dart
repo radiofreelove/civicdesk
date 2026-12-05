@@ -41,6 +41,7 @@ class FlyerPage extends StatelessComponent {
       safetySensitive: false,
       surface: 'reference',
       routePath: '/helpers/flyer/',
+      canonicalPath: '/helpers/flyer/',
       assets: assets,
       jurisdiction: jurisdiction,
       steward: steward,

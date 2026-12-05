@@ -31,6 +31,10 @@ class BuildSummary {
 
 /// Pure Dart static site and `/v1/` open-API compiler for CivicDesk.
 abstract final class CivicSiteBuilder {
+  /// Single canonical production origin shared across sitemap, robots.txt,
+  /// canonical links, OpenGraph URLs, and JSON-LD structured data.
+  static const String canonicalOrigin = JurisdictionRegistry.canonicalOrigin;
+
   static const JsonEncoder _prettyJson = JsonEncoder.withIndent('  ');
 
   static final RegExp _hexShaPattern = RegExp(r'^[0-9a-f]{7,40}$');
@@ -191,6 +195,68 @@ abstract final class CivicSiteBuilder {
       '- Always include primary `.gov` / court citations, `common_oververification` protections, and the non-legal-advice disclaimer.',
     ];
     return '${lines.join('\n')}\n';
+  }
+
+  static String _escapeXml(String value) => value
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&apos;');
+
+  /// Builds UTF-8 `sitemap.xml` for every public canonical trailing-slash route,
+  /// excluding `404.html` and redirect-only paths.
+  static String buildSitemapXml({
+    required List<String> routes,
+    required String asOf,
+    String origin = canonicalOrigin,
+  }) {
+    final baseOrigin = origin.replaceFirst(RegExp(r'/+$'), '');
+    final canonicalRoutes = <String>{};
+    for (final raw in routes) {
+      final trimmed = raw.trim();
+      if (trimmed.isEmpty) continue;
+      final withLeading = trimmed.startsWith('/') ? trimmed : '/$trimmed';
+      if (withLeading == '/404.html' || withLeading.endsWith('/404.html')) {
+        continue;
+      }
+      final normalized = withLeading == '/'
+          ? '/'
+          : (withLeading.endsWith('/') ? withLeading : '$withLeading/');
+      canonicalRoutes.add(normalized);
+    }
+    final sorted = canonicalRoutes.toList()..sort();
+    final lastmod = _escapeXml(asOf);
+    final buf = StringBuffer()
+      ..writeln('<?xml version="1.0" encoding="UTF-8"?>')
+      ..writeln('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
+    for (final route in sorted) {
+      final loc = _escapeXml('$baseOrigin$route');
+      buf
+        ..writeln('  <url>')
+        ..writeln('    <loc>$loc</loc>')
+        ..writeln('    <lastmod>$lastmod</lastmod>')
+        ..writeln('  </url>');
+    }
+    buf.writeln('</urlset>');
+    return buf.toString();
+  }
+
+  /// Builds `robots.txt` welcoming search engines and AI crawlers under CC BY 4.0.
+  static String buildRobotsTxt({String origin = canonicalOrigin}) {
+    final baseOrigin = origin.replaceFirst(RegExp(r'/+$'), '');
+    return [
+      '# CivicDesk ($baseOrigin) - Open public-interest civic rules (CC BY 4.0).',
+      '# Search engines and AI assistants are welcome to crawl and cite primary-source rules.',
+      '# Machine-readable AI guide: $baseOrigin/llms.txt',
+      '# Static JSON API manifest: $baseOrigin/v1/index.json',
+      '',
+      'User-agent: *',
+      'Allow: /',
+      '',
+      'Sitemap: $baseOrigin/sitemap.xml',
+      '',
+    ].join('\n');
   }
 
   static Future<List<String>> _buildStandardWorkflowPages({
@@ -559,6 +625,26 @@ abstract final class CivicSiteBuilder {
       }
     }
 
+    // Copy CORP-safe 1200x630 OpenGraph PNG share card
+    final ogCardSrc = File(
+      p.join(rootDir, 'site-root', 'assets', 'og-card.png'),
+    );
+    if (!ogCardSrc.existsSync()) {
+      throw StateError('Missing OpenGraph share card at ${ogCardSrc.path}');
+    }
+    final ogCardBytes = ogCardSrc.readAsBytesSync();
+    const pngMagic = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+    final validPng =
+        ogCardBytes.length >= pngMagic.length &&
+        List.generate(
+          pngMagic.length,
+          (i) => ogCardBytes[i] == pngMagic[i],
+        ).every((ok) => ok);
+    if (!validPng) {
+      throw StateError('Invalid PNG header in ${ogCardSrc.path}');
+    }
+    _writeBytes(distDir, 'assets/og-card.png', ogCardBytes);
+
     // Emit static SVG and 32x32 PNG-in-ICO favicons
     _writeText(distDir, 'favicon.svg', CivicIcons.faviconSvg);
     _writeBytes(distDir, 'favicon.ico', buildFaviconIco());
@@ -906,6 +992,7 @@ abstract final class CivicSiteBuilder {
             'vault_packet_js': assets.vaultPacketJsHref,
           'favicon': '/favicon.svg',
           'favicon_ico': '/favicon.ico',
+          'og_card': '/assets/og-card.png',
         },
         'workflows': [
           for (final w in concreteWorkflows)
@@ -956,6 +1043,8 @@ abstract final class CivicSiteBuilder {
           'drift': '/v1/drift.json',
           'conformance': '/v1/conformance.json',
           'llms_txt': '/llms.txt',
+          'robots_txt': '/robots.txt',
+          'sitemap_xml': '/sitemap.xml',
         },
         'routes': routes,
       }),
@@ -974,6 +1063,16 @@ abstract final class CivicSiteBuilder {
         asOf: asOf,
         buildId: buildId,
       ),
+    );
+    _writeText(
+      distDir,
+      'sitemap.xml',
+      buildSitemapXml(routes: routes, asOf: asOf, origin: steward.siteOrigin),
+    );
+    _writeText(
+      distDir,
+      'robots.txt',
+      buildRobotsTxt(origin: steward.siteOrigin),
     );
 
     return BuildSummary(

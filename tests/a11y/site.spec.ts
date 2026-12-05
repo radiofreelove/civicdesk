@@ -1769,6 +1769,192 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       );
     }
   });
+
+  test("public discovery, CORP-safe og-card.png, canonical/OpenGraph tags, and CSP-clean scoped JSON-LD", async ({
+    page,
+    request,
+  }) => {
+    const origin = "https://civicdesk.net";
+
+    // 1. /robots.txt: 200 text/plain, crawler-welcoming, not HTML
+    const robotsRes = await request.get("/robots.txt");
+    expect(robotsRes.status()).toBe(200);
+    expect(robotsRes.headers()["content-type"]).toContain("text/plain");
+    const robotsBody = await robotsRes.text();
+    expect(robotsBody).toContain("User-agent: *");
+    expect(robotsBody).toContain("Allow: /");
+    expect(robotsBody).toContain(`Sitemap: ${origin}/sitemap.xml`);
+    expect(robotsBody).toContain(`${origin}/llms.txt`);
+    expect(robotsBody).toContain(`${origin}/v1/index.json`);
+    expect(robotsBody.toLowerCase()).not.toContain("<!doctype");
+    expect(robotsBody.toLowerCase()).not.toContain("<html");
+
+    // 2. /sitemap.xml: 200 XML, parses cleanly, includes all canonical public routes, excludes 404.html and redirects
+    const sitemapRes = await request.get("/sitemap.xml");
+    expect(sitemapRes.status()).toBe(200);
+    expect(sitemapRes.headers()["content-type"]).toContain("xml");
+    const sitemapXml = await sitemapRes.text();
+    expect(sitemapXml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
+    expect(sitemapXml).not.toContain("404.html");
+    expect(sitemapXml).not.toContain(`<loc>${origin}/or/safety-lease/</loc>`);
+    expect(sitemapXml).not.toContain(`<loc>${origin}/medicaid/</loc>`);
+    expect(sitemapXml).not.toContain(`<loc>${origin}/start/</loc>`);
+
+    // 3. /assets/og-card.png: 200 image/png, PNG magic bytes, 1200x630 <= 25 KB, CORP cross-origin
+    const ogRes = await request.get("/assets/og-card.png");
+    expect(ogRes.status()).toBe(200);
+    expect(ogRes.headers()["content-type"]).toContain("image/png");
+    expect(ogRes.headers()["cross-origin-resource-policy"]).toBe("cross-origin");
+    expect(ogRes.headers()["cache-control"]).toBe("public, max-age=86400");
+    const ogBuf = await ogRes.body();
+    expect(ogBuf.length).toBeLessThanOrEqual(25 * 1024);
+    expect(
+      ogBuf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+    ).toBe(true);
+    expect(ogBuf.readUInt32BE(16)).toBe(1200);
+    expect(ogBuf.readUInt32BE(20)).toBe(630);
+
+    const distHeaders = fs.readFileSync(path.resolve(process.cwd(), "dist/_headers"), "utf8");
+    expect(distHeaders).toMatch(
+      /^\/assets\/og-card\.png\r?\n(?:[ \t]+[^\n]*\r?\n)*?[ \t]+![ \t]*Cross-Origin-Resource-Policy\r?\n(?:[ \t]+[^\n]*\r?\n)*?[ \t]+Cross-Origin-Resource-Policy:[ \t]*cross-origin/m
+    );
+
+    // Track browser console errors, pageerrors, CSP violations, and any accidental og-card.png fetches
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+    const ogCardRequests: string[] = [];
+    page.on("console", (msg) => {
+      if (msg.type() === "error") consoleErrors.push(msg.text());
+    });
+    page.on("pageerror", (err) => pageErrors.push(err.message));
+    page.on("request", (req) => {
+      if (req.url().includes("og-card.png")) ogCardRequests.push(req.url());
+    });
+
+    await page.addInitScript(() => {
+      (window as unknown as { __cspViolations: string[] }).__cspViolations = [];
+      document.addEventListener("securitypolicyviolation", (e) => {
+        (window as unknown as { __cspViolations: string[] }).__cspViolations.push(
+          `${e.violatedDirective}:${e.blockedURI}`
+        );
+      });
+    });
+
+    // Parse sitemap XML via browser DOMParser and verify every manifest route is listed
+    await page.goto("/", { waitUntil: "networkidle" });
+    const parsedSitemap = await page.evaluate((xmlText) => {
+      const doc = new DOMParser().parseFromString(xmlText, "application/xml");
+      const parseError = doc.querySelector("parsererror")?.textContent ?? null;
+      const locs = Array.from(doc.querySelectorAll("url > loc")).map((el) => el.textContent ?? "");
+      const lastmods = Array.from(doc.querySelectorAll("url > lastmod")).map(
+        (el) => el.textContent ?? ""
+      );
+      return { parseError, locs, lastmods };
+    }, sitemapXml);
+    expect(parsedSitemap.parseError).toBeNull();
+    expect(parsedSitemap.locs.length).toBe(manifest.routes.length);
+    for (const route of manifest.routes) {
+      expect(parsedSitemap.locs).toContain(`${origin}${route}`);
+    }
+    for (const lm of parsedSitemap.lastmods) {
+      expect(lm).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+
+    // 4. Verify canonical, OpenGraph, Twitter, and scoped JSON-LD across standard, safety_sensitive, and 404 routes
+    const checkRoutes = [
+      "/",
+      "/open/",
+      "/or/renters/",
+      "/or/safety-options/",
+      "/or/id-records/",
+      "/bridges/",
+      "/about/",
+      "/helpers/flyer/",
+      "/404.html",
+    ];
+    for (const route of checkRoutes) {
+      await page.goto(route, { waitUntil: "networkidle" });
+      const cspViolations = await page.evaluate(
+        () => (window as unknown as { __cspViolations?: string[] }).__cspViolations ?? []
+      );
+      expect(cspViolations, `${route} CSP violations`).toEqual([]);
+
+      const metaSnapshot = await page.evaluate(() => {
+        const getMeta = (selector: string) =>
+          document.querySelector(selector)?.getAttribute("content") ?? null;
+        const ldBlocks = Array.from(
+          document.querySelectorAll('script[type="application/ld+json"]')
+        ).map((el) => el.textContent ?? "");
+        return {
+          title: document.title,
+          description: getMeta('meta[name="description"]'),
+          canonical: document.querySelector('link[rel="canonical"]')?.getAttribute("href") ?? null,
+          ogUrl: getMeta('meta[property="og:url"]'),
+          ogSiteName: getMeta('meta[property="og:site_name"]'),
+          ogType: getMeta('meta[property="og:type"]'),
+          ogTitle: getMeta('meta[property="og:title"]'),
+          ogDescription: getMeta('meta[property="og:description"]'),
+          ogImage: getMeta('meta[property="og:image"]'),
+          ogImageWidth: getMeta('meta[property="og:image:width"]'),
+          ogImageHeight: getMeta('meta[property="og:image:height"]'),
+          ogImageAlt: getMeta('meta[property="og:image:alt"]'),
+          twitterCard: getMeta('meta[name="twitter:card"]'),
+          ldBlocks,
+        };
+      });
+
+      expect(metaSnapshot.ogSiteName).toBe("CivicDesk");
+      expect(metaSnapshot.ogType).toBe("website");
+      expect(metaSnapshot.ogTitle).toBe(metaSnapshot.title);
+      expect(metaSnapshot.ogDescription).toBe(metaSnapshot.description);
+      expect(metaSnapshot.ogImage).toBe(`${origin}/assets/og-card.png`);
+      expect(metaSnapshot.ogImageWidth).toBe("1200");
+      expect(metaSnapshot.ogImageHeight).toBe("630");
+      expect(metaSnapshot.ogImageAlt).toBe(
+        "CivicDesk: Free, plain-language Oregon legal steps, deadlines, and benefit bridges."
+      );
+      expect(metaSnapshot.twitterCard).toBe("summary_large_image");
+
+      if (route === "/404.html") {
+        expect(metaSnapshot.canonical).toBeNull();
+        expect(metaSnapshot.ogUrl).toBeNull();
+      } else {
+        expect(metaSnapshot.canonical).toBe(`${origin}${route}`);
+        expect(metaSnapshot.ogUrl).toBe(`${origin}${route}`);
+      }
+
+      if (route === "/") {
+        expect(metaSnapshot.ldBlocks).toHaveLength(1);
+        const ld = JSON.parse(metaSnapshot.ldBlocks[0]) as Record<string, unknown>;
+        expect(ld["@context"]).toBe("https://schema.org");
+        expect(ld["@type"]).toBe("WebSite");
+        expect(ld["name"]).toBe("CivicDesk");
+        expect(ld["url"]).toBe(`${origin}/`);
+        expect(ld["isAccessibleForFree"]).toBe(true);
+        expect(ld["license"]).toBe("https://creativecommons.org/licenses/by/4.0/");
+      } else if (route === "/open/") {
+        expect(metaSnapshot.ldBlocks).toHaveLength(1);
+        const ld = JSON.parse(metaSnapshot.ldBlocks[0]) as Record<string, unknown>;
+        expect(ld["@context"]).toBe("https://schema.org");
+        expect(ld["@type"]).toBe("Dataset");
+        expect(ld["name"]).toBe("CivicDesk Open Civic Rules & Conformance Registry");
+        expect(ld["url"]).toBe(`${origin}/open/`);
+        expect(ld["isAccessibleForFree"]).toBe(true);
+        expect(ld["license"]).toBe("https://creativecommons.org/licenses/by/4.0/");
+        const dist = ld["distribution"] as Record<string, unknown>;
+        expect(dist["@type"]).toBe("DataDownload");
+        expect(dist["contentUrl"]).toBe(`${origin}/v1/index.json`);
+        expect(dist["encodingFormat"]).toBe("application/json");
+      } else {
+        expect(metaSnapshot.ldBlocks).toHaveLength(0);
+      }
+    }
+
+    expect(ogCardRequests).toEqual([]);
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+  });
 });
+
 
 

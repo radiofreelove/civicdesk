@@ -47,6 +47,7 @@ class QuestionPage extends StatelessComponent {
       safetySensitive: workflow.safetySensitive,
       surface: 'question',
       routePath: routePath,
+      canonicalPath: routePath,
       assets: assets,
       workflowId: workflow.workflowId,
       jurisdiction: jurisdiction,

@@ -1,4 +1,34 @@
+import 'dart:convert';
+
 import 'package:civicdesk_core/civicdesk_core.dart';
+
+/// Disallowed Schema.org `@type` values that conflict with CivicDesk's
+/// independent, non-government, non-legal-advice disclaimer.
+const Set<String> disallowedJsonLdTypes = {
+  'GovernmentService',
+  'GovernmentOrganization',
+  'LegalService',
+};
+
+/// Serializes a JSON-LD map into strict JSON safe for embedding inside
+/// `<script type="application/ld+json">` (escaping `<`, `>`, `&`, and line
+/// separators so `</script>` breakout is impossible).
+String encodeSafeJsonLd(Map<String, Object?> payload) {
+  final type = payload['@type'];
+  if (type is String && disallowedJsonLdTypes.contains(type)) {
+    throw ArgumentError.value(
+      type,
+      'payload["@type"]',
+      'Disallowed JSON-LD @type for CivicDesk',
+    );
+  }
+  return jsonEncode(payload)
+      .replaceAll('<', r'\u003c')
+      .replaceAll('>', r'\u003e')
+      .replaceAll('&', r'\u0026')
+      .replaceAll('\u2028', r'\u2028')
+      .replaceAll('\u2029', r'\u2029');
+}
 
 class const AssetPaths({
   required final String cssHref,

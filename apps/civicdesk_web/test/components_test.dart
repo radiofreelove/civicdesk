@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:civicdesk_core/civicdesk_core.dart';
 import 'package:civicdesk_web/civicdesk_web.dart';
 import 'package:test/test.dart';
@@ -250,6 +252,7 @@ void main() {
             safetySensitive: false,
             surface: 'reference',
             routePath: '/test/',
+            canonicalPath: '/test/',
             assets: assets,
             children: [
               PassHeaderAuthority(
@@ -294,6 +297,191 @@ void main() {
           parsed.queryParameters['title'],
           equals('Rule mismatch: us-or-id-records-core'),
         );
+      },
+    );
+
+    test(
+      'emits canonical links, OpenGraph/Twitter preview meta tags, and strictly scoped JSON-LD on / and /open/',
+      () async {
+        const safetyWorkflow = RuleWorkflow(
+          workflowId: 'us-or-safety-options',
+          homeOrder: 5,
+          domain: DomainId.familyLaw,
+          jurisdiction: 'us-or',
+          jurisdictionLabel: 'Oregon',
+          slug: 'or/safety-options',
+          title: 'Oregon Protection Orders & Lease Safety',
+          shortTitle: 'Lease & Safety',
+          homeCue: 'Protection, exit, locks',
+          summaryLine:
+              'Request a \$0 2-year FAPA order, end a lease in 14 days with \$0 break fees, or change locks.',
+          icon: IconName.shield,
+          safetySensitive: true,
+          effectiveFrom: '2024-01-01',
+          effectiveTo: null,
+          lastVerified: '2026-12-03',
+          triageQuestions: [],
+          criteria: [],
+        );
+
+        final homeHtml = await JasprStaticRenderer.renderDocument(
+          const HomePage(workflows: [safetyWorkflow], assets: assets),
+        );
+        expect(
+          homeHtml,
+          contains('href="https://civicdesk.net/"'),
+        );
+        expect(homeHtml, contains('rel="canonical"'));
+        expect(
+          homeHtml,
+          contains('property="og:url" content="https://civicdesk.net/"'),
+        );
+        expect(homeHtml, contains('property="og:site_name" content="CivicDesk"'));
+        expect(homeHtml, contains('property="og:type" content="website"'));
+        expect(
+          homeHtml,
+          contains(
+            'property="og:image" content="https://civicdesk.net/assets/og-card.png"',
+          ),
+        );
+        expect(homeHtml, contains('property="og:image:width" content="1200"'));
+        expect(homeHtml, contains('property="og:image:height" content="630"'));
+        expect(
+          homeHtml,
+          contains(
+            'property="og:image:alt" content="CivicDesk: Free, plain-language Oregon legal steps, deadlines, and benefit bridges."',
+          ),
+        );
+        expect(
+          homeHtml,
+          contains('name="twitter:card" content="summary_large_image"'),
+        );
+
+        final ldRe = RegExp(
+          r'<script type="application/ld\+json">([^<]*)</script>',
+        );
+        final homeLdMatch = ldRe.firstMatch(homeHtml);
+        expect(homeLdMatch, isNotNull);
+        final homeLd =
+            jsonDecode(homeLdMatch!.group(1)!) as Map<String, Object?>;
+        expect(homeLd['@context'], equals('https://schema.org'));
+        expect(homeLd['@type'], equals('WebSite'));
+        expect(homeLd['name'], equals('CivicDesk'));
+        expect(homeLd['url'], equals('https://civicdesk.net/'));
+        expect(homeLd['isAccessibleForFree'], isTrue);
+        expect(
+          homeLd['license'],
+          equals('https://creativecommons.org/licenses/by/4.0/'),
+        );
+
+        final openHtml = await JasprStaticRenderer.renderDocument(
+          const OpenRulesPage(
+            facts: [],
+            concepts: [],
+            workflowCount: 5,
+            caseCount: 58,
+            assets: assets,
+          ),
+        );
+        expect(
+          openHtml,
+          contains('property="og:url" content="https://civicdesk.net/open/"'),
+        );
+        final openLdMatch = ldRe.firstMatch(openHtml);
+        expect(openLdMatch, isNotNull);
+        final openLd =
+            jsonDecode(openLdMatch!.group(1)!) as Map<String, Object?>;
+        expect(openLd['@context'], equals('https://schema.org'));
+        expect(openLd['@type'], equals('Dataset'));
+        expect(
+          openLd['name'],
+          equals('CivicDesk Open Civic Rules & Conformance Registry'),
+        );
+        expect(openLd['url'], equals('https://civicdesk.net/open/'));
+        expect(openLd['isAccessibleForFree'], isTrue);
+        expect(
+          openLd['license'],
+          equals('https://creativecommons.org/licenses/by/4.0/'),
+        );
+        final dist = openLd['distribution']! as Map<String, Object?>;
+        expect(dist['@type'], equals('DataDownload'));
+        expect(dist['contentUrl'], equals('https://civicdesk.net/v1/index.json'));
+        expect(dist['encodingFormat'], equals('application/json'));
+
+        // Safety route has canonical + OG tags and zero JSON-LD
+        final safetyHtml = await JasprStaticRenderer.renderDocument(
+          SafetySinglePage(
+            workflow: safetyWorkflow,
+            passes: [
+              SafetyPassBranch(
+                headingLabel: 'Lease & Safety',
+                summaryLabel: 'Lease & Safety',
+                passId: 'us-or-safety-options',
+                evaluation: evaluateWorkflow(
+                  safetyWorkflow,
+                  const {},
+                  '2026-12-03',
+                  const {},
+                ),
+              ),
+            ],
+            routePath: '/or/safety-options/',
+            assets: assets,
+          ),
+        );
+        expect(
+          safetyHtml,
+          contains('href="https://civicdesk.net/or/safety-options/"'),
+        );
+        expect(
+          safetyHtml,
+          contains(
+            'property="og:url" content="https://civicdesk.net/or/safety-options/"',
+          ),
+        );
+        expect(safetyHtml, isNot(contains('application/ld+json')));
+
+        // 404.html omits canonical & og:url and zero JSON-LD while keeping OG/Twitter preview tags
+        final notFoundHtml = await JasprStaticRenderer.renderDocument(
+          const NotFoundPage(workflows: [safetyWorkflow], assets: assets),
+        );
+        expect(notFoundHtml, isNot(contains('rel="canonical"')));
+        expect(notFoundHtml, isNot(contains('property="og:url"')));
+        expect(notFoundHtml, isNot(contains('application/ld+json')));
+        expect(
+          notFoundHtml,
+          contains(
+            'property="og:image" content="https://civicdesk.net/assets/og-card.png"',
+          ),
+        );
+        expect(
+          notFoundHtml,
+          contains('name="twitter:card" content="summary_large_image"'),
+        );
+
+        // encodeSafeJsonLd escapes '<' and rejects disallowed Schema.org types
+        final escaped = encodeSafeJsonLd({
+          '@context': 'https://schema.org',
+          '@type': 'WebSite',
+          'description': '</script><img src=x>&',
+        });
+        expect(escaped, isNot(contains('<')));
+        expect(escaped, isNot(contains('>')));
+        expect(escaped, contains(r'\u003c/script\u003e'));
+        expect(
+          (jsonDecode(escaped) as Map<String, Object?>)['description'],
+          equals('</script><img src=x>&'),
+        );
+        for (final forbidden in const [
+          'GovernmentService',
+          'GovernmentOrganization',
+          'LegalService',
+        ]) {
+          expect(
+            () => encodeSafeJsonLd({'@type': forbidden}),
+            throwsArgumentError,
+          );
+        }
       },
     );
   });

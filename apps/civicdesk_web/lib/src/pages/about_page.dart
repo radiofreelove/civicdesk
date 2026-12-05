@@ -32,6 +32,7 @@ class AboutPage extends StatelessComponent {
       safetySensitive: false,
       surface: 'reference',
       routePath: '/about/',
+      canonicalPath: '/about/',
       assets: assets,
       jurisdiction: jurisdiction,
       steward: steward,

@@ -180,3 +180,21 @@ Validated in `civicdesk_compiler` (`registry_validation.dart`), compiled to `/v1
 | `npm run check` | `dart analyze --fatal-infos` clean; **43/43 Dart tests**; `html-validate` clean (`51` HTML files); simplicity passed (`51` routes, max wire **46.8 KB ≤ 50.0 KB**, safety `no-store` `2/2`, static chrome **95/150** words, label max **11/12**); **123/123 Playwright** tests |
 | `cd apps/civicdesk_app && flutter analyze --fatal-infos && flutter test` | `0` analyze issues; **32/32 Flutter** WCAG & widget tests |
 
+## Pillar 3 Public Discovery, Link Previews & Scoped JSON-LD (2026-12-04, branch `feature/pillar3-discovery-and-metadata`)
+
+| Item | Change | Gate / tests |
+| --- | --- | --- |
+| 1. Shared origin, `/robots.txt` & `/sitemap.xml` | Defined single canonical origin constant `JurisdictionRegistry.canonicalOrigin` (`https://civicdesk.net`) shared by `CivicSiteBuilder`, `CivicLayout`, `HomePage`, and `OpenRulesPage`. Added `CivicSiteBuilder.buildSitemapXml` (UTF-8 `sitemaps.org/schemas/sitemap/0.9`, all `50` canonical trailing-slash public routes with `<lastmod>`, excluding `404.html` and redirect-only legacy paths) and `CivicSiteBuilder.buildRobotsTxt` (welcoming search & AI crawlers under CC BY 4.0 with links to `/llms.txt`, `/v1/index.json`, and `Sitemap: https://civicdesk.net/sitemap.xml`). Indexed `robots_txt`, `sitemap_xml`, and `og_card` in `/v1/index.json`. | `compiler_conformance_test.dart`, `tests/simplicity/lint.ts`, `tests/a11y/site.spec.ts` |
+| 2. Canonical links, OpenGraph tags & CORP-safe `og-card.png` | Generated a calm, high-contrast `1200x630` matte Courthouse Ledger PNG (`20.2 KB ≤ 25.0 KB`, self-hosted Atkinson Hyperlegible Next, zero stock/AI art) at `site-root/assets/og-card.png`, validated and copied to `dist/assets/og-card.png`. Added `/assets/og-card.png` block in `site-root/_headers` detaching `! Cross-Origin-Resource-Policy` before setting `Cross-Origin-Resource-Policy: cross-origin` and `Cache-Control: public, max-age=86400` (and updated `tests/a11y/serve.ts` with `.xml`/`.png` MIME types and Cloudflare `!` detach + comma-join emulation). Passed `canonicalPath` (`null` on `404.html`) into `CivicLayout` to emit `rel="canonical"` + `og:url` on non-404 routes and `og:site_name`/`og:type`/`og:title`/`og:description`/`og:image*`/`twitter:card` strictly inside `<meta>` tags (never fetched on page load). | `components_test.dart`, `compiler_conformance_test.dart`, `tests/simplicity/lint.ts`, `tests/a11y/site.spec.ts` |
+| 3. Scoped JSON-LD (`/` & `/open/`) & strict inline-script gate | Added `encodeSafeJsonLd` (escaping `<`, `>`, `&`, U+2028/U+2029 and rejecting `GovernmentService`/`GovernmentOrganization`/`LegalService`) and optional `jsonLd` on `CivicLayout`, emitting `<script type="application/ld+json">` strictly on `/` (`WebSite`, `isAccessibleForFree: true`, CC BY 4.0) and `/open/` (`Dataset` with `DataDownload` distribution to `/v1/index.json`). Extended `tests/simplicity/lint.ts` to permit validated `application/ld+json` strictly on `/` and `/open/` while failing immediately on any executable inline `<script>`. | `components_test.dart`, `html-validate`, `tests/simplicity/lint.ts`, `tests/a11y/site.spec.ts` (zero CSP/console errors under `script-src 'self'`) |
+
+### Verification (2026-12-04)
+
+| Command | Result |
+| --- | --- |
+| `dart run packages/civicdesk_compiler/bin/build.dart --sync-app-bundle` | **58/58 conformance cases**, 50 routes, `robots.txt` + `sitemap.xml` + `assets/og-card.png`, synced `apps/civicdesk_app/assets/registry_bundle.json` |
+| `npx tsc --noEmit && npm run test:watchers` | `0` TS errors; **6/6** watcher tests |
+| `npm run check` | `dart analyze --fatal-infos` clean; **45/45 Dart tests**; `html-validate` clean (`51` HTML files); simplicity passed (`51` routes, max wire **46.9 KB ≤ 50.0 KB**, `og-card.png` **20.2 KB ≤ 25.0 KB**, safety `no-store` `2/2`, static chrome **95/150** words, label max **11/12**); **124/124 Playwright** tests |
+| `cd apps/civicdesk_app && flutter analyze --fatal-infos && flutter test` | `0` analyze issues; **32/32 Flutter** WCAG & widget tests |
+
+

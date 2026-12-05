@@ -17,6 +17,7 @@ class OpenRulesPage extends StatelessComponent {
     this.forms = const [],
     this.driftEntries = const [],
     this.jurisdiction = JurisdictionRegistry.defaultJurisdiction,
+    this.steward = JurisdictionRegistry.steward,
     super.key,
   });
 
@@ -28,18 +29,38 @@ class OpenRulesPage extends StatelessComponent {
   final List<FormDefinition> forms;
   final List<DriftEntry> driftEntries;
   final JurisdictionConfig jurisdiction;
+  final SiteStewardConfig steward;
 
   @override
   Component build(BuildContext context) {
+    final description =
+        'Open machine-readable ${jurisdiction.name} civic rules, JSON Schemas, cross-program reconciliation maps, zero-PII fact catalog, verified counter drift log, and automated conformance tests.';
+    final baseOrigin = steward.siteOrigin.replaceFirst(RegExp(r'/+$'), '');
+
     return CivicLayout(
       title: 'Open rules, tests & reconciliation',
-      description:
-          'Open machine-readable ${jurisdiction.name} civic rules, JSON Schemas, cross-program reconciliation maps, zero-PII fact catalog, verified counter drift log, and automated conformance tests.',
+      description: description,
       safetySensitive: false,
       surface: 'reference',
       routePath: '/open/',
+      canonicalPath: '/open/',
       assets: assets,
       jurisdiction: jurisdiction,
+      steward: steward,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'Dataset',
+        'name': 'CivicDesk Open Civic Rules & Conformance Registry',
+        'url': '$baseOrigin/open/',
+        'description': description,
+        'isAccessibleForFree': true,
+        'license': 'https://creativecommons.org/licenses/by/4.0/',
+        'distribution': {
+          '@type': 'DataDownload',
+          'contentUrl': '$baseOrigin/v1/index.json',
+          'encodingFormat': 'application/json',
+        },
+      },
       children: [
         const h1([Component.text('Open rules, tests & reconciliation')]),
         p(classes: 'cd-lead', [

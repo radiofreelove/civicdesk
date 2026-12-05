@@ -82,6 +82,186 @@ function auditSafetyNoStore(safetyRoutes: Set<string>, errors: string[]): number
   return ok;
 }
 
+const CANONICAL_ORIGIN = "https://civicdesk.net";
+const MAX_OG_CARD_BYTES = 25 * 1024;
+const JSON_LD_ALLOWED_ROUTES = new Set(["/", "/open/"]);
+const DISALLOWED_JSON_LD_TYPES = new Set([
+  "GovernmentService",
+  "GovernmentOrganization",
+  "LegalService",
+]);
+
+function auditDiscoveryAndOgCard(errors: string[]): { ogBytes: number; sitemapUrls: number } {
+  const robotsPath = path.join(DIST, "robots.txt");
+  if (!fs.existsSync(robotsPath)) {
+    errors.push("dist/robots.txt missing");
+  } else {
+    const robots = fs.readFileSync(robotsPath, "utf8");
+    if (/^\s*<(?:!doctype|html)\b/i.test(robots)) {
+      errors.push("dist/robots.txt must be plain text, not HTML");
+    }
+    if (!robots.includes("User-agent: *") || !robots.includes("Allow: /")) {
+      errors.push("dist/robots.txt missing User-agent: * / Allow: /");
+    }
+    if (!robots.includes(`Sitemap: ${CANONICAL_ORIGIN}/sitemap.xml`)) {
+      errors.push(`dist/robots.txt missing Sitemap: ${CANONICAL_ORIGIN}/sitemap.xml`);
+    }
+    if (!robots.includes(`${CANONICAL_ORIGIN}/llms.txt`)) {
+      errors.push(`dist/robots.txt missing reference to ${CANONICAL_ORIGIN}/llms.txt`);
+    }
+    if (!robots.includes(`${CANONICAL_ORIGIN}/v1/index.json`)) {
+      errors.push(`dist/robots.txt missing reference to ${CANONICAL_ORIGIN}/v1/index.json`);
+    }
+  }
+
+  let sitemapUrls = 0;
+  const sitemapPath = path.join(DIST, "sitemap.xml");
+  if (!fs.existsSync(sitemapPath)) {
+    errors.push("dist/sitemap.xml missing");
+  } else {
+    const xml = fs.readFileSync(sitemapPath, "utf8");
+    if (!xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')) {
+      errors.push("dist/sitemap.xml missing UTF-8 XML declaration");
+    }
+    if (!xml.includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')) {
+      errors.push("dist/sitemap.xml missing sitemaps.org 0.9 urlset");
+    }
+    if (xml.includes("404.html")) {
+      errors.push("dist/sitemap.xml must exclude 404.html");
+    }
+    sitemapUrls = (xml.match(/<loc>/g) ?? []).length;
+  }
+
+  let ogBytes = 0;
+  const ogPath = path.join(DIST, "assets/og-card.png");
+  if (!fs.existsSync(ogPath)) {
+    errors.push("dist/assets/og-card.png missing");
+  } else {
+    const buf = fs.readFileSync(ogPath);
+    ogBytes = buf.length;
+    const pngMagic = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    if (buf.length < 24 || !buf.subarray(0, 8).equals(pngMagic)) {
+      errors.push("dist/assets/og-card.png is not a valid PNG");
+    } else {
+      const width = buf.readUInt32BE(16);
+      const height = buf.readUInt32BE(20);
+      if (width !== 1200 || height !== 630) {
+        errors.push(`dist/assets/og-card.png must be 1200x630 (got ${width}x${height})`);
+      }
+    }
+    if (ogBytes > MAX_OG_CARD_BYTES) {
+      errors.push(`dist/assets/og-card.png exceeds 25 KB (${ogBytes} bytes > ${MAX_OG_CARD_BYTES})`);
+    }
+  }
+
+  const headersPath = path.join(DIST, "_headers");
+  if (fs.existsSync(headersPath)) {
+    const headersText = fs.readFileSync(headersPath, "utf8");
+    const ogBlock =
+      /^\/assets\/og-card\.png[ \t]*\r?\n(?:[ \t]+[^\n]*\r?\n)*?[ \t]+Cross-Origin-Resource-Policy:[ \t]*cross-origin[ \t]*$/m;
+    const ogDetach =
+      /^\/assets\/og-card\.png[ \t]*\r?\n(?:[ \t]+[^\n]*\r?\n)*?[ \t]+![ \t]*Cross-Origin-Resource-Policy[ \t]*$/m;
+    const ogCache =
+      /^\/assets\/og-card\.png[ \t]*\r?\n(?:[ \t]+[^\n]*\r?\n)*?[ \t]+Cache-Control:[ \t]*public,[ \t]*max-age=86400[ \t]*$/m;
+    if (!ogDetach.test(headersText) || !ogBlock.test(headersText) || !ogCache.test(headersText)) {
+      errors.push(
+        "dist/_headers must detach Cross-Origin-Resource-Policy and set Cross-Origin-Resource-Policy: cross-origin and Cache-Control: public, max-age=86400 on /assets/og-card.png"
+      );
+    }
+  }
+
+  return { ogBytes, sitemapUrls };
+}
+
+function auditScriptsAndMetadata(route: string, html: string, errors: string[]): void {
+  // Never preload or render og-card.png as an <img> on page load
+  if (/<img\b[^>]*og-card\.png/i.test(html) || /<link\b[^>]*rel="preload"[^>]*og-card\.png/i.test(html)) {
+    errors.push(`${route}: og-card.png must only be referenced inside <meta> tags`);
+  }
+
+  // Strict script gate: external <script src="..."> or strictly-scoped application/ld+json only
+  const scriptRe = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+  let m: RegExpExecArray | null;
+  let jsonLdCount = 0;
+  while ((m = scriptRe.exec(html)) !== null) {
+    const attrs = m[1];
+    const body = m[2];
+    const hasSrc = /\bsrc="[^"]+"/i.test(attrs);
+    const isJsonLd = /\btype="application\/ld\+json"/i.test(attrs);
+
+    if (hasSrc) {
+      if (body.trim().length > 0) {
+        errors.push(`${route}: external <script src> must not contain inline code`);
+      }
+      continue;
+    }
+
+    if (!isJsonLd) {
+      errors.push(
+        `${route}: forbidden executable inline <script> (missing src and not type="application/ld+json")`
+      );
+      continue;
+    }
+
+    jsonLdCount++;
+    if (!JSON_LD_ALLOWED_ROUTES.has(route)) {
+      errors.push(`${route}: <script type="application/ld+json"> is only permitted on / and /open/`);
+    }
+    if (body.includes("<")) {
+      errors.push(`${route}: JSON-LD block contains unescaped '<' character`);
+    }
+    try {
+      const parsed = JSON.parse(body) as Record<string, unknown>;
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        errors.push(`${route}: JSON-LD payload must be a JSON object`);
+      } else {
+        const schemaType = String(parsed["@type"] ?? "");
+        if (DISALLOWED_JSON_LD_TYPES.has(schemaType)) {
+          errors.push(`${route}: disallowed JSON-LD @type "${schemaType}"`);
+        }
+        if (parsed["@context"] !== "https://schema.org") {
+          errors.push(`${route}: JSON-LD @context must be "https://schema.org"`);
+        }
+        if (route === "/" && schemaType !== "WebSite") {
+          errors.push(`${route}: homepage JSON-LD @type must be "WebSite" (got "${schemaType}")`);
+        }
+        if (route === "/open/" && schemaType !== "Dataset") {
+          errors.push(`${route}: /open/ JSON-LD @type must be "Dataset" (got "${schemaType}")`);
+        }
+      }
+    } catch (err) {
+      errors.push(
+        `${route}: invalid JSON inside <script type="application/ld+json">: ${err instanceof Error ? err.message : String(err)}`
+      );
+    }
+  }
+
+  const expectedJsonLd = JSON_LD_ALLOWED_ROUTES.has(route) ? 1 : 0;
+  if (jsonLdCount !== expectedJsonLd) {
+    errors.push(
+      `${route}: expected ${expectedJsonLd} JSON-LD block(s), found ${jsonLdCount}`
+    );
+  }
+
+  // Canonical and og:url scoping
+  const is404 = route === "/404.html";
+  const hasCanonical = /\brel="canonical"/i.test(html);
+  const hasOgUrl = /\bproperty="og:url"/i.test(html);
+  if (is404) {
+    if (hasCanonical || hasOgUrl) {
+      errors.push(`${route}: 404.html must omit rel="canonical" and og:url`);
+    }
+  } else {
+    const expectedUrl = `${CANONICAL_ORIGIN}${route}`;
+    if (!hasCanonical || !html.includes(`href="${expectedUrl}"`)) {
+      errors.push(`${route}: missing canonical link for ${expectedUrl}`);
+    }
+    if (!hasOgUrl || !html.includes(`content="${expectedUrl}"`)) {
+      errors.push(`${route}: missing og:url for ${expectedUrl}`);
+    }
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Audit P1(b): DOM-injected Phase 2 packet copy (src/client/vault_packet.ts)
 // is classified as a Layer 2 form workspace (it mounts inside a collapsed
@@ -393,6 +573,7 @@ function main(): void {
   const files = walkHtml(DIST);
   const errors: string[] = [];
   const noStoreOk = auditSafetyNoStore(safetyRoutes, errors);
+  const discoveryReport = auditDiscoveryAndOgCard(errors);
   const vaultReport = auditVaultPanelCopy(errors);
   let maxWireSeen = 0;
   let maxRawSeen = 0;
@@ -431,6 +612,7 @@ function main(): void {
     if (!html.includes(`src="${manifest.assets.js}"`)) {
       errors.push(`${route}: missing content-hashed script ${manifest.assets.js}`);
     }
+    auditScriptsAndMetadata(route, html, errors);
 
     // Check contextual Quick Exit scoping strictly (both skip link + sticky button on safety_sensitive; zero elsewhere)
     const exitMatches = html.match(/data-cd-exit="true"/g) ?? [];
@@ -586,6 +768,9 @@ function main(): void {
   );
   console.log(
     `Safety no-store gate passed for ${noStoreOk}/${safetyRoutes.size} safety_sensitive routes in dist/_headers.`
+  );
+  console.log(
+    `Discovery & metadata gates passed (robots.txt + sitemap.xml ${discoveryReport.sitemapUrls} URLs; og-card.png ${(discoveryReport.ogBytes / 1024).toFixed(1)} KB <= 25.0 KB with CORP cross-origin; scoped JSON-LD on / and /open/ only; zero executable inline scripts).`
   );
   if (vaultReport) {
     console.log(

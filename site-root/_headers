@@ -26,6 +26,11 @@
 /assets/forms/*
   Cache-Control: public, max-age=86400
 
+/assets/og-card.png
+  ! Cross-Origin-Resource-Policy
+  Cross-Origin-Resource-Policy: cross-origin
+  Cache-Control: public, max-age=86400
+
 /v1/*
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=300
