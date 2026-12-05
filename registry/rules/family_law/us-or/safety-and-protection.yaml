@@ -27,7 +27,7 @@ triage_questions:
     options:
       - value: fapa_order
         label: Get restraining order
-        cue: $0 2-year FAPA court order
+        cue: $0 2-year partner/family FAPA
         icon: shield
       - value: leave_lease
         label: End lease early
@@ -37,12 +37,20 @@ triage_questions:
         label: Stay and change locks
         cue: Prompt lock change on request
         icon: key
+      - value: other_order
+        label: Other protection order
+        cue: $0 sexual abuse, stalking, elder
+        icon: gavel
+      - value: address_privacy
+        label: Hide home address
+        cue: Free Oregon ACP & landlord shield
+        icon: pin
 criteria:
   - id: or_fapa_petition_2yr
     authority_layer: statute
     cite: ORS 107.710; ORS 107.718(1), (3), (8); ORS 107.725 (2023 c.140)
     source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors107.html
-    source_retrieved: "2026-12-03"
+    source_retrieved: "2026-12-04"
     decision_mode: judgment_bound
     discretion:
       authority_holder: Oregon Circuit Court Judge
@@ -82,7 +90,7 @@ criteria:
     authority_layer: statute
     cite: ORS 107.716(1)–(2); ORS 107.718(10)–(11)
     source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors107.html
-    source_retrieved: "2026-12-03"
+    source_retrieved: "2026-12-04"
     decision_mode: rule_bound
     discretion: null
     verification:
@@ -122,7 +130,7 @@ criteria:
     authority_layer: statute
     cite: ORS 90.453(1)–(4); ORS 90.155(2) (2023 c.549)
     source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors090.html
-    source_retrieved: "2026-12-03"
+    source_retrieved: "2026-12-04"
     decision_mode: rule_bound
     discretion: null
     verification:
@@ -186,7 +194,7 @@ criteria:
     authority_layer: statute
     cite: ORS 90.459(1)–(3) (2023 c.549)
     source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors090.html
-    source_retrieved: "2026-12-03"
+    source_retrieved: "2026-12-04"
     decision_mode: rule_bound
     discretion: null
     verification:
@@ -225,3 +233,152 @@ criteria:
       official_url: https://oregonlawhelp.org/
       official_label: Get lock-change sample letter
       cover_slip_note: Requesting prompt dwelling lock change under ORS 90.459 (covering domestic violence, sexual assault, bias crime, or stalking). If the landlord does not act promptly, ORS 90.459(2) permits the tenant to change locks at tenant's expense and provide a key to the landlord.
+
+  - id: or_sapo_and_stalking_orders
+    authority_layer: statute
+    cite: ORS 163.760–163.777; ORS 30.866; ORS 163.738
+    source_url: https://www.courts.oregon.gov/programs/family/domestic-violence/Pages/sexual-abuse.aspx
+    source_retrieved: "2026-12-04"
+    decision_mode: judgment_bound
+    discretion:
+      authority_holder: Oregon Circuit Court Judge
+      bounds: When the person is not a family/intimate partner, judges review sworn petitions for Sexual Abuse Protective Orders (ORS 163.760, 5 years or permanent) or Stalking Protective Orders (ORS 30.866, 2+ unwanted contacts causing reasonable alarm, unlimited duration).
+      required_record: Sworn OJD SAPO or Stalking Petition filed at circuit court ($0 filing, $0 service, no police report required)
+    verification:
+      fact_ref: domestic_safety_verification
+      legally_sufficient: Sworn SAPO petition (non-family sexual abuse + reasonable safety fear, ORS 163.763) or Stalking petition (2+ unwanted contacts within 2 years causing alarm, ORS 30.866).
+      proof_required:
+        - id: non_fapa_petition
+          label: SAPO or Stalking petition ($0)
+          icon: shield
+      common_oververification: Filing, hearing, and sheriff service are $0; neither SAPO nor civil Stalking requires a criminal charge or police report.
+      rule_guardrail: Both SAPO and Stalking orders count as protective-order verification for ORS 90.453 14-day lease exit and ORS 90.449 eviction defense.
+    when:
+      "==": [{ var: "safety_goal" }, "other_order"]
+    clocks:
+      - trigger: service_date
+        start_label: Order served
+        deadline_label: 30 days to contest (SAPO)
+        after_label: 5-year / permanent order
+        consequence: SAPO respondents have 30 days after service to request a hearing (ORS 163.765(6)); Stalking sets a show-cause hearing.
+        days: 30
+        unit: calendar_court
+        ics_title: Oregon SAPO 30-day contest window
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: Not family or partner? File $0 Sexual Abuse or Stalking order
+      fee_label: $0 filing & service
+      fee:
+        amount_usd: 0
+        cite: ORS 163.763(7); ORS 30.866(7)
+        effective_from: "2024-01-01"
+      channels:
+        - in_person
+        - online
+      official_url: https://www.courts.oregon.gov/programs/family/domestic-violence/Pages/default.aspx
+      official_label: Choose $0 OJD order form
+      cover_slip_note: Requesting Sexual Abuse Protective Order (ORS 163.760) or civil Stalking Protective Order (ORS 30.866). Under ORS 163.763(7) and ORS 30.866(7), no filing, service, or hearing fees apply.
+
+  - id: or_eppdapa_elder_disability_order
+    authority_layer: statute
+    cite: ORS 124.005–124.040
+    source_url: https://www.courts.oregon.gov/programs/family/domestic-violence/Pages/elderly-abuse.aspx
+    source_retrieved: "2026-12-04"
+    decision_mode: judgment_bound
+    discretion:
+      authority_holder: Oregon Circuit Court Judge
+      bounds: Protects adults 65+ and people with disabilities against physical, verbal, sexual, neglect, or financial abuse within 180 days by any person or caregiver (1-year order, renewable under ORS 124.035).
+      required_record: Sworn OJD EPPDAPA Petition (filed by protected person or guardian/conservator; $0 filing & sheriff service)
+    verification:
+      fact_ref: domestic_safety_verification
+      legally_sufficient: Sworn EPPDAPA petition showing physical, verbal, neglect, or financial abuse within 180 days against an adult 65+ or person with a disability (ORS 124.010).
+      proof_required: []
+      common_oververification: No filing or sheriff service fee applies (ORS 124.010(8)), and caregiver or financial abuse qualifies without a family relationship.
+      rule_guardrail: Respondent has 30 days after service to request a hearing (ORS 124.020(9)).
+    when:
+      "==": [{ var: "safety_goal" }, "other_order"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 2
+      label: Age 65+ or disabled? File $0 Elder/Disability Abuse order (EPPDAPA)
+      fee_label: $0 filing & service
+      fee:
+        amount_usd: 0
+        cite: ORS 124.010(8)
+        effective_from: "2024-01-01"
+      channels:
+        - in_person
+        - online
+      official_url: https://www.courts.oregon.gov/programs/family/domestic-violence/Pages/elderly-abuse.aspx
+      official_label: Get $0 EPPDAPA forms
+      cover_slip_note: Requesting Elderly Persons and Persons with Disabilities Abuse Prevention Act (EPPDAPA) restraining order under ORS 124.010 ($0 filing and service under ORS 124.010(8)).
+
+  - id: or_doj_acp_substitute_address
+    authority_layer: statute
+    cite: ORS 192.820–192.868
+    source_url: https://www.doj.state.or.us/crime-victims/victims-resources/victims-services/address-confidentiality-program-acp/
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: domestic_safety_verification
+      legally_sufficient: Free enrollment through a certified Oregon Application Assistant for survivors of domestic violence, sexual assault, stalking, bias crime, or trafficking relocating or hiding an address.
+      proof_required:
+        - id: acp_assistant_application
+          label: Free ACP intake with advocate
+          icon: pin
+      common_oververification: Oregon ACP does not require a police report or restraining order; an advocate safety intake suffices (ORS 192.826).
+      rule_guardrail: ACP provides a legal Salem PO Box + free mail forwarding for 4 years, shields DMV records (ORS 192.846), and unlocks adult name-change court sealing (ORS 33.420(3)(a)).
+    when:
+      "==": [{ var: "safety_goal" }, "address_privacy"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: Enroll in Oregon DOJ Address Confidentiality Program (ACP)
+      fee_label: $0 free
+      fee:
+        amount_usd: 0
+        cite: ORS 192.826
+        effective_from: "2024-01-01"
+      channels:
+        - phone_711
+        - in_person
+      official_url: https://www.doj.state.or.us/crime-victims/victims-resources/victims-services/address-confidentiality-program-acp/
+      official_label: Find Oregon ACP advocate
+      cover_slip_note: Presenting Oregon DOJ Address Confidentiality Program (ACP) authorization card under ORS 192.836 and ORS 192.846 requiring acceptance of the designated substitute address.
+
+  - id: or_safety_hb4123_landlord_privacy
+    effective_from: "2026-06-05"
+    authority_layer: statute
+    cite: Or Laws 2026, ch 61 (HB 4123); ORS 90.453(6)
+    source_url: https://www.oregonlegislature.gov/bills_laws/lawsstatutes/2026orLaw0061.pdf
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: domestic_safety_verification
+      legally_sufficient: Effective June 5, 2026 (91st day post-sine-die), landlords cannot disclose survivor (ORS 90.449/453/459/VAWA), contact, ID, benefit, or immigration records without written consent or judicial warrant.
+      proof_required: []
+      common_oververification: Administrative warrants or subpoenas do NOT permit landlord disclosure under Or Laws 2026, ch 61 § 2(2)(b); a court order or judicial warrant is required.
+      rule_guardrail: Knowing landlord disclosure of protected survivor, benefit, disability, or immigration records owes twice the monthly rent (2x rent, 2026 c.61 § 2(3)).
+    when:
+      "==": [{ var: "safety_goal" }, "address_privacy"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 2
+      label: Warn landlord against sharing survivor or personal records (HB 4123)
+      fee_label: 2x rent damages if violated
+      fee:
+        amount_usd: 0
+        cite: Or Laws 2026, ch 61 § 2
+        effective_from: "2026-06-05"
+      channels:
+        - mail
+        - in_person
+      official_url: https://www.oregonlegislature.gov/bills_laws/lawsstatutes/2026orLaw0061.pdf
+      official_label: Read 2026 HB 4123
+      cover_slip_note: Under ORS 90.453(6) and Oregon Laws 2026, chapter 61 (HB 4123, eff. June 5, 2026), survivor, contact, benefit, disability, and immigration records are confidential and may not be disclosed without separate written consent or a judicial warrant (2x monthly rent damages).

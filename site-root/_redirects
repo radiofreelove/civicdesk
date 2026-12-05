@@ -20,6 +20,10 @@
 /or/benefits/denial/yes/ /or/benefits/denial/ 301
 /or/benefits/denial/no /or/benefits/denial/ 301
 /or/benefits/denial/no/ /or/benefits/denial/ 301
+/or/renters/eviction_notice/yes /or/renters/eviction_notice/nonpayment/yes/ 301
+/or/renters/eviction_notice/yes/ /or/renters/eviction_notice/nonpayment/yes/ 301
+/or/renters/eviction_notice/no /or/renters/eviction_notice/nonpayment/no/ 301
+/or/renters/eviction_notice/no/ /or/renters/eviction_notice/nonpayment/no/ 301
 /or/renters/rent_increase/yes /or/renters/rent_increase/ 301
 /or/renters/rent_increase/yes/ /or/renters/rent_increase/ 301
 /or/renters/rent_increase/no /or/renters/rent_increase/ 301

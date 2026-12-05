@@ -227,7 +227,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       reducedMotion: "reduce",
     });
 
-    await page.goto("/or/renters/eviction_notice/yes/", {
+    await page.goto("/or/renters/eviction_notice/nonpayment/yes/", {
       waitUntil: "networkidle",
     });
     const borderWidth = await page
@@ -279,12 +279,14 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(page).toHaveURL(/\/or\/renters\/$/);
 
     await page.getByRole("link", { name: /Eviction notice/i }).click();
+    await expect(page).toHaveURL(/\/or\/renters\/eviction_notice\/$/);
+    await page.getByRole("link", { name: /Unpaid rent notice/i }).click();
     await expect(page.locator(".cd-scope-note")).toContainText(
       /waive court fees/i
     );
     await page.getByRole("link", { name: /Have benefit letter/i }).click();
 
-    await expect(page).toHaveURL(/\/or\/renters\/eviction_notice\/yes\/$/);
+    await expect(page).toHaveURL(/\/or\/renters\/eviction_notice\/nonpayment\/yes\/$/);
     await expect(page.locator(".cd-scenario-line")).toContainText(
       /Eviction notice/i
     );
@@ -306,14 +308,14 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     // Expand native <details> legal proof drawer with zero JS
     await page.getByText(/Law, dates & official links/i).click();
     await expect(
-      page.locator("strong", { hasText: /ORS 90\.394\(2\)/i })
+      page.locator("strong", { hasText: /ORS 90\.394/i })
     ).toBeVisible();
     await expect(
       page.locator('a[href="/bridges/#or-court-fee-waiver"]')
     ).toBeVisible();
 
     // Negative unlock check: no-letter route must not show active unlock chip
-    await page.goto("/or/renters/eviction_notice/no/");
+    await page.goto("/or/renters/eviction_notice/nonpayment/no/");
     await expect(page.locator(".cd-unlock-chip")).toHaveCount(0);
 
     // Multi-bridge yes-pass (/or/benefits/unlock/yes/) retains .cd-unlock-box with all 6 links (incl. Medicare Extra Help + weatherization)
@@ -463,7 +465,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
   test("hardened .ics calculator handles 10/13d + mailed (+3d), bounds check, RFC 5545 folding, and print media", async ({
     page,
   }) => {
-    await page.goto("/or/renters/eviction_notice/yes/", {
+    await page.goto("/or/renters/eviction_notice/nonpayment/yes/", {
       waitUntil: "networkidle",
     });
 
@@ -559,10 +561,12 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     const primaryRadios = primaryGroup.locator(
       'button.cd-seg-btn[role="radio"]'
     );
-    await expect(primaryRadios).toHaveCount(2);
+    await expect(primaryRadios).toHaveCount(4);
     await expect(primaryRadios.nth(0)).toHaveAttribute("aria-checked", "true");
     await expect(primaryRadios.nth(0)).toHaveText("Court name or sex change");
     await expect(primaryRadios.nth(1)).toHaveText("DMV sex marker only");
+    await expect(primaryRadios.nth(2)).toHaveText("Oregon birth record");
+    await expect(primaryRadios.nth(3)).toHaveText("Free ID (unhoused)");
 
     const letterControls = page.locator('[data-seg-controls="has_benefit_letter"]');
     const letterHiddenNote = page.locator('[data-seg-hidden-note="has_benefit_letter"]');
@@ -949,7 +953,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       "/or/benefits/",
       "/or/benefits/renewal/expansion_19_64/",
       "/or/renters/",
-      "/or/renters/eviction_notice/yes/",
+      "/or/renters/eviction_notice/nonpayment/yes/",
       "/or/renters/eviction_court/yes/",
       "/or/family/",
       "/or/family/served_papers/yes/",
@@ -1013,7 +1017,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     const darkRoutes = [
       "/",
       "/or/renters/",
-      "/or/renters/eviction_notice/yes/",
+      "/or/renters/eviction_notice/nonpayment/yes/",
       "/or/renters/eviction_court/yes/",
       "/or/family/",
       "/or/family/served_papers/yes/",
@@ -1059,7 +1063,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     }
 
     // Verify Layer 2 precedence: OS dark mode + @media print locks cleanly to crisp paper
-    await page.goto("/or/renters/eviction_notice/yes/", {
+    await page.goto("/or/renters/eviction_notice/nonpayment/yes/", {
       waitUntil: "networkidle",
     });
     await page.emulateMedia({ colorScheme: "dark", media: "print" });
@@ -1096,7 +1100,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       }
     });
 
-    await page.goto("/or/renters/eviction_notice/yes/", {
+    await page.goto("/or/renters/eviction_notice/nonpayment/yes/", {
       waitUntil: "networkidle",
     });
 
@@ -1206,7 +1210,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
   test("split Oregon statutory vs Federal postal calendar flags ORS 174.120 Friday-after-Thanksgiving and USPS Columbus Day", async ({
     page,
   }) => {
-    await page.goto("/or/renters/eviction_notice/yes/", {
+    await page.goto("/or/renters/eviction_notice/nonpayment/yes/", {
       waitUntil: "networkidle",
     });
 
@@ -1258,8 +1262,12 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await expect(page.locator("[data-cd-theme-label]")).toHaveText("Theme: Dark");
 
-    await page.locator('a[href="/or/renters/eviction_notice/yes/"]').first().click();
-    await page.waitForURL("**/or/renters/eviction_notice/yes/");
+    await page.locator('a[href="/or/renters/eviction_notice/nonpayment/"]').first().click();
+    await page.waitForURL("**/or/renters/eviction_notice/nonpayment/");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+
+    await page.locator('a[href="/or/renters/eviction_notice/nonpayment/yes/"]').first().click();
+    await page.waitForURL("**/or/renters/eviction_notice/nonpayment/yes/");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await expect(page.locator("[data-cd-theme-label]")).toHaveText("Theme: Dark");
     await expect(page.locator('[data-cd-theme-choice="dark"]')).toHaveAttribute(
@@ -1653,8 +1661,8 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(page.locator("main")).toContainText(/Legal bridges/i);
     await expect(page.locator("main")).toContainText(/Action passes/i);
 
-    // Items 2, 3, 13, 14, 15, 16 on eviction_notice/yes
-    await page.goto("/or/renters/eviction_notice/yes/", { waitUntil: "networkidle" });
+    // Items 2, 3, 13, 14, 15, 16 on eviction_notice/nonpayment/yes
+    await page.goto("/or/renters/eviction_notice/nonpayment/yes/", { waitUntil: "networkidle" });
     await expect(page.locator(".cd-pass-purpose")).toHaveText(
       "Your pass checklist: print or show at the counter."
     );
@@ -1689,10 +1697,10 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       .getAttribute("aria-describedby");
     expect(passDescribedBy).toBeTruthy();
 
-    // Item 16: Change returns to Question-2 gate (/or/renters/eviction_notice/), not topic index
+    // Item 16: Change returns to Question-3 gate (/or/renters/eviction_notice/nonpayment/), not topic index
     await page.locator(".cd-scenario-change").click();
-    await expect(page).toHaveURL(/\/or\/renters\/eviction_notice\/$/);
-    await expect(page.locator(".cd-step-progress")).toHaveText("Question 2 of 2");
+    await expect(page).toHaveURL(/\/or\/renters\/eviction_notice\/nonpayment\/$/);
+    await expect(page.locator(".cd-step-progress")).toHaveText("Question 3 of 3");
 
     // Item 6: Security deposit pass flags past deadline and promotes Step 2 to lead
     await page.goto("/or/renters/deposit/yes/", { waitUntil: "networkidle" });
@@ -1732,19 +1740,18 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(page.locator(".cd-steps")).toContainText(/If not auto-renewed, submit renewal/i);
     await expect(page.locator('.cd-sequence-note a[href="/or/benefits/denial/"]')).toHaveText("Appeal denial");
 
-    // Item 5: lockout_notice disambiguates court-ordered writ from landlord lockouts without implicating writ halt
+    // Item 5: lockout_notice disambiguates court-ordered writ from landlord lockouts and routes internally to illegal_lockout
     await page.goto("/or/renters/lockout_notice/", { waitUntil: "networkidle" });
     await expect(page.locator(".cd-pass-purpose")).toHaveText(
       "Your pass checklist: print or show at the counter."
     );
     await expect(page.locator(".cd-pass-purpose")).not.toContainText(/Step 1 of 1 done/i);
-    // Illegal self-help lockouts (ORS 90.375) link out to legal help, not the safety workflow.
     await expect(page.locator(".cd-sequence-note")).toContainText(
-      /Locks changed with no court order\? Illegal under ORS 90\.375\. Get help:/i
+      /Locks changed with no court order\? Illegal under ORS 90\.375:/i
     );
     await expect(
-      page.locator('.cd-sequence-note a[href="https://oregonlawhelp.org/"]')
-    ).toHaveText("Oregon Law Help");
+      page.locator('.cd-sequence-note a[href="/or/renters/eviction_notice/illegal_lockout/"]')
+    ).toHaveText("Illegal lockout steps");
 
     // Item 3: unlock/no names next stage (unlock/yes)
     await page.goto("/or/benefits/unlock/no/", { waitUntil: "networkidle" });
@@ -1769,7 +1776,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
 
     for (const checkRoute of [
       "/or/benefits/denial/",
-      "/or/renters/eviction_notice/yes/",
+      "/or/renters/eviction_notice/nonpayment/yes/",
       "/or/family/served_papers/yes/",
       "/or/id-records/",
       "/or/safety-options/",
@@ -1965,6 +1972,46 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     expect(ogCardRequests).toEqual([]);
     expect(consoleErrors).toEqual([]);
     expect(pageErrors).toEqual([]);
+  });
+
+  test("PR 2.5B Oregon workflows: 7-day Expedited SNAP, split eviction notices, SB 1523/HB 4123, Portland 10%+ relocation, SAPO/EPPDAPA/ACP, Form OHA 2673 & homeless ID waivers", async ({
+    page,
+    request,
+  }) => {
+    const legacyEvic = await request.get("/or/renters/eviction_notice/yes/", {
+      maxRedirects: 0,
+    });
+    expect(legacyEvic.status()).toBe(301);
+    expect(legacyEvic.headers()["location"]).toContain(
+      "/or/renters/eviction_notice/nonpayment/yes/"
+    );
+
+    await page.goto("/or/benefits/urgent_snap/", { waitUntil: "networkidle" });
+    await expect(page.locator("[data-cd-deadline-cell]").first()).toHaveText(
+      "Emergency SNAP: 7 days"
+    );
+    await expect(page.locator(".cd-steps")).toContainText(/county SNAP work rules/i);
+
+    await page.goto("/or/renters/eviction_notice/for_cause_30d/", { waitUntil: "networkidle" });
+    await expect(page.locator('[data-cd-days-radio][value="30"]')).toHaveCount(1);
+    await page.goto("/or/renters/eviction_notice/no_cause_90d/", { waitUntil: "networkidle" });
+    await expect(page.locator(".cd-steps")).toContainText(/Portland or Eugene/i);
+    await page.goto("/or/renters/eviction_notice/illegal_lockout/", { waitUntil: "networkidle" });
+    await expect(page.locator(".cd-steps")).toContainText(/HB 4123/i);
+    await page.goto("/or/renters/rent_increase/", { waitUntil: "networkidle" });
+    await expect(page.locator(".cd-steps")).toContainText(/Portland 10\.0%\+ raise/i);
+
+    await page.goto("/or/safety-options/", { waitUntil: "networkidle" });
+    await page.locator('.cd-seg-btn[role="radio"]', { hasText: "Other protection order" }).click();
+    await expect(page.locator('[data-cd-branch-item="3"]')).toContainText(/EPPDAPA/i);
+    await page.locator('.cd-seg-btn[role="radio"]', { hasText: "Hide home address" }).click();
+    await expect(page.locator('[data-cd-branch-item="4"]')).toContainText(/Address Confidentiality Program/i);
+
+    await page.goto("/or/id-records/", { waitUntil: "networkidle" });
+    await page.locator('.cd-seg-btn[role="radio"]', { hasText: "Oregon birth record" }).click();
+    await expect(page.locator('[data-cd-branch-item="3"]')).toContainText(/Form OHA 2673/i);
+    await page.locator('.cd-seg-btn[role="radio"]', { hasText: "Free ID (unhoused)" }).click();
+    await expect(page.locator('[data-cd-branch-item="4"]')).toContainText(/ORS 432\.450/i);
   });
 });
 

@@ -77,13 +77,19 @@ void main() {
         expect(find.text('Question 1 of 2'), findsNothing);
         expect(find.text('Step 1 of 2'), findsNothing);
 
-        // Step 2: Unpaid rent notice -> Yes, have letter
+        // Step 2: Eviction notice -> Unpaid rent notice -> Yes, have letter
         await tester.tap(
           find.byKey(const Key('triage-option-renter_issue-eviction_notice')),
         );
         await tester.pumpAndSettle();
-        expect(find.text('Question 2 of 2'), findsOneWidget);
+        expect(find.text('Question 2 of 3'), findsOneWidget);
         expect(find.text('Step 2 of 2'), findsNothing);
+
+        await tester.tap(
+          find.byKey(const Key('triage-option-notice_type-nonpayment')),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Question 3 of 3'), findsOneWidget);
 
         await tester.tap(
           find.byKey(const Key('triage-option-has_benefit_letter-yes')),

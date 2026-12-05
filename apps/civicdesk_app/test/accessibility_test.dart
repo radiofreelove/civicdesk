@@ -100,11 +100,15 @@ void main() {
             // Layer 0 question step
             await _expectAllAccessibilityGuidelines(tester);
 
-            // Advance to Layer 1 Action Pass with computable clock (eviction notice)
+            // Advance to Layer 1 Action Pass with computable clock (nonpayment eviction notice)
             await tester.tap(
               find.byKey(
                 const Key('triage-option-renter_issue-eviction_notice'),
               ),
+            );
+            await tester.pumpAndSettle();
+            await tester.tap(
+              find.byKey(const Key('triage-option-notice_type-nonpayment')),
             );
             await tester.pumpAndSettle();
             await tester.tap(

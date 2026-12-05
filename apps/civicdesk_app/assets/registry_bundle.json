@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "build_id": "81cf2a9d",
-  "conformance_cases_passed": 58,
+  "build_id": "995d2f34",
+  "conformance_cases_passed": 71,
   "workflows": [
     {
       "workflow_id": "us-or-benefits-core",
@@ -31,7 +31,7 @@
           "id": "situation",
           "prompt": "What do you need help with?",
           "scope_note": {
-            "text": "Reuse one benefit letter to skip checks and fees. For SNAP periodic reports, use",
+            "text": "Reuse one benefit letter to skip checks and fees. SNAP periodic reports:",
             "link_label": "Oregon ONE",
             "url": "https://one.oregon.gov/"
           },
@@ -45,8 +45,14 @@
             {
               "value": "denial",
               "label": "Got denial letter",
-              "cue": "Keep OHP or SNAP & appeal",
+              "cue": "Keep coverage & appeal",
               "icon": "alert"
+            },
+            {
+              "value": "urgent_snap",
+              "label": "Urgent food or SNAP",
+              "cue": "7-day emergency SNAP & rules",
+              "icon": "clock"
             },
             {
               "value": "unlock",
@@ -326,9 +332,9 @@
         {
           "id": "or_one_exempt_renewal",
           "authority_layer": "regulation",
-          "cite": "OAR 410-200-0110; 42 C.F.R. § 435.916",
-          "source_url": "https://secure.sos.state.or.us/oard/displayDivisionRules.action?selectedDivision=1742",
-          "source_retrieved": "2026-11-30",
+          "cite": "OAR 410-200-0110; ORS 414.231; 42 C.F.R. § 435.916",
+          "source_url": "https://www.oregon.gov/oha/hsd/ohp/pages/federal-changes.aspx",
+          "source_retrieved": "2026-12-04",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
@@ -384,6 +390,11 @@
             "text": "Denied or ended?",
             "link_label": "Appeal denial",
             "url": "/or/benefits/denial/"
+          },
+          "background_reference": {
+            "label": "OHP Bridge & Healthier Oregon Open Card",
+            "url": "https://www.oregon.gov/oha/hsd/ohp/pages/bridge.aspx",
+            "note": "Income 138–200% FPL qualifies for $0 OHP Bridge (excludes HRSN). Starting Jan. 2027, Healthier Oregon (ORS 414.231) shifts from CCOs to OHP Open Card."
           }
         },
         {
@@ -391,8 +402,8 @@
           "replaces": "fed_fair_hearing_aid_pending",
           "authority_layer": "regulation",
           "cite": "OAR 410-200-0145; OAR 461-025-0311; 42 C.F.R. §§ 431.230(a), 431.231(a)",
-          "source_url": "https://secure.sos.state.or.us/oard/displayDivisionRules.action?selectedDivision=1742",
-          "source_retrieved": "2026-11-30",
+          "source_url": "https://www.oregon.gov/oha/hsd/ohp/pages/appeals-hearings.aspx",
+          "source_retrieved": "2026-12-04",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
@@ -411,8 +422,8 @@
                 "icon": "document"
               }
             ],
-            "common_oververification": "Ask for a hearing by phone; no extra papers or lawyer required.",
-            "rule_guardrail": "Service denials have 60 days from an OHA notice (120 days after a CCO appeal decision)."
+            "common_oververification": "Ask by phone; no extra papers or lawyer.",
+            "rule_guardrail": "Service denials have 60 days from an OHA notice (120 days after a CCO appeal decision). SNAP continued benefits can be recouped if an appeal loses (7 C.F.R. § 273.15(k))."
           },
           "when": {
             "==": [
@@ -463,6 +474,170 @@
             "official_url": "https://www.oregon.gov/oha/hsd/ohp/pages/appeals-hearings.aspx",
             "official_label": "OHP/SNAP hearing form (MSC 0443)",
             "cover_slip_note": "Requesting an administrative hearing (Form MSC 0443) under OAR 410-200-0145 and continuing or reinstated benefits under OAR 461-025-0311 and 42 C.F.R. §§ 431.230–431.231."
+          }
+        },
+        {
+          "id": "or_ohp_bridge_and_open_card",
+          "effective_from": "2024-07-01",
+          "authority_layer": "state_option",
+          "cite": "ORS 414.231; OAR 410-200-0405; OHA federal changes notice (Nov. 23, 2026)",
+          "source_url": "https://www.oregon.gov/oha/hsd/ohp/pages/bridge.aspx",
+          "source_retrieved": "2026-12-04",
+          "decision_mode": "rule_bound",
+          "discretion": null,
+          "verification": {
+            "fact_ref": "active_means_tested_benefit",
+            "legally_sufficient": "Oregon ONE checks OHP Bridge automatically for adults ages 19 to 64 at 138% to 200% FPL ($0 premiums/copays). Healthier Oregon (ORS 414.231) covers income-eligible immigrants.",
+            "proof_required": [],
+            "common_oververification": null,
+            "rule_guardrail": "OHP Bridge excludes HRSN housing supports. In Jan. 2027, Healthier Oregon members move from CCOs to OHP Open Card (check provider Open Card acceptance)."
+          },
+          "when": {
+            "==": [
+              {
+                "var": "situation"
+              },
+              "denial"
+            ]
+          },
+          "clocks": [],
+          "unlocks_bridges": [],
+          "action_step": {
+            "order": 2,
+            "label": "Over OHP limit? Check $0 OHP Bridge",
+            "fee_label": "$0",
+            "fee": {
+              "amount_usd": 0,
+              "cite": "OAR 410-200-0405; ORS 414.231",
+              "effective_from": "2024-07-01"
+            },
+            "channels": [
+              "online",
+              "phone_711"
+            ],
+            "official_url": "https://www.oregon.gov/oha/hsd/ohp/pages/bridge.aspx",
+            "official_label": "OHP Bridge",
+            "cover_slip_note": "Requesting eligibility review for $0 OHP Bridge (138–200% FPL, OAR 410-200-0405) or Healthier Oregon Open Card coverage (ORS 414.231)."
+          }
+        },
+        {
+          "id": "or_expedited_snap_7day",
+          "authority_layer": "regulation",
+          "cite": "7 C.F.R. § 273.2(i); OAR 461-115-0690",
+          "source_url": "https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-C/part-273/subpart-A/section-273.2",
+          "source_retrieved": "2026-12-04",
+          "decision_mode": "rule_bound",
+          "discretion": null,
+          "verification": {
+            "fact_ref": "active_means_tested_benefit",
+            "legally_sufficient": "Identity verification alone qualifies for 7-day SNAP if monthly gross income is under $150 with $100 or less cash, or monthly rent plus utilities exceed monthly income plus cash.",
+            "proof_required": [],
+            "proof_any_of": [
+              {
+                "id": "photo_id",
+                "label": "Photo ID",
+                "icon": "id_card"
+              },
+              {
+                "id": "collateral_id_check",
+                "label": "Identity check",
+                "icon": "check"
+              }
+            ],
+            "common_oververification": "Identity proof alone starts 7-day SNAP; other papers wait.",
+            "rule_guardrail": "File today even without a fixed address or pay stubs to start the 7-day clock. Standard SNAP applications take up to 30 days."
+          },
+          "when": {
+            "==": [
+              {
+                "var": "situation"
+              },
+              "urgent_snap"
+            ]
+          },
+          "clocks": [
+            {
+              "trigger": "filing_date",
+              "start_label": "Application filed",
+              "deadline_label": "Emergency SNAP: 7 days",
+              "after_label": "EBT benefits due",
+              "consequence": "ODHS must make expedited SNAP available by calendar day 7 after filing.",
+              "days": 7,
+              "unit": "calendar",
+              "ics_title": "Oregon 7-day Expedited SNAP deadline"
+            }
+          ],
+          "unlocks_bridges": [],
+          "action_step": {
+            "order": 1,
+            "label": "Apply in Oregon ONE and ask for 7-day emergency SNAP",
+            "fee_label": "$0 free",
+            "fee": {
+              "amount_usd": 0,
+              "cite": "7 C.F.R. § 273.2(i); OAR 461-115-0690",
+              "effective_from": "2024-07-01"
+            },
+            "channels": [
+              "online",
+              "phone_711",
+              "in_person"
+            ],
+            "official_url": "https://one.oregon.gov/",
+            "official_label": "Apply in Oregon ONE",
+            "cover_slip_note": "Requesting 7-calendar-day Expedited SNAP screening and issuance under 7 C.F.R. § 273.2(i) and OAR 461-115-0690 with identity-only verification prior to initial issuance."
+          },
+          "sequence_note": {
+            "text": "Denied or cut off?",
+            "link_label": "Appeal denial",
+            "url": "/or/benefits/denial/"
+          }
+        },
+        {
+          "id": "or_snap_abawd_time_limits",
+          "effective_from": "2025-11-01",
+          "authority_layer": "statute",
+          "cite": "7 U.S.C. § 2015(o) (P.L. 119-21); OAR 461-135-0520",
+          "source_url": "https://www.oregon.gov/odhs/food/Pages/snap-time-limits.aspx",
+          "source_retrieved": "2026-12-04",
+          "decision_mode": "local_varies",
+          "discretion": {
+            "authority_holder": "Oregon Department of Human Services (ODHS)",
+            "bounds": "SNAP 80-hour/month ABAWD time limits (3 months in 36) apply in 29 of 36 Oregon counties to non-exempt adults ages 18 to 64 without a child under 14; 7 rural counties hold waivers recalculated Jan. 1.",
+            "required_record": "Exemption screening (pregnancy, physical/mental unfitness for work, child under 14, or Tribal/IHS eligibility) or 80 monthly work/volunteer hours"
+          },
+          "verification": {
+            "fact_ref": "active_means_tested_benefit",
+            "legally_sufficient": "Report pregnancy, physical or mental barrier to work, a child under 14 in your SNAP group, Tribal/IHS eligibility, or 80 monthly work, training, or volunteer hours.",
+            "proof_required": [],
+            "common_oververification": "No SSI award letter required for health exemption screening.",
+            "rule_guardrail": "Active now in 29 OR counties for ages 18 to 64 (homeless, veteran, and foster ABAWD exemptions ended). Report income over 130% FPL by the 10th of next month."
+          },
+          "when": {
+            "==": [
+              {
+                "var": "situation"
+              },
+              "urgent_snap"
+            ]
+          },
+          "clocks": [],
+          "unlocks_bridges": [],
+          "action_step": {
+            "order": 2,
+            "label": "Ages 18–64? Check county SNAP work rules",
+            "fee_label": "$0",
+            "fee": {
+              "amount_usd": 0,
+              "cite": "OAR 461-135-0520",
+              "effective_from": "2025-11-01"
+            },
+            "channels": [
+              "online",
+              "phone_711"
+            ],
+            "official_url": "https://www.oregon.gov/odhs/food/Pages/snap-time-limits.aspx",
+            "official_label": "County rules",
+            "cover_slip_note": "Requesting SNAP ABAWD time-limit exemption screening under OAR 461-135-0520 and 7 U.S.C. § 2015(o) (pregnancy, child under 14, Tribal/IHS eligibility, or physical/mental unfitness for work)."
           }
         },
         {
@@ -796,7 +971,7 @@
             {
               "value": "eviction_notice",
               "label": "Eviction notice",
-              "cue": "10/13-day rent, 30-day, 90-day",
+              "cue": "10/13d, 30d, 90d, 24h, lockout",
               "icon": "alert"
             },
             {
@@ -832,22 +1007,89 @@
           ]
         },
         {
-          "id": "has_benefit_letter",
-          "prompt": "Do you have an OHP, SNAP, TANF, SSI, or WIC letter?",
+          "id": "notice_type",
+          "prompt": "Which notice or lockout happened?",
           "show_if": {
-            "in": [
+            "==": [
               {
                 "var": "renter_issue"
               },
-              [
-                "eviction_notice",
-                "eviction_court",
-                "deposit"
-              ]
+              "eviction_notice"
+            ]
+          },
+          "options": [
+            {
+              "value": "nonpayment",
+              "label": "Unpaid rent notice",
+              "cue": "10-day, 13-day, or 72-hour",
+              "icon": "mail"
+            },
+            {
+              "value": "for_cause_30d",
+              "label": "30-day rule notice",
+              "cue": "14 days to fix issue",
+              "icon": "alert"
+            },
+            {
+              "value": "no_cause_90d",
+              "label": "90-day landlord notice",
+              "cue": "Move-out or 60-day home sale",
+              "icon": "calendar"
+            },
+            {
+              "value": "urgent_24h",
+              "label": "24-hour notice",
+              "cue": "Urgent harm or safety defense",
+              "icon": "clock"
+            },
+            {
+              "value": "illegal_lockout",
+              "label": "Locks or utilities cut",
+              "cue": "No court order, 2x rent",
+              "icon": "key"
+            }
+          ]
+        },
+        {
+          "id": "has_benefit_letter",
+          "prompt": "Do you have an OHP, SNAP, TANF, SSI, or WIC letter?",
+          "show_if": {
+            "or": [
+              {
+                "and": [
+                  {
+                    "==": [
+                      {
+                        "var": "renter_issue"
+                      },
+                      "eviction_notice"
+                    ]
+                  },
+                  {
+                    "==": [
+                      {
+                        "var": "notice_type"
+                      },
+                      "nonpayment"
+                    ]
+                  }
+                ]
+              },
+              {
+                "in": [
+                  {
+                    "var": "renter_issue"
+                  },
+                  [
+                    "eviction_court",
+                    "deposit"
+                  ]
+                ]
+              }
             ]
           },
           "scope_note": {
-            "text": "Any of these five helps waive court fees; OHP with HRSN approval can also delay a new parent's eviction trial."
+            "text": "Any of these five helps waive court fees; OHP Plus HRSN approval can also delay a new parent's eviction trial."
           },
           "options": [
             {
@@ -869,14 +1111,14 @@
         {
           "id": "or_nonpayment_notice_clock",
           "authority_layer": "statute",
-          "cite": "ORS 90.394(2); ORS 90.395(2)–(3); ORS 90.155(2)",
+          "cite": "ORS 90.394(2); ORS 90.394(1); ORS 90.395(2)–(3); Or Laws 2026, ch 23 § 3 (SB 1523)",
           "source_url": "https://www.oregonlegislature.gov/bills_laws/ors/ors090.html",
-          "source_retrieved": "2026-12-03",
+          "source_retrieved": "2026-12-04",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "landlord_written_notice",
-            "legally_sufficient": "Written 10-day (day 8+) or 13-day (day 5–7) notice (+3 days if mailed alone) with OJD's ORS 105.136 eviction-help notice attached.",
+            "legally_sufficient": "Written 10-day (day 8+) or 13-day (day 5–7) monthly notice (72h week-to-week after day 4), +3d if mailed alone, with OJD's ORS 105.136 eviction-help notice attached.",
             "proof_required": [
               {
                 "id": "landlord_notice",
@@ -890,14 +1132,26 @@
               }
             ],
             "common_oververification": "Cannot demand late fees; must attach ORS 105.136.",
-            "rule_guardrail": "For-cause notices take 30 days with 14-day cure (ORS 90.392); after year 1, landlord reasons need 90 days + 1 month rent for >4 units (60d + extra month for sale, ORS 90.427)."
+            "rule_guardrail": "Tendering rent or rent-aid proof dismisses nonpayment (ORS 90.395(3)); refusing a paper check bars late fees or eviction (Or Laws 2026, ch 23 § 3, eff. June 5, 2026)."
           },
           "when": {
-            "==": [
+            "and": [
               {
-                "var": "renter_issue"
+                "==": [
+                  {
+                    "var": "renter_issue"
+                  },
+                  "eviction_notice"
+                ]
               },
-              "eviction_notice"
+              {
+                "==": [
+                  {
+                    "var": "notice_type"
+                  },
+                  "nonpayment"
+                ]
+              }
             ]
           },
           "clocks": [
@@ -906,7 +1160,7 @@
               "start_label": "Notice date",
               "deadline_label": "Earliest: 10 days",
               "after_label": "Court filing risk",
-              "consequence": "Earliest cure date for nonpayment. Add 3 days if mailed alone (13-day notice if given day 5–7).",
+              "consequence": "Earliest cure date (+3d mailed; 13d if given day 5–7).",
               "days": 10,
               "unit": "calendar",
               "mail_extra_days": 3,
@@ -921,7 +1175,7 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "Check notice days, ORS 105.136, and rent-aid dismissal",
+            "label": "Check notice days, ORS 105.136, and rent aid",
             "fee_label": "$0",
             "fee": {
               "amount_usd": 0,
@@ -933,18 +1187,18 @@
               "phone_711"
             ],
             "official_url": "https://oregonlawhelp.org/",
-            "official_label": "Check notice defenses",
-            "cover_slip_note": "Under ORS 90.394(2), 90.260(4), and 90.395(2)–(3), nonpayment notices require 10 days (day 8+) or 13 days (day 5–7), +3 days if mailed alone, cannot demand late fees, must attach the ORS 105.136 notice, and dismiss on rent or rent-aid tender."
+            "official_label": "Notice defenses",
+            "cover_slip_note": "Under ORS 90.394(2), 90.395(2)–(3), and Or Laws 2026, ch 23 § 3 (SB 1523, eff. June 5, 2026), nonpayment notices require 10/13 days (+3d mailed), ORS 105.136 attached, no late fees, check acceptance, and dismissal on rent or rent-aid tender."
           },
           "sequence_note": {
-            "text": "Already filed in court? See",
+            "text": "Sued in court?",
             "link_label": "Court summons",
             "url": "/or/renters/eviction_court/"
           },
           "background_reference": {
-            "label": "Oregon Legal Referral & Licensed Paralegals",
-            "url": "https://www.osbar.org/public/ris/",
-            "note": "Oregon Licensed Paralegals (RLP 11.2) and Legal Aid can advise on residential ORS Ch. 90 notices and eviction defenses; call 211 for county emergency rent aid."
+            "label": "2026 SB 1523 & Oregon Legal Referral (LPs)",
+            "url": "https://www.oregonlegislature.gov/bills_laws/lawsstatutes/2026orLaw0023.pdf",
+            "note": "Or Laws 2026, ch 23 (eff. June 5, 2026) guarantees non-electronic rent payment and non-portal access. Call 211 for rent aid or OSB Legal Referral for Licensed Paralegals."
           }
         },
         {
@@ -952,7 +1206,7 @@
           "authority_layer": "statute",
           "cite": "ORS 21.682; ORS 105.130(3)",
           "source_url": "https://www.oregonlegislature.gov/bills_laws/ors/ors021.html",
-          "source_retrieved": "2026-12-03",
+          "source_retrieved": "2026-12-04",
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Oregon Circuit Court Judge or Trial Court Administrator",
@@ -969,8 +1223,8 @@
                 "icon": "check"
               }
             ],
-            "common_oververification": "Clerks should not ask for bank statements when an active benefit letter is attached.",
-            "rule_guardrail": "Under ORS 90.395(3), call 211 right away for emergency rent aid; tendering rent or assistance requires dismissal even after filing."
+            "common_oververification": null,
+            "rule_guardrail": "Call 211 right away for emergency rent aid (ORS 90.395(3)); clerks should not ask for bank statements when an active benefit letter is attached."
           },
           "when": {
             "and": [
@@ -980,6 +1234,14 @@
                     "var": "renter_issue"
                   },
                   "eviction_notice"
+                ]
+              },
+              {
+                "==": [
+                  {
+                    "var": "notice_type"
+                  },
+                  "nonpayment"
                 ]
               },
               {
@@ -999,7 +1261,7 @@
           "action_step": {
             "order": 2,
             "label": "Call 211; save letter for fee waiver if sued",
-            "fee_label": "$0 aid call",
+            "fee_label": "$0",
             "fee": {
               "amount_usd": 88,
               "waiver_eligible": true,
@@ -1011,7 +1273,7 @@
               "in_person"
             ],
             "official_url": "https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx",
-            "official_label": "Fee waiver form",
+            "official_label": "Waiver form",
             "cover_slip_note": "Attached is active benefit proof requesting waiver (or deferral) of the $88 residential eviction answer fee (ORS 105.130(3)) under ORS 21.682."
           }
         },
@@ -1020,7 +1282,7 @@
           "authority_layer": "statute",
           "cite": "ORS 21.682; ORS 105.130(3)",
           "source_url": "https://www.oregonlegislature.gov/bills_laws/ors/ors021.html",
-          "source_retrieved": "2026-12-03",
+          "source_retrieved": "2026-12-04",
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Oregon Circuit Court Judge or Trial Court Administrator",
@@ -1031,8 +1293,8 @@
             "fact_ref": "landlord_written_notice",
             "legally_sufficient": "Completed OJD financial declaration showing inability to pay the $88 answer fee (application itself is $0 under ORS 21.685).",
             "proof_required": [],
-            "common_oververification": "You do not need a benefit letter to request a court fee waiver by income.",
-            "rule_guardrail": "Under ORS 90.395(3), call 211 right away for emergency rent aid; tendering rent or assistance requires dismissal even after filing."
+            "common_oververification": null,
+            "rule_guardrail": "Call 211 right away for emergency rent aid (ORS 90.395(3)); no benefit letter is required to request an income fee waiver."
           },
           "when": {
             "and": [
@@ -1042,6 +1304,14 @@
                     "var": "renter_issue"
                   },
                   "eviction_notice"
+                ]
+              },
+              {
+                "==": [
+                  {
+                    "var": "notice_type"
+                  },
+                  "nonpayment"
                 ]
               },
               {
@@ -1070,8 +1340,8 @@
           ],
           "action_step": {
             "order": 2,
-            "label": "Call 211 for rent aid; income waiver form applies if sued",
-            "fee_label": "$0 aid call",
+            "label": "Call 211; income waiver applies if sued",
+            "fee_label": "$0",
             "fee": {
               "amount_usd": 88,
               "waiver_eligible": true,
@@ -1083,8 +1353,508 @@
               "in_person"
             ],
             "official_url": "https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx",
-            "official_label": "Income waiver form",
+            "official_label": "Waiver form",
             "cover_slip_note": "Requesting waiver or deferral of the $88 residential eviction answer fee (ORS 105.130(3)) based on inability to pay under ORS 21.682."
+          }
+        },
+        {
+          "id": "or_sb1523_non_electronic_payment_and_portal",
+          "effective_from": "2026-06-05",
+          "authority_layer": "statute",
+          "cite": "Or Laws 2026, ch 23 (SB 1523); ORS 90.320(1)(m)",
+          "source_url": "https://www.oregonlegislature.gov/bills_laws/lawsstatutes/2026orLaw0023.pdf",
+          "source_retrieved": "2026-12-04",
+          "decision_mode": "rule_bound",
+          "discretion": null,
+          "verification": {
+            "fact_ref": "landlord_written_notice",
+            "legally_sufficient": "Effective June 5, 2026 (91st day post-sine-die), landlords must accept check or non-electronic rent payment and cannot require a tenant portal for addenda, ID, or door locks (2026 c.23 §§ 2, 3, 6).",
+            "proof_required": [],
+            "common_oververification": null,
+            "rule_guardrail": "Written portal-alternative denials owe actual damages or $100 minimum (2026 c.23 § 2(4)); locks/common doors must offer a key, fob, card, or code outside a portal."
+          },
+          "when": {
+            "and": [
+              {
+                "==": [
+                  {
+                    "var": "renter_issue"
+                  },
+                  "eviction_notice"
+                ]
+              },
+              {
+                "==": [
+                  {
+                    "var": "notice_type"
+                  },
+                  "for_cause_30d"
+                ]
+              }
+            ]
+          },
+          "clocks": [],
+          "unlocks_bridges": [],
+          "action_step": {
+            "order": 2,
+            "label": "Forced onto a portal, app lock, or e-pay? Cite SB 1523",
+            "fee_label": "$100+ damages",
+            "fee": {
+              "amount_usd": 0,
+              "cite": "Or Laws 2026, ch 23 §§ 2–3, 6",
+              "effective_from": "2026-06-05"
+            },
+            "channels": [
+              "mail",
+              "in_person"
+            ],
+            "official_url": "https://www.oregonlegislature.gov/bills_laws/lawsstatutes/2026orLaw0023.pdf",
+            "official_label": "SB 1523",
+            "cover_slip_note": "Under Oregon Laws 2026, chapter 23 §§ 2–3 and ORS 90.320(1)(m) (SB 1523, eff. June 5, 2026), landlords must accept check or non-electronic payment, may not evict or charge late fees after refusing it, and must provide non-portal document and lock access."
+          }
+        },
+        {
+          "id": "or_30day_for_cause_notice",
+          "authority_layer": "statute",
+          "cite": "ORS 90.392; ORS 90.155(2); ORS 90.449",
+          "source_url": "https://www.oregonlegislature.gov/bills_laws/ors/ors090.html",
+          "source_retrieved": "2026-12-04",
+          "decision_mode": "rule_bound",
+          "discretion": null,
+          "verification": {
+            "fact_ref": "landlord_written_notice",
+            "legally_sufficient": "Written 30-day for-cause notice (+3 days if mailed alone) stating specific acts/omissions and giving at least 14 days to cure (or 10-day repeat-violation notice within 6 months).",
+            "proof_required": [
+              {
+                "id": "landlord_notice",
+                "label": "30-day written notice",
+                "icon": "mail"
+              },
+              {
+                "id": "cure_proof",
+                "label": "Cure photos or letter",
+                "icon": "check"
+              }
+            ],
+            "common_oververification": "Cannot demand move-out on a vague notice without cure facts.",
+            "rule_guardrail": "Under ORS 90.449, landlords cannot evict or penalize you for domestic violence, sexual assault, bias crime, or stalking incidents or 911 calls."
+          },
+          "when": {
+            "and": [
+              {
+                "==": [
+                  {
+                    "var": "renter_issue"
+                  },
+                  "eviction_notice"
+                ]
+              },
+              {
+                "==": [
+                  {
+                    "var": "notice_type"
+                  },
+                  "for_cause_30d"
+                ]
+              }
+            ]
+          },
+          "clocks": [
+            {
+              "trigger": "notice_date",
+              "start_label": "Notice date",
+              "deadline_label": "Cure issue: 14 days",
+              "after_label": "Cure window ends",
+              "consequence": "At least 14 days (+3 days if mailed alone) to fix a curable violation before the 30-day notice ends.",
+              "days": 14,
+              "unit": "calendar",
+              "mail_extra_days": 3,
+              "base_option_label": "Cure window (14d)",
+              "alternate_days": {
+                "days": 30,
+                "label": "Termination (30d)"
+              },
+              "ics_title": "Oregon 30-day for-cause cure deadline"
+            }
+          ],
+          "unlocks_bridges": [],
+          "action_step": {
+            "order": 1,
+            "label": "Cure in writing within 14 days and save dated proof",
+            "fee_label": "$0",
+            "fee": {
+              "amount_usd": 0,
+              "cite": "ORS 90.392",
+              "effective_from": "2024-01-01"
+            },
+            "channels": [
+              "mail",
+              "in_person"
+            ],
+            "official_url": "https://oregonlawhelp.org/",
+            "official_label": "Check 30-day defenses",
+            "cover_slip_note": "Confirming cure within the ORS 90.392(4) cure period (+3 days if mailed alone under ORS 90.155(2)). Under ORS 90.392(3)–(4), timely cure terminates the 30-day for-cause notice."
+          },
+          "sequence_note": {
+            "text": "Already filed in court? See",
+            "link_label": "Court summons",
+            "url": "/or/renters/eviction_court/"
+          }
+        },
+        {
+          "id": "or_90day_landlord_reason_notice",
+          "authority_layer": "statute",
+          "cite": "ORS 90.427(3)–(6); ORS 90.155(2)",
+          "source_url": "https://www.oregonlegislature.gov/bills_laws/ors/ors090.html",
+          "source_retrieved": "2026-12-04",
+          "decision_mode": "rule_bound",
+          "discretion": null,
+          "verification": {
+            "fact_ref": "landlord_written_notice",
+            "legally_sufficient": "After year 1, written 90-day notice (+3d mailed) stating 1 of 4 landlord reasons plus 1 month's rent paid with notice if >4 units (60d + 1 month for home buyer sale).",
+            "proof_required": [
+              {
+                "id": "landlord_notice",
+                "label": "90-day or 60-day notice",
+                "icon": "mail"
+              },
+              {
+                "id": "lease_start_date",
+                "label": "Lease start date",
+                "icon": "calendar"
+              }
+            ],
+            "common_oververification": "After year 1, landlords cannot demand 30-day no-cause move-outs (ORS 90.427).",
+            "rule_guardrail": "Unlawful ORS 90.427 landlord-reason notices owe 3 months' rent plus actual damages and barred eviction (ORS 90.427(9))."
+          },
+          "when": {
+            "and": [
+              {
+                "==": [
+                  {
+                    "var": "renter_issue"
+                  },
+                  "eviction_notice"
+                ]
+              },
+              {
+                "==": [
+                  {
+                    "var": "notice_type"
+                  },
+                  "no_cause_90d"
+                ]
+              }
+            ]
+          },
+          "clocks": [
+            {
+              "trigger": "notice_date",
+              "start_label": "Notice date",
+              "deadline_label": "90 full days",
+              "after_label": "Move-out date",
+              "consequence": "Requires 90 full days (+3d mailed) and 1 month's rent if >4 units (60d if accepted buyer moves in).",
+              "days": 90,
+              "unit": "calendar",
+              "mail_extra_days": 3,
+              "base_option_label": "Landlord reason (90d)",
+              "alternate_days": {
+                "days": 60,
+                "label": "Home buyer sale (60d)"
+              },
+              "ics_title": "Oregon 90-day landlord-reason notice deadline"
+            }
+          ],
+          "unlocks_bridges": [],
+          "action_step": {
+            "order": 1,
+            "label": "Check occupancy year, 4-reason limit, and 1-month rent payment",
+            "fee_label": "$0 check",
+            "fee": {
+              "amount_usd": 0,
+              "cite": "ORS 90.427(5)–(6)",
+              "effective_from": "2019-02-28"
+            },
+            "channels": [
+              "online",
+              "phone_711"
+            ],
+            "official_url": "https://oregonlawhelp.org/",
+            "official_label": "Check 90-day rules",
+            "cover_slip_note": "Under ORS 90.427(5)–(6), after year 1 of occupancy a landlord-reason termination requires 90 days written notice (+3d mailed), a qualifying statutory reason, and 1 month's rent paid with the notice if the landlord has an ownership interest in >4 units."
+          }
+        },
+        {
+          "id": "or_local_relocation_no_cause",
+          "authority_layer": "local_memo",
+          "cite": "Portland City Code 30.01.085; Eugene Code 8.425",
+          "source_url": "https://www.portland.gov/phb/rental-services/renter-relocation-assistance",
+          "source_retrieved": "2026-12-04",
+          "decision_mode": "local_varies",
+          "discretion": {
+            "authority_holder": "City of Portland Housing Bureau or City of Eugene",
+            "bounds": "Portland PCC 30.01.085 requires $2,900 to $4,500 relocation pay 45+ days before a no-cause or qualifying landlord-reason end unless the landlord holds an approved PHB exemption; Eugene EC 8.425 requires 2 months' rent.",
+            "required_record": "Rental unit address inside Portland or Eugene city limits and copy of termination notice"
+          },
+          "verification": {
+            "fact_ref": "landlord_written_notice",
+            "legally_sufficient": "Termination notice for a non-exempt unit inside Portland ($2,900–$4,500 paid 45+ days before termination) or Eugene (2 months' rent).",
+            "proof_required": [],
+            "common_oververification": null,
+            "rule_guardrail": "Small landlords (<=4 units) still owe Portland/Eugene relocation unless they attach an approved city exemption; elsewhere state ORS 90.427 (>4 units) governs."
+          },
+          "when": {
+            "and": [
+              {
+                "==": [
+                  {
+                    "var": "renter_issue"
+                  },
+                  "eviction_notice"
+                ]
+              },
+              {
+                "==": [
+                  {
+                    "var": "notice_type"
+                  },
+                  "no_cause_90d"
+                ]
+              }
+            ]
+          },
+          "clocks": [],
+          "unlocks_bridges": [],
+          "action_step": {
+            "order": 2,
+            "label": "In Portland or Eugene? Check mandatory city relocation pay",
+            "fee_label": "$2,900–$4,500 (PDX)",
+            "fee": {
+              "amount_usd": 0,
+              "cite": "Portland City Code 30.01.085",
+              "effective_from": "2018-03-02"
+            },
+            "channels": [
+              "online",
+              "phone_711"
+            ],
+            "official_url": "https://www.portland.gov/phb/rental-services/renter-relocation-assistance",
+            "official_label": "Check Portland relocation",
+            "cover_slip_note": "Requesting mandatory city relocation assistance compliance under Portland City Code 30.01.085 ($2,900–$4,500 due 45+ days before termination unless PHB exemption copy attached) or Eugene Code 8.425."
+          }
+        },
+        {
+          "id": "or_24hour_notice_and_dv_defense",
+          "authority_layer": "statute",
+          "cite": "ORS 90.396; ORS 90.449; ORS 90.155(2)",
+          "source_url": "https://www.oregonlegislature.gov/bills_laws/ors/ors090.html",
+          "source_retrieved": "2026-12-04",
+          "decision_mode": "rule_bound",
+          "discretion": null,
+          "verification": {
+            "fact_ref": "landlord_written_notice",
+            "legally_sufficient": "Written 24-hour notice (+3 days if mailed alone) stating specific date, time, and outrageous act, intentional substantial damage, or serious threat of personal injury (ORS 90.396).",
+            "proof_required": [
+              {
+                "id": "landlord_notice",
+                "label": "24-hour written notice",
+                "icon": "alert"
+              }
+            ],
+            "common_oververification": "Cannot demand 24h move-out for rent or abuse against you.",
+            "rule_guardrail": "Curable pet damage or drug/alcohol-free housing violations have narrow 24h/48h cure rights (ORS 90.396(1)(d), 90.398). Call Legal Aid immediately."
+          },
+          "when": {
+            "and": [
+              {
+                "==": [
+                  {
+                    "var": "renter_issue"
+                  },
+                  "eviction_notice"
+                ]
+              },
+              {
+                "==": [
+                  {
+                    "var": "notice_type"
+                  },
+                  "urgent_24h"
+                ]
+              }
+            ]
+          },
+          "clocks": [
+            {
+              "trigger": "notice_date",
+              "start_label": "Notice served",
+              "deadline_label": "24 hours (+3d mailed)",
+              "after_label": "Court filing risk",
+              "consequence": "Earliest court filing (landlord still cannot change locks).",
+              "days": 1,
+              "unit": "calendar",
+              "mail_extra_days": 3,
+              "base_option_label": "24-hour notice (1d)",
+              "alternate_days": {
+                "days": 2,
+                "label": "Drug/alcohol program (48h)"
+              },
+              "ics_title": "Oregon 24-hour eviction notice deadline"
+            }
+          ],
+          "unlocks_bridges": [],
+          "action_step": {
+            "order": 1,
+            "label": "Call Legal Aid today; abuse against you is an ORS 90.449 defense",
+            "fee_label": "$0 legal aid",
+            "fee": {
+              "amount_usd": 0,
+              "cite": "ORS 90.396; ORS 90.449",
+              "effective_from": "2024-01-01"
+            },
+            "channels": [
+              "phone_711",
+              "online"
+            ],
+            "official_url": "https://oregonlawhelp.org/",
+            "official_label": "Urgent eviction help",
+            "cover_slip_note": "Disputing 24-hour termination notice under ORS 90.396 and/or asserting survivor eviction protection under ORS 90.449 (acts of domestic violence, sexual assault, bias crime, or stalking against a tenant are not grounds for termination)."
+          },
+          "sequence_note": {
+            "text": "Need a restraining order or lock change?",
+            "link_label": "Lease & safety options",
+            "url": "/or/safety-options/"
+          }
+        },
+        {
+          "id": "or_illegal_lockout_and_essential_services",
+          "authority_layer": "statute",
+          "cite": "ORS 90.375; ORS 90.365; ORS 90.320(1)(m) (2026 c.23)",
+          "source_url": "https://www.oregonlegislature.gov/bills_laws/ors/ors090.html",
+          "source_retrieved": "2026-12-04",
+          "decision_mode": "rule_bound",
+          "discretion": null,
+          "verification": {
+            "fact_ref": "landlord_written_notice",
+            "legally_sufficient": "Photos, texts, or witness notes showing the landlord changed locks, cut portal/key access (2026 c.23 § 6), removed doors, or shut off water, heat, or electricity without a sheriff writ.",
+            "proof_required": [
+              {
+                "id": "lockout_evidence",
+                "label": "Photos, texts, or witness note",
+                "icon": "key"
+              }
+            ],
+            "common_oververification": "Only a county sheriff enforcing a court order (Writ of Execution) after an FED case can lock out a residential tenant (ORS 105.161).",
+            "rule_guardrail": "Under ORS 90.375 and ORS 90.365, illegal lockouts or utility shutoffs let you recover possession (or end the lease) plus up to 2x monthly rent or twice actual damages."
+          },
+          "when": {
+            "and": [
+              {
+                "==": [
+                  {
+                    "var": "renter_issue"
+                  },
+                  "eviction_notice"
+                ]
+              },
+              {
+                "==": [
+                  {
+                    "var": "notice_type"
+                  },
+                  "illegal_lockout"
+                ]
+              }
+            ]
+          },
+          "clocks": [
+            {
+              "trigger": "notice_date",
+              "start_label": "Lockout or shutoff",
+              "deadline_label": "Immediate right (0 days)",
+              "after_label": "Claim 2x monthly rent",
+              "consequence": "Self-help lockouts and utility shutoffs are illegal immediately; demand reentry or call Legal Aid right away.",
+              "days": 0,
+              "unit": "calendar",
+              "ics_title": "Document illegal lockout under ORS 90.375"
+            }
+          ],
+          "unlocks_bridges": [],
+          "action_step": {
+            "order": 1,
+            "label": "Demand immediate reentry/utilities and call Legal Aid (2x rent claim)",
+            "fee_label": "2x rent damages",
+            "fee": {
+              "amount_usd": 0,
+              "cite": "ORS 90.375; ORS 90.365",
+              "effective_from": "2024-01-01"
+            },
+            "channels": [
+              "phone_711",
+              "in_person"
+            ],
+            "official_url": "https://oregonlawhelp.org/",
+            "official_label": "Emergency lockout help",
+            "cover_slip_note": "Demand for immediate restoration of possession/essential services under ORS 90.375, ORS 90.365, and ORS 90.320(1)(m) (2026 c.23). Self-help lockouts without a sheriff writ under ORS 105.161 carry statutory damages up to twice monthly rent."
+          }
+        },
+        {
+          "id": "or_hb4123_confidential_records_shield",
+          "effective_from": "2026-06-05",
+          "authority_layer": "statute",
+          "cite": "Or Laws 2026, ch 61 (HB 4123)",
+          "source_url": "https://www.oregonlegislature.gov/bills_laws/lawsstatutes/2026orLaw0061.pdf",
+          "source_retrieved": "2026-12-04",
+          "decision_mode": "rule_bound",
+          "discretion": null,
+          "verification": {
+            "fact_ref": "landlord_written_notice",
+            "legally_sufficient": "Effective June 5, 2026 (91st day post-sine-die), landlords cannot share immigration, survivor (ORS 90.449/453/459), benefit, ID, or disability records without written consent or judicial warrant.",
+            "proof_required": [],
+            "common_oververification": "Administrative warrants cannot force record sharing; judicial order required.",
+            "rule_guardrail": "Knowing landlord disclosure of confidential tenant or household records owes twice the monthly rent (2x monthly rent, 2026 c.61 § 2(3))."
+          },
+          "when": {
+            "and": [
+              {
+                "==": [
+                  {
+                    "var": "renter_issue"
+                  },
+                  "eviction_notice"
+                ]
+              },
+              {
+                "in": [
+                  {
+                    "var": "notice_type"
+                  },
+                  [
+                    "urgent_24h",
+                    "illegal_lockout"
+                  ]
+                ]
+              }
+            ]
+          },
+          "clocks": [],
+          "unlocks_bridges": [],
+          "action_step": {
+            "order": 2,
+            "label": "Record or immigration threat? Cite HB 4123",
+            "fee_label": "2x rent damages",
+            "fee": {
+              "amount_usd": 0,
+              "cite": "Or Laws 2026, ch 61 § 2",
+              "effective_from": "2026-06-05"
+            },
+            "channels": [
+              "mail",
+              "phone_711"
+            ],
+            "official_url": "https://www.oregonlegislature.gov/bills_laws/lawsstatutes/2026orLaw0061.pdf",
+            "official_label": "HB 4123 text",
+            "cover_slip_note": "Under Oregon Laws 2026, chapter 61 § 2 (HB 4123, eff. June 5, 2026), landlords may not disclose confidential immigration, survivor, benefit, ID, or disability information without separate written consent or a judicial warrant (2x monthly rent statutory damages)."
           }
         },
         {
@@ -1428,9 +2198,9 @@
             "cover_slip_note": "Requesting compliance hearing under ORS 105.148 before expiration of the 4-day Notice of Restitution under ORS 105.159. If disputing noncompliance, specify proof of compliance, agreed modification, or landlord breach under ORS 105.149(2)."
           },
           "sequence_note": {
-            "text": "Locks changed with no court order? Illegal under ORS 90.375. Get help:",
-            "link_label": "Oregon Law Help",
-            "url": "https://oregonlawhelp.org/"
+            "text": "Locks changed with no court order? Illegal under ORS 90.375:",
+            "link_label": "Illegal lockout steps",
+            "url": "/or/renters/eviction_notice/illegal_lockout/"
           }
         },
         {
@@ -1552,12 +2322,12 @@
           "authority_layer": "statute",
           "cite": "ORS 90.323; ORS 90.324; ORS 90.600 (2025 c.387)",
           "source_url": "https://www.oregon.gov/das/oea/pages/rent-stabilization.aspx",
-          "source_retrieved": "2026-12-03",
+          "source_retrieved": "2026-12-04",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "landlord_written_notice",
-            "legally_sufficient": "Written 90-day notice (+3d mailed), no year-1 raise; max 9.5% if effective in 2026 (10.0% if effective in 2027); 6.0% cap for >30-space manufactured parks/marinas.",
+            "legally_sufficient": "Written 90-day notice (+3d mailed), no year-1 raise; max 10.0% if taking effect in 2027 (9.5% in 2026); 6.0% cap for >30-space manufactured parks/marinas.",
             "proof_required": [
               {
                 "id": "rent_raise_notice",
@@ -1570,8 +2340,8 @@
                 "icon": "calendar"
               }
             ],
-            "common_oververification": "Landlords cannot demand hikes above Oregon's effective-year cap without stating exemption facts on the written notice.",
-            "rule_guardrail": "The cap matches the calendar year the raise takes effect (late-2026 notices effective in 2027 use 10.0%). Unlawful raises owe 3 months' rent (ORS 90.323(6))."
+            "common_oververification": "Cannot demand above-cap rent without written ORS 90.323(5) exemption.",
+            "rule_guardrail": "90-day notices served Oct. 3 to Dec. 31, 2026 take effect in 2027 (10.0% cap). Unlawful raises owe 3 months' rent plus damages (ORS 90.323(6))."
           },
           "when": {
             "==": [
@@ -1597,7 +2367,7 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "Check 90-day notice and Oregon's 9.5% 2026 cap (6% >30-space parks)",
+            "label": "Check 90-day notice and cap (9.5% in 2026; 10.0% effective 2027; 6% parks)",
             "fee_label": "$0 free",
             "fee": {
               "amount_usd": 0,
@@ -1620,7 +2390,7 @@
           "authority_layer": "statute",
           "cite": "ORS 90.323; ORS 90.324; ORS 90.600 (2025 c.387)",
           "source_url": "https://www.oregon.gov/das/oea/pages/rent-stabilization.aspx",
-          "source_retrieved": "2026-12-03",
+          "source_retrieved": "2026-12-04",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
@@ -1638,8 +2408,8 @@
                 "icon": "calendar"
               }
             ],
-            "common_oververification": "Landlords cannot demand hikes above Oregon's 10.0% 2027 cap without stating exemption facts on the written notice.",
-            "rule_guardrail": "The 2027 10.0% cap governs 90-day notices served in late 2026 that take effect in 2027; unlawful increases carry a 3-months'-rent penalty (ORS 90.323(6))."
+            "common_oververification": "Cannot demand above-cap rent without written ORS 90.323(5) exemption.",
+            "rule_guardrail": "The 2027 10.0% cap governs 90-day notices taking effect in 2027; unlawful increases carry a 3-months'-rent penalty plus damages (ORS 90.323(6))."
           },
           "when": {
             "==": [
@@ -1679,6 +2449,53 @@
             "official_url": "https://www.oregon.gov/das/oea/pages/rent-stabilization.aspx",
             "official_label": "Check annual Oregon rent cap",
             "cover_slip_note": "Under ORS 90.323, ORS 90.324, and ORS 90.600 (2025 c.387), covered tenancies require 90 days written notice (+3d mailed), no raise in year 1, and cap increases taking effect in 2027 (including late-2026 notices) at 10.0% (6.0% for >30-space parks/marinas)."
+          }
+        },
+        {
+          "id": "or_portland_rent_relocation_intersection",
+          "authority_layer": "local_memo",
+          "cite": "Portland City Code 30.01.085; ORS 90.323(5)(a)",
+          "source_url": "https://www.portland.gov/phb/rental-services/renter-relocation-assistance",
+          "source_retrieved": "2026-12-04",
+          "decision_mode": "local_varies",
+          "discretion": {
+            "authority_holder": "City of Portland Housing Bureau (PHB)",
+            "bounds": "Because Oregon's 2027 statewide cap is 10.0% (and <15-year buildings under ORS 90.323(5)(a) can exceed 10%), a lawful 10.0%+ raise inside Portland city limits triggers $2,900 to $4,500 mandatory Renter Relocation Assistance unless PHB-exempt.",
+            "required_record": "Written tenant notice to landlord within 45 days of receiving a 10.0%+ rent increase notice inside Portland city limits"
+          },
+          "verification": {
+            "fact_ref": "landlord_written_notice",
+            "legally_sufficient": "Written notice to your landlord within 45 calendar days after receiving a 10.0%+ rolling 12-month increase inside Portland city limits; landlord must pay within 31 days.",
+            "proof_required": [],
+            "common_oververification": null,
+            "rule_guardrail": "Applies even when a 10.0% 2027 raise or <15-year building hike is lawful statewide unless PHB-exempt; after payment, you have 6 months to move or repay and stay."
+          },
+          "when": {
+            "==": [
+              {
+                "var": "renter_issue"
+              },
+              "rent_increase"
+            ]
+          },
+          "clocks": [],
+          "unlocks_bridges": [],
+          "action_step": {
+            "order": 2,
+            "label": "Portland 10.0%+ raise? Ask for relocation in 45d",
+            "fee_label": "$2,900–$4,500 (PDX)",
+            "fee": {
+              "amount_usd": 0,
+              "cite": "Portland City Code 30.01.085",
+              "effective_from": "2018-03-02"
+            },
+            "channels": [
+              "mail",
+              "online"
+            ],
+            "official_url": "https://www.portland.gov/phb/rental-services/renter-relocation-assistance",
+            "official_label": "Portland relocation",
+            "cover_slip_note": "Notice requesting mandatory Renter Relocation Assistance ($2,900–$4,500) within 45 days of receiving a 10.0% or greater 12-month rent increase under Portland City Code 30.01.085 (payable within 31 days unless an approved PHB exemption acknowledgment is attached)."
           }
         },
         {
@@ -2939,6 +3756,18 @@
               "label": "DMV sex marker only",
               "cue": "Self-select M, F, or X without court",
               "icon": "id_card"
+            },
+            {
+              "value": "birth_record",
+              "label": "Oregon birth record",
+              "cue": "Form OHA 2673 without court",
+              "icon": "document"
+            },
+            {
+              "value": "free_homeless_id",
+              "label": "Free ID (unhoused)",
+              "cue": "$0 Oregon ID, birth record & ACP",
+              "icon": "key"
             }
           ]
         },
@@ -2956,7 +3785,7 @@
           "scope_note": {
             "text": "An active benefit letter can help waive the $124 court filing fee."
           },
-          "hidden_note": "No court petition needed for DMV sex markers ($30 license, $40 ID with homelessness waiver, +$30 REAL ID); no benefit waiver at DMV.",
+          "hidden_note": "No court petition needed for DMV sex markers, Form OHA 2673 birth records, or ORS 807.410(3)/432.450 homelessness waivers; OJD benefit waivers apply only in court.",
           "options": [
             {
               "value": "yes",
@@ -2979,7 +3808,7 @@
           "authority_layer": "statute",
           "cite": "ORS 33.410; ORS 33.460; ORS 21.145",
           "source_url": "https://www.oregonlegislature.gov/bills_laws/ors/ors033.html",
-          "source_retrieved": "2026-12-03",
+          "source_retrieved": "2026-12-04",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
@@ -3028,6 +3857,11 @@
             "official_url": "https://www.courts.oregon.gov/programs/family/forms/pages/name-sex-change.aspx",
             "official_label": "Court forms",
             "cover_slip_note": "Adult name/sex-change petitions (ORS 33.410; ORS 33.460; $124 under ORS 21.145) require no medical proof or newspaper notice. Oregon-born adults may also use notarized Form OHA 2673 without a court order (ORS 432.235)."
+          },
+          "background_reference": {
+            "label": "Oregon DOJ Address Confidentiality Program (ACP)",
+            "url": "https://www.doj.state.or.us/crime-victims/victims-resources/victims-services/address-confidentiality-program-acp/",
+            "note": "Need a sealed adult name-only case? Enroll in free Oregon ACP (ORS 192.820) before filing under ORS 33.420(3)(a); ACP also shields DMV addresses (ORS 192.846)."
           }
         },
         {
@@ -3335,11 +4169,206 @@
           }
         },
         {
+          "id": "or_oha_2673_admin_birth_record",
+          "authority_layer": "statute",
+          "cite": "ORS 432.235; OAR 333-011-0272",
+          "source_url": "https://www.oregon.gov/oha/ph/birthdeathcertificates/pages/changebirthsupportgenderidentity.aspx",
+          "source_retrieved": "2026-12-04",
+          "decision_mode": "rule_bound",
+          "discretion": null,
+          "verification": {
+            "fact_ref": "legal_identity_and_name_order",
+            "legally_sufficient": "Notarized Form OHA 2673 plus photo ID for an Oregon-born adult (or parent/guardian for a minor) amending sex (M, F, or X) and/or legal name to support gender identity, with no court order.",
+            "proof_required": [
+              {
+                "id": "notarized_oha_2673",
+                "label": "Notarized Form OHA 2673",
+                "icon": "document"
+              },
+              {
+                "id": "photo_id",
+                "label": "Photo ID",
+                "icon": "id_card"
+              }
+            ],
+            "common_oververification": "No court order, doctor letter, or newspaper notice.",
+            "rule_guardrail": "$35 amendment fee + $25 short ($30 full-image) certificate. Used once administratively (further changes need a court order, OAR 333-011-0272). Sealed automatically."
+          },
+          "when": {
+            "==": [
+              {
+                "var": "id_goal"
+              },
+              "birth_record"
+            ]
+          },
+          "clocks": [],
+          "unlocks_bridges": [],
+          "action_step": {
+            "order": 1,
+            "label": "Submit notarized Form OHA 2673 to Vital Records",
+            "fee_label": "$35 + $25 copy",
+            "fee": {
+              "amount_usd": 60,
+              "max_amount_usd": 65,
+              "cite": "ORS 432.235; OAR 333-011-0340",
+              "effective_from": "2018-01-01"
+            },
+            "channels": [
+              "mail",
+              "in_person"
+            ],
+            "official_url": "https://www.oregon.gov/oha/ph/birthdeathcertificates/pages/changebirthsupportgenderidentity.aspx",
+            "official_label": "Form OHA 2673",
+            "cover_slip_note": "Submitting notarized Form OHA 2673 administrative birth-record amendment of name and/or sex designation under ORS 432.235 and OAR 333-011-0272 (no court order or medical proof required)."
+          }
+        },
+        {
+          "id": "or_birth_record_ssa_dmv_sequence",
+          "authority_layer": "regulation",
+          "cite": "20 C.F.R. § 422.110; OAR 735-062-0014; POMS RM 10212.200",
+          "source_url": "https://www.ecfr.gov/current/title-20/chapter-III/part-422/subpart-B/section-422.110",
+          "source_retrieved": "2026-12-04",
+          "decision_mode": "rule_bound",
+          "discretion": null,
+          "verification": {
+            "fact_ref": "ssa_identity_record",
+            "legally_sufficient": "Certified amended Oregon birth certificate showing the linkage to your prior name updates legal name at SSA ($0 Form SS-5) and Oregon DMV ($30 license / $40 ID).",
+            "proof_required": [],
+            "common_oververification": "SSA rejects amended birth records for sex markers; update name only on SS-5.",
+            "rule_guardrail": "Wait 1–2 business days after Social Security updates your name before visiting Oregon DMV."
+          },
+          "when": {
+            "==": [
+              {
+                "var": "id_goal"
+              },
+              "birth_record"
+            ]
+          },
+          "clocks": [],
+          "unlocks_bridges": [],
+          "action_step": {
+            "order": 2,
+            "label": "After birth record arrives, update Social Security ($0) then DMV",
+            "fee_label": "$0 SSA / $30–$40 DMV",
+            "fee": {
+              "amount_usd": 0,
+              "max_amount_usd": 40,
+              "cite": "20 C.F.R. § 422.110; ORS 807.370; ORS 807.410",
+              "effective_from": "2026-01-01"
+            },
+            "channels": [
+              "in_person"
+            ],
+            "official_url": "https://www.ssa.gov/personal-record/change-name",
+            "official_label": "SS-5 name steps"
+          }
+        },
+        {
+          "id": "or_homeless_free_dmv_id",
+          "authority_layer": "statute",
+          "cite": "ORS 807.410(3); OAR 735-062-0125; ORS 192.846",
+          "source_url": "https://www.oregonlegislature.gov/bills_laws/ors/ors807.html",
+          "source_retrieved": "2026-12-04",
+          "decision_mode": "rule_bound",
+          "discretion": null,
+          "verification": {
+            "fact_ref": "legal_identity_and_name_order",
+            "legally_sufficient": "ODOT homelessness fee-waiver verification signed by a shelter, nonprofit, clinic, or social-service agency waives the $40 non-REAL ID Oregon ID fee (original, renewal, or up to 2 replacements).",
+            "proof_required": [
+              {
+                "id": "homeless_provider_form",
+                "label": "Provider homelessness form",
+                "icon": "check"
+              }
+            ],
+            "common_oververification": "No fixed street address is required; provider residency/homelessness certification satisfies Oregon DMV address rules (ORS 807.410(3)).",
+            "rule_guardrail": "Optional REAL ID still adds $30 (ORS 807.460). Survivors in Oregon DOJ ACP (ORS 192.820) can print their Salem PO Box substitute address on Oregon ID/licenses (ORS 192.846)."
+          },
+          "when": {
+            "==": [
+              {
+                "var": "id_goal"
+              },
+              "free_homeless_id"
+            ]
+          },
+          "clocks": [],
+          "unlocks_bridges": [],
+          "action_step": {
+            "order": 1,
+            "label": "Bring provider verification to DMV for a $0 Oregon ID card",
+            "fee_label": "$0 non-REAL ID",
+            "fee": {
+              "amount_usd": 0,
+              "waiver_eligible": true,
+              "cite": "ORS 807.410(3)",
+              "effective_from": "2024-01-01"
+            },
+            "channels": [
+              "in_person"
+            ],
+            "official_url": "https://www.oregon.gov/odot/dmv/pages/driverid/idproof.aspx",
+            "official_label": "Oregon DMV ID guide",
+            "cover_slip_note": "Requesting $0 non-REAL ID Oregon Identification Card fee waiver for an individual experiencing homelessness under ORS 807.410(3) and OAR 735-062-0125 (and/or ACP substitute address under ORS 192.846)."
+          },
+          "background_reference": {
+            "label": "Oregon DOJ Address Confidentiality Program (ACP)",
+            "url": "https://www.doj.state.or.us/crime-victims/victims-resources/victims-services/address-confidentiality-program-acp/",
+            "note": "Survivors relocating from abuse can enroll free in Oregon ACP (ORS 192.820) to use a legal Salem PO Box on Oregon DMV IDs and public records."
+          }
+        },
+        {
+          "id": "or_homeless_free_birth_certificate",
+          "authority_layer": "statute",
+          "cite": "ORS 432.450; ORS 432.435(2)(a)",
+          "source_url": "https://www.oregonlegislature.gov/bills_laws/ors/ors432.html",
+          "source_retrieved": "2026-12-04",
+          "decision_mode": "rule_bound",
+          "discretion": null,
+          "verification": {
+            "fact_ref": "legal_identity_and_name_order",
+            "legally_sufficient": "Oregon Vital Records application with homeless-service-provider verification waives the $25 fee for one certified Oregon birth certificate (ORS 432.450).",
+            "proof_required": [],
+            "common_oververification": "Shelter, clinic, or continuum-of-care verification waives the $25 certificate fee; veterans also get free copies for benefit claims (ORS 432.435(2)(a)).",
+            "rule_guardrail": "Applies to Oregon-born records only; need this certified copy first if you lack photo ID for Oregon DMV."
+          },
+          "when": {
+            "==": [
+              {
+                "var": "id_goal"
+              },
+              "free_homeless_id"
+            ]
+          },
+          "clocks": [],
+          "unlocks_bridges": [],
+          "action_step": {
+            "order": 2,
+            "label": "Born in Oregon? Request 1 free certified birth certificate (ORS 432.450)",
+            "fee_label": "$0 (1 copy waived)",
+            "fee": {
+              "amount_usd": 0,
+              "waiver_eligible": true,
+              "cite": "ORS 432.450; ORS 432.435(2)(a)",
+              "effective_from": "2020-01-01"
+            },
+            "channels": [
+              "mail",
+              "in_person"
+            ],
+            "official_url": "https://www.oregon.gov/oha/ph/birthdeathcertificates/pages/index.aspx",
+            "official_label": "Oregon Vital Records",
+            "cover_slip_note": "Requesting fee-exempt certified Oregon birth record for an individual experiencing homelessness under ORS 432.450 (or veteran benefits claim under ORS 432.435(2)(a))."
+          }
+        },
+        {
           "id": "fed_passport_ssa_sex_marker_litigation",
           "authority_layer": "court_order",
           "cite": "EO 14168; Trump v. Orr, No. 25A319 (U.S. Nov. 6, 2025); Orr v. Trump, No. 1:25-cv-10313 (D. Mass.)",
           "source_url": "https://travel.state.gov/content/travel/en/passports/have-passport/change-correct.html",
-          "source_retrieved": "2026-12-03",
+          "source_retrieved": "2026-12-04",
           "decision_mode": "in_court",
           "discretion": null,
           "verification": {
@@ -3356,7 +4385,8 @@
               },
               [
                 "court_order",
-                "dmv_update"
+                "dmv_update",
+                "birth_record"
               ]
             ]
           },
@@ -3410,7 +4440,7 @@
             {
               "value": "fapa_order",
               "label": "Get restraining order",
-              "cue": "$0 2-year FAPA court order",
+              "cue": "$0 2-year partner/family FAPA",
               "icon": "shield"
             },
             {
@@ -3424,6 +4454,18 @@
               "label": "Stay and change locks",
               "cue": "Prompt lock change on request",
               "icon": "key"
+            },
+            {
+              "value": "other_order",
+              "label": "Other protection order",
+              "cue": "$0 sexual abuse, stalking, elder",
+              "icon": "gavel"
+            },
+            {
+              "value": "address_privacy",
+              "label": "Hide home address",
+              "cue": "Free Oregon ACP & landlord shield",
+              "icon": "pin"
             }
           ]
         }
@@ -3434,7 +4476,7 @@
           "authority_layer": "statute",
           "cite": "ORS 107.710; ORS 107.718(1), (3), (8); ORS 107.725 (2023 c.140)",
           "source_url": "https://www.oregonlegislature.gov/bills_laws/ors/ors107.html",
-          "source_retrieved": "2026-12-03",
+          "source_retrieved": "2026-12-04",
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Oregon Circuit Court Judge",
@@ -3490,7 +4532,7 @@
           "authority_layer": "statute",
           "cite": "ORS 107.716(1)–(2); ORS 107.718(10)–(11)",
           "source_url": "https://www.oregonlegislature.gov/bills_laws/ors/ors107.html",
-          "source_retrieved": "2026-12-03",
+          "source_retrieved": "2026-12-04",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
@@ -3543,7 +4585,7 @@
           "authority_layer": "statute",
           "cite": "ORS 90.453(1)–(4); ORS 90.155(2) (2023 c.549)",
           "source_url": "https://www.oregonlegislature.gov/bills_laws/ors/ors090.html",
-          "source_retrieved": "2026-12-03",
+          "source_retrieved": "2026-12-04",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
@@ -3643,7 +4685,7 @@
           "authority_layer": "statute",
           "cite": "ORS 90.459(1)–(3) (2023 c.549)",
           "source_url": "https://www.oregonlegislature.gov/bills_laws/ors/ors090.html",
-          "source_retrieved": "2026-12-03",
+          "source_retrieved": "2026-12-04",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
@@ -3697,6 +4739,210 @@
             "official_url": "https://oregonlawhelp.org/",
             "official_label": "Get lock-change sample letter",
             "cover_slip_note": "Requesting prompt dwelling lock change under ORS 90.459 (covering domestic violence, sexual assault, bias crime, or stalking). If the landlord does not act promptly, ORS 90.459(2) permits the tenant to change locks at tenant's expense and provide a key to the landlord."
+          }
+        },
+        {
+          "id": "or_sapo_and_stalking_orders",
+          "authority_layer": "statute",
+          "cite": "ORS 163.760–163.777; ORS 30.866; ORS 163.738",
+          "source_url": "https://www.courts.oregon.gov/programs/family/domestic-violence/Pages/sexual-abuse.aspx",
+          "source_retrieved": "2026-12-04",
+          "decision_mode": "judgment_bound",
+          "discretion": {
+            "authority_holder": "Oregon Circuit Court Judge",
+            "bounds": "When the person is not a family/intimate partner, judges review sworn petitions for Sexual Abuse Protective Orders (ORS 163.760, 5 years or permanent) or Stalking Protective Orders (ORS 30.866, 2+ unwanted contacts causing reasonable alarm, unlimited duration).",
+            "required_record": "Sworn OJD SAPO or Stalking Petition filed at circuit court ($0 filing, $0 service, no police report required)"
+          },
+          "verification": {
+            "fact_ref": "domestic_safety_verification",
+            "legally_sufficient": "Sworn SAPO petition (non-family sexual abuse + reasonable safety fear, ORS 163.763) or Stalking petition (2+ unwanted contacts within 2 years causing alarm, ORS 30.866).",
+            "proof_required": [
+              {
+                "id": "non_fapa_petition",
+                "label": "SAPO or Stalking petition ($0)",
+                "icon": "shield"
+              }
+            ],
+            "common_oververification": "Filing, hearing, and sheriff service are $0; neither SAPO nor civil Stalking requires a criminal charge or police report.",
+            "rule_guardrail": "Both SAPO and Stalking orders count as protective-order verification for ORS 90.453 14-day lease exit and ORS 90.449 eviction defense."
+          },
+          "when": {
+            "==": [
+              {
+                "var": "safety_goal"
+              },
+              "other_order"
+            ]
+          },
+          "clocks": [
+            {
+              "trigger": "service_date",
+              "start_label": "Order served",
+              "deadline_label": "30 days to contest (SAPO)",
+              "after_label": "5-year / permanent order",
+              "consequence": "SAPO respondents have 30 days after service to request a hearing (ORS 163.765(6)); Stalking sets a show-cause hearing.",
+              "days": 30,
+              "unit": "calendar_court",
+              "ics_title": "Oregon SAPO 30-day contest window"
+            }
+          ],
+          "unlocks_bridges": [],
+          "action_step": {
+            "order": 1,
+            "label": "Not family or partner? File $0 Sexual Abuse or Stalking order",
+            "fee_label": "$0 filing & service",
+            "fee": {
+              "amount_usd": 0,
+              "cite": "ORS 163.763(7); ORS 30.866(7)",
+              "effective_from": "2024-01-01"
+            },
+            "channels": [
+              "in_person",
+              "online"
+            ],
+            "official_url": "https://www.courts.oregon.gov/programs/family/domestic-violence/Pages/default.aspx",
+            "official_label": "Choose $0 OJD order form",
+            "cover_slip_note": "Requesting Sexual Abuse Protective Order (ORS 163.760) or civil Stalking Protective Order (ORS 30.866). Under ORS 163.763(7) and ORS 30.866(7), no filing, service, or hearing fees apply."
+          }
+        },
+        {
+          "id": "or_eppdapa_elder_disability_order",
+          "authority_layer": "statute",
+          "cite": "ORS 124.005–124.040",
+          "source_url": "https://www.courts.oregon.gov/programs/family/domestic-violence/Pages/elderly-abuse.aspx",
+          "source_retrieved": "2026-12-04",
+          "decision_mode": "judgment_bound",
+          "discretion": {
+            "authority_holder": "Oregon Circuit Court Judge",
+            "bounds": "Protects adults 65+ and people with disabilities against physical, verbal, sexual, neglect, or financial abuse within 180 days by any person or caregiver (1-year order, renewable under ORS 124.035).",
+            "required_record": "Sworn OJD EPPDAPA Petition (filed by protected person or guardian/conservator; $0 filing & sheriff service)"
+          },
+          "verification": {
+            "fact_ref": "domestic_safety_verification",
+            "legally_sufficient": "Sworn EPPDAPA petition showing physical, verbal, neglect, or financial abuse within 180 days against an adult 65+ or person with a disability (ORS 124.010).",
+            "proof_required": [],
+            "common_oververification": "No filing or sheriff service fee applies (ORS 124.010(8)), and caregiver or financial abuse qualifies without a family relationship.",
+            "rule_guardrail": "Respondent has 30 days after service to request a hearing (ORS 124.020(9))."
+          },
+          "when": {
+            "==": [
+              {
+                "var": "safety_goal"
+              },
+              "other_order"
+            ]
+          },
+          "clocks": [],
+          "unlocks_bridges": [],
+          "action_step": {
+            "order": 2,
+            "label": "Age 65+ or disabled? File $0 Elder/Disability Abuse order (EPPDAPA)",
+            "fee_label": "$0 filing & service",
+            "fee": {
+              "amount_usd": 0,
+              "cite": "ORS 124.010(8)",
+              "effective_from": "2024-01-01"
+            },
+            "channels": [
+              "in_person",
+              "online"
+            ],
+            "official_url": "https://www.courts.oregon.gov/programs/family/domestic-violence/Pages/elderly-abuse.aspx",
+            "official_label": "Get $0 EPPDAPA forms",
+            "cover_slip_note": "Requesting Elderly Persons and Persons with Disabilities Abuse Prevention Act (EPPDAPA) restraining order under ORS 124.010 ($0 filing and service under ORS 124.010(8))."
+          }
+        },
+        {
+          "id": "or_doj_acp_substitute_address",
+          "authority_layer": "statute",
+          "cite": "ORS 192.820–192.868",
+          "source_url": "https://www.doj.state.or.us/crime-victims/victims-resources/victims-services/address-confidentiality-program-acp/",
+          "source_retrieved": "2026-12-04",
+          "decision_mode": "rule_bound",
+          "discretion": null,
+          "verification": {
+            "fact_ref": "domestic_safety_verification",
+            "legally_sufficient": "Free enrollment through a certified Oregon Application Assistant for survivors of domestic violence, sexual assault, stalking, bias crime, or trafficking relocating or hiding an address.",
+            "proof_required": [
+              {
+                "id": "acp_assistant_application",
+                "label": "Free ACP intake with advocate",
+                "icon": "pin"
+              }
+            ],
+            "common_oververification": "Oregon ACP does not require a police report or restraining order; an advocate safety intake suffices (ORS 192.826).",
+            "rule_guardrail": "ACP provides a legal Salem PO Box + free mail forwarding for 4 years, shields DMV records (ORS 192.846), and unlocks adult name-change court sealing (ORS 33.420(3)(a))."
+          },
+          "when": {
+            "==": [
+              {
+                "var": "safety_goal"
+              },
+              "address_privacy"
+            ]
+          },
+          "clocks": [],
+          "unlocks_bridges": [],
+          "action_step": {
+            "order": 1,
+            "label": "Enroll in Oregon DOJ Address Confidentiality Program (ACP)",
+            "fee_label": "$0 free",
+            "fee": {
+              "amount_usd": 0,
+              "cite": "ORS 192.826",
+              "effective_from": "2024-01-01"
+            },
+            "channels": [
+              "phone_711",
+              "in_person"
+            ],
+            "official_url": "https://www.doj.state.or.us/crime-victims/victims-resources/victims-services/address-confidentiality-program-acp/",
+            "official_label": "Find Oregon ACP advocate",
+            "cover_slip_note": "Presenting Oregon DOJ Address Confidentiality Program (ACP) authorization card under ORS 192.836 and ORS 192.846 requiring acceptance of the designated substitute address."
+          }
+        },
+        {
+          "id": "or_safety_hb4123_landlord_privacy",
+          "effective_from": "2026-06-05",
+          "authority_layer": "statute",
+          "cite": "Or Laws 2026, ch 61 (HB 4123); ORS 90.453(6)",
+          "source_url": "https://www.oregonlegislature.gov/bills_laws/lawsstatutes/2026orLaw0061.pdf",
+          "source_retrieved": "2026-12-04",
+          "decision_mode": "rule_bound",
+          "discretion": null,
+          "verification": {
+            "fact_ref": "domestic_safety_verification",
+            "legally_sufficient": "Effective June 5, 2026 (91st day post-sine-die), landlords cannot disclose survivor (ORS 90.449/453/459/VAWA), contact, ID, benefit, or immigration records without written consent or judicial warrant.",
+            "proof_required": [],
+            "common_oververification": "Administrative warrants or subpoenas do NOT permit landlord disclosure under Or Laws 2026, ch 61 § 2(2)(b); a court order or judicial warrant is required.",
+            "rule_guardrail": "Knowing landlord disclosure of protected survivor, benefit, disability, or immigration records owes twice the monthly rent (2x rent, 2026 c.61 § 2(3))."
+          },
+          "when": {
+            "==": [
+              {
+                "var": "safety_goal"
+              },
+              "address_privacy"
+            ]
+          },
+          "clocks": [],
+          "unlocks_bridges": [],
+          "action_step": {
+            "order": 2,
+            "label": "Warn landlord against sharing survivor or personal records (HB 4123)",
+            "fee_label": "2x rent damages if violated",
+            "fee": {
+              "amount_usd": 0,
+              "cite": "Or Laws 2026, ch 61 § 2",
+              "effective_from": "2026-06-05"
+            },
+            "channels": [
+              "mail",
+              "in_person"
+            ],
+            "official_url": "https://www.oregonlegislature.gov/bills_laws/lawsstatutes/2026orLaw0061.pdf",
+            "official_label": "Read 2026 HB 4123",
+            "cover_slip_note": "Under ORS 90.453(6) and Oregon Laws 2026, chapter 61 (HB 4123, eff. June 5, 2026), survivor, contact, benefit, disability, and immigration records are confidential and may not be disclosed without separate written consent or a judicial warrant (2x monthly rent damages)."
           }
         }
       ]
@@ -3926,16 +5172,16 @@
       "decision_mode": "rule_bound",
       "cite": "Or Laws 2025, ch 598 (SB 690); ORS 105.137 note",
       "source_url": "https://www.oregonlegislature.gov/bills_laws/ors/ors105.html",
-      "also_requires": "Nonpayment eviction case, child under 12 months living in the home, and motion filed at least 3 judicial days before trial.",
+      "also_requires": "OHP Plus HRSN approval (OHP Bridge excludes HRSN), nonpayment case, infant under 12 months at home, motion 3+ judicial days before trial.",
       "official_url": "https://www.oregon.gov/oha/hsd/medicaid-policy/pages/hrsn.aspx",
       "official_label": "Check OHP HRSN housing supports",
       "friction_bypassed": "Requires the court to reschedule a nonpayment eviction trial 90–104 days while OHP HRSN housing assistance processes.",
       "cover_slip_text": "Attached is a redacted OHA/CCO approval letter for OHP Health-Related Social Needs (HRSN) housing supports for a parent of a child under 12 months living in the dwelling. Under Oregon Laws 2025, chapter 598 (SB 690, note following ORS 105.137), I request mandatory rescheduling of this nonpayment eviction trial to 90–104 days from this motion.",
       "oververification_warning": "Landlords and courts may require only a redacted HRSN approval letter, not medical diagnoses or full OHP health records.",
-      "status_note": "Temporary statutory protection operative July 24, 2025 through September 27, 2027 (repealed September 28, 2027). Give the landlord a redacted copy before filing your motion.",
+      "status_note": "Operative July 24, 2025 to Sept. 27, 2027 (repealed Sept. 28, 2027). OHP Bridge (138–200% FPL) does not cover HRSN. Give landlord redacted proof by filing.",
       "effective_from": "2025-07-24",
       "effective_to": "2027-09-27",
-      "last_verified": "2026-12-03"
+      "last_verified": "2026-12-04"
     },
     {
       "bridge_id": "or-benefits-child-support-relief",

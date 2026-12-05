@@ -70,7 +70,7 @@ cases:
       safety_sensitive: false
 
   - id: OR-BEN-04
-    description: OHP denial replaces generic federal portal step with Oregon MSC 0443 appeals route and renders BOTH 10-day continuation and 90-day hearing clocks
+    description: OHP denial replaces generic federal portal step with Oregon MSC 0443 appeals route, checks $0 OHP Bridge / Open Card, and renders BOTH 10-day continuation and 90-day hearing clocks
     origin: algedonic_report
     as_of: "2026-11-30"
     inputs:
@@ -78,7 +78,9 @@ cases:
     expect:
       matched_criteria_ids:
         - or_oha_hearing_route
+        - or_ohp_bridge_and_open_card
       step_decision_modes:
+        - rule_bound
         - rule_bound
       unlocked_bridge_ids: []
       clock_days:
@@ -88,6 +90,7 @@ cases:
       any_of_proof_groups:
         - [denial_letter, case_number]
       fee_amounts_usd:
+        - 0
         - 0
       has_oververification_warning: true
       safety_sensitive: false
@@ -239,4 +242,44 @@ cases:
         - fed-renter-weatherization
       required_proof_ids:
         - benefit_letter
+      safety_sensitive: false
+
+  - id: OR-BEN-13
+    description: Urgent food/SNAP path surfaces 7-day Expedited SNAP identity-only rule (7 C.F.R. § 273.2(i)) and 29-county SNAP ABAWD time limits (local_varies)
+    origin: baseline
+    as_of: "2026-12-04"
+    inputs:
+      situation: urgent_snap
+    expect:
+      matched_criteria_ids:
+        - or_expedited_snap_7day
+        - or_snap_abawd_time_limits
+      decision_modes:
+        - rule_bound
+        - local_varies
+      step_decision_modes:
+        - rule_bound
+        - local_varies
+      unlocked_bridge_ids: []
+      clock_days:
+        - 7
+      any_of_proof_groups:
+        - [photo_id, collateral_id_check]
+      fee_amounts_usd:
+        - 0
+        - 0
+      has_oververification_warning: true
+      safety_sensitive: false
+
+  - id: OR-BEN-14
+    description: Temporal gate prior to Nov 1, 2025 P.L. 119-21 SNAP ABAWD expansion omits expanded ABAWD criterion while keeping 7-day Expedited SNAP
+    origin: baseline
+    as_of: "2025-10-01"
+    inputs:
+      situation: urgent_snap
+    expect:
+      matched_criteria_ids:
+        - or_expedited_snap_7day
+      clock_days:
+        - 7
       safety_sensitive: false

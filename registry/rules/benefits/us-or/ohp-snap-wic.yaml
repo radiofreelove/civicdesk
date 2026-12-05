@@ -23,7 +23,7 @@ triage_questions:
   - id: situation
     prompt: What do you need help with?
     scope_note:
-      text: "Reuse one benefit letter to skip checks and fees. For SNAP periodic reports, use"
+      text: "Reuse one benefit letter to skip checks and fees. SNAP periodic reports:"
       link_label: Oregon ONE
       url: https://one.oregon.gov/
     options:
@@ -33,8 +33,12 @@ triage_questions:
         icon: calendar
       - value: denial
         label: Got denial letter
-        cue: Keep OHP or SNAP & appeal
+        cue: Keep coverage & appeal
         icon: alert
+      - value: urgent_snap
+        label: Urgent food or SNAP
+        cue: 7-day emergency SNAP & rules
+        icon: clock
       - value: unlock
         label: Reuse benefit letter
         cue: Skip WIC math, housing checks & court fees
@@ -118,9 +122,9 @@ criteria:
 
   - id: or_one_exempt_renewal
     authority_layer: regulation
-    cite: OAR 410-200-0110; 42 C.F.R. § 435.916
-    source_url: https://secure.sos.state.or.us/oard/displayDivisionRules.action?selectedDivision=1742
-    source_retrieved: "2026-11-30"
+    cite: OAR 410-200-0110; ORS 414.231; 42 C.F.R. § 435.916
+    source_url: https://www.oregon.gov/oha/hsd/ohp/pages/federal-changes.aspx
+    source_retrieved: "2026-12-04"
     decision_mode: rule_bound
     discretion: null
     verification:
@@ -155,13 +159,17 @@ criteria:
       text: "Denied or ended?"
       link_label: Appeal denial
       url: /or/benefits/denial/
+    background_reference:
+      label: OHP Bridge & Healthier Oregon Open Card
+      url: https://www.oregon.gov/oha/hsd/ohp/pages/bridge.aspx
+      note: "Income 138–200% FPL qualifies for $0 OHP Bridge (excludes HRSN). Starting Jan. 2027, Healthier Oregon (ORS 414.231) shifts from CCOs to OHP Open Card."
 
   - id: or_oha_hearing_route
     replaces: fed_fair_hearing_aid_pending
     authority_layer: regulation
     cite: OAR 410-200-0145; OAR 461-025-0311; 42 C.F.R. §§ 431.230(a), 431.231(a)
-    source_url: https://secure.sos.state.or.us/oard/displayDivisionRules.action?selectedDivision=1742
-    source_retrieved: "2026-11-30"
+    source_url: https://www.oregon.gov/oha/hsd/ohp/pages/appeals-hearings.aspx
+    source_retrieved: "2026-12-04"
     decision_mode: rule_bound
     discretion: null
     verification:
@@ -175,8 +183,8 @@ criteria:
         - id: case_number
           label: Case number
           icon: document
-      common_oververification: Ask for a hearing by phone; no extra papers or lawyer required.
-      rule_guardrail: Service denials have 60 days from an OHA notice (120 days after a CCO appeal decision).
+      common_oververification: Ask by phone; no extra papers or lawyer.
+      rule_guardrail: Service denials have 60 days from an OHA notice (120 days after a CCO appeal decision). SNAP continued benefits can be recouped if an appeal loses (7 C.F.R. § 273.15(k)).
     when:
       "==": [{ var: "situation" }, "denial"]
     clocks:
@@ -213,6 +221,127 @@ criteria:
       official_url: https://www.oregon.gov/oha/hsd/ohp/pages/appeals-hearings.aspx
       official_label: OHP/SNAP hearing form (MSC 0443)
       cover_slip_note: Requesting an administrative hearing (Form MSC 0443) under OAR 410-200-0145 and continuing or reinstated benefits under OAR 461-025-0311 and 42 C.F.R. §§ 431.230–431.231.
+
+  - id: or_ohp_bridge_and_open_card
+    effective_from: "2024-07-01"
+    authority_layer: state_option
+    cite: ORS 414.231; OAR 410-200-0405; OHA federal changes notice (Nov. 23, 2026)
+    source_url: https://www.oregon.gov/oha/hsd/ohp/pages/bridge.aspx
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: Oregon ONE checks OHP Bridge automatically for adults ages 19 to 64 at 138% to 200% FPL ($0 premiums/copays). Healthier Oregon (ORS 414.231) covers income-eligible immigrants.
+      proof_required: []
+      common_oververification: null
+      rule_guardrail: "OHP Bridge excludes HRSN housing supports. In Jan. 2027, Healthier Oregon members move from CCOs to OHP Open Card (check provider Open Card acceptance)."
+    when:
+      "==": [{ var: "situation" }, "denial"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 2
+      label: Over OHP limit? Check $0 OHP Bridge
+      fee_label: $0
+      fee:
+        amount_usd: 0
+        cite: OAR 410-200-0405; ORS 414.231
+        effective_from: "2024-07-01"
+      channels:
+        - online
+        - phone_711
+      official_url: https://www.oregon.gov/oha/hsd/ohp/pages/bridge.aspx
+      official_label: OHP Bridge
+      cover_slip_note: "Requesting eligibility review for $0 OHP Bridge (138–200% FPL, OAR 410-200-0405) or Healthier Oregon Open Card coverage (ORS 414.231)."
+
+  - id: or_expedited_snap_7day
+    authority_layer: regulation
+    cite: 7 C.F.R. § 273.2(i); OAR 461-115-0690
+    source_url: https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-C/part-273/subpart-A/section-273.2
+    source_retrieved: "2026-12-04"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: Identity verification alone qualifies for 7-day SNAP if monthly gross income is under $150 with $100 or less cash, or monthly rent plus utilities exceed monthly income plus cash.
+      proof_required: []
+      proof_any_of:
+        - id: photo_id
+          label: Photo ID
+          icon: id_card
+        - id: collateral_id_check
+          label: Identity check
+          icon: check
+      common_oververification: Identity proof alone starts 7-day SNAP; other papers wait.
+      rule_guardrail: File today even without a fixed address or pay stubs to start the 7-day clock. Standard SNAP applications take up to 30 days.
+    when:
+      "==": [{ var: "situation" }, "urgent_snap"]
+    clocks:
+      - trigger: filing_date
+        start_label: Application filed
+        deadline_label: "Emergency SNAP: 7 days"
+        after_label: EBT benefits due
+        consequence: ODHS must make expedited SNAP available by calendar day 7 after filing.
+        days: 7
+        unit: calendar
+        ics_title: Oregon 7-day Expedited SNAP deadline
+    unlocks_bridges: []
+    action_step:
+      order: 1
+      label: Apply in Oregon ONE and ask for 7-day emergency SNAP
+      fee_label: $0 free
+      fee:
+        amount_usd: 0
+        cite: 7 C.F.R. § 273.2(i); OAR 461-115-0690
+        effective_from: "2024-07-01"
+      channels:
+        - online
+        - phone_711
+        - in_person
+      official_url: https://one.oregon.gov/
+      official_label: Apply in Oregon ONE
+      cover_slip_note: Requesting 7-calendar-day Expedited SNAP screening and issuance under 7 C.F.R. § 273.2(i) and OAR 461-115-0690 with identity-only verification prior to initial issuance.
+    sequence_note:
+      text: "Denied or cut off?"
+      link_label: Appeal denial
+      url: /or/benefits/denial/
+
+  - id: or_snap_abawd_time_limits
+    effective_from: "2025-11-01"
+    authority_layer: statute
+    cite: 7 U.S.C. § 2015(o) (P.L. 119-21); OAR 461-135-0520
+    source_url: https://www.oregon.gov/odhs/food/Pages/snap-time-limits.aspx
+    source_retrieved: "2026-12-04"
+    decision_mode: local_varies
+    discretion:
+      authority_holder: Oregon Department of Human Services (ODHS)
+      bounds: SNAP 80-hour/month ABAWD time limits (3 months in 36) apply in 29 of 36 Oregon counties to non-exempt adults ages 18 to 64 without a child under 14; 7 rural counties hold waivers recalculated Jan. 1.
+      required_record: Exemption screening (pregnancy, physical/mental unfitness for work, child under 14, or Tribal/IHS eligibility) or 80 monthly work/volunteer hours
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: Report pregnancy, physical or mental barrier to work, a child under 14 in your SNAP group, Tribal/IHS eligibility, or 80 monthly work, training, or volunteer hours.
+      proof_required: []
+      common_oververification: No SSI award letter required for health exemption screening.
+      rule_guardrail: "Active now in 29 OR counties for ages 18 to 64 (homeless, veteran, and foster ABAWD exemptions ended). Report income over 130% FPL by the 10th of next month."
+    when:
+      "==": [{ var: "situation" }, "urgent_snap"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 2
+      label: Ages 18–64? Check county SNAP work rules
+      fee_label: $0
+      fee:
+        amount_usd: 0
+        cite: OAR 461-135-0520
+        effective_from: "2025-11-01"
+      channels:
+        - online
+        - phone_711
+      official_url: https://www.oregon.gov/odhs/food/Pages/snap-time-limits.aspx
+      official_label: County rules
+      cover_slip_note: Requesting SNAP ABAWD time-limit exemption screening under OAR 461-135-0520 and 7 U.S.C. § 2015(o) (pregnancy, child under 14, Tribal/IHS eligibility, or physical/mental unfitness for work).
 
   - id: or_wic_adjunct_unlock
     authority_layer: regulation
