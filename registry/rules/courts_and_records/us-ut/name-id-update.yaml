@@ -15,7 +15,7 @@ safety_sensitive: true
 support_line: null
 effective_from: "2026-01-01"
 effective_to: null
-last_verified: "2026-12-04"
+last_verified: "2026-12-05"
 notice_matcher: null
 triage_questions:
   - id: id_goal
@@ -31,15 +31,15 @@ triage_questions:
         icon: document
       - value: free_homeless_id
         label: Free homeless ID
-        cue: $0 Utah ID, Class D & birth copy
+        cue: $0 UT ID, birth copy & foster DL
         icon: key
   - id: has_benefit_letter
     prompt: Do you have Utah Medicaid, SNAP, FEP, or SSI?
     show_if:
       in: [{ var: "id_goal" }, ["court_name", "sex_designation"]]
     scope_note:
-      text: Supports a Utah Code § 78A-2-302 Motion to Waive the $375 District Court filing fee.
-    hidden_note: "Unhoused Utah ID, Class D license, and Utah birth-certificate fee waivers require shelter/provider verification rather than a court filing."
+      text: Supports a Utah Code § 78A-2-302 Motion to Waive the $375 District Court filing fee (+$60 MyPaperwork/OCAP if used).
+    hidden_note: "Unhoused Utah ID, Utah birth-certificate, and under-26 foster Class D license fee waivers require shelter/provider/DCFS verification rather than a court filing."
     options:
       - value: yes
         label: Have benefit letter
@@ -54,7 +54,7 @@ criteria:
     authority_layer: statute
     cite: Utah Code §§ 42-1-1, 42-1-2, 78A-2-301
     source_url: https://le.utah.gov/xcode/Title42/Chapter1/42-1-S1.html
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-05"
     decision_mode: judgment_bound
     discretion:
       authority_holder: Utah District Court Judge
@@ -71,7 +71,7 @@ criteria:
           label: Name Petition
           icon: scale
       common_oververification: Utah requires NO newspaper publication for adult name changes — but do NOT skip the mandatory Department of Corrections registry certification before filing/hearing!
-      rule_guardrail: "$375 filing fee (waivable under § 78A-2-302). Need safety privacy? Move under UCJA Rule 4-202.04 to seal records on safety findings."
+      rule_guardrail: "$375 fee (+$60 OCAP § 78A-2-501(5)(a), waivable § 78A-2-302). Need safety privacy? Move under UCJA Rule 4-202.04 to seal records."
     when:
       "==": [{ var: "id_goal" }, "court_name"]
     clocks: []
@@ -96,11 +96,11 @@ criteria:
     authority_layer: statute
     cite: Utah Code § 78A-2-302
     source_url: https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-05"
     decision_mode: judgment_bound
     discretion:
       authority_holder: Utah District Court Judge
-      bounds: Judges waive the $375 District Court petition fee in whole or part upon Motion to Waive Fees under §§ 78A-2-302 and 78A-2-304.
+      bounds: Judges waive the $375 District Court petition fee (+$60 OCAP fee if applicable) in whole or part upon Motion to Waive Fees under §§ 78A-2-302 and 78A-2-304.
       required_record: Motion to Waive Fees + active DWS benefit verification
     verification:
       fact_ref: active_means_tested_benefit
@@ -138,7 +138,7 @@ criteria:
     authority_layer: statute
     cite: Utah Code §§ 78A-2-302, 78A-2-304
     source_url: https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-05"
     decision_mode: judgment_bound
     discretion:
       authority_holder: Utah District Court Judge
@@ -174,14 +174,14 @@ criteria:
 
   - id: ut_ssa_and_dld_sequence
     authority_layer: regulation
-    cite: 20 C.F.R. § 422.110; Utah Code § 53-3-216
+    cite: 20 C.F.R. § 422.110; Utah Code §§ 53-3-105(25), 53-3-105(30)(a), 53-3-216
     source_url: https://www.ecfr.gov/current/title-20/chapter-III/part-422/subpart-B/section-422.110
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-05"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: ssa_identity_record
-      legally_sufficient: Certified District Court order submitted first to Social Security ($0 Form SS-5), then wait 24–48 hours before visiting Utah Driver License Division ($18 duplicate license / $23 ID card).
+      legally_sufficient: Certified order to Social Security ($0 SS-5), then wait 24–48 hours before visiting Utah DLD ($23 duplicate Class D license § 53-3-105(25) or $23 ID card § 53-3-105(30)(a)).
       proof_required:
         - id: certified_ut_order
           label: Certified order
@@ -195,11 +195,10 @@ criteria:
     action_step:
       order: 3
       label: Update SSA ($0), wait 2 days, then DLD
-      fee_label: $0 SSA / $18–$23 DLD
+      fee_label: $0 SSA / $23 DLD
       fee:
-        amount_usd: 18
-        max_amount_usd: 23
-        cite: 20 C.F.R. § 422.110; Utah Code § 53-3-105
+        amount_usd: 23
+        cite: 20 C.F.R. § 422.110; Utah Code § 53-3-105(25), (30)(a)
         effective_from: "2024-07-01"
       channels:
         - in_person
@@ -211,7 +210,7 @@ criteria:
     authority_layer: statute
     cite: Utah Code § 26B-8-111 (SB 93 / HB 257)
     source_url: https://le.utah.gov/xcode/Title26B/Chapter8/26B-8-S111.html
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-05"
     decision_mode: judgment_bound
     discretion:
       authority_holder: Utah District Court Judge
@@ -251,34 +250,34 @@ criteria:
 
   - id: ut_homeless_free_id_and_birth_record
     authority_layer: statute
-    cite: Utah Code §§ 53-3-105(39), 53-3-808, 26B-8-113
+    cite: Utah Code §§ 53-3-105(30)(c)(i)-(ii), (31)(b), (32)(b), (39); 53-3-808; 26B-8-113
     source_url: https://le.utah.gov/xcode/Title53/Chapter3/53-3-S808.html
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-05"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: legal_identity_and_name_order
-      legally_sufficient: Shelter, DWS, clinic, or Continuum of Care homelessness verification waives 100% ($0) of fees for a Utah ID, Class D license (§ 53-3-105(39)), and Utah birth certificate (§ 26B-8-113).
+      legally_sufficient: Provider homelessness verification waives 100% ($0) for a UT ID (§ 53-3-105(30)(c)(ii)) & UT birth record (§ 26B-8-113); $0 Class D DL (§ 53-3-105(39)) is under-26 foster youth only ($52/$23 26+).
       proof_required:
         - id: ut_homeless_verification
-          label: Shelter, DWS, or clinic verification
+          label: Shelter, DWS, or liaison note
           icon: key
       common_oververification: Utah DLD cannot demand utility bills or lease proof from unhoused applicants using an approved provider's address under Utah Code § 53-3-808.
-      rule_guardrail: Born in Utah? Request your $0 certified Utah birth certificate first (§ 26B-8-113), then bring it + provider verification to Utah DLD for a $0 ID or Class D license!
+      rule_guardrail: Born in UT? Get $0 birth copy (§ 26B-8-113), then bring + provider note to DLD for $0 UT ID ($0 Class D DL only if under 26 w/ DCFS foster custody).
     when:
       "==": [{ var: "id_goal" }, "free_homeless_id"]
     clocks: []
     unlocks_bridges: []
     action_step:
       order: 1
-      label: Get provider homelessness verification for a $0 Utah birth copy & $0 Utah ID/license
-      fee_label: $0 waived
+      label: Get provider verification for a $0 Utah birth copy & $0 Utah ID card
+      fee_label: $0 UT ID & birth
       fee:
         amount_usd: 0
-        cite: Utah Code §§ 53-3-105(39), 53-3-808, 26B-8-113
+        cite: Utah Code §§ 53-3-105(30)(c)(ii), (39), 53-3-808, 26B-8-113
         effective_from: "2023-05-03"
       channels:
         - in_person
       official_url: https://dld.utah.gov/
       official_label: Utah DLD fee-waiver info
-      cover_slip_note: Requesting statutory $0 fee exemption as an individual experiencing homelessness for a certified Utah birth record (Utah Code § 26B-8-113) and Utah ID / Class D credential (Utah Code §§ 53-3-105(39), 53-3-808).
+      cover_slip_note: Requesting $0 homelessness exemption for certified UT birth record (§ 26B-8-113) and UT ID card (§§ 53-3-105(30)(c)(ii), (31)(b), (32)(b), 53-3-808; § 53-3-105(39) Class D DL is under-26 DCFS foster youth only).

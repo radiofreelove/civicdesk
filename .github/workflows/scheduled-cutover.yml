@@ -37,36 +37,39 @@ jobs:
           npm run test:watchers
           npm run watch:sources -- --offline-check
           rm -f watcher-report.json .radar-report.md
-      - name: Trigger Cloudflare Workers Builds Deploy Hook (when configured)
-        env:
-          CF_DEPLOY_HOOK_URL: ${{ secrets.CF_DEPLOY_HOOK_URL }}
-        run: |
-          if [ -n "${CF_DEPLOY_HOOK_URL:-}" ]; then
-            curl -fsS -X POST "$CF_DEPLOY_HOOK_URL" >/dev/null
-            echo "Triggered Cloudflare Deploy Hook for as_of=${{ steps.stamp.outputs.as_of }}."
-          else
-            echo "CF_DEPLOY_HOOK_URL not configured; relying on automated cutover PR to trigger Workers Builds."
-          fi
-      - name: Open & auto-merge deterministic cutover PR for Cloudflare Workers Builds
+      - name: Open, auto-merge & trigger Deploy Hook cleanly
         env:
           GH_TOKEN: ${{ github.token }}
+          CF_DEPLOY_HOOK_URL: ${{ secrets.CF_DEPLOY_HOOK_URL }}
           AS_OF: ${{ steps.stamp.outputs.as_of }}
         run: |
+          BRANCH="radar/scheduled-cutover-${AS_OF}"
           if git diff --quiet registry/watchers/as-of-cutover.json apps/civicdesk_app/assets/registry_bundle.json; then
-            echo "Cutover marker and offline bundle already match $AS_OF."
+            echo "Cutover marker and offline bundle on main already match $AS_OF."
+            if [ -n "${CF_DEPLOY_HOOK_URL:-}" ]; then
+              curl -fsS -X POST "$CF_DEPLOY_HOOK_URL" >/dev/null
+              echo "Triggered Cloudflare Deploy Hook for as_of=${AS_OF}."
+            fi
             exit 0
           fi
-          BRANCH="radar/scheduled-cutover-${AS_OF}"
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$BRANCH"
           git add registry/watchers/as-of-cutover.json apps/civicdesk_app/assets/registry_bundle.json
           git commit -m "chore(cutover): refresh scheduled static as_of cutover (${AS_OF})"
           git push --force-with-lease -u origin "$BRANCH"
+
           EXISTING_PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
           if [ -z "$EXISTING_PR" ]; then
             PR_URL=$(gh pr create --base main --head "$BRANCH" \
               --title "chore(cutover): scheduled static as_of refresh (${AS_OF})" \
               --body "Automated monthly / Jan. 1 static cutover refresh for \`as_of=${AS_OF}\` so Cloudflare Workers Builds compiles and deploys temporal statutory rules (such as the \`2027-01-01\` Oregon rent-cap & Healthier Oregon Open Card transitions) on schedule.")
-            gh pr merge "$PR_URL" --squash --auto --delete-branch || true
+            gh pr merge "$PR_URL" --squash --auto --delete-branch
+          else
+            AUTO_ENABLED=$(gh pr view "$EXISTING_PR" --json autoMergeRequest --jq '.autoMergeRequest != null')
+            if [ "$AUTO_ENABLED" != "true" ]; then
+              gh pr merge "$EXISTING_PR" --squash --auto --delete-branch
+            fi
+            echo "Open cutover PR #$EXISTING_PR already armed for auto-merge; skipping deploy hook against stale main."
           fi

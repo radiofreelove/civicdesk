@@ -23,7 +23,7 @@ oververification_warning: Social Security must not require a separate Extra Help
 status_note: P.L. 119-21 § 71101 paused automatic SSI-to-MSP enrollment through Sept. 30, 2034, so apply with your state Medicaid agency if you also want MSP Part B premium help.
 effective_from: "2024-01-01"
 effective_to: null
-last_verified: "2026-12-04"
+last_verified: "2026-12-05"
 state_overrides:
   us-or:
     status_note: P.L. 119-21 § 71101 paused automatic SSI-to-MSP enrollment through Sept. 30, 2034, so apply directly with Oregon ONE if you also want MSP premium help.

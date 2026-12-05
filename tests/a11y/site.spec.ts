@@ -215,8 +215,16 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     });
     expect(legacyRenewal.status()).toBe(301);
     expect(legacyRenewal.headers()["location"]).toBe(
-      "/or/benefits/renewal/expansion_19_64/"
+      "/or/benefits/renewal/exempt_or_other/"
     );
+
+    const llmsResp = await request.get("/llms.txt");
+    expect(llmsResp.status()).toBe(200);
+    expect(llmsResp.headers()["content-type"]).toContain("charset=utf-8");
+
+    const robotsResp = await request.get("/robots.txt");
+    expect(robotsResp.status()).toBe(200);
+    expect(robotsResp.headers()["content-type"]).toContain("charset=utf-8");
 
     const v1Bare = await request.get("/v1", { maxRedirects: 0 });
     expect(v1Bare.status()).toBe(301);
@@ -445,6 +453,21 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await page.keyboard.press("a");
     await page.keyboard.press("Shift");
     expect(page.url()).toContain("/or/safety-options/");
+
+    // Stub clipboard.writeText before triple-Shift to verify clipboard wipe
+    await page.evaluate(() => {
+      (window as unknown as { __cdClipboardCleared?: boolean }).__cdClipboardCleared = false;
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: {
+          writeText: async (text: string) => {
+            if (text === "") {
+              (window as unknown as { __cdClipboardCleared?: boolean }).__cdClipboardCleared = true;
+            }
+          },
+        },
+      });
+    });
 
     // Three distinct Shift taps immediately replace the page
     await page.keyboard.press("Shift");

@@ -201,7 +201,7 @@ GoRouter buildCivicRouter({
           GoRoute(
             path: '/about',
             builder: (context, state) =>
-                AboutScreen(launcher: launcher, buildId: bundle.buildId),
+                AboutScreen(launcher: launcher, buildId: bundle.registryDigest),
           ),
         ],
       ),

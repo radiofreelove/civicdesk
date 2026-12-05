@@ -23,7 +23,7 @@ oververification_warning: Agencies may ask for written landlord permission, not 
 status_note: Rental units require written landlord consent; local waitlist priority rules may apply.
 effective_from: "2000-12-08"
 effective_to: null
-last_verified: "2026-12-04"
+last_verified: "2026-12-05"
 state_overrides:
   us-or:
     official_url: https://www.oregon.gov/ohcs/energy-weatherization/pages/weatherization-services.aspx

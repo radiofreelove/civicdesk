@@ -17,7 +17,8 @@ import 'rule.dart';
 /// parsing.
 class const CivicRegistryBundle({
   required final String schemaVersion,
-  required final String buildId,
+  required final String registryDigest,
+  final String? commitSha,
   required final int conformanceCasesPassed,
   required final List<RuleWorkflow> workflows,
   required final List<LegalBridge> bridges,
@@ -28,7 +29,11 @@ class const CivicRegistryBundle({
 }) {
   factory fromJson(Map<String, Object?> json) => CivicRegistryBundle(
     schemaVersion: json['schema_version'] as String? ?? '1.0.0',
-    buildId: json['build_id'] as String? ?? 'dev',
+    registryDigest:
+        json['registry_digest'] as String? ??
+        json['build_id'] as String? ??
+        'dev',
+    commitSha: json['commit_sha'] as String?,
     conformanceCasesPassed:
         (json['conformance_cases_passed'] as num?)?.toInt() ?? 0,
     workflows: [
@@ -59,7 +64,8 @@ class const CivicRegistryBundle({
 
   Map<String, Object?> toJson() => {
     'schema_version': schemaVersion,
-    'build_id': buildId,
+    'registry_digest': registryDigest,
+    if (commitSha != null) 'commit_sha': commitSha,
     'conformance_cases_passed': conformanceCasesPassed,
     'workflows': [for (final w in workflows) w.toJson()],
     'bridges': [for (final b in bridges) b.toJson()],

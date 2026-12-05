@@ -14,7 +14,7 @@ icon: home
 safety_sensitive: false
 effective_from: "2026-01-01"
 effective_to: null
-last_verified: "2026-12-04"
+last_verified: "2026-12-05"
 notice_matcher:
   title: Notice date
   highlight_label: Date Served
@@ -271,7 +271,7 @@ criteria:
           label: Summons copy
           icon: scale
       common_oververification: Filing a simple Answer (without a monetary counterclaim) in an existing Utah eviction case requires $0 court filing fee!
-      rule_guardrail: "FASTEST CLOCK IN THE U.S.: Most Utah eviction summonses give ONLY 3 BUSINESS DAYS to file your Answer (free in OCAP), with an Occupancy Hearing within 10 days (§ 78B-6-810)."
+      rule_guardrail: "FASTEST CLOCK: Most UT eviction summonses give ONLY 3 BUSINESS DAYS to Answer ($0 in OCAP, § 78A-2-501(5)(b)), with an Occupancy Hearing in 10 days (§ 78B-6-810)."
     when:
       "==": [{ var: "renter_issue" }, "eviction_court"]
     clocks:
@@ -502,11 +502,11 @@ criteria:
     authority_layer: statute
     cite: Utah Code § 78A-2-302
     source_url: https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-05"
     decision_mode: judgment_bound
     discretion:
       authority_holder: Utah Justice Court or District Court Judge
-      bounds: Small Claims filing fees ($60–$185 up to $15,000) may be waived in whole or part upon Motion to Waive Fees under Utah Code § 78A-2-302.
+      bounds: Small Claims filing fees ($60–$185 up to $20,000 under § 78A-8-102(1)(a)(i)(B)) may be waived in whole or part upon Motion to Waive Fees under Utah Code § 78A-2-302.
       required_record: Motion to Waive Fees + active DWS benefit letter
     verification:
       fact_ref: active_means_tested_benefit
@@ -543,14 +543,14 @@ criteria:
 
   - id: ut_deposit_waiver_no
     authority_layer: statute
-    cite: Utah Code §§ 57-17-5, 78A-2-302
+    cite: Utah Code §§ 57-17-5, 78A-2-302, 78A-8-102(1)(a)(i)(B)
     source_url: https://le.utah.gov/xcode/Title57/Chapter17/57-17-S5.html
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-05"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: landlord_written_notice
-      legally_sufficient: Small Claims (up to $15,000 in Utah) recovers full deposit + $100 penalty + filing costs if the landlord misses the 5-business-day cure window; <=150% FPL also supports a fee waiver.
+      legally_sufficient: Small Claims (up to $20,000, § 78A-8-102(1)(a)(i)(B)) recovers full deposit + $100 penalty + costs after the 5-business-day notice; <=150% FPL also supports a waiver.
       proof_required: []
       common_oververification: null
       rule_guardrail: Keep proof of mailing/delivery of your 5-business-day notice for the Small Claims judge.

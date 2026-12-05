@@ -792,7 +792,8 @@ abstract final class CivicSiteBuilder {
     );
     final bundle = CivicRegistryBundle(
       schemaVersion: '1.0.0',
-      buildId: registryContentHash,
+      registryDigest: registryContentHash,
+      commitSha: buildId,
       conformanceCasesPassed: totalCases,
       workflows: concreteWorkflows,
       bridges: bridgesList,

@@ -222,6 +222,10 @@ void main() {
         ProofToken.protectiveOrder.labelForJurisdiction('us-ut'),
         'Protective order',
       );
+      expect(
+        () => JurisdictionRegistry.resolve('us-zz'),
+        throwsArgumentError,
+      );
     });
 
     test('projects federal LegalBridge state_overrides and disabled states', () {

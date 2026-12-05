@@ -15,7 +15,7 @@ safety_sensitive: true
 support_line: null
 effective_from: "2026-01-01"
 effective_to: null
-last_verified: "2026-12-03"
+last_verified: "2026-12-05"
 notice_matcher: null
 triage_questions:
   - id: id_goal
@@ -162,10 +162,7 @@ criteria:
         - "==": [{ var: "id_goal" }, "court_order"]
         - "==": [{ var: "has_benefit_letter" }, "no"]
     clocks: []
-    unlocks_bridges:
-      - bridge_id: or-court-fee-waiver
-        unlock_if:
-          "==": [{ var: "has_benefit_letter" }, "yes"]
+    unlocks_bridges: []
     action_step:
       order: 2
       label: Ask to waive $124

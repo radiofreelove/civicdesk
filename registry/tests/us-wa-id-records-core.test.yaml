@@ -4,7 +4,7 @@ cases:
   - id: WA-ID-01
     description: Court name change with benefit letter surfaces Superior Court RCW 4.24.130(5) sealing, mandatory GR 34 waiver, and SSA -> DOL sequence
     origin: baseline
-    as_of: "2026-12-04"
+    as_of: "2026-12-05"
     inputs:
       id_goal: court_order
       has_benefit_letter: "yes"
@@ -25,7 +25,7 @@ cases:
   - id: WA-ID-02
     description: Court name change without benefit letter surfaces <=125% FPL GR 34 option without unlocking benefit bridge
     origin: baseline
-    as_of: "2026-12-04"
+    as_of: "2026-12-05"
     inputs:
       id_goal: court_order
       has_benefit_letter: "no"
@@ -38,23 +38,23 @@ cases:
       safety_sensitive: true
 
   - id: WA-ID-03
-    description: DOL sex-marker-only update surfaces self-attested M/F/X rule under WAC 308-104-0140 ($20 replacement, no court/doctor note)
+    description: DOL sex-marker-only update surfaces self-attested M/F/X rule under WAC 308-104-0140 ($0 gender-only, no court/doctor note)
     origin: algedonic_report
-    as_of: "2026-12-04"
+    as_of: "2026-12-05"
     inputs:
       id_goal: dol_update
     expect:
       matched_criteria_ids:
         - wa_dol_sex_marker_only
       fee_amounts_usd:
-        - 20
+        - 0
       has_oververification_warning: true
       safety_sensitive: true
 
   - id: WA-ID-04
     description: Washington birth-certificate sex designation path surfaces $0 administrative DOH amendment under WAC 246-490-075
     origin: baseline
-    as_of: "2026-12-04"
+    as_of: "2026-12-05"
     inputs:
       id_goal: birth_record
     expect:
@@ -68,7 +68,7 @@ cases:
   - id: WA-ID-05
     description: Unhoused Washington ID path surfaces $0 birth certificate (RCW 70.58A.560) and $0/$5 Identicard (RCW 46.20.117)
     origin: baseline
-    as_of: "2026-12-04"
+    as_of: "2026-12-05"
     inputs:
       id_goal: free_homeless_id
     expect:

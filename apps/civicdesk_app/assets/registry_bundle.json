@@ -1,6 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "build_id": "57d3cb0d",
+  "registry_digest": "7782a41a",
+  "commit_sha": "71eaef54",
   "conformance_cases_passed": 138,
   "workflows": [
     {
@@ -20,7 +21,7 @@
       "safety_sensitive": false,
       "effective_from": "2024-07-01",
       "effective_to": null,
-      "last_verified": "2026-12-03",
+      "last_verified": "2026-12-05",
       "notice_matcher": {
         "title": "Notice date",
         "highlight_label": "Notice Date",
@@ -957,7 +958,7 @@
       "safety_sensitive": false,
       "effective_from": "2026-01-01",
       "effective_to": null,
-      "last_verified": "2026-12-03",
+      "last_verified": "2026-12-05",
       "notice_matcher": {
         "title": "Notice date",
         "highlight_label": "Date Delivered",
@@ -2739,7 +2740,7 @@
       "safety_sensitive": false,
       "effective_from": "2026-01-01",
       "effective_to": null,
-      "last_verified": "2026-12-03",
+      "last_verified": "2026-12-05",
       "notice_matcher": {
         "title": "Date served",
         "highlight_label": "Date Served",
@@ -3738,7 +3739,7 @@
       "safety_sensitive": true,
       "effective_from": "2026-01-01",
       "effective_to": null,
-      "last_verified": "2026-12-03",
+      "last_verified": "2026-12-05",
       "notice_matcher": null,
       "triage_questions": [
         {
@@ -3971,19 +3972,7 @@
             ]
           },
           "clocks": [],
-          "unlocks_bridges": [
-            {
-              "bridge_id": "or-court-fee-waiver",
-              "unlock_if": {
-                "==": [
-                  {
-                    "var": "has_benefit_letter"
-                  },
-                  "yes"
-                ]
-              }
-            }
-          ],
+          "unlocks_bridges": [],
           "action_step": {
             "order": 2,
             "label": "Ask to waive $124",
@@ -4430,7 +4419,7 @@
       },
       "effective_from": "2024-01-01",
       "effective_to": null,
-      "last_verified": "2026-12-03",
+      "last_verified": "2026-12-05",
       "notice_matcher": null,
       "triage_questions": [
         {
@@ -4964,7 +4953,7 @@
       "safety_sensitive": false,
       "effective_from": "2026-01-01",
       "effective_to": null,
-      "last_verified": "2026-12-04",
+      "last_verified": "2026-12-05",
       "notice_matcher": {
         "title": "Notice date",
         "highlight_label": "Notice Date",
@@ -5624,7 +5613,7 @@
       "safety_sensitive": false,
       "effective_from": "2026-01-01",
       "effective_to": null,
-      "last_verified": "2026-12-04",
+      "last_verified": "2026-12-05",
       "notice_matcher": {
         "title": "Notice date",
         "highlight_label": "Date Served",
@@ -6740,7 +6729,7 @@
       "safety_sensitive": false,
       "effective_from": "2026-01-01",
       "effective_to": null,
-      "last_verified": "2026-12-04",
+      "last_verified": "2026-12-05",
       "notice_matcher": {
         "title": "Date served",
         "highlight_label": "Date Served",
@@ -7419,7 +7408,7 @@
       "safety_sensitive": true,
       "effective_from": "2026-01-01",
       "effective_to": null,
-      "last_verified": "2026-12-04",
+      "last_verified": "2026-12-05",
       "notice_matcher": null,
       "triage_questions": [
         {
@@ -7464,7 +7453,7 @@
             ]
           },
           "scope_note": {
-            "text": "Any of these four guarantees a mandatory $0 GR 34 waiver of court and auditor recording fees."
+            "text": "Any of these four guarantees a mandatory $0 GR 34 court waiver and RCW 4.24.130(4) Auditor recording waiver."
           },
           "hidden_note": "No court petition needed for WA DOL M/F/X sex markers, DOH birth-record sex designation, or unhoused Identicard waivers.",
           "options": [
@@ -7487,14 +7476,14 @@
         {
           "id": "wa_court_name_change_petition",
           "authority_layer": "statute",
-          "cite": "RCW 4.24.130(1), (5)",
+          "cite": "RCW 4.24.130(1), (4), (5)",
           "source_url": "https://app.leg.wa.gov/rcw/default.aspx?cite=4.24.130",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "legal_identity_and_name_order",
-            "legally_sufficient": "District Court name petition (public, recorded with Auditor) OR Superior Court sealed petition under RCW 4.24.130(5) for DV safety or gender expression/identity (no ACP needed).",
+            "legally_sufficient": "District Court petition (public, Auditor-recorded) OR Superior Court sealed petition under RCW 4.24.130(5) for DV or gender identity ($0 Auditor fee).",
             "proof_required": [
               {
                 "id": "wa_name_petition",
@@ -7508,7 +7497,7 @@
               }
             ],
             "common_oververification": "WA requires no newspaper notice or doctor letter, and Superior Court must seal gender-identity or DV petitions under RCW 4.24.130(5) without ACP enrollment.",
-            "rule_guardrail": "Need privacy? File in Superior Court under RCW 4.24.130(5) instead of District Court so the order is sealed and NOT recorded with the County Auditor."
+            "rule_guardrail": "Need privacy? File in Superior Court under RCW 4.24.130(5) instead of District Court so the order is sealed and NEVER recorded with the County Auditor ($0 recording fee)."
           },
           "when": {
             "==": [
@@ -7537,20 +7526,20 @@
             ],
             "official_url": "https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=147",
             "official_label": "WA name change forms",
-            "cover_slip_note": "Petitioning for adult legal name change under RCW 4.24.130 (Superior Court mandatory sealing applies under RCW 4.24.130(5) when related to gender expression/identity or domestic violence safety, with no Auditor recording)."
+            "cover_slip_note": "Petitioning for adult legal name change under RCW 4.24.130 (Superior Court mandatory sealing applies under RCW 4.24.130(5) when related to gender expression/identity or domestic violence safety, with $0 Auditor recording fee)."
           }
         },
         {
           "id": "wa_id_gr34_waiver_yes",
           "authority_layer": "court_order",
-          "cite": "Wash. GR 34(a)(3)(A); RCW 4.24.130(1)",
+          "cite": "Wash. GR 34(a)(3)(A); RCW 4.24.130(4), (5)",
           "source_url": "https://www.courts.wa.gov/court_rules/pdf/GR/GA_GR_34_00_00.pdf",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "active_means_tested_benefit",
-            "legally_sufficient": "Active Apple Health, Basic Food, TANF, or SSI letter with Form GR 34.0100 mandates waiving court filing fees, certified copy fees, and County Auditor recording fees.",
+            "legally_sufficient": "Apple Health, Basic Food, TANF, or SSI proof + Form GR 34.0100 waives court fees (GR 34(a)(3)) & District/Auditor fees (RCW 4.24.130(4); Superior sealed RCW 4.24.130(5) is $0).",
             "proof_required": [
               {
                 "id": "benefit_letter",
@@ -7558,7 +7547,7 @@
                 "icon": "check"
               }
             ],
-            "common_oververification": "Under GR 34(a)(3)(A) and RCW 4.24.130, courts must waive both filing and Auditor recording fees for means-tested recipients.",
+            "common_oververification": "Under GR 34(a)(3)(A) and RCW 4.24.130(4), courts must waive filing, certified copy, and District Court Auditor recording fees for means-tested recipients.",
             "rule_guardrail": "Ask the clerk for 2–3 free certified copies when your GR 34 order is signed."
           },
           "when": {
@@ -7592,7 +7581,7 @@
             "fee": {
               "amount_usd": 0,
               "waiver_eligible": true,
-              "cite": "Wash. GR 34(a)(3)(A)",
+              "cite": "Wash. GR 34(a)(3)(A); RCW 4.24.130(4)",
               "effective_from": "2010-12-07"
             },
             "channels": [
@@ -7600,20 +7589,20 @@
             ],
             "official_url": "https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=85",
             "official_label": "GR 34 form",
-            "cover_slip_note": "Attached is active means-tested benefit proof requiring mandatory waiver of filing, certified-copy, and Auditor recording fees under GR 34(a)(3)(A) and RCW 4.24.130."
+            "cover_slip_note": "Attached is active means-tested benefit proof requiring mandatory waiver of court filing fees/surcharges under GR 34(a)(3)(A) and District Court + Auditor recording fees under RCW 4.24.130(4) (sealed Superior Court petitions under RCW 4.24.130(5) are never recorded)."
           }
         },
         {
           "id": "wa_id_gr34_waiver_no",
           "authority_layer": "court_order",
-          "cite": "Wash. GR 34(a)(3)(B)",
+          "cite": "Wash. GR 34(a)(3)(B); RCW 4.24.130(4)",
           "source_url": "https://www.courts.wa.gov/court_rules/pdf/GR/GA_GR_34_00_00.pdf",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "legal_identity_and_name_order",
-            "legally_sufficient": "Form GR 34.0100 showing net household income <= 125% FPL mandates waiving court and recording fees without a benefit letter.",
+            "legally_sufficient": "Form GR 34.0100 (<=125% FPL) waives court fees (GR 34(a)(3)(B)) & District/Auditor fees (RCW 4.24.130(4); Superior sealed RCW 4.24.130(5) is $0).",
             "proof_required": [],
             "common_oververification": "Clerks cannot require benefit enrollment to accept a GR 34 fee-waiver motion."
           },
@@ -7647,7 +7636,7 @@
               "amount_usd": 200,
               "max_amount_usd": 314,
               "waiver_eligible": true,
-              "cite": "Wash. GR 34(a)(3)(B)",
+              "cite": "Wash. GR 34(a)(3)(B); RCW 4.24.130(4)",
               "effective_from": "2010-12-07"
             },
             "channels": [
@@ -7662,7 +7651,7 @@
           "authority_layer": "regulation",
           "cite": "20 C.F.R. § 422.110; RCW 46.20.205",
           "source_url": "https://www.ecfr.gov/current/title-20/chapter-III/part-422/subpart-B/section-422.110",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
@@ -7708,13 +7697,13 @@
           "id": "wa_dol_sex_marker_only",
           "authority_layer": "regulation",
           "cite": "WAC 308-104-0140; RCW 46.20.200",
-          "source_url": "https://app.leg.wa.gov/rcw/default.aspx?cite=46.20.117",
-          "source_retrieved": "2026-12-04",
+          "source_url": "https://dol.wa.gov/driver-licenses-and-permits/update-driver-license-information/change-your-gender-designation",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "legal_identity_and_name_order",
-            "legally_sufficient": "WA Department of Licensing Change of Gender Designation request selecting M, F, or X, with zero court order or medical provider signature ($20 replacement card fee).",
+            "legally_sufficient": "WA DOL Gender Designation request (M, F, or X) is $0 free when updating ONLY gender designation ($20 applies only if also changing name, address, or endorsements).",
             "proof_required": [
               {
                 "id": "current_wa_id",
@@ -7722,8 +7711,8 @@
                 "icon": "id_card"
               }
             ],
-            "common_oververification": "WA DOL cannot require a court order, birth-certificate amendment, or doctor letter to select M, F, or X (WAC 308-104-0140).",
-            "rule_guardrail": "Standard replacement license or Identicard is $20 (or $5 / $0 if unhoused under RCW 46.20.117). Enhanced Driver License (EDL/EID) requires U.S. citizenship proof."
+            "common_oververification": "WA DOL cannot require a court order, birth-certificate amendment, or doctor letter to select M, F, or X (WAC 308-104-0140), and gender-only updates cost $0.",
+            "rule_guardrail": "Gender-designation-only update on a standard or enhanced WA license/ID is $0 ($20 replacement applies only if also updating name, address, or endorsements)."
           },
           "when": {
             "==": [
@@ -7737,10 +7726,10 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "Submit WA DOL gender-designation form (M, F, or X; no court or doctor note)",
-            "fee_label": "$20 replacement",
+            "label": "Submit WA DOL gender-designation form (M, F, or X; $0 gender-only)",
+            "fee_label": "$0 gender-only",
             "fee": {
-              "amount_usd": 20,
+              "amount_usd": 0,
               "cite": "WAC 308-104-0140; RCW 46.20.200",
               "effective_from": "2019-11-13"
             },
@@ -7748,9 +7737,9 @@
               "in_person",
               "mail"
             ],
-            "official_url": "https://dol.wa.gov/driver-licenses-and-permits/change-your-name-or-gender-designation",
+            "official_url": "https://dol.wa.gov/driver-licenses-and-permits/update-driver-license-information/change-your-gender-designation",
             "official_label": "WA DOL steps",
-            "cover_slip_note": "Requesting self-attested M, F, or X gender designation update on my Washington credential under WAC 308-104-0140 without medical or court documentation."
+            "cover_slip_note": "Requesting $0 self-attested M, F, or X gender-designation-only update on my Washington credential under WAC 308-104-0140 without medical or court documentation."
           }
         },
         {
@@ -7758,7 +7747,7 @@
           "authority_layer": "regulation",
           "cite": "WAC 246-490-075; RCW 70.58A.500",
           "source_url": "https://app.leg.wa.gov/wac/default.aspx?cite=246-490-075",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
@@ -7810,14 +7799,14 @@
         {
           "id": "wa_homeless_identicard_and_birth_waiver",
           "authority_layer": "statute",
-          "cite": "RCW 46.20.117(1)(c); RCW 70.58A.560",
+          "cite": "RCW 46.20.117(1)(c); RCW 46.20.049; RCW 70.58A.560",
           "source_url": "https://app.leg.wa.gov/rcw/default.aspx?cite=46.20.117",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "legal_identity_and_name_order",
-            "legally_sufficient": "Shelter, DSHS, school liaison, or homeless-provider verification qualifies unhoused residents for a $0 WA birth certificate (RCW 70.58A.560) and $0/$5 WA Identicard (RCW 46.20.117(1)(c)).",
+            "legally_sufficient": "Provider verification gets $0 WA birth copy (RCW 70.58A.560) & $0 (<25, RCW 46.20.117(1)(c)(ii)) or $5 at-cost Identicard (vs. $61 6-yr / $81 8-yr incl. $1 tech fee, $20 replacement).",
             "proof_required": [
               {
                 "id": "homeless_provider_letter",
@@ -7826,7 +7815,7 @@
               }
             ],
             "common_oververification": "WA DOL cannot demand utility bills or lease proof from unhoused applicants using a shelter or provider mailing address under RCW 46.20.117.",
-            "rule_guardrail": "Youth under 25 experiencing homelessness receive a $0 Identicard; adults without a voucher pay at-cost ($5 instead of $72) and $0 for a WA birth certificate."
+            "rule_guardrail": "Youth <25 get $0 Identicard (RCW 46.20.117(1)(c)(ii)); eligible adults/DSHS/WIC pay $5 at-cost (vs. $61 6-yr / $81 8-yr) and $0 for a WA birth certificate."
           },
           "when": {
             "==": [
@@ -7854,7 +7843,7 @@
             ],
             "official_url": "https://app.leg.wa.gov/rcw/default.aspx?cite=46.20.117",
             "official_label": "RCW 46.20.117 rules",
-            "cover_slip_note": "Requesting homelessness fee exemption for a certified Washington birth record ($0 under RCW 70.58A.560) and at-cost/$0 Washington Identicard under RCW 46.20.117(1)(c)."
+            "cover_slip_note": "Requesting homelessness fee exemption for a certified Washington birth record ($0 under RCW 70.58A.560) and $0 (under 25, RCW 46.20.117(1)(c)(ii)) or $5 at-cost Washington Identicard under RCW 46.20.117(1)(c) (standard $61 6-yr / $81 8-yr)."
           }
         }
       ]
@@ -7882,7 +7871,7 @@
       },
       "effective_from": "2026-01-01",
       "effective_to": null,
-      "last_verified": "2026-12-04",
+      "last_verified": "2026-12-05",
       "notice_matcher": null,
       "triage_questions": [
         {
@@ -8178,7 +8167,7 @@
       "safety_sensitive": false,
       "effective_from": "2026-01-01",
       "effective_to": null,
-      "last_verified": "2026-12-04",
+      "last_verified": "2026-12-05",
       "notice_matcher": {
         "title": "Notice date",
         "highlight_label": "Notice Date",
@@ -8844,7 +8833,7 @@
       "safety_sensitive": false,
       "effective_from": "2026-01-01",
       "effective_to": null,
-      "last_verified": "2026-12-04",
+      "last_verified": "2026-12-05",
       "notice_matcher": {
         "title": "Notice date",
         "highlight_label": "Date Served",
@@ -9260,7 +9249,7 @@
               }
             ],
             "common_oververification": "Filing a simple Answer (without a monetary counterclaim) in an existing Utah eviction case requires $0 court filing fee!",
-            "rule_guardrail": "FASTEST CLOCK IN THE U.S.: Most Utah eviction summonses give ONLY 3 BUSINESS DAYS to file your Answer (free in OCAP), with an Occupancy Hearing within 10 days (§ 78B-6-810)."
+            "rule_guardrail": "FASTEST CLOCK: Most UT eviction summonses give ONLY 3 BUSINESS DAYS to Answer ($0 in OCAP, § 78A-2-501(5)(b)), with an Occupancy Hearing in 10 days (§ 78B-6-810)."
           },
           "when": {
             "==": [
@@ -9598,11 +9587,11 @@
           "authority_layer": "statute",
           "cite": "Utah Code § 78A-2-302",
           "source_url": "https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Utah Justice Court or District Court Judge",
-            "bounds": "Small Claims filing fees ($60–$185 up to $15,000) may be waived in whole or part upon Motion to Waive Fees under Utah Code § 78A-2-302.",
+            "bounds": "Small Claims filing fees ($60–$185 up to $20,000 under § 78A-8-102(1)(a)(i)(B)) may be waived in whole or part upon Motion to Waive Fees under Utah Code § 78A-2-302.",
             "required_record": "Motion to Waive Fees + active DWS benefit letter"
           },
           "verification": {
@@ -9663,14 +9652,14 @@
         {
           "id": "ut_deposit_waiver_no",
           "authority_layer": "statute",
-          "cite": "Utah Code §§ 57-17-5, 78A-2-302",
+          "cite": "Utah Code §§ 57-17-5, 78A-2-302, 78A-8-102(1)(a)(i)(B)",
           "source_url": "https://le.utah.gov/xcode/Title57/Chapter17/57-17-S5.html",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "landlord_written_notice",
-            "legally_sufficient": "Small Claims (up to $15,000 in Utah) recovers full deposit + $100 penalty + filing costs if the landlord misses the 5-business-day cure window; <=150% FPL also supports a fee waiver.",
+            "legally_sufficient": "Small Claims (up to $20,000, § 78A-8-102(1)(a)(i)(B)) recovers full deposit + $100 penalty + costs after the 5-business-day notice; <=150% FPL also supports a waiver.",
             "proof_required": [],
             "common_oververification": null,
             "rule_guardrail": "Keep proof of mailing/delivery of your 5-business-day notice for the Small Claims judge."
@@ -9735,7 +9724,7 @@
       "safety_sensitive": false,
       "effective_from": "2026-01-01",
       "effective_to": null,
-      "last_verified": "2026-12-04",
+      "last_verified": "2026-12-05",
       "notice_matcher": {
         "title": "Date served",
         "highlight_label": "Date Served",
@@ -9815,14 +9804,14 @@
         {
           "id": "ut_family_21d_30d_answer",
           "authority_layer": "regulation",
-          "cite": "Utah R. Civ. P. 12(a); Utah R. Civ. P. 6(a); Utah Code § 78A-2-301",
+          "cite": "Utah R. Civ. P. 12(a); Utah R. Civ. P. 6(a); Utah Code §§ 78A-2-301, 78A-2-501(5)(b)",
           "source_url": "https://le.utah.gov/xcode/Title81/Chapter4/81-4-S402.html",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "family_financial_declaration",
-            "legally_sufficient": "Written Answer (prepared free in Utah Courts MyPaperwork / OCAP) filed and served within 21 calendar days if served in Utah, or 30 calendar days if served outside Utah (URCP 12(a)).",
+            "legally_sufficient": "Written Answer ($0 in OCAP, § 78A-2-501(5)(b)) filed & served in 21 days in UT or 30 days outside UT (URCP 12(a)).",
             "proof_required": [
               {
                 "id": "summons_and_petition",
@@ -9835,8 +9824,8 @@
                 "icon": "document"
               }
             ],
-            "common_oververification": "Filing a pure Answer (without a Counterpetition) in Utah District Court carries $0 court filing fee!",
-            "rule_guardrail": "If day 21 or 30 lands on a weekend or Utah § 63G-1-301 legal holiday (including July 24 Pioneer Day), URCP 6(a) rolls your deadline to the next court business day."
+            "common_oververification": "Pure Answers (no Counterpetition) carry $0 court fee and $0 OCAP fee (§ 78A-2-501(5)(b))!",
+            "rule_guardrail": "If day 21 or 30 hits a weekend or UT holiday (incl. July 24), URCP 6(a) rolls to the next court day."
           },
           "when": {
             "==": [
@@ -9872,7 +9861,7 @@
               "amount_usd": 0,
               "max_amount_usd": 130,
               "waiver_eligible": true,
-              "cite": "Utah R. Civ. P. 12(a); Utah Code § 78A-2-301",
+              "cite": "Utah R. Civ. P. 12(a); Utah Code § 78A-2-301(1)(d)(iv)",
               "effective_from": "2024-09-01"
             },
             "channels": [
@@ -9890,16 +9879,16 @@
           "authority_layer": "statute",
           "cite": "Utah Code §§ 78A-2-302, 81-4-105(7)(f)",
           "source_url": "https://le.utah.gov/xcode/Title81/Chapter4/81-4-S105.html",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Utah District Court Judge",
-            "bounds": "Counterpetition fees ($130) are reviewed under § 78A-2-302, while an approved § 78A-2-302 indigency affidavit mandates waiving divorce orientation/education fees under § 81-4-105(7)(f).",
+            "bounds": "Initial divorce counterpetition fees ($130 under § 78A-2-301(1)(d)(iv), plus +$60 MyPaperwork/OCAP under § 78A-2-501(5)(a)) are reviewed under § 78A-2-302, while an approved § 78A-2-302 indigency affidavit mandates waiving divorce orientation/education fees under § 81-4-105(7)(f).",
             "required_record": "Motion to Waive Fees + DWS benefit verification"
           },
           "verification": {
             "fact_ref": "active_means_tested_benefit",
-            "legally_sufficient": "Active Utah Medicaid, SNAP, FEP, or SSI letter supports waiving any $130 Counterpetition fee and waives mandatory divorce class fees upon approved indigency affidavit.",
+            "legally_sufficient": "UT Medicaid, SNAP, FEP, or SSI letter waives $130 Counterpetition + $60 OCAP and divorce class fees upon approved indigency affidavit.",
             "proof_required": [
               {
                 "id": "benefit_letter",
@@ -10011,9 +10000,9 @@
         {
           "id": "ut_family_start_30d_title81",
           "authority_layer": "statute",
-          "cite": "Utah Code §§ 81-4-402, 81-4-105, 81-9-103, 78A-2-301",
+          "cite": "Utah Code §§ 81-4-402, 81-4-105, 81-9-103, 78A-2-301(1)(b)(iv), 78A-2-301(1)(y), 26B-8-128, 78A-2-501(5)(a)",
           "source_url": "https://le.utah.gov/xcode/Title81/Chapter4/81-4-S402.html",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
@@ -10027,7 +10016,7 @@
               }
             ],
             "common_oververification": "Clerks cannot require class certificates on filing day; petitioners have 60 days after filing to finish courses (§ 81-4-105), and DV waives mediation (§ 81-4-403).",
-            "rule_guardrail": "Standard District Court divorce/custody filing fee is $325 ($20 OCAP document fee waived when a court fee waiver is requested)."
+            "rule_guardrail": "Divorce total is $358 ($350 + $8 vital-stats, §§ 78A-2-301(1)(b)(iv), (1)(y)) plus +$60 OCAP (§ 78A-2-501(5)(a)), waivable under §§ 78A-2-302, 78A-2-304."
           },
           "when": {
             "==": [
@@ -10053,12 +10042,12 @@
           "action_step": {
             "order": 1,
             "label": "File OCAP Petition and finish Title 81 classes",
-            "fee_label": "$325 (waivable)",
+            "fee_label": "$358 (waivable)",
             "fee": {
-              "amount_usd": 325,
+              "amount_usd": 358,
               "waiver_eligible": true,
-              "cite": "Utah Code §§ 78A-2-301, 81-4-402",
-              "effective_from": "2024-09-01"
+              "cite": "Utah Code §§ 78A-2-301(1)(b)(iv), 78A-2-301(1)(y), 26B-8-128, 81-4-402",
+              "effective_from": "2026-05-06"
             },
             "channels": [
               "online",
@@ -10066,24 +10055,24 @@
             ],
             "official_url": "https://www.utcourts.gov/en/self-help/case-categories/family/divorce.html",
             "official_label": "Divorce guide",
-            "cover_slip_note": "Filing domestic relations petition under Utah Code Title 81 (30-day waiting period under § 81-4-402; DV mediation exemption available under § 81-4-403)."
+            "cover_slip_note": "Filing domestic relations petition under Utah Code Title 81 ($350 filing + $8 vital-stats fee under §§ 78A-2-301(1)(b)(iv), (1)(y), waivable under §§ 78A-2-302, 78A-2-304; 30-day waiting period under § 81-4-402; DV mediation exemption under § 81-4-403)."
           }
         },
         {
           "id": "ut_family_start_waiver_yes",
           "authority_layer": "statute",
-          "cite": "Utah Code §§ 78A-2-302, 81-4-105(7)(f)",
+          "cite": "Utah Code §§ 78A-2-302, 78A-2-304, 81-4-105(7)(f)",
           "source_url": "https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Utah District Court Judge",
-            "bounds": "Judges review financial motions under §§ 78A-2-302 and 78A-2-304 for full or partial waiver of the $325 filing fee, and an approved indigency affidavit mandates waiving divorce orientation fees under § 81-4-105(7)(f).",
+            "bounds": "Judges review financial motions under §§ 78A-2-302 and 78A-2-304 for full or partial waiver of the $358 divorce filing total (+$60 MyPaperwork/OCAP fee under § 78A-2-501(5)(a)), and an approved indigency affidavit mandates waiving divorce orientation fees under § 81-4-105(7)(f).",
             "required_record": "Motion to Waive Fees + active DWS benefit verification"
           },
           "verification": {
             "fact_ref": "active_means_tested_benefit",
-            "legally_sufficient": "Active Utah Medicaid, SNAP, FEP, or SSI verification attached to Utah's Motion to Waive Fees supports waiving the $325 filing fee, $20 OCAP fee, sheriff service fees, and mandatory class fees.",
+            "legally_sufficient": "Active UT Medicaid, SNAP, FEP, or SSI proof + Motion to Waive Fees waives the $358 divorce total, +$60 OCAP fee (§ 78A-2-501(5)(a)), service, and class fees.",
             "proof_required": [
               {
                 "id": "benefit_letter",
@@ -10141,7 +10130,7 @@
           "authority_layer": "statute",
           "cite": "Utah Code §§ 78A-2-302, 78A-2-304",
           "source_url": "https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Utah District Court Judge",
@@ -10179,12 +10168,12 @@
           "action_step": {
             "order": 2,
             "label": "Submit Motion to Waive Fees if <=150% FPL or financial hardship",
-            "fee_label": "$325 (waivable)",
+            "fee_label": "$358 (waivable)",
             "fee": {
-              "amount_usd": 325,
+              "amount_usd": 358,
               "waiver_eligible": true,
-              "cite": "Utah Code § 78A-2-302",
-              "effective_from": "2022-05-04"
+              "cite": "Utah Code §§ 78A-2-301(1)(b)(iv), 78A-2-301(1)(y), 78A-2-302",
+              "effective_from": "2026-05-06"
             },
             "channels": [
               "online",
@@ -10199,7 +10188,7 @@
           "authority_layer": "statute",
           "cite": "Utah Code §§ 81-6-204, 81-6-305, 81-6-209(1)(b)",
           "source_url": "https://le.utah.gov/xcode/Title81/Chapter6/81-6-S305.html",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
@@ -10246,18 +10235,18 @@
         {
           "id": "ut_family_modify_or_enforce",
           "authority_layer": "statute",
-          "cite": "Utah Code §§ 81-6-212, 81-9-208; Utah R. Civ. P. 7B",
+          "cite": "Utah Code §§ 81-6-212, 81-9-208, 78A-2-301(1)(q), 78A-2-501(5)(b); Utah R. Civ. P. 7B",
           "source_url": "https://le.utah.gov/xcode/Title81/Chapter6/81-6-S212.html",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Utah District Court Judge or Domestic Relations Commissioner",
             "bounds": "Custody/parent-time modifications require a substantial and material change in circumstances (§ 81-9-208); child support may adjust by motion after 3 years with a >=10% difference or upon a >=30% permanent income change (§ 81-6-212).",
-            "required_record": "Petition to Modify ($130 fee, waivable) or Motion to Enforce Order (URCP 7B)"
+            "required_record": "Petition to Modify ($100 fee under § 78A-2-301(1)(q), waivable) or Motion to Enforce Order (URCP 7B)"
           },
           "verification": {
             "fact_ref": "parentage_or_orientation_record",
-            "legally_sufficient": "Petition to Modify Decree ($130 filing fee) or Motion to Enforce Domestic Order (URCP 7B, $0–$35) for denied parent-time or unpaid support.",
+            "legally_sufficient": "Petition to Modify ($100 under § 78A-2-301(1)(q)) or URCP 7B Motion to Enforce ($0–$35; $0 OCAP post-pleading fee under § 78A-2-501(5)(b)).",
             "proof_required": [
               {
                 "id": "current_ut_decree",
@@ -10265,7 +10254,7 @@
                 "icon": "calendar"
               }
             ],
-            "common_oververification": "Enforcing existing parent-time by URCP 7B Motion to Enforce does not require filing a $325 new lawsuit!",
+            "common_oververification": "Enforcing existing parent-time by URCP 7B Motion to Enforce does not require filing a $358 new lawsuit, and post-pleading motions in OCAP carry $0 document fee (§ 78A-2-501(5)(b))!",
             "rule_guardrail": "Moving >=150 miles from the other parent's residence requires 60 days' advance written relocation notice under Utah Code § 81-9-209."
           },
           "when": {
@@ -10281,12 +10270,12 @@
           "action_step": {
             "order": 1,
             "label": "File URCP 7B Motion to Enforce or Petition to Modify (§ 81-6-212 / § 81-9-208)",
-            "fee_label": "$0–$130 (waivable)",
+            "fee_label": "$0-$100 (waivable)",
             "fee": {
               "amount_usd": 0,
-              "max_amount_usd": 130,
+              "max_amount_usd": 100,
               "waiver_eligible": true,
-              "cite": "Utah Code §§ 81-6-212, 78A-2-301",
+              "cite": "Utah Code §§ 81-6-212, 78A-2-301(1)(q)",
               "effective_from": "2024-09-01"
             },
             "channels": [
@@ -10302,7 +10291,7 @@
           "authority_layer": "statute",
           "cite": "Utah Code § 78A-2-302",
           "source_url": "https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Utah District Court Judge",
@@ -10311,7 +10300,7 @@
           },
           "verification": {
             "fact_ref": "active_means_tested_benefit",
-            "legally_sufficient": "Active Utah Medicaid, SNAP, FEP, or SSI verification supports waiving the $130 Petition to Modify fee.",
+            "legally_sufficient": "Active Utah Medicaid, SNAP, FEP, or SSI verification supports waiving the $100 Petition to Modify fee (§ 78A-2-301(1)(q)).",
             "proof_required": [
               {
                 "id": "benefit_letter",
@@ -10366,9 +10355,9 @@
         {
           "id": "ut_family_modify_waiver_no",
           "authority_layer": "statute",
-          "cite": "Utah Code § 78A-2-302",
+          "cite": "Utah Code §§ 78A-2-301(1)(q), 78A-2-302",
           "source_url": "https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Utah District Court Judge",
@@ -10406,11 +10395,11 @@
           "action_step": {
             "order": 2,
             "label": "Submit Motion to Waive Fees if <=150% FPL when filing a modification",
-            "fee_label": "$130 (waivable)",
+            "fee_label": "$100 (waivable)",
             "fee": {
-              "amount_usd": 130,
+              "amount_usd": 100,
               "waiver_eligible": true,
-              "cite": "Utah Code § 78A-2-302",
+              "cite": "Utah Code §§ 78A-2-301(1)(q), 78A-2-302",
               "effective_from": "2022-05-04"
             },
             "channels": [
@@ -10440,7 +10429,7 @@
       "safety_sensitive": true,
       "effective_from": "2026-01-01",
       "effective_to": null,
-      "last_verified": "2026-12-04",
+      "last_verified": "2026-12-05",
       "notice_matcher": null,
       "triage_questions": [
         {
@@ -10462,7 +10451,7 @@
             {
               "value": "free_homeless_id",
               "label": "Free homeless ID",
-              "cue": "$0 Utah ID, Class D & birth copy",
+              "cue": "$0 UT ID, birth copy & foster DL",
               "icon": "key"
             }
           ]
@@ -10482,9 +10471,9 @@
             ]
           },
           "scope_note": {
-            "text": "Supports a Utah Code § 78A-2-302 Motion to Waive the $375 District Court filing fee."
+            "text": "Supports a Utah Code § 78A-2-302 Motion to Waive the $375 District Court filing fee (+$60 MyPaperwork/OCAP if used)."
           },
-          "hidden_note": "Unhoused Utah ID, Class D license, and Utah birth-certificate fee waivers require shelter/provider verification rather than a court filing.",
+          "hidden_note": "Unhoused Utah ID, Utah birth-certificate, and under-26 foster Class D license fee waivers require shelter/provider/DCFS verification rather than a court filing.",
           "options": [
             {
               "value": "yes",
@@ -10507,7 +10496,7 @@
           "authority_layer": "statute",
           "cite": "Utah Code §§ 42-1-1, 42-1-2, 78A-2-301",
           "source_url": "https://le.utah.gov/xcode/Title42/Chapter1/42-1-S1.html",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Utah District Court Judge",
@@ -10530,7 +10519,7 @@
               }
             ],
             "common_oververification": "Utah requires NO newspaper publication for adult name changes — but do NOT skip the mandatory Department of Corrections registry certification before filing/hearing!",
-            "rule_guardrail": "$375 filing fee (waivable under § 78A-2-302). Need safety privacy? Move under UCJA Rule 4-202.04 to seal records on safety findings."
+            "rule_guardrail": "$375 fee (+$60 OCAP § 78A-2-501(5)(a), waivable § 78A-2-302). Need safety privacy? Move under UCJA Rule 4-202.04 to seal records."
           },
           "when": {
             "==": [
@@ -10566,11 +10555,11 @@
           "authority_layer": "statute",
           "cite": "Utah Code § 78A-2-302",
           "source_url": "https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Utah District Court Judge",
-            "bounds": "Judges waive the $375 District Court petition fee in whole or part upon Motion to Waive Fees under §§ 78A-2-302 and 78A-2-304.",
+            "bounds": "Judges waive the $375 District Court petition fee (+$60 OCAP fee if applicable) in whole or part upon Motion to Waive Fees under §§ 78A-2-302 and 78A-2-304.",
             "required_record": "Motion to Waive Fees + active DWS benefit verification"
           },
           "verification": {
@@ -10635,7 +10624,7 @@
           "authority_layer": "statute",
           "cite": "Utah Code §§ 78A-2-302, 78A-2-304",
           "source_url": "https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Utah District Court Judge",
@@ -10694,14 +10683,14 @@
         {
           "id": "ut_ssa_and_dld_sequence",
           "authority_layer": "regulation",
-          "cite": "20 C.F.R. § 422.110; Utah Code § 53-3-216",
+          "cite": "20 C.F.R. § 422.110; Utah Code §§ 53-3-105(25), 53-3-105(30)(a), 53-3-216",
           "source_url": "https://www.ecfr.gov/current/title-20/chapter-III/part-422/subpart-B/section-422.110",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "ssa_identity_record",
-            "legally_sufficient": "Certified District Court order submitted first to Social Security ($0 Form SS-5), then wait 24–48 hours before visiting Utah Driver License Division ($18 duplicate license / $23 ID card).",
+            "legally_sufficient": "Certified order to Social Security ($0 SS-5), then wait 24–48 hours before visiting Utah DLD ($23 duplicate Class D license § 53-3-105(25) or $23 ID card § 53-3-105(30)(a)).",
             "proof_required": [
               {
                 "id": "certified_ut_order",
@@ -10725,11 +10714,10 @@
           "action_step": {
             "order": 3,
             "label": "Update SSA ($0), wait 2 days, then DLD",
-            "fee_label": "$0 SSA / $18–$23 DLD",
+            "fee_label": "$0 SSA / $23 DLD",
             "fee": {
-              "amount_usd": 18,
-              "max_amount_usd": 23,
-              "cite": "20 C.F.R. § 422.110; Utah Code § 53-3-105",
+              "amount_usd": 23,
+              "cite": "20 C.F.R. § 422.110; Utah Code § 53-3-105(25), (30)(a)",
               "effective_from": "2024-07-01"
             },
             "channels": [
@@ -10744,7 +10732,7 @@
           "authority_layer": "statute",
           "cite": "Utah Code § 26B-8-111 (SB 93 / HB 257)",
           "source_url": "https://le.utah.gov/xcode/Title26B/Chapter8/26B-8-S111.html",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Utah District Court Judge",
@@ -10801,23 +10789,23 @@
         {
           "id": "ut_homeless_free_id_and_birth_record",
           "authority_layer": "statute",
-          "cite": "Utah Code §§ 53-3-105(39), 53-3-808, 26B-8-113",
+          "cite": "Utah Code §§ 53-3-105(30)(c)(i)-(ii), (31)(b), (32)(b), (39); 53-3-808; 26B-8-113",
           "source_url": "https://le.utah.gov/xcode/Title53/Chapter3/53-3-S808.html",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "legal_identity_and_name_order",
-            "legally_sufficient": "Shelter, DWS, clinic, or Continuum of Care homelessness verification waives 100% ($0) of fees for a Utah ID, Class D license (§ 53-3-105(39)), and Utah birth certificate (§ 26B-8-113).",
+            "legally_sufficient": "Provider homelessness verification waives 100% ($0) for a UT ID (§ 53-3-105(30)(c)(ii)) & UT birth record (§ 26B-8-113); $0 Class D DL (§ 53-3-105(39)) is under-26 foster youth only ($52/$23 26+).",
             "proof_required": [
               {
                 "id": "ut_homeless_verification",
-                "label": "Shelter, DWS, or clinic verification",
+                "label": "Shelter, DWS, or liaison note",
                 "icon": "key"
               }
             ],
             "common_oververification": "Utah DLD cannot demand utility bills or lease proof from unhoused applicants using an approved provider's address under Utah Code § 53-3-808.",
-            "rule_guardrail": "Born in Utah? Request your $0 certified Utah birth certificate first (§ 26B-8-113), then bring it + provider verification to Utah DLD for a $0 ID or Class D license!"
+            "rule_guardrail": "Born in UT? Get $0 birth copy (§ 26B-8-113), then bring + provider note to DLD for $0 UT ID ($0 Class D DL only if under 26 w/ DCFS foster custody)."
           },
           "when": {
             "==": [
@@ -10831,11 +10819,11 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "Get provider homelessness verification for a $0 Utah birth copy & $0 Utah ID/license",
-            "fee_label": "$0 waived",
+            "label": "Get provider verification for a $0 Utah birth copy & $0 Utah ID card",
+            "fee_label": "$0 UT ID & birth",
             "fee": {
               "amount_usd": 0,
-              "cite": "Utah Code §§ 53-3-105(39), 53-3-808, 26B-8-113",
+              "cite": "Utah Code §§ 53-3-105(30)(c)(ii), (39), 53-3-808, 26B-8-113",
               "effective_from": "2023-05-03"
             },
             "channels": [
@@ -10843,7 +10831,7 @@
             ],
             "official_url": "https://dld.utah.gov/",
             "official_label": "Utah DLD fee-waiver info",
-            "cover_slip_note": "Requesting statutory $0 fee exemption as an individual experiencing homelessness for a certified Utah birth record (Utah Code § 26B-8-113) and Utah ID / Class D credential (Utah Code §§ 53-3-105(39), 53-3-808)."
+            "cover_slip_note": "Requesting $0 homelessness exemption for certified UT birth record (§ 26B-8-113) and UT ID card (§§ 53-3-105(30)(c)(ii), (31)(b), (32)(b), 53-3-808; § 53-3-105(39) Class D DL is under-26 DCFS foster youth only)."
           }
         }
       ]
@@ -10871,7 +10859,7 @@
       },
       "effective_from": "2026-01-01",
       "effective_to": null,
-      "last_verified": "2026-12-04",
+      "last_verified": "2026-12-05",
       "notice_matcher": null,
       "triage_questions": [
         {
@@ -11189,7 +11177,7 @@
       "status_note": "State residency, categorical status (pregnant/postpartum or child under 5), and nutrition screening still apply. SSI recipients qualify using linked Medicaid coverage.",
       "effective_from": "1989-11-10",
       "effective_to": null,
-      "last_verified": "2026-12-04",
+      "last_verified": "2026-12-05",
       "state_overrides": {
         "us-or": {
           "from_label": "OHP (Medicaid), SNAP, or TANF",
@@ -11244,7 +11232,7 @@
       "status_note": "The court may waive ($0) or defer (pay later) fees; you have a statutory right to judge review if an administrator denies your request (ORS 21.682(2)). Income-only applications are also $0.",
       "effective_from": "2007-09-01",
       "effective_to": null,
-      "last_verified": "2026-12-03"
+      "last_verified": "2026-12-05"
     },
     {
       "bridge_id": "ut-court-fee-waiver",
@@ -11278,7 +11266,7 @@
       "status_note": "Protective orders and civil stalking injunctions are already $0 by statute (Utah Code § 78B-7-105(4)) without needing a fee-waiver motion.",
       "effective_from": "2024-09-01",
       "effective_to": null,
-      "last_verified": "2026-12-04"
+      "last_verified": "2026-12-05"
     },
     {
       "bridge_id": "wa-gr34-fee-waiver",
@@ -11307,7 +11295,7 @@
       "status_note": "Unlike discretionary fee-waiver states, GR 34(a)(3)(A)–(B) makes waiver mandatory for means-tested benefit recipients and households at or below 125% FPL.",
       "effective_from": "2010-12-07",
       "effective_to": null,
-      "last_verified": "2026-12-04"
+      "last_verified": "2026-12-05"
     },
     {
       "bridge_id": "fed-school-meals-summer-ebt",
@@ -11335,7 +11323,7 @@
       "status_note": "Direct school meal certification applies nationwide; Summer EBT ($120/child, expires in 122 days) depends on state participation.",
       "effective_from": "2022-12-29",
       "effective_to": null,
-      "last_verified": "2026-12-04",
+      "last_verified": "2026-12-05",
       "state_overrides": {
         "us-or": {
           "from_label": "Active SNAP, TANF, or OHP",
@@ -11387,7 +11375,7 @@
       "status_note": "P.L. 119-21 § 71107 moves non-exempt expansion adults to 6-month renewals starting in 2027, subject to state rollout schedules.",
       "effective_from": "2014-01-01",
       "effective_to": null,
-      "last_verified": "2026-12-04",
+      "last_verified": "2026-12-05",
       "state_overrides": {
         "us-or": {
           "from_label": "Existing OHP (Medicaid) records",
@@ -11445,7 +11433,7 @@
       "status_note": "Optional for each Public Housing Authority (PHA) and HUD Multifamily owner; HUD set Jan. 1, 2027 as the HOTMA income-rule compliance date (FR Doc. 2025-23989). Does not apply to private-market landlords.",
       "effective_from": "2024-01-01",
       "effective_to": null,
-      "last_verified": "2026-12-04"
+      "last_verified": "2026-12-05"
     },
     {
       "bridge_id": "fed-msp-part-d-lis",
@@ -11473,7 +11461,7 @@
       "status_note": "P.L. 119-21 § 71101 paused automatic SSI-to-MSP enrollment through Sept. 30, 2034, so apply with your state Medicaid agency if you also want MSP Part B premium help.",
       "effective_from": "2024-01-01",
       "effective_to": null,
-      "last_verified": "2026-12-04",
+      "last_verified": "2026-12-05",
       "state_overrides": {
         "us-or": {
           "status_note": "P.L. 119-21 § 71101 paused automatic SSI-to-MSP enrollment through Sept. 30, 2034, so apply directly with Oregon ONE if you also want MSP premium help."
@@ -11512,7 +11500,7 @@
       "status_note": "Rental units require written landlord consent; local waitlist priority rules may apply.",
       "effective_from": "2000-12-08",
       "effective_to": null,
-      "last_verified": "2026-12-04",
+      "last_verified": "2026-12-05",
       "state_overrides": {
         "us-or": {
           "official_url": "https://www.oregon.gov/ohcs/energy-weatherization/pages/weatherization-services.aspx",
@@ -11553,7 +11541,7 @@
       "status_note": "Operative July 24, 2025 to Sept. 27, 2027 (repealed Sept. 28, 2027). OHP Bridge (138–200% FPL) does not cover HRSN. Give landlord redacted proof by filing.",
       "effective_from": "2025-07-24",
       "effective_to": "2027-09-27",
-      "last_verified": "2026-12-04"
+      "last_verified": "2026-12-05"
     },
     {
       "bridge_id": "wa-rtc-eviction-counsel",
@@ -11582,7 +11570,7 @@
       "status_note": "Call 1-855-657-8387 as soon as you receive a 14-day notice or unlawful detainer summons (even before a case number is filed).",
       "effective_from": "2021-04-22",
       "effective_to": null,
-      "last_verified": "2026-12-04"
+      "last_verified": "2026-12-05"
     },
     {
       "bridge_id": "or-benefits-child-support-relief",
@@ -11615,7 +11603,7 @@
       "status_note": "Oregon DHS transmits TANF recipients to DOJ monthly, but federal SSI recipients must send written SSI award proof to DOJ under ORS 25.245(2). Non-assistance DOJ enrollment is still $0 upfront ($1 from first collection).",
       "effective_from": "2024-01-01",
       "effective_to": null,
-      "last_verified": "2026-12-03"
+      "last_verified": "2026-12-05"
     },
     {
       "bridge_id": "or-fapa-housing-support-shield",
@@ -11641,7 +11629,7 @@
       "status_note": "Valid FAPA orders last 2 years (2023 c.140). If the person you are excluding is NOT on the lease, ORS 90.459(1) requires no FAPA order or police report to change locks.",
       "effective_from": "2024-01-01",
       "effective_to": null,
-      "last_verified": "2026-12-03"
+      "last_verified": "2026-12-05"
     },
     {
       "bridge_id": "ut-protective-lease-shield",
@@ -11667,7 +11655,7 @@
       "status_note": "Unlike OR and WA ($0 break fee), Utah Code § 57-22-5.1(4)(d) requires paying 15 days' rent if vacating on fewer than 45 days' notice; ask local DV advocates about emergency funds.",
       "effective_from": "2023-05-03",
       "effective_to": null,
-      "last_verified": "2026-12-04"
+      "last_verified": "2026-12-05"
     },
     {
       "bridge_id": "wa-protection-lease-shield",
@@ -11693,7 +11681,7 @@
       "status_note": "Qualified third-party statements (advocate, health provider, clergy, or law enforcement) also satisfy RCW 59.18.575 without a court order.",
       "effective_from": "2022-07-01",
       "effective_to": null,
-      "last_verified": "2026-12-04"
+      "last_verified": "2026-12-05"
     }
   ],
   "facts": [
@@ -11731,7 +11719,7 @@
         "summary": "Request a $0 2-year FAPA order at circuit court (no police report required) or ask a qualified advocate, attorney, officer, or licensed health provider to sign the free ORS 90.453 statement.",
         "url": "https://www.courts.oregon.gov/programs/family/domestic-violence/Pages/restraining.aspx"
       },
-      "last_verified": "2026-12-03"
+      "last_verified": "2026-12-05"
     },
     {
       "fact_id": "eviction_court_record",
@@ -11749,7 +11737,7 @@
         "summary": "Request a compliance hearing under ORS 105.148 before lockout or file a $0 motion to set aside and seal an eligible eviction record under ORS 105.163.",
         "url": "https://www.courts.oregon.gov/forms/Pages/evictionsetasides.aspx"
       },
-      "last_verified": "2026-12-03"
+      "last_verified": "2026-12-05"
     },
     {
       "fact_id": "family_financial_declaration",
@@ -11767,7 +11755,7 @@
         "summary": "File and serve an updated financial declaration or child support worksheet if household income, childcare, or insurance costs change substantially.",
         "url": "https://www.acf.hhs.gov/css/parents"
       },
-      "last_verified": "2026-12-04"
+      "last_verified": "2026-12-05"
     },
     {
       "fact_id": "housing_safe_harbor_determination",
@@ -11785,7 +11773,7 @@
         "summary": "Request a fresh benefit summary letter from the issuing agency or ask the housing authority for standard review.",
         "url": "https://www.hud.gov/contactus/public-housing-contacts"
       },
-      "last_verified": "2026-12-04"
+      "last_verified": "2026-12-05"
     },
     {
       "fact_id": "landlord_written_notice",
@@ -11857,7 +11845,7 @@
         "summary": "Ask your OHP health plan (CCO) for a written HRSN housing-support approval notice and file a motion at least 3 judicial days before nonpayment eviction trial.",
         "url": "https://www.oregon.gov/oha/hsd/medicaid-policy/pages/hrsn.aspx"
       },
-      "last_verified": "2026-12-03"
+      "last_verified": "2026-12-05"
     },
     {
       "fact_id": "or_parentage_record",
@@ -11875,7 +11863,7 @@
         "summary": "Establish legal parentage through voluntary acknowledgment, Oregon DOJ Child Support Program, or a circuit court parentage petition under ORS 109.124–109.171 before seeking custody orders.",
         "url": "https://www.doj.state.or.us/child-support/services/establishing-parentage/"
       },
-      "last_verified": "2026-12-03"
+      "last_verified": "2026-12-05"
     },
     {
       "fact_id": "or_parenting_education_certificate",
@@ -11893,7 +11881,7 @@
         "summary": "Ask the county provider for a fee waiver or sliding scale (ORS 3.425(6)(b) bars excluding indigent parents) and file your completion certificate with the circuit court clerk.",
         "url": "https://www.courts.oregon.gov/programs/family/courtinfo/Pages/default.aspx"
       },
-      "last_verified": "2026-12-03"
+      "last_verified": "2026-12-05"
     },
     {
       "fact_id": "or_uniform_support_declaration",
@@ -11911,7 +11899,7 @@
         "summary": "File and serve an updated Uniform Support Declaration with recent pay stubs and tax returns if income or childcare expenses change before judgment.",
         "url": "https://www.courts.oregon.gov/programs/family/forms/Pages/default.aspx"
       },
-      "last_verified": "2026-12-03"
+      "last_verified": "2026-12-05"
     },
     {
       "fact_id": "parentage_or_orientation_record",
@@ -11929,7 +11917,7 @@
         "summary": "Request a fee waiver from the court or course provider when indigent, and file your completion certificate with the court clerk before final decree entry.",
         "url": "https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=13"
       },
-      "last_verified": "2026-12-04"
+      "last_verified": "2026-12-05"
     },
     {
       "fact_id": "ssa_identity_record",
@@ -12044,7 +12032,7 @@
           "source_url": "https://le.utah.gov/xcode/Title78B/Chapter7/78B-7-S105.html"
         }
       ],
-      "last_verified": "2026-12-04"
+      "last_verified": "2026-12-05"
     },
     {
       "concept_id": "income",
@@ -12170,7 +12158,7 @@
           "source_url": "https://le.utah.gov/xcode/Title81/Chapter6/81-6-S305.html"
         }
       ],
-      "last_verified": "2026-12-04"
+      "last_verified": "2026-12-05"
     }
   ],
   "forms": [

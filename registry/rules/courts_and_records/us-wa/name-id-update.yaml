@@ -15,7 +15,7 @@ safety_sensitive: true
 support_line: null
 effective_from: "2026-01-01"
 effective_to: null
-last_verified: "2026-12-04"
+last_verified: "2026-12-05"
 notice_matcher: null
 triage_questions:
   - id: id_goal
@@ -42,7 +42,7 @@ triage_questions:
     show_if:
       "==": [{ var: "id_goal" }, "court_order"]
     scope_note:
-      text: Any of these four guarantees a mandatory $0 GR 34 waiver of court and auditor recording fees.
+      text: Any of these four guarantees a mandatory $0 GR 34 court waiver and RCW 4.24.130(4) Auditor recording waiver.
     hidden_note: "No court petition needed for WA DOL M/F/X sex markers, DOH birth-record sex designation, or unhoused Identicard waivers."
     options:
       - value: yes
@@ -56,14 +56,14 @@ triage_questions:
 criteria:
   - id: wa_court_name_change_petition
     authority_layer: statute
-    cite: RCW 4.24.130(1), (5)
+    cite: RCW 4.24.130(1), (4), (5)
     source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=4.24.130
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-05"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: legal_identity_and_name_order
-      legally_sufficient: District Court name petition (public, recorded with Auditor) OR Superior Court sealed petition under RCW 4.24.130(5) for DV safety or gender expression/identity (no ACP needed).
+      legally_sufficient: District Court petition (public, Auditor-recorded) OR Superior Court sealed petition under RCW 4.24.130(5) for DV or gender identity ($0 Auditor fee).
       proof_required:
         - id: wa_name_petition
           label: District or Superior petition
@@ -72,7 +72,7 @@ criteria:
           label: Photo ID
           icon: id_card
       common_oververification: WA requires no newspaper notice or doctor letter, and Superior Court must seal gender-identity or DV petitions under RCW 4.24.130(5) without ACP enrollment.
-      rule_guardrail: Need privacy? File in Superior Court under RCW 4.24.130(5) instead of District Court so the order is sealed and NOT recorded with the County Auditor.
+      rule_guardrail: Need privacy? File in Superior Court under RCW 4.24.130(5) instead of District Court so the order is sealed and NEVER recorded with the County Auditor ($0 recording fee).
     when:
       "==": [{ var: "id_goal" }, "court_order"]
     clocks: []
@@ -92,23 +92,23 @@ criteria:
         - online
       official_url: https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=147
       official_label: WA name change forms
-      cover_slip_note: Petitioning for adult legal name change under RCW 4.24.130 (Superior Court mandatory sealing applies under RCW 4.24.130(5) when related to gender expression/identity or domestic violence safety, with no Auditor recording).
+      cover_slip_note: Petitioning for adult legal name change under RCW 4.24.130 (Superior Court mandatory sealing applies under RCW 4.24.130(5) when related to gender expression/identity or domestic violence safety, with $0 Auditor recording fee).
 
   - id: wa_id_gr34_waiver_yes
     authority_layer: court_order
-    cite: Wash. GR 34(a)(3)(A); RCW 4.24.130(1)
+    cite: Wash. GR 34(a)(3)(A); RCW 4.24.130(4), (5)
     source_url: https://www.courts.wa.gov/court_rules/pdf/GR/GA_GR_34_00_00.pdf
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-05"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: active_means_tested_benefit
-      legally_sufficient: Active Apple Health, Basic Food, TANF, or SSI letter with Form GR 34.0100 mandates waiving court filing fees, certified copy fees, and County Auditor recording fees.
+      legally_sufficient: Apple Health, Basic Food, TANF, or SSI proof + Form GR 34.0100 waives court fees (GR 34(a)(3)) & District/Auditor fees (RCW 4.24.130(4); Superior sealed RCW 4.24.130(5) is $0).
       proof_required:
         - id: benefit_letter
           label: Benefit letter
           icon: check
-      common_oververification: Under GR 34(a)(3)(A) and RCW 4.24.130, courts must waive both filing and Auditor recording fees for means-tested recipients.
+      common_oververification: Under GR 34(a)(3)(A) and RCW 4.24.130(4), courts must waive filing, certified copy, and District Court Auditor recording fees for means-tested recipients.
       rule_guardrail: Ask the clerk for 2–3 free certified copies when your GR 34 order is signed.
     when:
       and:
@@ -124,24 +124,24 @@ criteria:
       fee:
         amount_usd: 0
         waiver_eligible: true
-        cite: Wash. GR 34(a)(3)(A)
+        cite: Wash. GR 34(a)(3)(A); RCW 4.24.130(4)
         effective_from: "2010-12-07"
       channels:
         - in_person
       official_url: https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=85
       official_label: GR 34 form
-      cover_slip_note: Attached is active means-tested benefit proof requiring mandatory waiver of filing, certified-copy, and Auditor recording fees under GR 34(a)(3)(A) and RCW 4.24.130.
+      cover_slip_note: Attached is active means-tested benefit proof requiring mandatory waiver of court filing fees/surcharges under GR 34(a)(3)(A) and District Court + Auditor recording fees under RCW 4.24.130(4) (sealed Superior Court petitions under RCW 4.24.130(5) are never recorded).
 
   - id: wa_id_gr34_waiver_no
     authority_layer: court_order
-    cite: Wash. GR 34(a)(3)(B)
+    cite: Wash. GR 34(a)(3)(B); RCW 4.24.130(4)
     source_url: https://www.courts.wa.gov/court_rules/pdf/GR/GA_GR_34_00_00.pdf
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-05"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: legal_identity_and_name_order
-      legally_sufficient: Form GR 34.0100 showing net household income <= 125% FPL mandates waiving court and recording fees without a benefit letter.
+      legally_sufficient: Form GR 34.0100 (<=125% FPL) waives court fees (GR 34(a)(3)(B)) & District/Auditor fees (RCW 4.24.130(4); Superior sealed RCW 4.24.130(5) is $0).
       proof_required: []
       common_oververification: Clerks cannot require benefit enrollment to accept a GR 34 fee-waiver motion.
       rule_guardrail: null
@@ -159,7 +159,7 @@ criteria:
         amount_usd: 200
         max_amount_usd: 314
         waiver_eligible: true
-        cite: Wash. GR 34(a)(3)(B)
+        cite: Wash. GR 34(a)(3)(B); RCW 4.24.130(4)
         effective_from: "2010-12-07"
       channels:
         - in_person
@@ -171,7 +171,7 @@ criteria:
     authority_layer: regulation
     cite: 20 C.F.R. § 422.110; RCW 46.20.205
     source_url: https://www.ecfr.gov/current/title-20/chapter-III/part-422/subpart-B/section-422.110
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-05"
     decision_mode: rule_bound
     discretion: null
     verification:
@@ -204,43 +204,43 @@ criteria:
   - id: wa_dol_sex_marker_only
     authority_layer: regulation
     cite: WAC 308-104-0140; RCW 46.20.200
-    source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=46.20.117
-    source_retrieved: "2026-12-04"
+    source_url: https://dol.wa.gov/driver-licenses-and-permits/update-driver-license-information/change-your-gender-designation
+    source_retrieved: "2026-12-05"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: legal_identity_and_name_order
-      legally_sufficient: WA Department of Licensing Change of Gender Designation request selecting M, F, or X, with zero court order or medical provider signature ($20 replacement card fee).
+      legally_sufficient: WA DOL Gender Designation request (M, F, or X) is $0 free when updating ONLY gender designation ($20 applies only if also changing name, address, or endorsements).
       proof_required:
         - id: current_wa_id
           label: Current WA license or ID
           icon: id_card
-      common_oververification: WA DOL cannot require a court order, birth-certificate amendment, or doctor letter to select M, F, or X (WAC 308-104-0140).
-      rule_guardrail: Standard replacement license or Identicard is $20 (or $5 / $0 if unhoused under RCW 46.20.117). Enhanced Driver License (EDL/EID) requires U.S. citizenship proof.
+      common_oververification: WA DOL cannot require a court order, birth-certificate amendment, or doctor letter to select M, F, or X (WAC 308-104-0140), and gender-only updates cost $0.
+      rule_guardrail: Gender-designation-only update on a standard or enhanced WA license/ID is $0 ($20 replacement applies only if also updating name, address, or endorsements).
     when:
       "==": [{ var: "id_goal" }, "dol_update"]
     clocks: []
     unlocks_bridges: []
     action_step:
       order: 1
-      label: Submit WA DOL gender-designation form (M, F, or X; no court or doctor note)
-      fee_label: $20 replacement
+      label: Submit WA DOL gender-designation form (M, F, or X; $0 gender-only)
+      fee_label: $0 gender-only
       fee:
-        amount_usd: 20
+        amount_usd: 0
         cite: WAC 308-104-0140; RCW 46.20.200
         effective_from: "2019-11-13"
       channels:
         - in_person
         - mail
-      official_url: https://dol.wa.gov/driver-licenses-and-permits/change-your-name-or-gender-designation
+      official_url: https://dol.wa.gov/driver-licenses-and-permits/update-driver-license-information/change-your-gender-designation
       official_label: WA DOL steps
-      cover_slip_note: Requesting self-attested M, F, or X gender designation update on my Washington credential under WAC 308-104-0140 without medical or court documentation.
+      cover_slip_note: Requesting $0 self-attested M, F, or X gender-designation-only update on my Washington credential under WAC 308-104-0140 without medical or court documentation.
 
   - id: wa_doh_birth_sex_designation
     authority_layer: regulation
     cite: WAC 246-490-075; RCW 70.58A.500
     source_url: https://app.leg.wa.gov/wac/default.aspx?cite=246-490-075
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-05"
     decision_mode: rule_bound
     discretion: null
     verification:
@@ -276,20 +276,20 @@ criteria:
 
   - id: wa_homeless_identicard_and_birth_waiver
     authority_layer: statute
-    cite: RCW 46.20.117(1)(c); RCW 70.58A.560
+    cite: RCW 46.20.117(1)(c); RCW 46.20.049; RCW 70.58A.560
     source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=46.20.117
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-05"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: legal_identity_and_name_order
-      legally_sufficient: Shelter, DSHS, school liaison, or homeless-provider verification qualifies unhoused residents for a $0 WA birth certificate (RCW 70.58A.560) and $0/$5 WA Identicard (RCW 46.20.117(1)(c)).
+      legally_sufficient: Provider verification gets $0 WA birth copy (RCW 70.58A.560) & $0 (<25, RCW 46.20.117(1)(c)(ii)) or $5 at-cost Identicard (vs. $61 6-yr / $81 8-yr incl. $1 tech fee, $20 replacement).
       proof_required:
         - id: homeless_provider_letter
           label: Shelter, DSHS, or liaison note
           icon: key
       common_oververification: WA DOL cannot demand utility bills or lease proof from unhoused applicants using a shelter or provider mailing address under RCW 46.20.117.
-      rule_guardrail: Youth under 25 experiencing homelessness receive a $0 Identicard; adults without a voucher pay at-cost ($5 instead of $72) and $0 for a WA birth certificate.
+      rule_guardrail: Youth <25 get $0 Identicard (RCW 46.20.117(1)(c)(ii)); eligible adults/DSHS/WIC pay $5 at-cost (vs. $61 6-yr / $81 8-yr) and $0 for a WA birth certificate.
     when:
       "==": [{ var: "id_goal" }, "free_homeless_id"]
     clocks: []
@@ -308,4 +308,4 @@ criteria:
         - mail
       official_url: https://app.leg.wa.gov/rcw/default.aspx?cite=46.20.117
       official_label: RCW 46.20.117 rules
-      cover_slip_note: Requesting homelessness fee exemption for a certified Washington birth record ($0 under RCW 70.58A.560) and at-cost/$0 Washington Identicard under RCW 46.20.117(1)(c).
+      cover_slip_note: Requesting homelessness fee exemption for a certified Washington birth record ($0 under RCW 70.58A.560) and $0 (under 25, RCW 46.20.117(1)(c)(ii)) or $5 at-cost Washington Identicard under RCW 46.20.117(1)(c) (standard $61 6-yr / $81 8-yr).

@@ -65,6 +65,26 @@ class BridgesPage extends StatelessComponent {
       jurisdiction: jurisdiction,
       stateRoutes: stateRoutes,
       children: [
+        nav(
+          classes: 'cd-step-meta cd-no-print',
+          attributes: const {'aria-label': 'State'},
+          [
+            span(classes: 'cd-section-label', [
+              Component.text('Viewing ${jurisdiction.name} \u00B7 '),
+            ]),
+            for (var i = 0; i < JurisdictionRegistry.allStates.length; i++) ...[
+              if (i > 0) const Component.text(' \u00B7 '),
+              a(
+                href: '/${JurisdictionRegistry.allStates[i].slugPrefix}/bridges/',
+                attributes:
+                    JurisdictionRegistry.allStates[i].code == jurisdiction.code
+                        ? const {'aria-current': 'page'}
+                        : null,
+                [Component.text(JurisdictionRegistry.allStates[i].name)],
+              ),
+            ],
+          ],
+        ),
         const h1([Component.text('Reuse one benefit letter.')]),
         const p(classes: 'cd-lead', [
           Component.text(
@@ -171,7 +191,21 @@ class BridgesPage extends StatelessComponent {
                     ),
                   ]),
                 ]),
-                p([Component.text(b.coverSlipText)]),
+                p([
+                  span(classes: 'cd-slip-en', [
+                    Component.text(b.coverSlipText),
+                  ]),
+                  const Component.text(' '),
+                  span(
+                    classes: 'cd-slip-es',
+                    attributes: const {'lang': 'es'},
+                    [
+                      Component.text(
+                        'Espa\u00F1ol: Presento esta solicitud o constancia conforme a ${b.cite}; solicito confirmaci\u00F3n escrita y aviso de apelaci\u00F3n o audiencia.',
+                      ),
+                    ],
+                  ),
+                ]),
                 const p(classes: 'cd-slip-blanks', [
                   Component.text(
                     'Name: ________________________ \u00A0 Date: ______________ \u00A0 Case / ID #: __________________',

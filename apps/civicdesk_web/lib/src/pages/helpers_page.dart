@@ -58,6 +58,24 @@ class HelpersPage extends StatelessComponent {
             const IconSvg('arrow_left', small: true),
             span([Component.text(jurisdiction.allTopicsLabel)]),
           ]),
+          nav(
+            classes: 'cd-section-label',
+            attributes: const {'aria-label': 'State'},
+            [
+              Component.text('Viewing ${jurisdiction.name} \u00B7 '),
+              for (var i = 0; i < JurisdictionRegistry.allStates.length; i++) ...[
+                if (i > 0) const Component.text(' \u00B7 '),
+                a(
+                  href: '/${JurisdictionRegistry.allStates[i].slugPrefix}/helpers/',
+                  attributes:
+                      JurisdictionRegistry.allStates[i].code == jurisdiction.code
+                          ? const {'aria-current': 'page'}
+                          : null,
+                  [Component.text(JurisdictionRegistry.allStates[i].name)],
+                ),
+              ],
+            ],
+          ),
         ]),
         h1([Component.text('Helping someone use ${steward.siteName}')]),
         const p(classes: 'cd-lead', [

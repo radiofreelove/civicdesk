@@ -267,7 +267,21 @@ class ActionPassBlock extends StatelessComponent {
                           ),
                         ]),
                       ]),
-                      p([Component.text(coverNotes.join(' '))]),
+                      p([
+                        span(classes: 'cd-slip-en', [
+                          Component.text(coverNotes.join(' ')),
+                        ]),
+                        const Component.text(' '),
+                        span(
+                          classes: 'cd-slip-es',
+                          attributes: const {'lang': 'es'},
+                          [
+                            Component.text(
+                              'Espa\u00F1ol: Presento esta solicitud o constancia conforme a ${evaluation.matchedCriteria.map((c) => c.cite).toSet().join('; ')}; solicito confirmaci\u00F3n escrita y aviso de apelaci\u00F3n o audiencia.',
+                            ),
+                          ],
+                        ),
+                      ]),
                       const p(classes: 'cd-slip-blanks', [
                         Component.text(
                           'Name: ________________________ \u00A0 Date: ______________ \u00A0 Case / ID #: __________________',
