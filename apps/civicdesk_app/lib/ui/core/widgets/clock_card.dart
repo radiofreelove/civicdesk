@@ -188,7 +188,7 @@ class _ClockCardState extends State<ClockCard> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Copied RFC 5545 .ics reminder for ${formatHumanWeekdayDate(calc.targetDateUtc)} (alerts 2 days early in your calendar app).',
+          'Copied calendar reminder (.ics) for ${formatHumanWeekdayDate(calc.targetDateUtc)} (alerts 2 days early in your calendar app).',
         ),
       ),
     );
@@ -707,7 +707,7 @@ class _UnifiedClockCardState extends State<UnifiedClockCard> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Copied RFC 5545 ${clk.days}-day .ics reminder for ${formatHumanWeekdayDate(calc.targetDateUtc)} (alerts 2 days early in your calendar app).',
+          'Copied calendar reminder (.ics) (${clk.days}-day) for ${formatHumanWeekdayDate(calc.targetDateUtc)} (alerts 2 days early in your calendar app).',
         ),
       ),
     );

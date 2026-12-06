@@ -44,10 +44,21 @@ jobs:
         run: |
           DRIFT=$(jq -r '.drift_detected' watcher-report.json)
           if [ "$DRIFT" = "true" ]; then
-            EXISTING=$(gh issue list --state open --search "Automated Policy Radar Drift Detected in:title" --json number --jq '.[0].number // empty')
+            gh label create "policy-radar" \
+              --color "D93F0B" \
+              --description "Automated three-branch statutory, agency, and court drift monitor" \
+              --force
+            EXISTING=$(gh issue list --state open --label "policy-radar" --json number --jq '.[0].number // empty')
+            if [ -z "$EXISTING" ]; then
+              EXISTING=$(gh issue list --state open --search "Automated Policy Radar Drift Detected in:title" --json number --jq '.[0].number // empty')
+            fi
             if [ -n "$EXISTING" ]; then
+              gh issue edit "$EXISTING" --add-label "policy-radar"
               gh issue comment "$EXISTING" --body-file .radar-report.md
             else
-              gh issue create --title "Automated Policy Radar Drift Detected" --body-file .radar-report.md
+              gh issue create \
+                --title "Automated Policy Radar Drift Detected" \
+                --label "policy-radar" \
+                --body-file .radar-report.md
             fi
           fi

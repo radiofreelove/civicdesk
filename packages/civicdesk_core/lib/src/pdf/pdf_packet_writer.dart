@@ -37,11 +37,13 @@ Uint8List buildCivicPacketPdf({
   required FormDefinition form,
   required MinimalDisclosurePreview preview,
   required String generatedDateIso,
+  String? timeZoneLabel,
   bool servedByMail = false,
   Map<String, String> overrides = const {},
 }) {
   final writer = _PdfPacketBuilder();
   final jurisdiction = JurisdictionRegistry.byCode[form.jurisdiction];
+  final tzLabel = timeZoneLabel ?? jurisdiction?.civilTime.label ?? 'UTC';
   final isPrepSheet = form.targetType == FormTargetType.officialAcroformPdf;
   final resolvedValues = <String, String>{
     for (final item in preview.exportableFields)
@@ -61,7 +63,7 @@ Uint8List buildCivicPacketPdf({
   writer.drawHeading(headerSubtitle, size: 9, bold: true);
   writer.drawWrappedText(form.title, size: 15, bold: true, lineGap: 4);
   writer.drawWrappedText(
-    'Authority: ${form.cite}  |  Prepared (UTC): $generatedDateIso',
+    'Authority: ${form.cite} | Prepared: $generatedDateIso ($tzLabel)',
     size: 9,
     bold: false,
     lineGap: 6,
@@ -159,7 +161,7 @@ Uint8List buildCivicPacketPdf({
     writer.drawHeading(
       isPrepSheet
           ? 'LEAVE THESE BOXES BLANK (${preview.withheldFields.length} - NOT NEEDED BY LAW)'
-          : 'WITHHELD FIELDS (${preview.withheldFields.length} - OOTS MINIMAL DISCLOSURE)',
+          : 'LEFT OUT BY LAW (${preview.withheldFields.length} - NOT NEEDED)',
       size: 10,
       bold: true,
     );
@@ -290,7 +292,7 @@ class _PdfPacketBuilder {
       24,
       110,
     );
-    final lines = _wrapText(_asciiSafe(text), maxChars);
+    final lines = _wrapText(_winAnsiSafe(text), maxChars);
     final lineHeight = size + lineGap;
     _ensureSpace(lines.length * lineHeight + 2);
     final font = bold ? '/F2' : '/F1';
@@ -307,7 +309,7 @@ class _PdfPacketBuilder {
 
   void drawBoxedCallout(String title, String body) {
     final maxChars = ((contentWidth - 16) / (9.5 * 0.52)).floor().clamp(30, 96);
-    final bodyLines = _wrapText(_asciiSafe(body), maxChars);
+    final bodyLines = _wrapText(_winAnsiSafe(body), maxChars);
     final boxHeight = 20 + (bodyLines.length * 12.5) + 8;
     _ensureSpace(boxHeight + 8);
     final boxBottom = _y - boxHeight;
@@ -338,7 +340,7 @@ class _PdfPacketBuilder {
       '$margin ${boxBottom.toStringAsFixed(2)} ${contentWidth.toStringAsFixed(2)} '
       '${fieldHeight.toStringAsFixed(2)} re B Q',
     );
-    final safeVal = _asciiSafe(value);
+    final safeVal = _winAnsiSafe(value);
     if (safeVal.isNotEmpty) {
       final valueLines = _wrapText(
         safeVal,
@@ -357,7 +359,7 @@ class _PdfPacketBuilder {
     _fields.add(
       _PdfFieldAnnot(
         pageIndex: _pages.length - 1,
-        fieldId: _asciiSafe(fieldId),
+        fieldId: _winAnsiSafe(fieldId),
         value: safeVal,
         left: margin,
         bottom: boxBottom,
@@ -511,7 +513,7 @@ List<String> _wrapText(String text, int maxChars) {
   return out;
 }
 
-String _asciiSafe(String input) {
+String _winAnsiSafe(String input) {
   final sb = StringBuffer();
   for (final rune in input.runes) {
     switch (rune) {
@@ -524,10 +526,16 @@ String _asciiSafe(String input) {
       case 0x201C:
       case 0x201D:
         sb.write('"');
+      case 0x00A0:
+        sb.write(' ');
+      case 0x00AD:
+        break;
       case 0x00A7:
         sb.write('Sec. ');
       default:
-        if (rune >= 0x20 && rune <= 0x7E || rune == 0x0A) {
+        if ((rune >= 0x20 && rune <= 0x7E) ||
+            (rune >= 0xA1 && rune <= 0xFF) ||
+            rune == 0x0A) {
           sb.writeCharCode(rune);
         } else {
           sb.write(' ');

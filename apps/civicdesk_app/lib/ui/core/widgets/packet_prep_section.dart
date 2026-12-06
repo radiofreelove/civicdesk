@@ -240,7 +240,7 @@ class _PacketPrepSectionState extends State<PacketPrepSection> {
                 _store.setBenefitDeemingOverride(val ?? false);
               },
               title: Text(
-                'Active OHP, SNAP, TANF, SSI, or WIC proof (hides unnecessary income lines)',
+                'Active Medicaid, SNAP, TANF, SSI, or WIC letter (hides extra income/asset fields)',
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
             ),
@@ -586,7 +586,7 @@ class _PacketPrepSectionState extends State<PacketPrepSection> {
         ok
             ? (files.length > 1
                   ? 'Saved prep sheet + blank court form (${files.length} files). Copy each line by hand.'
-                  : 'Saved ${files.first.name}.')
+                  : 'Saved ${files.first.name} to your device.')
             : 'Not saved. Nothing left this device. Try again.',
         error: !ok,
       );
@@ -624,7 +624,7 @@ class _PacketPrepSectionState extends State<PacketPrepSection> {
       ]);
       _setStatus(
         ok
-            ? 'Saved AES-256-GCM .civicbundle (600,000 PBKDF2 iterations).'
+            ? 'Saved encrypted .civicbundle file to your device.'
             : 'Not saved. Try again.',
         error: !ok,
       );

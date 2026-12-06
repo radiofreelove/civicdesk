@@ -8,7 +8,21 @@ const SCAN_DIRS = [
   "registry",
   "packages/civicdesk_core/lib",
   "apps/civicdesk_web/lib",
+  "apps/civicdesk_app",
+  "docs",
+  "src/watchers",
 ];
+
+const SKIP_DIRS = new Set([
+  ".git",
+  "node_modules",
+  ".dart_tool",
+  "build",
+  "dist",
+  "ephemeral",
+  "Pods",
+  "assets",
+]);
 
 const EXCLUDED_HOSTS = new Set([
   "civicdesk.net",
@@ -17,8 +31,11 @@ const EXCLUDED_HOSTS = new Set([
   "127.0.0.1",
   "example.com",
   "www.example.com",
-  "weather.com",
-  "www.weather.com",
+  "example.org",
+  "www.example.org",
+  "weather.gov",
+  "www.weather.gov",
+  "generativelanguage.googleapis.com",
   "json-schema.org",
   "schema.org",
   "www.w3.org",
@@ -29,18 +46,30 @@ const TIMEOUT_MS = 12000;
 const MAX_HTML_BYTES = 16384;
 const SOFT_404_RE = /\b(404|page not found|file not found|cannot be found)\b/i;
 
+function shouldScanFile(filePath, fileName) {
+  if (/\.(ya?ml|dart|md|ts|mts|js|mjs)$/i.test(fileName)) return true;
+  if (
+    /\.json$/i.test(fileName) &&
+    filePath.split(path.sep).join("/").startsWith("registry/attestations/")
+  ) {
+    return true;
+  }
+  return false;
+}
+
 function walk(dir, out = []) {
   if (!fs.existsSync(dir)) return out;
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (ent.isDirectory() && SKIP_DIRS.has(ent.name)) continue;
     const p = path.join(dir, ent.name);
     if (ent.isDirectory()) walk(p, out);
-    else if (/\.(ya?ml|dart)$/i.test(ent.name)) out.push(p);
+    else if (shouldScanFile(p, ent.name)) out.push(p);
   }
   return out;
 }
 
 function cleanUrl(raw) {
-  let u = raw.replace(/[.,;]+$/, "");
+  let u = raw.replace(/[.,;:\]]+$/, "");
   // Strip unbalanced trailing ')' (e.g., markdown links), while keeping '(Adult).pdf'
   while (u.endsWith(")")) {
     const opens = (u.match(/\(/g) || []).length;
@@ -52,11 +81,20 @@ function cleanUrl(raw) {
 }
 
 function isExcluded(urlStr) {
+  if (urlStr.includes("${") || urlStr.includes("{{")) return true;
   try {
     const parsed = new URL(urlStr);
-    if (EXCLUDED_HOSTS.has(parsed.hostname.toLowerCase())) return true;
+    const host = parsed.hostname.toLowerCase();
+    if (EXCLUDED_HOSTS.has(host)) return true;
     if (
-      parsed.hostname.toLowerCase() === "github.com" &&
+      host.endsWith(".example.gov") ||
+      host.endsWith(".example.org") ||
+      host.endsWith(".example")
+    ) {
+      return true;
+    }
+    if (
+      host === "github.com" &&
       parsed.pathname.toLowerCase().startsWith("/radiofreelove/civicdesk")
     ) {
       return true;
@@ -67,17 +105,25 @@ function isExcluded(urlStr) {
   }
 }
 
+const rootMarkdownFiles = fs
+  .readdirSync(".")
+  .filter((name) => /\.md$/i.test(name) && fs.statSync(name).isFile())
+  .sort();
+
+const scanFiles = [
+  ...rootMarkdownFiles,
+  ...SCAN_DIRS.flatMap((dir) => walk(dir)),
+];
+
 const urlToFiles = new Map();
-for (const dir of SCAN_DIRS) {
-  for (const file of walk(dir)) {
-    const content = fs.readFileSync(file, "utf8");
-    const matches = content.match(/https?:\/\/[^\s"'`<>]+/g) || [];
-    for (const raw of matches) {
-      const url = cleanUrl(raw);
-      if (isExcluded(url)) continue;
-      if (!urlToFiles.has(url)) urlToFiles.set(url, new Set());
-      urlToFiles.get(url).add(file);
-    }
+for (const file of scanFiles) {
+  const content = fs.readFileSync(file, "utf8");
+  const matches = content.match(/https?:\/\/[^\s"'`<>]+/g) || [];
+  for (const raw of matches) {
+    const url = cleanUrl(raw);
+    if (isExcluded(url)) continue;
+    if (!urlToFiles.has(url)) urlToFiles.set(url, new Set());
+    urlToFiles.get(url).add(file);
   }
 }
 

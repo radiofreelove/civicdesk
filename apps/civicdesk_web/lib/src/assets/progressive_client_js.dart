@@ -349,7 +349,7 @@ var mailEl=id?document.querySelector('[data-cd-mail-extra-for="'+id+'"]'):null;
 var mailExtra=mailEl&&mailEl.checked?parseInt(mailEl.getAttribute("data-mail-days")||"0",10):0;
 var totalDays=days+mailExtra;
 var unit=overrideUnit||inputEl.getAttribute("data-ics-unit")||"calendar";
-var target=unit==="judicial"?addWorkingDays(base,totalDays,jur):unit==="business"?addWorkingDays(base,totalDays,""):unit==="calendar_court"?rollToCourtDay(addCalendarDays(base,totalDays),jur):addCalendarDays(base,totalDays);
+var target=(unit==="judicial"||unit==="business")?addWorkingDays(base,totalDays,jur):unit==="calendar_court"?rollToCourtDay(addCalendarDays(base,totalDays),jur):addCalendarDays(base,totalDays);
 var advisory="";
 if(jur==="us-or"&&isFridayAfterThanksgivingUtc(target)){
 advisory=" Note: Friday after Thanksgiving. Oregon offices and courts may be closed (ORS 174.120).";

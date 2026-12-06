@@ -2,14 +2,18 @@ name: Scheduled Monthly & Jan 1 Cutover Deploy
 
 on:
   schedule:
-    # 08:05 UTC on the 1st of every month = 00:05 PST (Jan 1, 2027) / 01:05 PDT,
-    # safely past midnight in both Pacific Time (OR, WA) and Mountain Time (UT).
+    # 06:05 UTC = 00:05 MDT (Apr-Nov, UT)
+    - cron: "5 6 1 * *"
+    # 07:05 UTC = 00:05 MST (Dec-Mar, UT incl. Jan 1, 2027) / 00:05 PDT (Apr-Nov, OR/WA)
+    - cron: "5 7 1 * *"
+    # 08:05 UTC = 00:05 PST (Dec-Mar, OR/WA incl. Jan 1, 2027)
     - cron: "5 8 1 * *"
   workflow_dispatch:
 
 permissions:
   contents: write
   pull-requests: write
+  actions: write
 
 jobs:
   cutover:
@@ -17,6 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.CUTOVER_PR_TOKEN || github.token }}
       - uses: dart-lang/setup-dart@v1
         with:
           sdk: "3.14.0"
@@ -31,24 +37,53 @@ jobs:
         id: stamp
         run: |
           AS_OF_PT=$(TZ=America/Los_Angeles date +%F)
-          echo "as_of=$AS_OF_PT" >> "$GITHUB_OUTPUT"
-          jq -n --arg d "$AS_OF_PT" '{last_scheduled_cutover_as_of: $d}' > registry/watchers/as-of-cutover.json
-          dart run packages/civicdesk_compiler/bin/build.dart --sync-app-bundle
+          AS_OF_MT=$(TZ=America/Denver date +%F)
+          DAY_PT=$(TZ=America/Los_Angeles date +%d)
+          DAY_MT=$(TZ=America/Denver date +%d)
+          if [ "${GITHUB_EVENT_NAME}" = "schedule" ] && [ "$DAY_PT" != "01" ] && [ "$DAY_MT" != "01" ]; then
+            echo "Skipping DST-offset cron slot (PT=$AS_OF_PT, MT=$AS_OF_MT; neither is the 1st)."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+          echo "as_of_pt=$AS_OF_PT" >> "$GITHUB_OUTPUT"
+          echo "as_of_mt=$AS_OF_MT" >> "$GITHUB_OUTPUT"
+          if [ "$AS_OF_PT" = "$AS_OF_MT" ]; then
+            echo "as_of_tag=$AS_OF_PT" >> "$GITHUB_OUTPUT"
+          else
+            echo "as_of_tag=${AS_OF_MT}-mt" >> "$GITHUB_OUTPUT"
+          fi
+          jq -n --arg pt "$AS_OF_PT" --arg mt "$AS_OF_MT" '{
+            last_scheduled_cutover_as_of: $pt,
+            as_of_by_jurisdiction: {
+              "us-or": $pt,
+              "us-wa": $pt,
+              "us-ut": $mt
+            }
+          }' > registry/watchers/as-of-cutover.json
+          if [ "$AS_OF_PT" != "$AS_OF_MT" ]; then
+            dart run packages/civicdesk_compiler/bin/build.dart --as-of="$AS_OF_PT"
+          fi
+          dart run packages/civicdesk_compiler/bin/build.dart --as-of="$AS_OF_MT" --sync-app-bundle
           npm run test:watchers
           npm run watch:sources -- --offline-check
           rm -f watcher-report.json .radar-report.md
       - name: Open, auto-merge & trigger Deploy Hook cleanly
+        if: steps.stamp.outputs.skip != 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.CUTOVER_PR_TOKEN || github.token }}
+          HAS_CUTOVER_PAT: ${{ secrets.CUTOVER_PR_TOKEN != '' }}
           CF_DEPLOY_HOOK_URL: ${{ secrets.CF_DEPLOY_HOOK_URL }}
-          AS_OF: ${{ steps.stamp.outputs.as_of }}
+          AS_OF_PT: ${{ steps.stamp.outputs.as_of_pt }}
+          AS_OF_MT: ${{ steps.stamp.outputs.as_of_mt }}
+          AS_OF_TAG: ${{ steps.stamp.outputs.as_of_tag }}
         run: |
-          BRANCH="radar/scheduled-cutover-${AS_OF}"
+          BRANCH="radar/scheduled-cutover-${AS_OF_TAG}"
           if git diff --quiet registry/watchers/as-of-cutover.json apps/civicdesk_app/assets/registry_bundle.json; then
-            echo "Cutover marker and offline bundle on main already match $AS_OF."
+            echo "Cutover marker and offline bundle on main already match PT=$AS_OF_PT MT=$AS_OF_MT."
             if [ -n "${CF_DEPLOY_HOOK_URL:-}" ]; then
               curl -fsS -X POST "$CF_DEPLOY_HOOK_URL" >/dev/null
-              echo "Triggered Cloudflare Deploy Hook for as_of=${AS_OF}."
+              echo "Triggered Cloudflare Deploy Hook for PT=${AS_OF_PT}, MT=${AS_OF_MT}."
             fi
             exit 0
           fi
@@ -57,16 +92,23 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$BRANCH"
           git add registry/watchers/as-of-cutover.json apps/civicdesk_app/assets/registry_bundle.json
-          git commit -m "chore(cutover): refresh scheduled static as_of cutover (${AS_OF})"
+          git commit -m "chore(cutover): refresh scheduled static as_of cutover (PT=${AS_OF_PT}, MT=${AS_OF_MT})"
+          git fetch --depth=1 origin "+refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}" || true
           git push --force-with-lease -u origin "$BRANCH"
 
           EXISTING_PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
           if [ -z "$EXISTING_PR" ]; then
             PR_URL=$(gh pr create --base main --head "$BRANCH" \
-              --title "chore(cutover): scheduled static as_of refresh (${AS_OF})" \
-              --body "Automated monthly / Jan. 1 static cutover refresh for \`as_of=${AS_OF}\` so Cloudflare Workers Builds compiles and deploys temporal statutory rules (such as the \`2027-01-01\` Oregon rent-cap & Healthier Oregon Open Card transitions) on schedule.")
+              --title "chore(cutover): scheduled static as_of refresh (${AS_OF_TAG})" \
+              --body "Automated monthly / Jan. 1 static cutover refresh for \`as_of\` (PT=\`${AS_OF_PT}\`, MT=\`${AS_OF_MT}\`) so Cloudflare Workers Builds compiles and deploys temporal statutory rules (such as the \`2027-01-01\` Oregon rent-cap & Healthier Oregon Open Card transitions and Utah MT rules) on schedule.")
+            if [ "${HAS_CUTOVER_PAT:-false}" != "true" ]; then
+              gh workflow run ci.yml --ref "$BRANCH"
+            fi
             gh pr merge "$PR_URL" --squash --auto --delete-branch
           else
+            if [ "${HAS_CUTOVER_PAT:-false}" != "true" ]; then
+              gh workflow run ci.yml --ref "$BRANCH"
+            fi
             AUTO_ENABLED=$(gh pr view "$EXISTING_PR" --json autoMergeRequest --jq '.autoMergeRequest != null')
             if [ "$AUTO_ENABLED" != "true" ]; then
               gh pr merge "$EXISTING_PR" --squash --auto --delete-branch

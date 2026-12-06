@@ -1857,7 +1857,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     const leasePkt = leaseBranch.locator('[data-cd-packet="true"]');
     await leasePkt.locator("summary").click();
     await expect(leasePkt.locator('[data-cd-benefit-deem-toggle="true"]')).toHaveCount(0);
-    await expect(leasePkt).not.toContainText(/Active OHP, SNAP, TANF, SSI, or WIC proof/i);
+    await expect(leasePkt).not.toContainText(/Active (?:OHP|Medicaid), SNAP, TANF, SSI, or WIC/i);
     await expect(leasePkt.locator('[data-cd-form-heading="true"]')).toHaveText(
       "14-Day Survivor Lease Release Notice (ORS 90.453; ORS 90.456)"
     );

@@ -136,74 +136,199 @@ export async function sha256Hex(bytes: Uint8Array): Promise<string> {
   ).join("");
 }
 
-export function evalSimpleJsonLogic(
-  rule: Record<string, unknown>,
-  data: Record<string, unknown>
-): boolean {
-  const resolve = (node: unknown): unknown => {
-    if (node && typeof node === "object" && !Array.isArray(node) && "var" in node) {
-      const key = (node as { var: unknown }).var;
-      return typeof key === "string" ? data[key] : undefined;
+export function isJsonLogicTruthy(value: unknown): boolean {
+  if (value === null || value === undefined) return false;
+  if (typeof value === "boolean") return value;
+  if (typeof value === "number") return value !== 0 && !Number.isNaN(value);
+  if (typeof value === "string") return value.length > 0;
+  if (Array.isArray(value)) return value.length > 0;
+  return true;
+}
+
+function toJsonLogicNum(value: unknown): number | null {
+  if (typeof value === "number") return value;
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (trimmed.length === 0) return null;
+    const parsed = Number(trimmed);
+    return Number.isNaN(parsed) ? null : parsed;
+  }
+  if (typeof value === "boolean") return value ? 1 : 0;
+  return null;
+}
+
+function looseEquals(a: unknown, b: unknown): boolean {
+  const normA = a === undefined ? null : a;
+  const normB = b === undefined ? null : b;
+  if (normA === normB) return true;
+  if (normA === null || normB === null) return false;
+  const na = toJsonLogicNum(normA);
+  const nb = toJsonLogicNum(normB);
+  if (na !== null && nb !== null) return na === nb;
+  return String(normA) === String(normB);
+}
+
+function isPlainRuleObject(
+  value: unknown
+): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function evalVar(args: unknown[], data: Record<string, unknown>): unknown {
+  const keyObj = args.length === 0 ? null : evalJsonLogic(args[0], data);
+  const fallback = args.length > 1 ? evalJsonLogic(args[1], data) : null;
+  if (keyObj === null || keyObj === undefined || keyObj === "") {
+    return data;
+  }
+  const segments = String(keyObj).split(".");
+  let current: unknown = data;
+  for (const seg of segments) {
+    if (isPlainRuleObject(current)) {
+      if (Object.prototype.hasOwnProperty.call(current, seg)) {
+        current = current[seg];
+      } else {
+        return fallback;
+      }
+    } else if (Array.isArray(current)) {
+      if (/^(0|[1-9]\d*)$/.test(seg)) {
+        const idx = Number(seg);
+        if (idx >= 0 && idx < current.length) {
+          current = current[idx];
+        } else {
+          return fallback;
+        }
+      } else {
+        return fallback;
+      }
+    } else {
+      return fallback;
     }
-    return node;
+  }
+  return current ?? fallback;
+}
+
+export function evalJsonLogic(
+  rule: unknown,
+  data: Record<string, unknown>
+): unknown {
+  if (Array.isArray(rule)) {
+    return rule.map((item) => evalJsonLogic(item, data));
+  }
+  if (!isPlainRuleObject(rule)) {
+    return rule;
+  }
+  const keys = Object.keys(rule);
+  if (keys.length !== 1) {
+    return rule;
+  }
+
+  const op = keys[0];
+  const rawArgs = rule[op];
+  const args = Array.isArray(rawArgs) ? rawArgs : [rawArgs];
+
+  const evalArg = (index: number): unknown =>
+    index < args.length ? evalJsonLogic(args[index], data) : null;
+
+  const compareChain = (cmp: (a: number, b: number) => boolean): boolean => {
+    if (args.length < 2) return false;
+    const nums: number[] = [];
+    for (const arg of args) {
+      const v = toJsonLogicNum(evalJsonLogic(arg, data));
+      if (v === null) return false;
+      nums.push(v);
+    }
+    for (let i = 0; i < nums.length - 1; i++) {
+      if (!cmp(nums[i], nums[i + 1])) return false;
+    }
+    return true;
   };
 
-  if ("==" in rule && Array.isArray(rule["=="])) {
-    const [left, right] = rule["=="] as [unknown, unknown];
-    return resolve(left) === resolve(right);
-  }
-  if ("!=" in rule && Array.isArray(rule["!="])) {
-    const [left, right] = rule["!="] as [unknown, unknown];
-    return resolve(left) !== resolve(right);
-  }
-  if ("in" in rule && Array.isArray(rule.in)) {
-    const [needle, haystack] = rule.in as [unknown, unknown];
-    const n = resolve(needle);
-    const h = resolve(haystack);
-    if (Array.isArray(h)) return h.includes(n);
-    if (typeof h === "string" && typeof n === "string") return h.includes(n);
-    return false;
-  }
-  if ("!" in rule) {
-    const inner = rule["!"];
-    if (inner && typeof inner === "object" && !Array.isArray(inner)) {
-      return !evalSimpleJsonLogic(inner as Record<string, unknown>, data);
+  switch (op) {
+    case "var":
+      return evalVar(args, data);
+    case "==":
+      return looseEquals(evalArg(0), evalArg(1));
+    case "===":
+      return (evalArg(0) ?? null) === (evalArg(1) ?? null);
+    case "!=":
+      return !looseEquals(evalArg(0), evalArg(1));
+    case "!==":
+      return (evalArg(0) ?? null) !== (evalArg(1) ?? null);
+    case "!":
+      return !isJsonLogicTruthy(evalArg(0));
+    case "!!":
+      return isJsonLogicTruthy(evalArg(0));
+    case "and": {
+      let last: unknown = null;
+      for (const arg of args) {
+        last = evalJsonLogic(arg, data);
+        if (!isJsonLogicTruthy(last)) return last;
+      }
+      return last;
     }
-    return !resolve(inner);
+    case "or": {
+      let last: unknown = null;
+      for (const arg of args) {
+        last = evalJsonLogic(arg, data);
+        if (isJsonLogicTruthy(last)) return last;
+      }
+      return last;
+    }
+    case "in": {
+      const needle = evalArg(0);
+      const haystack = evalArg(1);
+      if (Array.isArray(haystack)) {
+        return haystack.some((el) => looseEquals(el, needle));
+      }
+      if (typeof haystack === "string" && needle !== null && needle !== undefined) {
+        return haystack.includes(String(needle));
+      }
+      return false;
+    }
+    case "if":
+    case "?:": {
+      let i = 0;
+      while (i < args.length - 1) {
+        if (isJsonLogicTruthy(evalJsonLogic(args[i], data))) {
+          return evalJsonLogic(args[i + 1], data);
+        }
+        i += 2;
+      }
+      return i < args.length ? evalJsonLogic(args[i], data) : null;
+    }
+    case "<":
+      return compareChain((a, b) => a < b);
+    case "<=":
+      return compareChain((a, b) => a <= b);
+    case ">":
+      return compareChain((a, b) => a > b);
+    case ">=":
+      return compareChain((a, b) => a >= b);
+    case "missing": {
+      const missing: string[] = [];
+      const keyList =
+        args.length === 1 && Array.isArray(args[0]) ? args[0] : args;
+      for (const k of keyList) {
+        const keyVal = evalJsonLogic(k, data);
+        if (keyVal === null || keyVal === undefined) continue;
+        const keyStr = String(keyVal);
+        const resolved = evalVar([keyStr], data);
+        if (resolved === null || resolved === undefined || resolved === "") {
+          missing.push(keyStr);
+        }
+      }
+      return missing;
+    }
+    default:
+      throw new Error(`Unsupported JSON-Logic operator: "${op}"`);
   }
-  if ("<" in rule && Array.isArray(rule["<"])) {
-    const [a, b] = rule["<"] as [unknown, unknown];
-    return Number(resolve(a)) < Number(resolve(b));
-  }
-  if ("<=" in rule && Array.isArray(rule["<="])) {
-    const [a, b] = rule["<="] as [unknown, unknown];
-    return Number(resolve(a)) <= Number(resolve(b));
-  }
-  if (">" in rule && Array.isArray(rule[">"])) {
-    const [a, b] = rule[">"] as [unknown, unknown];
-    return Number(resolve(a)) > Number(resolve(b));
-  }
-  if (">=" in rule && Array.isArray(rule[">="])) {
-    const [a, b] = rule[">="] as [unknown, unknown];
-    return Number(resolve(a)) >= Number(resolve(b));
-  }
-  if ("and" in rule && Array.isArray(rule.and)) {
-    return rule.and.every(
-      (item) =>
-        typeof item === "object" &&
-        item !== null &&
-        evalSimpleJsonLogic(item as Record<string, unknown>, data)
-    );
-  }
-  if ("or" in rule && Array.isArray(rule.or)) {
-    return rule.or.some(
-      (item) =>
-        typeof item === "object" &&
-        item !== null &&
-        evalSimpleJsonLogic(item as Record<string, unknown>, data)
-    );
-  }
-  throw new Error(`Unsupported JSON-Logic operator: ${Object.keys(rule).join(",")}`);
+}
+
+export function evalSimpleJsonLogic(
+  rule: unknown,
+  data: Record<string, unknown>
+): boolean {
+  return isJsonLogicTruthy(evalJsonLogic(rule, data));
 }
 
 const TRAILING_CITE_SUFFIX_RE =
@@ -212,29 +337,63 @@ const TRAILING_CITE_SUFFIX_RE =
 function resolveNoticeJurisdictionMeta(jurisdiction: string): {
   header: string;
   mailCite: string;
+  ianaTz: string;
+  tzLabel: string;
 } {
   switch (jurisdiction) {
     case "us-or":
       return {
         header: "OREGON STATUTORY NOTICE - PRINT, SIGN & SERVE",
         mailCite: "ORS 90.155",
+        ianaTz: "America/Los_Angeles",
+        tzLabel: "PT",
       };
     case "us-wa":
       return {
         header: "WASHINGTON STATUTORY NOTICE - PRINT, SIGN & SERVE",
         mailCite: "RCW 59.12.040",
+        ianaTz: "America/Los_Angeles",
+        tzLabel: "PT",
       };
     case "us-ut":
       return {
         header: "UTAH STATUTORY NOTICE - PRINT, SIGN & SERVE",
         mailCite: "Utah Code Sec. 78B-6-805",
+        ianaTz: "America/Denver",
+        tzLabel: "MT",
       };
     default:
       return {
         header: "STATUTORY NOTICE - PRINT, SIGN & SERVE",
         mailCite: "state mail-service rule",
+        ianaTz: "UTC",
+        tzLabel: "UTC",
       };
   }
+}
+
+export function formatPreparedDateForJurisdiction(
+  jurisdiction: string,
+  now: Date = new Date()
+): { dateIso: string; tzLabel: string } {
+  const jurMeta = resolveNoticeJurisdictionMeta(jurisdiction);
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: jurMeta.ianaTz,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).formatToParts(now);
+    const y = parts.find((p) => p.type === "year")?.value;
+    const m = parts.find((p) => p.type === "month")?.value;
+    const d = parts.find((p) => p.type === "day")?.value;
+    if (y && m && d) {
+      return { dateIso: `${y}-${m}-${d}`, tzLabel: jurMeta.tzLabel };
+    }
+  } catch {
+    // Fallback to UTC below if Intl timezone is unavailable.
+  }
+  return { dateIso: now.toISOString().slice(0, 10), tzLabel: "UTC" };
 }
 
 export function formUsesBenefitDeeming(form: FormDefinition): boolean {
@@ -242,7 +401,12 @@ export function formUsesBenefitDeeming(form: FormDefinition): boolean {
     if (!node || typeof node !== "object") return false;
     if (Array.isArray(node)) return node.some(mentionsBenefitVar);
     const rec = node as Record<string, unknown>;
-    if (rec.var === "active_means_tested_benefit") return true;
+    if (
+      rec.var === "active_means_tested_benefit" ||
+      (Array.isArray(rec.var) && rec.var[0] === "active_means_tested_benefit")
+    ) {
+      return true;
+    }
     return Object.values(rec).some(mentionsBenefitVar);
   };
   return form.fields.some(
@@ -269,12 +433,11 @@ export function evaluateFormDisclosure(
 ): DisclosurePreview {
   const requiredSet = new Set(form.required_fields);
   const redactedSet = new Set(form.redacted_by_default_fields);
-  const ctx: Record<string, unknown> = {
-    active_means_tested_benefit: hasBenefitDeeming,
-  };
+  const ctx: Record<string, unknown> = {};
   factsMap.forEach((v, k) => {
     ctx[k] = v;
   });
+  ctx.active_means_tested_benefit = hasBenefitDeeming;
 
   const disclosed: DisclosedItem[] = [];
   const withheld: WithheldItem[] = [];
@@ -346,7 +509,10 @@ export async function exportCivicBundle(
       format: BUNDLE_FORMAT,
       facts: payloadObj,
       omitted: Array.from(omittedOptional),
-      benefit_deeming: extraMeta?.benefitDeeming ?? benefitDeemingOverride,
+      benefit_deeming:
+        extraMeta?.benefitDeeming !== undefined
+          ? extraMeta.benefitDeeming
+          : benefitDeemingOverride,
     })
   );
   const plainAb = toAb(plainBytes);
@@ -415,7 +581,7 @@ export async function importCivicBundle(
   if (
     parsed.kdf !== "PBKDF2-SHA256" ||
     parsed.cipher !== "AES-256-GCM" ||
-    typeof parsed.iterations !== "number" ||
+    !Number.isInteger(parsed.iterations) ||
     parsed.iterations < PBKDF2_ITERATIONS ||
     parsed.iterations > PBKDF2_MAX_ITERATIONS
   ) {
@@ -426,7 +592,7 @@ export async function importCivicBundle(
   const iv = base64ToBytes(parsed.iv_b64);
   const ciphertext = base64ToBytes(parsed.ciphertext_b64);
   if (salt.byteLength !== SALT_BYTES || iv.byteLength !== IV_BYTES) {
-    throw new Error("Corrupted .civicbundle salt or IV length.");
+    throw new Error("This .civicbundle file is damaged and cannot be opened.");
   }
 
   const encoder = new TextEncoder();
@@ -480,9 +646,10 @@ export async function importCivicBundle(
     for (const o of decoded.omitted ?? []) {
       if (typeof o === "string") omittedOptional.add(o);
     }
-    if (typeof decoded.benefit_deeming === "boolean") {
-      benefitDeemingOverride = decoded.benefit_deeming;
-    }
+    benefitDeemingOverride =
+      typeof decoded.benefit_deeming === "boolean"
+        ? decoded.benefit_deeming
+        : null;
     mountedPanels.forEach((h) => h.refreshFromVault());
     return count;
   } finally {
@@ -517,17 +684,20 @@ if (typeof window !== "undefined") {
     wipeVaultMemory;
 }
 
-function asciiSafe(text: string): string {
+export function winAnsiSafe(text: string): string {
   return text
+    .normalize("NFC")
     .replace(/\u2013|\u2014/g, "-")
     .replace(/\u2018|\u2019/g, "'")
     .replace(/\u201C|\u201D/g, '"')
+    .replace(/\u00A0/g, " ")
+    .replace(/\u00AD/g, "")
     .replace(/\u00A7/g, "Sec. ")
-    .replace(/[^\x20-\x7E\n]/g, " ");
+    .replace(/[^\x20-\x7E\xA1-\xFF\n]/g, " ");
 }
 
 function wrapLines(text: string, maxChars: number): string[] {
-  const safe = asciiSafe(text);
+  const safe = winAnsiSafe(text);
   const lines: string[] = [];
   for (const para of safe.split("\n")) {
     const trimmed = para.trim();
@@ -576,10 +746,11 @@ export function packetDownloadFilename(form: FormDefinition): string {
     : `${form.form_id}-packet.pdf`;
 }
 
-async function generatePacketPdfBytes(
+export async function generatePacketPdfBytes(
   form: FormDefinition,
   preview: DisclosurePreview,
-  servedByMail: boolean
+  servedByMail: boolean,
+  now: Date = new Date()
 ): Promise<Uint8Array> {
   const pdfDoc = await PDFDocument.create();
   const fontRegular = await pdfDoc.embedFont(StandardFonts.Helvetica);
@@ -626,6 +797,7 @@ async function generatePacketPdfBytes(
   // draws onto them: it builds an honest prep sheet and appends the untouched
   // official form so the person copies each answer into the matching box.
   const jurMeta = resolveNoticeJurisdictionMeta(form.jurisdiction);
+  const prepared = formatPreparedDateForJurisdiction(form.jurisdiction, now);
   const isCourtPrepSheet = form.target_type === "official_acroform_pdf";
   const subtitle =
     isCourtPrepSheet
@@ -637,7 +809,7 @@ async function generatePacketPdfBytes(
   drawTextLines(subtitle, { size: 9, bold: true });
   drawTextLines(form.title, { size: 14, bold: true, gap: 4 });
   drawTextLines(
-    `Authority: ${form.cite} | Prepared UTC: ${new Date().toISOString().slice(0, 10)}`,
+    `Authority: ${form.cite} | Prepared: ${prepared.dateIso} (${prepared.tzLabel})`,
     { size: 9, gap: 6 }
   );
 
@@ -696,7 +868,7 @@ async function generatePacketPdfBytes(
         gap: 2,
       });
       drawTextLines(
-        `   Write: ${asciiSafe(item.value) || "(left blank - fill in by hand)"}`,
+        `   Write: ${winAnsiSafe(item.value) || "(left blank - fill in by hand)"}`,
         { size: 10, gap: 5 }
       );
     });
@@ -714,7 +886,7 @@ async function generatePacketPdfBytes(
     const boxY = y - fieldH;
     const tf = acroForm.createTextField(item.field.field_id);
     if (isTextarea) tf.enableMultiline();
-    tf.setText(asciiSafe(item.value));
+    tf.setText(winAnsiSafe(item.value));
     tf.addToPage(page, {
       x: margin,
       y: boxY,
@@ -730,7 +902,7 @@ async function generatePacketPdfBytes(
   if (preview.withheld.length > 0) {
     y -= 4;
     drawTextLines(
-      `WITHHELD FIELDS (${preview.withheld.length} - OOTS MINIMAL DISCLOSURE)`,
+      `LEFT OUT BY LAW (${preview.withheld.length} - NOT NEEDED)`,
       { size: 10, bold: true, gap: 3 }
     );
     for (const w of preview.withheld) {
@@ -926,7 +1098,7 @@ export async function mountPacketPanel(detailsEl: HTMLDetailsElement): Promise<v
       const deemLbl = document.createElement("label");
       deemLbl.htmlFor = deemChk.id;
       deemLbl.textContent =
-        "Active OHP, SNAP, TANF, SSI, or WIC proof (hides unnecessary income/asset fields)";
+        "Active Medicaid, SNAP, TANF, SSI, or WIC letter (hides extra income/asset fields)";
       deemRow.append(deemChk, deemLbl);
       root.appendChild(deemRow);
     }
@@ -1188,7 +1360,7 @@ export async function mountPacketPanel(detailsEl: HTMLDetailsElement): Promise<v
         );
         const filename = packetDownloadFilename(selectedForm);
         triggerDownload(bytes, filename, "application/pdf");
-        setStatus(`Prepared ${filename} (${bytes.byteLength} bytes).`);
+        setStatus(`Saved ${filename} to your device.`);
       } catch (err) {
         setStatus(
           err instanceof Error ? err.message : "Could not generate PDF.",
@@ -1339,7 +1511,7 @@ export async function mountPacketPanel(detailsEl: HTMLDetailsElement): Promise<v
           bundleFilename,
           "application/json"
         );
-        setStatus("Saved AES-256-GCM .civicbundle (600,000 PBKDF2 iterations).");
+        setStatus("Saved encrypted .civicbundle file to your device.");
       } catch (err) {
         setStatus(
           err instanceof Error ? err.message : "Could not encrypt .civicbundle.",
