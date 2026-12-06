@@ -1,3 +1,8 @@
 {
-  "last_scheduled_cutover_as_of": "2026-12-04"
+  "last_scheduled_cutover_as_of": "2026-12-06",
+  "as_of_by_jurisdiction": {
+    "us-or": "2026-12-06",
+    "us-wa": "2026-12-06",
+    "us-ut": "2026-12-06"
+  }
 }

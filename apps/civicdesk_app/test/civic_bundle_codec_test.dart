@@ -56,6 +56,32 @@ void main() {
         codec.decrypt(jsonEncode(huge), 'correct horse battery'),
         throwsA(isA<CivicBundleException>()),
       );
+      final badSalt = (jsonDecode(json) as Map<String, dynamic>)
+        ..['salt_b64'] = 'AAAA';
+      await expectLater(
+        codec.decrypt(jsonEncode(badSalt), 'correct horse battery'),
+        throwsA(
+          isA<CivicBundleException>().having(
+            (e) => e.message,
+            'message',
+            equals('This .civicbundle file is damaged and cannot be opened.'),
+          ),
+        ),
+      );
+
+      final nullDeemingJson = await codec.encrypt(
+        'correct horse battery',
+        const CivicBundlePayload(
+          facts: {'applicant_full_name': 'José García'},
+          benefitDeeming: null,
+        ),
+      );
+      final nullDeemingBack = await codec.decrypt(
+        nullDeemingJson,
+        'correct horse battery',
+      );
+      expect(nullDeemingBack.benefitDeeming, isNull);
+      expect(nullDeemingBack.facts, {'applicant_full_name': 'José García'});
     });
   });
 }

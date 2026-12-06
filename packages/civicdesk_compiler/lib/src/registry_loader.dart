@@ -87,7 +87,12 @@ Map<String, Object?> _parseAndValidateYaml(String filePath, JsonSchema schema) {
 /// Loads all 4 Searchlight pillars from `<rootDir>/registry`, validates each
 /// YAML document against Draft 2020-12 JSON Schemas, resolves inheritance, and
 /// enforces Question Protocol and oververification linters.
-LoadedRegistry loadAndValidateRegistry(String rootDir, {String? asOf}) {
+LoadedRegistry loadAndValidateRegistry(
+  String rootDir, {
+  String? asOf,
+  String Function(JurisdictionConfig jurisdiction)? asOfForJurisdiction,
+  DateTime? nowUtc,
+}) {
   final regDir = p.join(rootDir, 'registry');
   final schemaDir = p.join(regDir, 'schemas');
 
@@ -171,11 +176,16 @@ LoadedRegistry loadAndValidateRegistry(String rootDir, {String? asOf}) {
         );
       }
     }
+    final jur = JurisdictionRegistry.byCode[resolved.jurisdiction];
+    if (!resolved.isAbstract && jur == null) {
+      JurisdictionRegistry.resolve(resolved.jurisdiction);
+    }
+    final effectiveJur = jur ?? JurisdictionRegistry.defaultJurisdiction;
     final wfAsOf =
         asOf ??
-        resolveAsOfDate(
-          jurisdiction: JurisdictionRegistry.resolve(resolved.jurisdiction),
-        );
+        (asOfForJurisdiction != null
+            ? asOfForJurisdiction(effectiveJur)
+            : resolveAsOfDate(nowUtc: nowUtc, jurisdiction: effectiveJur));
     validateResolvedWorkflow(
       resolved,
       facts: facts,

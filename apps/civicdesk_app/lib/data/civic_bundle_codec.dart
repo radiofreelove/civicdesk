@@ -83,8 +83,9 @@ class CivicBundleCodec {
         'benefit_deeming': payload.benefitDeeming,
       }),
     );
+    SecretKey? key;
     try {
-      final key = await _deriveKey(
+      key = await _deriveKey(
         passphrase,
         salt,
         civicBundlePbkdf2Iterations,
@@ -110,6 +111,7 @@ class CivicBundleCodec {
         'ciphertext_b64': base64Encode(combined),
       });
     } finally {
+      key?.destroy();
       plain.fillRange(0, plain.length, 0);
     }
   }
@@ -153,30 +155,32 @@ class CivicBundleCodec {
       iv = base64Decode(parsed['iv_b64'] as String);
       combined = base64Decode(parsed['ciphertext_b64'] as String);
     } on Object {
-      throw const CivicBundleException('Corrupted .civicbundle encoding.');
+      throw const CivicBundleException(
+        'This .civicbundle file is damaged and cannot be opened.',
+      );
     }
     if (salt.length != civicBundleSaltBytes ||
         iv.length != civicBundleIvBytes ||
         combined.length < _gcmTagBytes) {
       throw const CivicBundleException(
-        'Corrupted .civicbundle salt or IV length.',
+        'This .civicbundle file is damaged and cannot be opened.',
       );
     }
     final key = await _deriveKey(passphrase, salt, parsed['iterations'] as int);
-    List<int> plain;
+    List<int>? plain;
     try {
-      plain = await AesGcm.with256bits().decrypt(
-        SecretBox(
-          combined.sublist(0, combined.length - _gcmTagBytes),
-          nonce: iv,
-          mac: Mac(combined.sublist(combined.length - _gcmTagBytes)),
-        ),
-        secretKey: key,
-      );
-    } on SecretBoxAuthenticationError {
-      throw const CivicBundleException('Wrong passphrase or tampered bundle.');
-    }
-    try {
+      try {
+        plain = await AesGcm.with256bits().decrypt(
+          SecretBox(
+            combined.sublist(0, combined.length - _gcmTagBytes),
+            nonce: iv,
+            mac: Mac(combined.sublist(combined.length - _gcmTagBytes)),
+          ),
+          secretKey: key,
+        );
+      } on SecretBoxAuthenticationError {
+        throw const CivicBundleException('Wrong passphrase or tampered bundle.');
+      }
       final decoded = jsonDecode(utf8.decode(plain));
       if (decoded is! Map<String, dynamic> ||
           decoded['format'] != civicBundleFormat ||
@@ -203,8 +207,13 @@ class CivicBundleCodec {
     } on FormatException {
       throw const CivicBundleException('Invalid inner .civicbundle structure.');
     } finally {
-      if (plain is Uint8List) {
-        plain.fillRange(0, plain.length, 0);
+      key.destroy();
+      if (plain != null) {
+        try {
+          plain.fillRange(0, plain.length, 0);
+        } on UnsupportedError {
+          // Ignore unmodifiable list implementations if any platform returns one.
+        }
       }
     }
   }

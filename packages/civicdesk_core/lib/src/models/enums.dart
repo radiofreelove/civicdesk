@@ -286,7 +286,7 @@ enum ClockTrigger {
 /// - [calendarCourt]: consecutive calendar days, but a final day on a
 ///   Saturday, Sunday, or legal holiday (ORS 187.010) rolls forward to the next
 ///   court day (ORS 174.120; ORCP 10 A).
-/// - [business]: weekdays only.
+/// - [business]: weekdays excluding statutory holidays (uses state [HolidayCalendar]).
 /// - [judicial]: weekdays excluding statutory holidays.
 enum ClockUnit {
   calendar('calendar'),

@@ -5,6 +5,7 @@ import { parse as parseYaml } from "yaml";
 
 const DIST = path.resolve(process.cwd(), "dist");
 const MAX_WIRE_BYTES = 50 * 1024; // <= 50 KB wire transfer budget (gzip HTML + gzip CSS + gzip JS + woff2 fonts)
+const MAX_VAULT_BUNDLE_GZIP_BYTES = 200 * 1024; // <= 200 KB gzip ceiling for lazy-loaded vault-packet.*.js
 
 interface IndexManifest {
   assets: {
@@ -587,6 +588,7 @@ function main(): void {
   const discoveryReport = auditDiscoveryAndOgCard(errors);
   const vaultReport = auditVaultPanelCopy(errors);
   let maxWireSeen = 0;
+  let maxWireRoute = "";
   let maxRawSeen = 0;
 
   const doubleNegPatterns = [
@@ -603,7 +605,10 @@ function main(): void {
     const wireBytes =
       zlib.gzipSync(htmlBuf).length + cssGzip + themeInitJsGzip + jsGzip + fontBytes;
 
-    if (wireBytes > maxWireSeen) maxWireSeen = wireBytes;
+    if (wireBytes > maxWireSeen) {
+      maxWireSeen = wireBytes;
+      maxWireRoute = route;
+    }
     if (rawBytes > maxRawSeen) maxRawSeen = rawBytes;
 
     if (wireBytes > MAX_WIRE_BYTES) {
@@ -771,13 +776,24 @@ function main(): void {
   const vaultBundles = fs.existsSync(assetsDir)
     ? fs.readdirSync(assetsDir).filter((f) => /^vault-packet\.[0-9a-f]+\.js$/.test(f))
     : [];
+  let maxVaultRaw = 0;
+  let maxVaultGzip = 0;
   if (vaultBundles.length === 0) {
     errors.push("dist/assets/vault-packet.*.js is missing (esbuild bundle must be compiled into dist/assets/)");
   } else {
     for (const f of vaultBundles) {
-      const stat = fs.statSync(path.join(assetsDir, f));
-      if (stat.size === 0) {
+      const buf = fs.readFileSync(path.join(assetsDir, f));
+      if (buf.length === 0) {
         errors.push(`dist/assets/${f} is empty (0 bytes)`);
+        continue;
+      }
+      const gzipBytes = zlib.gzipSync(buf).length;
+      if (buf.length > maxVaultRaw) maxVaultRaw = buf.length;
+      if (gzipBytes > maxVaultGzip) maxVaultGzip = gzipBytes;
+      if (gzipBytes > MAX_VAULT_BUNDLE_GZIP_BYTES) {
+        errors.push(
+          `dist/assets/${f}: lazy vault-packet gzip size exceeded (${gzipBytes} bytes > ${MAX_VAULT_BUNDLE_GZIP_BYTES})`
+        );
       }
     }
   }
@@ -790,7 +806,10 @@ function main(): void {
   }
 
   console.log(
-    `Simplicity linter passed across ${files.length} HTML routes (max wire ${(maxWireSeen / 1024).toFixed(1)} KB <= 50.0 KB incl. ${(fontBytes / 1024).toFixed(1)} KB fonts; max raw ${(maxRawSeen / 1024).toFixed(1)} KB; all Layer 0/1/branch word caps, <=4w choices, <=12w prompts, <=15w steps, SVG rules & Quick Exit scopes valid).`
+    `Simplicity linter passed across ${files.length} HTML routes (max wire ${(maxWireSeen / 1024).toFixed(1)} KB on ${maxWireRoute} <= 50.0 KB incl. ${(fontBytes / 1024).toFixed(1)} KB fonts; max raw ${(maxRawSeen / 1024).toFixed(1)} KB; all Layer 0/1/branch word caps, <=4w choices, <=12w prompts, <=15w steps, SVG rules & Quick Exit scopes valid).`
+  );
+  console.log(
+    `Lazy vault-packet bundle passed (${(maxVaultGzip / 1024).toFixed(1)} KB gzip <= ${(MAX_VAULT_BUNDLE_GZIP_BYTES / 1024).toFixed(1)} KB; ${(maxVaultRaw / 1024).toFixed(1)} KB raw).`
   );
   console.log(
     `Safety no-store gate passed for ${noStoreOk}/${safetyRoutes.size} safety_sensitive routes in dist/_headers.`

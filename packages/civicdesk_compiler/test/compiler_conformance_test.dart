@@ -767,6 +767,80 @@ void main() {
           expect(File(p.join(tmp.path, 'dist', 'v1', 'attestations', 'test-vectors.json')).existsSync(), isTrue);
         },
       );
+
+      test(
+        'loadAndValidateRegistry guards abstract us-fed when asOf == null and multi-TZ build isolates 07:30 UTC Jan 1 MT vs Dec 31 PT',
+        () async {
+          final unpinned = loadAndValidateRegistry(root);
+          expect(unpinned.resolvedWorkflows['us-fed-medicaid-floor']?.isAbstract, isTrue);
+
+          final tmp = Directory.systemTemp.createTempSync('cd_multitz_test_');
+          addTearDown(() {
+            if (tmp.existsSync()) tmp.deleteSync(recursive: true);
+          });
+
+          void copyTree(Directory src, Directory dst) {
+            dst.createSync(recursive: true);
+            for (final entity in src.listSync()) {
+              final targetPath = p.join(dst.path, p.basename(entity.path));
+              if (entity is Directory) {
+                copyTree(entity, Directory(targetPath));
+              } else if (entity is File) {
+                entity.copySync(targetPath);
+              }
+            }
+          }
+
+          copyTree(Directory(p.join(root, 'registry')), Directory(p.join(tmp.path, 'registry')));
+          copyTree(Directory(p.join(root, 'site-root')), Directory(p.join(tmp.path, 'site-root')));
+
+          // 07:30 UTC on 2027-01-01 is 2026-12-31 23:30 PST (OR/WA) and 2027-01-01 00:30 MST (UT).
+          final summary = await CivicSiteBuilder.build(
+            rootDir: tmp.path,
+            nowUtc: DateTime.utc(2027, 1, 1, 7, 30),
+            environment: const {'WORKERS_CI_COMMIT_SHA': 'abcdef12'},
+          );
+          expect(summary.asOf, equals('2026-12-31'));
+          expect(
+            summary.asOfByJurisdiction,
+            equals({
+              'us-or': '2026-12-31',
+              'us-wa': '2026-12-31',
+              'us-ut': '2027-01-01',
+            }),
+          );
+
+          final indexJson =
+              jsonDecode(File(p.join(tmp.path, 'dist', 'v1', 'index.json')).readAsStringSync())
+                  as Map<String, Object?>;
+          expect(
+            indexJson['as_of_by_jurisdiction'],
+            equals({
+              'us-or': '2026-12-31',
+              'us-wa': '2026-12-31',
+              'us-ut': '2027-01-01',
+            }),
+          );
+          final conformanceJson =
+              jsonDecode(File(p.join(tmp.path, 'dist', 'v1', 'conformance.json')).readAsStringSync())
+                  as Map<String, Object?>;
+          expect(
+            conformanceJson['as_of_by_jurisdiction'],
+            equals({
+              'us-or': '2026-12-31',
+              'us-wa': '2026-12-31',
+              'us-ut': '2027-01-01',
+            }),
+          );
+          final llmsTxt = File(p.join(tmp.path, 'dist', 'llms.txt')).readAsStringSync();
+          expect(llmsTxt, contains('us-or=2026-12-31, us-wa=2026-12-31, us-ut=2027-01-01'));
+
+          final orHub = File(p.join(tmp.path, 'dist', 'or', 'index.html')).readAsStringSync();
+          expect(orHub, contains('Dec 31, 2026 PT'));
+          final utHub = File(p.join(tmp.path, 'dist', 'ut', 'index.html')).readAsStringSync();
+          expect(utHub, contains('Jan 1, 2027 MT'));
+        },
+      );
     },
   );
 }

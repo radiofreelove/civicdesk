@@ -18,6 +18,7 @@ class BuildSummary {
     required this.proofViewCount,
     required this.conformanceCaseCount,
     required this.routeCount,
+    this.asOfByJurisdiction = const {},
   });
 
   final String asOf;
@@ -27,6 +28,7 @@ class BuildSummary {
   final int proofViewCount;
   final int conformanceCaseCount;
   final int routeCount;
+  final Map<String, String> asOfByJurisdiction;
 }
 
 /// Pure Dart static site and `/v1/` open-API compiler for CivicDesk.
@@ -166,12 +168,15 @@ abstract final class CivicSiteBuilder {
     required int totalCases,
     required String asOf,
     required String buildId,
+    Map<String, String> asOfByJurisdiction = const {},
     SiteStewardConfig steward = JurisdictionRegistry.steward,
   }) {
     final lines = <String>[
       '# CivicDesk Open Civic Rules (Searchlight Blueprint)',
       '',
       '> Built as of: $asOf (build $buildId). Steward: ${steward.stewardTitle} (${steward.stewardEmail}). Independent public-interest rules. CivicDesk is NOT a government agency or court and does NOT provide legal advice.',
+      if (asOfByJurisdiction.isNotEmpty)
+        '> Per-jurisdiction as_of_by_jurisdiction: ${[for (final e in asOfByJurisdiction.entries) '${e.key}=${e.value}'].join(', ')}.',
       '> Deterministic, primary-source-cited civic rules and executable conformance suites compiled as static JSON.',
       '',
       '## Core Machine Endpoints',
@@ -552,12 +557,18 @@ abstract final class CivicSiteBuilder {
     bool syncAppBundle = false,
     Map<String, String>? environment,
   }) async {
-    final asOf = resolveAsOfDate(
+    String asOfFor(JurisdictionConfig jur) => resolveAsOfDate(
       cliAsOf: cliAsOf,
       envAsOf: envAsOf,
       nowUtc: nowUtc,
+      jurisdiction: jur,
     );
-    final reg = loadAndValidateRegistry(rootDir, asOf: asOf);
+    final asOf = asOfFor(JurisdictionRegistry.defaultJurisdiction);
+    final reg = loadAndValidateRegistry(
+      rootDir,
+      asOfForJurisdiction: asOfFor,
+      nowUtc: nowUtc,
+    );
 
     var totalCases = 0;
     final allFailures = <ConformanceFailure>[];
@@ -760,13 +771,6 @@ abstract final class CivicSiteBuilder {
           '${formatHumanDate(asOf)} $asOfTimeZoneLabel \u00B7 $buildId',
     );
 
-    String asOfFor(JurisdictionConfig jur) => resolveAsOfDate(
-      cliAsOf: cliAsOf,
-      envAsOf: envAsOf,
-      nowUtc: nowUtc,
-      jurisdiction: jur,
-    );
-
     AssetPaths assetsFor(JurisdictionConfig jur) {
       final jurAsOf = asOfFor(jur);
       return assets.withBuildStamp(
@@ -898,6 +902,9 @@ abstract final class CivicSiteBuilder {
           JurisdictionRegistry.resolve(code),
     ];
     final multiState = activeStates.length > 1;
+    final asOfByJurisdiction = <String, String>{
+      for (final jur in activeStates) jur.code: asOfFor(jur),
+    };
 
     _writeText(
       distDir,
@@ -917,6 +924,7 @@ abstract final class CivicSiteBuilder {
       _prettyJson.convert({
         'schema_version': '1.0.0',
         'built_as_of': asOf,
+        'as_of_by_jurisdiction': asOfByJurisdiction,
         'build_id': buildId,
         'total_cases': totalCases,
         'suites': [for (final s in reg.suites) s.toJson()],
@@ -1259,6 +1267,7 @@ abstract final class CivicSiteBuilder {
       _prettyJson.convert({
         'schema_version': '1.0.0',
         'built_as_of': asOf,
+        'as_of_by_jurisdiction': asOfByJurisdiction,
         'build_id': buildId,
         'steward': {
           'name': steward.stewardTitle,
@@ -1348,6 +1357,7 @@ abstract final class CivicSiteBuilder {
         totalCases: totalCases,
         asOf: asOf,
         buildId: buildId,
+        asOfByJurisdiction: asOfByJurisdiction,
       ),
     );
     _writeText(
@@ -1369,6 +1379,7 @@ abstract final class CivicSiteBuilder {
       proofViewCount: availableProofs.length,
       conformanceCaseCount: totalCases,
       routeCount: routes.length,
+      asOfByJurisdiction: asOfByJurisdiction,
     );
   }
 }

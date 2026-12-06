@@ -344,5 +344,27 @@ void main() {
         equals('2026-12-04'),
       );
     });
+
+    test('ClockUnit.business skips state statutory holidays alongside weekends', () {
+      // Thu, Jul 23, 2026 + 3 business days in Utah:
+      // Fri Jul 24 (Pioneer Day holiday) & Sat/Sun skipped -> Mon Jul 27, Tue Jul 28, Wed Jul 29.
+      final utBusiness = DeadlineCalculator.compute(
+        startDateUtc: DateTime.utc(2026, 7, 23),
+        baseDays: 3,
+        unit: ClockUnit.business,
+        statutoryCalendar: DeadlineCalculator.calendarForJurisdiction('us-ut'),
+      );
+      expect(utBusiness.targetDateUtc, DateTime.utc(2026, 7, 29));
+
+      // Thu, Jul 2, 2026 + 1 business day in Oregon:
+      // Fri Jul 3 (Independence Day observed under ORS 187.010) & Sat/Sun skipped -> Mon Jul 6.
+      final orBusiness = DeadlineCalculator.compute(
+        startDateUtc: DateTime.utc(2026, 7, 2),
+        baseDays: 1,
+        unit: ClockUnit.business,
+        statutoryCalendar: DeadlineCalculator.calendarForJurisdiction('us-or'),
+      );
+      expect(orBusiness.targetDateUtc, DateTime.utc(2026, 7, 6));
+    });
   });
 }

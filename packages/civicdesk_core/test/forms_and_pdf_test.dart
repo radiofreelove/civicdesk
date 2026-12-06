@@ -288,5 +288,37 @@ void main() {
         equals('14-Day Survivor Lease Release Notice (ORS 90.453; ORS 90.456)'),
       );
     });
+
+    test('buildCivicPacketPdf preserves WinAnsi Latin-1 accents, aligns Prepared (PT)/(MT), and removes OOTS jargon', () {
+      final preview = evaluateDisclosure(
+        noticeForm,
+        vaultFacts: {
+          'tenant_full_name': 'José García-Peña',
+          'forwarding_safe_address': 'Hidden address',
+        },
+      );
+      final orBytes = buildCivicPacketPdf(
+        form: noticeForm,
+        preview: preview,
+        generatedDateIso: '2026-12-03',
+      );
+      final orText = latin1.decode(orBytes);
+      expect(orText, contains(r'Prepared: 2026-12-03 \(PT\)'));
+      expect(orText, contains('José García-Peña'));
+      expect(orText, contains(r'LEFT OUT BY LAW \(1 - NOT NEEDED\)'));
+      expect(orText, isNot(contains('OOTS MINIMAL DISCLOSURE')));
+
+      final utForm = FormDefinition.fromJson({
+        ...noticeForm.toJson(),
+        'jurisdiction': 'us-ut',
+      });
+      final utBytes = buildCivicPacketPdf(
+        form: utForm,
+        preview: preview,
+        generatedDateIso: '2026-12-03',
+      );
+      final utText = latin1.decode(utBytes);
+      expect(utText, contains(r'Prepared: 2026-12-03 \(MT\)'));
+    });
   });
 }

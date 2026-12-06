@@ -92,12 +92,11 @@ abstract final class DeadlineCalculator {
   }) {
     final totalDays = baseDays + mailExtraDays;
     final target = switch (unit) {
-      ClockUnit.judicial => addWorkingDays(
+      ClockUnit.judicial || ClockUnit.business => addWorkingDays(
         startDateUtc,
         totalDays,
         calendar: statutoryCalendar,
       ),
-      ClockUnit.business => addWorkingDays(startDateUtc, totalDays),
       ClockUnit.calendar => addCalendarDays(startDateUtc, totalDays),
       ClockUnit.calendarCourt => rollForwardToCourtDay(
         addCalendarDays(startDateUtc, totalDays),
