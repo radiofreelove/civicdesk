@@ -7,9 +7,9 @@ workflow_ids:
   - us-ut-renters-core
 criterion_ids:
   - ut_deposit_30d_and_5d_notice
-cite: Utah Code §§ 57-17-3, 57-17-5
+cite: Utah Code §§ 57-17-3(3)–(5), 57-17-5; Title 78B, Ch. 18a
 source_url: https://le.utah.gov/xcode/Title57/Chapter17/57-17-S3.html
-source_retrieved: "2026-12-04"
+source_retrieved: "2026-12-05"
 safety_sensitive: false
 required_fields:
   - tenant_full_name
@@ -21,13 +21,16 @@ required_fields:
 redacted_by_default_fields:
   - tenant_bank_routing_number
 notice_template:
-  heading: Tenant's Notice to Provide Deposit Disposition (Utah Code § 57-17-5)
+  heading: Tenant's Notice to Provide Deposit Disposition (§§ 57-17-3(3)–(5), 57-17-5)
   statutory_recipient_label: Owner or Property Manager
   supports_mail_plus_days: null
   body_paragraphs:
-    - "Under Utah Code §§ 57-17-3 and 57-17-5, I, {{tenant_full_name}}, vacated and surrendered {{former_rental_address}} on {{possession_surrender_date}} after paying a ${{deposit_amount_paid}} security deposit."
-    - "Over 30 calendar days have passed since surrender (or 15 days since my forwarding address was provided) without receiving my deposit balance and itemized deduction statement."
-    - "Under Utah Code § 57-17-5, you have 5 business days from service of this notice to deliver the full deposit refund or itemized statement and balance to {{forwarding_mailing_address}}, or I may seek the full deposit, a $100 civil penalty, and court costs."
+    - "This is a legal document. Please read and comply with the terms of this document."
+    - "Under Utah Code §§ 57-17-3(3)–(5) and 57-17-5, I, {{tenant_full_name}}, vacated and surrendered {{former_rental_address}} on {{possession_surrender_date}} after paying a ${{deposit_amount_paid}} security deposit."
+    - "Over 30 calendar days have passed since surrender of the premises without receiving my deposit balance and itemized deduction statement."
+    - "Under Utah Code §§ 57-17-3(3)–(5) and 57-17-5, you have 5 business days from service of this notice to deliver the full deposit refund or itemized statement and balance to {{forwarding_mailing_address}}, or I may seek the full deposit and a $100 civil penalty (§ 57-17-5(1)), plus court costs and reasonable attorney fees if you withheld in bad faith (§ 57-17-5(2))."
+    - "RETURN OF SERVICE (§ 57-17-3(4)): Served {{landlord_or_manager_name}} on (date): ____________ via 1 of 4 exclusive methods (regular mail invalid): [ ] Personal delivery; [ ] Registered/certified mail to residence/business; [ ] Suitable-age person at residence/business + registered/certified mail; or [ ] Conspicuous posting at lease address or owner residence/business when no suitable person is present."
+    - "DECLARATION UNDER UTAH CODE TITLE 78B, CH. 18a (Uniform Unsworn Declarations Act): I declare under criminal penalty under the law of Utah that the foregoing notice and Return of Service are true and correct. Signed on (date): ____________ at (city, state): ________________________."
   signature_label: Former Tenant Signature
 fields:
   - field_id: tenant_full_name

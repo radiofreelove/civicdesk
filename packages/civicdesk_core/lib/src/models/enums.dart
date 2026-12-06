@@ -225,6 +225,8 @@ enum ProofToken {
         (ProofToken.medicaid, 'us-wa') => 'Apple Health / Medicaid',
         (ProofToken.medicaid, 'us-ut') => 'Utah Medicaid',
         (ProofToken.medicaid, _) => 'Medicaid',
+        (ProofToken.tanf, 'us-ut') => 'FEP (TANF)',
+        (ProofToken.liheap, 'us-ut') => 'HEAT (LIHEAP)',
         (ProofToken.protectiveOrder, 'us-or') => 'Protective order (FAPA)',
         (ProofToken.protectiveOrder, 'us-wa') => 'Protection order (RCW 7.105)',
         (ProofToken.protectiveOrder, _) => 'Protective order',

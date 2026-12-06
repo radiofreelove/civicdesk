@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
-  "registry_digest": "041e9833",
-  "commit_sha": "c999353c",
-  "conformance_cases_passed": 138,
+  "registry_digest": "f2ddb74a",
+  "commit_sha": "f1080322",
+  "conformance_cases_passed": 148,
   "workflows": [
     {
       "workflow_id": "us-or-benefits-core",
@@ -8186,13 +8186,13 @@
             {
               "value": "renewal",
               "label": "Medicaid renewal",
-              "cue": "Jan 2027 6-month & work rules",
+              "cue": "6-month & 80-hr/mo community engagement",
               "icon": "calendar"
             },
             {
               "value": "denial",
               "label": "Benefit denied or cut",
-              "cue": "10-day continued care & hearing",
+              "cue": "10d SNAP / 15d Medicaid care & hearing",
               "icon": "alert"
             },
             {
@@ -8221,13 +8221,13 @@
             ]
           },
           "scope_note": {
-            "text": "Utah starts 80-hr/month Community Engagement and 6-month reviews on Jan. 1, 2027 (no hold-harmless pause)."
+            "text": "Published start Jan. 1, 2027 (80-hr/mo & 6-month reviews); CMS 6-month hold-harmless opt-in open under SMD"
           },
           "options": [
             {
               "value": "expansion_19_64",
               "label": "Adult 19–64, not exempt",
-              "cue": "80-hr & 6-month rules Jan 2027",
+              "cue": "80-hr & 6-month rules (published Jan 2027)",
               "icon": "clock"
             },
             {
@@ -8274,9 +8274,9 @@
         {
           "id": "fed_ex_parte_data_first",
           "authority_layer": "regulation",
-          "cite": "42 C.F.R. § 435.916; Utah Admin. Code R414-308-3",
+          "cite": "42 C.F.R. § 435.916; Utah Admin. Code R414-308-6(11), R414-308-8(3)",
           "source_url": "https://medicaid.utah.gov/changes-to-eligibility-reviews/",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
@@ -8335,7 +8335,7 @@
             ],
             "official_url": "https://jobs.utah.gov/mycase-app/ui/",
             "official_label": "Utah myCase",
-            "cover_slip_note": "Requesting automatic electronic (ex parte) Utah Medicaid review using DWS wage and tax records first under 42 C.F.R. § 435.916 before requesting paper stubs."
+            "cover_slip_note": "Requesting automatic electronic (ex parte) Utah Medicaid review using DWS wage and tax records first under 42 C.F.R. § 435.916 and Utah Admin. Code R414-308-6(11), R414-308-8(3) before requesting paper stubs."
           },
           "background_reference": {
             "label": "Medicaid.gov",
@@ -8350,7 +8350,7 @@
           "authority_layer": "court_order",
           "cite": "P.L. 119-21 § 71119; 42 U.S.C. § 1396a(xx)(9)(A)(ii)(V); 42 C.F.R. §§ 435.550-435.563; Commonwealth of Massachusetts v. Oz, No. 1:26-cv-12962 (D. Mass. Oct. 29, 2026)",
           "source_url": "https://medicaid.utah.gov/community-engagement-requirement/",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "in_court",
           "discretion": null,
           "verification": {
@@ -8358,7 +8358,7 @@
             "legally_sufficient": "State must check electronic 12-month claims and exemption data first across all 5 statutory frailty categories before requesting activity forms.",
             "proof_required": [],
             "common_oververification": "Mass. v. Oz (Oct. 29, 2026) vacated CMS's extra 42 C.F.R. § 435.554(c)(5)(i) \"significantly impairs ability to work\" demand for medical frailty.",
-            "rule_guardrail": "Unlike OR/WA, Utah starts BOTH 80-hr/mo ($580/mo or half-time school) work rules AND 6-month reviews on Jan. 1, 2027 for Adult Expansion & Targeted Adult Medicaid."
+            "rule_guardrail": "Adult Expansion & Targeted Adult Medicaid: 80-hr/mo ($580/mo or half-time school) & 6-month reviews (published start Jan. 1, 2027; CMS hold-harmless opt-in open, SMD #26-006)."
           },
           "when": {
             "and": [
@@ -8409,15 +8409,15 @@
           "authority_layer": "regulation",
           "cite": "P.L. 119-21 §§ 71107, 71119; 42 C.F.R. §§ 435.916, 435.557",
           "source_url": "https://medicaid.utah.gov/changes-to-eligibility-reviews/",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "active_means_tested_benefit",
-            "legally_sufficient": "DWS myCase review confirmation plus electronic wage/exemption match (or 80 hours/month work, training, volunteering, half-time school, or $580/month earnings starting Jan. 1, 2027).",
+            "legally_sufficient": "DWS myCase review confirmation plus electronic wage/exemption match (or 80 hours/month work, training, volunteering, half-time school, or $580/month earnings; published start Jan. 1, 2027).",
             "proof_required": [],
             "common_oververification": "DWS must check electronic wage and 12-month medical claims records before demanding paper work logs or doctor forms.",
-            "rule_guardrail": "Starting Jan. 1, 2027, Utah Adult Expansion & Targeted Adult Medicaid review every 6 months with no CMS hold-harmless delay."
+            "rule_guardrail": "Adult Expansion & Targeted Adult Medicaid 6-month reviews: published start Jan. 1, 2027; CMS 6-month hold-harmless opt-in open under SMD #26-006."
           },
           "when": {
             "and": [
@@ -8527,19 +8527,19 @@
           "id": "ut_dws_fair_hearing_route",
           "replaces": "fed_fair_hearing_aid_pending",
           "authority_layer": "regulation",
-          "cite": "42 C.F.R. §§ 431.221, 431.230; Utah Code § 63G-4-201",
+          "cite": "42 C.F.R. §§ 431.221, 431.230; Utah Code § 63G-4-201; Utah Admin. Code R414-301-7(4)–(5), R986-100-123, R410-14",
           "source_url": "https://jobs.utah.gov/appeals/index.html",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "active_means_tested_benefit",
-            "legally_sufficient": "Online, written, or phone DWS Adjudication & Appeals hearing request within 90 calendar days (within 10 days or before closure date to continue Medicaid/SNAP pending decision).",
+            "legally_sufficient": "DWS Adjudication & Appeals hearing request within 90 days (15 days for continued Utah Medicaid eligibility under R414-301-7(4), 10 days for SNAP under R986-100-123; R410-14 for service denials).",
             "proof_required": [],
             "proof_any_of": [
               {
                 "id": "denial_letter",
-                "label": "DWS closure or denial notice",
+                "label": "DWS denial notice",
                 "icon": "mail"
               },
               {
@@ -8548,8 +8548,8 @@
                 "icon": "document"
               }
             ],
-            "common_oververification": "No lawyer, filing fee, or new pay stubs are required to file a DWS fair hearing request.",
-            "rule_guardrail": "Ask explicitly for \"continued benefits pending hearing\" within 10 days (or before the effective closure date)."
+            "common_oververification": "No lawyer, filing fee, or pay stubs required.",
+            "rule_guardrail": "Keep aid: 10d SNAP (R986-100-123) or 15d Medicaid (R414-301-7(4); (5) repayment risk)."
           },
           "when": {
             "==": [
@@ -8563,19 +8563,24 @@
             {
               "trigger": "notice_date",
               "start_label": "Notice date",
-              "deadline_label": "Keep coverage: 10 days",
+              "deadline_label": "Keep aid: 10d SNAP / 15d Medicaid",
               "after_label": "Coverage may pause",
-              "consequence": "Request your hearing within 10 days (or before closure date) to keep Medicaid/SNAP active.",
+              "consequence": "Ask in 10d (SNAP) or 15d (Medicaid) to keep care.",
               "days": 10,
               "unit": "calendar",
-              "ics_title": "Utah 10-day continued Medicaid/SNAP deadline"
+              "base_option_label": "10-day (SNAP)",
+              "alternate_days": {
+                "days": 15,
+                "label": "15-day (Medicaid)"
+              },
+              "ics_title": "Utah 10d SNAP / 15d Medicaid continued benefits deadline"
             },
             {
               "trigger": "notice_date",
               "start_label": "Notice date",
-              "deadline_label": "Ask for hearing: 90 days",
-              "after_label": "Appeal window closes",
-              "consequence": "Submit a DWS fair-hearing request within 90 calendar days of the notice date.",
+              "deadline_label": "Hearing: 90 days",
+              "after_label": "Appeal closes",
+              "consequence": "Request DWS hearing within 90 days.",
               "days": 90,
               "unit": "calendar",
               "ics_title": "Utah 90-day DWS fair hearing deadline"
@@ -8584,8 +8589,8 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "Request a DWS fair hearing; ask within 10 days to keep benefits",
-            "fee_label": "$0 free",
+            "label": "Request a 10d SNAP / 15d Medicaid hearing",
+            "fee_label": "$0",
             "fee": {
               "amount_usd": 0,
               "cite": "42 C.F.R. § 431.221",
@@ -8598,7 +8603,7 @@
             ],
             "official_url": "https://jobs.utah.gov/appeals/index.html",
             "official_label": "DWS Appeals portal",
-            "cover_slip_note": "Requesting a fair hearing through Utah DWS Adjudication & Appeals under 42 C.F.R. § 431.221 and continued benefits pending hearing decision under 42 C.F.R. §§ 431.230–431.231."
+            "cover_slip_note": "Requesting a fair hearing through Utah DWS Adjudication & Appeals under 42 C.F.R. § 431.221 (R410-14 service denials) and continued benefits pending decision (15d Utah Medicaid under R414-301-7(4), subject to (5); 10d SNAP under R986-100-123)."
           }
         },
         {
@@ -8621,7 +8626,7 @@
               },
               {
                 "id": "collateral_id",
-                "label": "Collateral identity check",
+                "label": "Identity check",
                 "icon": "check"
               }
             ],
@@ -8671,18 +8676,18 @@
         {
           "id": "ut_benefit_letter_unlock_yes",
           "authority_layer": "statute",
-          "cite": "Utah Code § 78A-2-302; 7 C.F.R. § 246.7(d)(2)(vi); 42 U.S.C. § 1758(b)(12)",
+          "cite": "Utah Code §§ 78A-2-302(2), (3)(d), 78A-2-304(2); 7 C.F.R. § 246.7(d)(2)(vi); 42 U.S.C. § 1758(b)(12)",
           "source_url": "https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Utah District or Justice Court Judge; Local WIC & Housing Agencies",
-            "bounds": "WIC adjunctive income deeming and NSLP direct certification are rule-bound, while Utah court fee waivers (Utah Code §§ 78A-2-302, 78A-2-304) require filing the court's financial motion and judicial indigency review.",
+            "bounds": "WIC adjunctive income deeming and NSLP direct certification are rule-bound, while Utah court fee waivers (Utah Code §§ 78A-2-302(2), (3)(d), 78A-2-304(2); UCJA Rule 4-508(1)(A)) require filing the court's financial motion and judicial indigency review.",
             "required_record": "Active DWS myCase benefit letter + Utah Courts Motion to Waive Fees"
           },
           "verification": {
             "fact_ref": "active_means_tested_benefit",
-            "legally_sufficient": "Active Utah Medicaid, SNAP, FEP, or SSI letter skips WIC income proof, auto-matches free school meals, and supports § 78A-2-302 court & $0 divorce-class waivers.",
+            "legally_sufficient": "Active Utah Medicaid, SNAP, FEP, or SSI letter skips WIC income proof, auto-matches free school meals, and supports § 78A-2-302(2) court & $0 divorce-class waivers.",
             "proof_required": [
               {
                 "id": "benefit_letter",
@@ -8723,12 +8728,12 @@
           ],
           "action_step": {
             "order": 1,
-            "label": "Reuse your myCase benefit letter for WIC, school meals, and court waivers",
+            "label": "Reuse myCase benefit letter for WIC, meals, and court waivers",
             "fee_label": "$0",
             "fee": {
               "amount_usd": 0,
               "waiver_eligible": true,
-              "cite": "Utah Code § 78A-2-302; 7 C.F.R. § 246.7(d)(2)(vi)",
+              "cite": "Utah Code § 78A-2-302(2); 7 C.F.R. § 246.7(d)(2)(vi)",
               "effective_from": "2024-09-01"
             },
             "channels": [
@@ -8737,22 +8742,22 @@
             ],
             "official_url": "https://www.utcourts.gov/en/self-help/legal-help/procedures/waiver.html",
             "official_label": "Utah fee-waiver forms",
-            "cover_slip_note": "Presenting active Utah DWS benefit verification for WIC adjunctive income eligibility (7 C.F.R. § 246.7(d)(2)(vi)) and supporting Utah Code § 78A-2-302 court fee waiver review."
+            "cover_slip_note": "Presenting active Utah DWS benefit verification for WIC adjunctive income eligibility (7 C.F.R. § 246.7(d)(2)(vi)) and supporting Utah Code § 78A-2-302(2) court fee waiver review."
           }
         },
         {
           "id": "ut_benefit_letter_unlock_no",
           "authority_layer": "statute",
-          "cite": "Utah Code § 78A-2-302; 42 C.F.R. § 435.907",
+          "cite": "Utah Code § 78A-2-302(2), (3)(d); 42 C.F.R. § 435.907",
           "source_url": "https://jobs.utah.gov/mycase-app/ui/",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "active_means_tested_benefit",
-            "legally_sufficient": "Single online DWS myCase application screens Utah Medicaid, SNAP, FEP, and childcare together; Utah courts also evaluate § 78A-2-302 fee waivers at <=150% FPL or financial hardship without benefits.",
+            "legally_sufficient": "One online DWS myCase application screens Utah Medicaid, SNAP, FEP, and childcare together; courts also review § 78A-2-302(2) waivers at <=150% FPL or legal-aid/pro-bono status ((3)(d)).",
             "proof_required": [],
-            "common_oververification": "Utah courts cannot require public-benefit enrollment to accept a Motion to Waive Fees under Utah Code § 78A-2-302.",
+            "common_oververification": "Utah courts cannot require public-benefit enrollment to accept a Motion to Waive Fees under Utah Code § 78A-2-302(2).",
             "rule_guardrail": "Apply once in DWS myCase to unlock WIC, school meals, weatherization, and court fee-waiver support."
           },
           "when": {
@@ -8779,11 +8784,11 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "Apply in Utah DWS myCase or file a § 78A-2-302 income fee waiver",
+            "label": "Apply in DWS myCase or file a fee waiver",
             "fee_label": "$0 free",
             "fee": {
               "amount_usd": 0,
-              "cite": "Utah Code § 78A-2-302",
+              "cite": "Utah Code § 78A-2-302(2)",
               "effective_from": "2024-01-01"
             },
             "channels": [
@@ -8798,21 +8803,21 @@
       "criterion_overrides": [
         {
           "id": "fed_ex_parte_data_first",
-          "cite": "42 C.F.R. § 435.916; Utah Admin. Code R414-308-3",
+          "cite": "42 C.F.R. § 435.916; Utah Admin. Code R414-308-6(11), R414-308-8(3)",
           "source_url": "https://medicaid.utah.gov/changes-to-eligibility-reviews/",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "label": "Check automatic review in Utah myCase",
           "official_url": "https://jobs.utah.gov/mycase-app/ui/",
           "official_label": "Utah myCase",
-          "cover_slip_note": "Requesting automatic electronic (ex parte) Utah Medicaid review using DWS wage and tax records first under 42 C.F.R. § 435.916 before requesting paper stubs."
+          "cover_slip_note": "Requesting automatic electronic (ex parte) Utah Medicaid review using DWS wage and tax records first under 42 C.F.R. § 435.916 and Utah Admin. Code R414-308-6(11), R414-308-8(3) before requesting paper stubs."
         },
         {
           "id": "fed_2027_community_engagement_litigation",
           "source_url": "https://medicaid.utah.gov/community-engagement-requirement/",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "official_url": "https://medicaid.utah.gov/community-engagement-requirement/",
           "official_label": "Utah 2027 rules",
-          "rule_guardrail": "Unlike OR/WA, Utah starts BOTH 80-hr/mo ($580/mo or half-time school) work rules AND 6-month reviews on Jan. 1, 2027 for Adult Expansion & Targeted Adult Medicaid."
+          "rule_guardrail": "Adult Expansion & Targeted Adult Medicaid: 80-hr/mo ($580/mo or half-time school) & 6-month reviews (published start Jan. 1, 2027; CMS hold-harmless opt-in open, SMD #26-006)."
         }
       ]
     },
@@ -8828,7 +8833,7 @@
       "title": "Utah Eviction Notices, Summons & Deposits",
       "short_title": "Housing Court",
       "home_cue": "3-day notices & deposits",
-      "summary_line": "Check 3-business-day notices & summonses, treble-damage risks, expungement, and 5-day deposits.",
+      "summary_line": "Check 3-business-day notices, summonses, triple-rent risks, eviction sealing & 5-day deposits.",
       "icon": "home",
       "safety_sensitive": false,
       "effective_from": "2026-01-01",
@@ -8853,13 +8858,13 @@
             {
               "value": "eviction_court",
               "label": "Eviction summons",
-              "cue": "Urgent 3-business-day Answer!",
+              "cue": "3-business-day Answer deadline",
               "icon": "scale"
             },
             {
               "value": "eviction_sealing",
-              "label": "Expunge eviction",
-              "cue": "Utah Code § 78B-6-852 sealing",
+              "label": "Seal eviction record",
+              "cue": "Utah Code §§ 78B-6-851–854 sealing",
               "icon": "shield"
             },
             {
@@ -8891,13 +8896,13 @@
             {
               "value": "nonpayment_3bd",
               "label": "3-business-day rent",
-              "cue": "Pay or vacate (skips weekends!)",
+              "cue": "Pay or vacate (skips weekends)",
               "icon": "mail"
             },
             {
               "value": "comply_3cd",
               "label": "3-calendar-day rule",
-              "cue": "Cure lease rule or nuisance",
+              "cue": "Fix lease issue or nuisance",
               "icon": "alert"
             },
             {
@@ -8929,13 +8934,13 @@
             ]
           },
           "scope_note": {
-            "text": "Supports a Utah Code § 78A-2-302 court fee-waiver motion if you file counterclaims or Small Claims."
+            "text": "Supports a Utah Code § 78A-2-302(2) court fee-waiver motion if you file counterclaims or Small Claims."
           },
           "options": [
             {
               "value": "yes",
               "label": "Have benefit letter",
-              "cue": "Supports § 78A-2-302 waiver",
+              "cue": "Supports § 78A-2-302(2) waiver",
               "icon": "check"
             },
             {
@@ -8953,12 +8958,12 @@
           "authority_layer": "statute",
           "cite": "Utah Code §§ 78B-6-802(1)(c), 78B-6-805, 78B-6-811(3)",
           "source_url": "https://le.utah.gov/xcode/Title78B/Chapter6/78B-6-S802.html",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "landlord_written_notice",
-            "legally_sufficient": "Written 3-BUSINESS-day Notice to Pay or Vacate served under Utah Code § 78B-6-805 (weekends and Utah § 63G-1-301 holidays excluded!).",
+            "legally_sufficient": "Written 3-business-day Notice to Pay or Vacate served under Utah Code § 78B-6-805 (weekends and Utah § 63G-1-301 holidays excluded).",
             "proof_required": [
               {
                 "id": "ut_3bd_notice",
@@ -8966,8 +8971,8 @@
                 "icon": "mail"
               }
             ],
-            "common_oververification": "A Utah nonpayment paper notice MUST give 3 full business days excluding weekends/holidays (§ 78B-6-802(1)(c)), and owners cannot refuse full payment offered in time.",
-            "rule_guardrail": "URGENT: Staying past a valid 3-business-day notice without paying or vacating risks 3x (treble) daily holdover damages + attorney fees (§ 78B-6-811(3))! Call 211 immediately."
+            "common_oververification": "A Utah nonpayment paper notice must give 3 full business days excluding weekends and holidays (§ 78B-6-802(1)(c)), and owners cannot refuse full payment offered in time.",
+            "rule_guardrail": "Urgent: staying past a valid 3-business-day notice without paying or vacating risks triple-rent daily holdover damages plus attorney fees (§ 78B-6-811(3)). Call 211 immediately."
           },
           "when": {
             "and": [
@@ -8995,7 +9000,7 @@
               "start_label": "Notice served",
               "deadline_label": "3 business days",
               "after_label": "Unlawful detainer & 3x risk",
-              "consequence": "Pay lease amounts due OR vacate within 3 business days (skips weekends & UT holidays, incl. July 24).",
+              "consequence": "Pay lease amounts due or vacate within 3 business days (skips weekends and Utah holidays, including July 24).",
               "days": 3,
               "unit": "judicial",
               "ics_title": "Utah 3-business-day pay-or-vacate deadline"
@@ -9004,7 +9009,7 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "Count 3 business days (skip weekends); pay, call 211, or vacate in time",
+            "label": "Count 3 business days; pay, call 211, or vacate in time",
             "fee_label": "$0",
             "fee": {
               "amount_usd": 0,
@@ -9028,14 +9033,14 @@
         {
           "id": "ut_3cd_comply_or_nuisance",
           "authority_layer": "statute",
-          "cite": "Utah Code § 78B-6-802(1)(d)–(h)",
+          "cite": "Utah Code §§ 78B-6-802(1)(d)–(h), 78B-6-805(1)(d)",
           "source_url": "https://le.utah.gov/xcode/Title78B/Chapter6/78B-6-S802.html",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "landlord_written_notice",
-            "legally_sufficient": "Written 3-CALENDAR-day notice specifying the lease breach to cure (or criminal/nuisance act) served strictly under Utah Code § 78B-6-805.",
+            "legally_sufficient": "Written 3-calendar-day notice specifying the lease breach to fix (or criminal/nuisance act) served strictly under Utah Code § 78B-6-805.",
             "proof_required": [
               {
                 "id": "ut_3cd_notice",
@@ -9043,8 +9048,8 @@
                 "icon": "alert"
               }
             ],
-            "common_oververification": "Text messages or emails alone are invalid service unless accompanied by personal, substitute, or posted-and-mailed paper notice under Utah Code § 78B-6-805.",
-            "rule_guardrail": "Note that lease-violation and nuisance notices count 3 CALENDAR days (including weekends), unlike unpaid-rent notices which count 3 business days!"
+            "common_oververification": "Text messages or emails alone are invalid service; § 78B-6-805 requires personal, registered/certified mail, substitute, or conspicuous posting (§ 78B-6-805(1)(d)).",
+            "rule_guardrail": "Lease-violation and nuisance notices count 3 calendar days (including weekends), unlike unpaid-rent notices which count 3 business days."
           },
           "when": {
             "and": [
@@ -9072,7 +9077,7 @@
               "start_label": "Notice served",
               "deadline_label": "3 calendar days",
               "after_label": "Cure window closes",
-              "consequence": "Cure the stated lease violation in writing within 3 calendar days to avoid holdover/treble damages.",
+              "consequence": "Fix the stated lease issue in writing within 3 calendar days to avoid holdover and triple-rent damages.",
               "days": 3,
               "unit": "calendar",
               "ics_title": "Utah 3-calendar-day cure deadline"
@@ -9081,7 +9086,7 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "Cure curable lease breaches within 3 calendar days and save written proof",
+            "label": "Fix lease issues within 3 calendar days and save proof",
             "fee_label": "$0",
             "fee": {
               "amount_usd": 0,
@@ -9102,12 +9107,12 @@
           "authority_layer": "statute",
           "cite": "Utah Code § 78B-6-802(1)(b)(i)",
           "source_url": "https://le.utah.gov/xcode/Title78B/Chapter6/78B-6-S802.html",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "landlord_written_notice",
-            "legally_sufficient": "Written notice served at least 15 calendar days BEFORE the end of the monthly rental period (unless your written lease requires longer advance notice).",
+            "legally_sufficient": "Written notice served at least 15 calendar days before the end of the monthly rental period (unless your written lease requires longer advance notice).",
             "proof_required": [
               {
                 "id": "ut_15d_notice",
@@ -9153,7 +9158,7 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "Check whether notice arrived 15+ days before month-end (and check lease notice clause)",
+            "label": "Check 15-day month-end notice timing and lease clause",
             "fee_label": "$0",
             "fee": {
               "amount_usd": 0,
@@ -9174,7 +9179,7 @@
           "authority_layer": "statute",
           "cite": "Utah Code § 78B-6-814",
           "source_url": "https://le.utah.gov/xcode/Title78B/Chapter6/78B-6-S814.html",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
@@ -9214,7 +9219,7 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "Demand immediate utility/lock restoration under § 78B-6-814 and call Utah Legal Services",
+            "label": "Demand utility or lock restoration and call Utah Legal Services",
             "fee_label": "$0 call",
             "fee": {
               "amount_usd": 0,
@@ -9233,14 +9238,14 @@
         {
           "id": "ut_eviction_summons_3bd_answer",
           "authority_layer": "statute",
-          "cite": "Utah Code §§ 78B-6-807(3), 78B-6-810, 78B-6-811",
+          "cite": "Utah Code §§ 78B-6-807(3), 78B-6-810(2)(a), 78B-6-811",
           "source_url": "https://le.utah.gov/xcode/Title78B/Chapter6/78B-6-S807.html",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "eviction_court_record",
-            "legally_sufficient": "Written Answer filed with the District Court and served on landlord's counsel within the deadline printed on the Summons — typically ONLY 3 BUSINESS DAYS in Utah unlawful detainer cases!",
+            "legally_sufficient": "Written Answer filed with the District Court and served on landlord's counsel within the deadline printed on the Summons — typically 3 business days in Utah unlawful detainer cases.",
             "proof_required": [
               {
                 "id": "summons_and_complaint",
@@ -9248,8 +9253,8 @@
                 "icon": "scale"
               }
             ],
-            "common_oververification": "Filing a simple Answer (without a monetary counterclaim) in an existing Utah eviction case requires $0 court filing fee!",
-            "rule_guardrail": "FASTEST CLOCK: Most UT eviction summonses give ONLY 3 BUSINESS DAYS to Answer ($0 in OCAP, § 78A-2-501(5)(b)), with an Occupancy Hearing in 10 days (§ 78B-6-810)."
+            "common_oververification": "Filing a simple Answer (without a monetary counterclaim) in an existing Utah eviction case requires $0 court filing fee.",
+            "rule_guardrail": "Fastest clock: most UT eviction summonses give 3 business days to Answer ($0 in OCAP, § 78A-2-501(5)(b)), with an Occupancy Hearing in 10 business days (§ 78B-6-810(2)(a))."
           },
           "when": {
             "==": [
@@ -9287,19 +9292,19 @@
             ],
             "official_url": "https://www.utcourts.gov/en/self-help/case-categories/housing/landlord/eviction-tenant.html",
             "official_label": "Free OCAP Answer",
-            "cover_slip_note": "Filing timely written Answer to Unlawful Detainer Summons within 3 business days under Utah Code § 78B-6-807(3) and requesting an evidentiary Occupancy Hearing under § 78B-6-810."
+            "cover_slip_note": "Filing timely written Answer to Unlawful Detainer Summons within 3 business days under Utah Code § 78B-6-807(3) and requesting an evidentiary Occupancy Hearing within 10 business days under § 78B-6-810(2)(a)."
           }
         },
         {
           "id": "ut_eviction_court_waiver_yes",
           "authority_layer": "statute",
-          "cite": "Utah Code § 78A-2-302",
+          "cite": "Utah Code §§ 78A-2-302(2), (3)(d), 78A-2-304(2); UCJA Rule 4-508(1)(A)",
           "source_url": "https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Utah District Court Judge",
-            "bounds": "Answers alone are $0, while counterclaims or appeals carry filing fees that judges may waive in full or part upon Motion to Waive Fees under Utah Code §§ 78A-2-302 and 78A-2-304.",
+            "bounds": "Answers alone are $0, while counterclaims or appeals carry filing fees that judges may waive in full or part upon Motion to Waive Fees under Utah Code § 78A-2-302(2), (3)(d) (including legal-aid/pro-bono representation) and § 78A-2-304(2) post-waiver review.",
             "required_record": "Motion to Waive Fees + active DWS benefit verification"
           },
           "verification": {
@@ -9312,7 +9317,7 @@
                 "icon": "check"
               }
             ],
-            "common_oververification": "Clerks cannot refuse to accept an Answer or fee-waiver motion while judicial review is pending (Utah Code § 78A-2-303).",
+            "common_oververification": "Clerks must docket an Answer or fee-waiver motion immediately under § 78A-2-302(2) and UCJA Rule 4-508(1)(A); legal-aid/pro-bono clients qualify under § 78A-2-302(3)(d).",
             "rule_guardrail": "Call Utah Legal Services (1-800-662-4245) or People's Legal Aid immediately before your Occupancy Hearing."
           },
           "when": {
@@ -9346,7 +9351,7 @@
             "fee": {
               "amount_usd": 0,
               "waiver_eligible": true,
-              "cite": "Utah Code § 78A-2-302",
+              "cite": "Utah Code § 78A-2-302(2)",
               "effective_from": "2022-05-04"
             },
             "channels": [
@@ -9360,14 +9365,14 @@
         {
           "id": "ut_eviction_court_waiver_no",
           "authority_layer": "statute",
-          "cite": "Utah Code § 78A-2-302",
+          "cite": "Utah Code §§ 78A-2-302(2), (3)(d), 78A-2-304(2); UCJA Rule 4-508(1)(A)",
           "source_url": "https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "eviction_court_record",
-            "legally_sufficient": "Filing an Answer without a counterclaim is $0 regardless of benefit status; <=150% FPL also supports a § 78A-2-302 counterclaim fee waiver.",
+            "legally_sufficient": "Filing an Answer without a counterclaim is $0; <=150% FPL or legal-aid/pro-bono status (§ 78A-2-302(3)(d)) supports a § 78A-2-302(2) counterclaim fee waiver.",
             "proof_required": [],
             "common_oververification": null,
             "rule_guardrail": "Ask about free court-connected eviction mediation at or before the Occupancy Hearing."
@@ -9413,14 +9418,14 @@
         {
           "id": "ut_eviction_expungement_852",
           "authority_layer": "statute",
-          "cite": "Utah Code §§ 78B-6-852, 78B-6-853, 78B-6-854",
+          "cite": "Utah Code §§ 78B-6-851, 78B-6-852(1)(a)–(b), (3), 78B-6-853(1), 78B-6-854, 78A-2-301(1)(i), 78A-2-301.5(3), 78A-2-302(3)(b)",
           "source_url": "https://le.utah.gov/xcode/Title78B/Chapter6/78B-6-S852.html",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "eviction_court_record",
-            "legally_sufficient": "Automatic expungement if dismissed without prejudice and 3+ yrs old (or by joint stipulation), OR tenant petition 3 yrs after satisfying judgment (§ 78B-6-853; $0 if unopposed).",
+            "legally_sufficient": "Automatic sealing covers any entire case dismissed (filed on or after July 1, 2022) after 3 years (§ 78B-6-852(1)(a), (3)), stipulated sealing (§ 78B-6-851), or immediate petition after payoff.",
             "proof_required": [
               {
                 "id": "ut_eviction_case_no",
@@ -9428,8 +9433,8 @@
                 "icon": "shield"
               }
             ],
-            "common_oververification": "Once an eviction record is expunged (§ 78B-6-854), you may answer on rental forms as though it never occurred, and screeners must delete it.",
-            "rule_guardrail": "Negotiating a settlement? Ask the landlord to include \"stipulated expungement upon compliance\" under Utah Code § 78B-6-852(2) so the case seals immediately!"
+            "common_oververification": "Immediate petition after payoff (§ 78B-6-853(1); no 3-year wait, 60-day objection window—any objection requires denial). Once sealed (§ 78B-6-854), omit on rental forms.",
+            "rule_guardrail": "$150 District / $135 Justice Court (§ 78A-2-301(1)(i), -301.5(3)), waivable via 3-person 150% FPL floor (§ 78A-2-302(3)(b)); or seek stipulated sealing (§ 78B-6-852(1)(b))."
           },
           "when": {
             "==": [
@@ -9443,12 +9448,13 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "Check automatic expungement or file Petition to Expunge Eviction (§ 78B-6-853)",
-            "fee_label": "$0 automatic / petition",
+            "label": "Check automatic eviction sealing or petition after judgment payoff",
+            "fee_label": "$0 auto / $150 petition (waivable)",
             "fee": {
               "amount_usd": 0,
+              "max_amount_usd": 150,
               "waiver_eligible": true,
-              "cite": "Utah Code §§ 78B-6-852, 78B-6-853",
+              "cite": "Utah Code §§ 78B-6-851, 78B-6-852(1)(a)–(b), (3), 78B-6-853(1), 78A-2-301(1)(i), 78A-2-301.5(3), 78A-2-302(3)(b)",
               "effective_from": "2022-07-01"
             },
             "channels": [
@@ -9456,21 +9462,21 @@
               "in_person"
             ],
             "official_url": "https://www.utcourts.gov/en/self-help/case-categories/housing/landlord/expunge.html",
-            "official_label": "Expunge Utah eviction",
-            "cover_slip_note": "Requesting eviction expungement under Utah Code §§ 78B-6-852–854, removing the case from public court records and tenant-screening reports."
+            "official_label": "Seal Utah eviction",
+            "cover_slip_note": "Requesting eviction sealing under Utah Code §§ 78B-6-851–854 (automatic 3-year dismissal sealing for cases filed on/after July 1, 2022 under § 78B-6-852(1)(a), (3); stipulated under § 78B-6-851 / § 78B-6-852(1)(b); or post-satisfaction petition under § 78B-6-853(1))."
           }
         },
         {
           "id": "ut_rent_increase_15d_notice",
           "authority_layer": "statute",
-          "cite": "Utah Code §§ 57-20-1, 57-22-4(2)",
+          "cite": "Utah Code §§ 57-20-1, 57-22-4(3), (5), 78B-6-802(1)(b)(i), 57-16-4(4)(a)",
           "source_url": "https://le.utah.gov/xcode/Title57/Chapter20/57-20-S1.html",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "landlord_written_notice",
-            "legally_sufficient": "Utah preempts city rent caps (§ 57-20-1), so no % cap applies after a lease ends — BUT rent cannot rise mid-lease, and month-to-month increases need 15+ days' written notice before the next period.",
+            "legally_sufficient": "Utah preempts city rent caps (§ 57-20-1), so no % cap applies after a lease ends — rent cannot rise mid-lease, and month-to-month increases need 15+ days' written notice before the next period.",
             "proof_required": [
               {
                 "id": "lease_and_rent_notice",
@@ -9478,8 +9484,8 @@
                 "icon": "calendar"
               }
             ],
-            "common_oververification": "Landlords cannot raise rent during an active fixed-term lease or add undisclosed non-rent fees not listed in pre-application written disclosures (Utah Code § 57-22-4(2)).",
-            "rule_guardrail": "Mobile home park space rent increases require 60 days' written notice under the Utah Mobile Home Park Residency Act (Utah Code § 57-16-4(5))."
+            "common_oververification": "Owners cannot raise rent mid-lease or charge non-rent fees omitted from written pre-application disclosures (§ 57-22-4(3), (5); § 78B-6-802(1)(b)(i)).",
+            "rule_guardrail": "Mobile home park space rent increases require 60 days' written notice under the Utah Mobile Home Park Residency Act (Utah Code § 57-16-4(4)(a))."
           },
           "when": {
             "==": [
@@ -9504,11 +9510,11 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "Check fixed-term lease lock, 15-day advance window, and § 57-22-4 fee disclosures",
+            "label": "Check lease lock, 15-day notice, and § 57-22-4 fee disclosures",
             "fee_label": "$0",
             "fee": {
               "amount_usd": 0,
-              "cite": "Utah Code §§ 57-20-1, 57-22-4",
+              "cite": "Utah Code §§ 57-20-1, 57-22-4(3), (5), 78B-6-802(1)(b)(i)",
               "effective_from": "2021-05-05"
             },
             "channels": [
@@ -9523,14 +9529,14 @@
         {
           "id": "ut_deposit_30d_and_5d_notice",
           "authority_layer": "statute",
-          "cite": "Utah Code §§ 57-17-3, 57-17-5",
+          "cite": "Utah Code §§ 57-17-3(3)–(5), 57-17-5",
           "source_url": "https://le.utah.gov/xcode/Title57/Chapter17/57-17-S3.html",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "landlord_written_notice",
-            "legally_sufficient": "Owner has 30 days after move-out (or 15 days after forwarding address) to refund/itemize — AND if missed, you MUST first serve a 5-business-day Tenant's Notice (§ 57-17-5) before suing!",
+            "legally_sufficient": "Owner has 30 days after move-out to refund or itemize (§ 57-17-3); if missed, serve a 5-business-day notice (§ 57-17-3(3)–(5)) by personal, certified/registered mail, or posting before suing.",
             "proof_required": [
               {
                 "id": "ut_5d_deposit_notice",
@@ -9539,7 +9545,7 @@
               }
             ],
             "common_oververification": "Landlords cannot deduct normal wear and tear or charge \"non-refundable\" fees unless stated in writing in the lease when signed (Utah Code § 57-17-2).",
-            "rule_guardrail": "DO NOT SUE BEFORE SERVING THE 5-DAY NOTICE (§ 57-17-5)! If unpaid after 5 business days, you recover the FULL deposit (zero deductions) + $100 civil penalty + court costs."
+            "rule_guardrail": "Serve § 57-17-3(3)–(5) 5-day notice first (regular mail invalid). Unpaid after 5 business days: full deposit + $100 penalty (§ 57-17-5(1)); costs/fees require bad faith ((2))."
           },
           "when": {
             "==": [
@@ -9558,7 +9564,7 @@
               "consequence": "Refund due in 30 days; if missed, serve the 5-business-day notice below.",
               "days": 30,
               "unit": "calendar",
-              "past_deadline_note": "Over 30 days? Serve the 5-business-day Tenant's Notice below!",
+              "past_deadline_note": "Over 30 days? Serve the 5-business-day Tenant's Notice below.",
               "past_lead_step": 1,
               "ics_title": "Utah 30-day security deposit check"
             }
@@ -9570,7 +9576,7 @@
             "fee_label": "$0 notice",
             "fee": {
               "amount_usd": 0,
-              "cite": "Utah Code §§ 57-17-3, 57-17-5",
+              "cite": "Utah Code §§ 57-17-3(3)–(5), 57-17-5",
               "effective_from": "2018-05-08"
             },
             "channels": [
@@ -9579,19 +9585,19 @@
             ],
             "official_url": "https://www.utcourts.gov/en/self-help/case-categories/housing/landlord/refunding-deposits.html",
             "official_label": "Deposit rules",
-            "cover_slip_note": "Serving statutory Tenant's Notice to Provide Deposit Disposition under Utah Code § 57-17-5; failure to deliver refund or itemization within 5 business days forfeits deductions and triggers the $100 civil penalty."
+            "cover_slip_note": "Serving Tenant's Notice to Provide Deposit Disposition under Utah Code § 57-17-3(3)–(5); failure to deliver refund or itemization in 5 business days triggers full deposit + $100 penalty (§ 57-17-5(1)), plus court costs and attorney fees if bad faith (§ 57-17-5(2))."
           }
         },
         {
           "id": "ut_deposit_waiver_yes",
           "authority_layer": "statute",
-          "cite": "Utah Code § 78A-2-302",
+          "cite": "Utah Code §§ 78A-2-302(2), (3)(d), 78A-2-304(2); UCJA Rule 4-508(1)(A)",
           "source_url": "https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html",
           "source_retrieved": "2026-12-05",
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Utah Justice Court or District Court Judge",
-            "bounds": "Small Claims filing fees ($60–$185 up to $20,000 under § 78A-8-102(1)(a)(i)(B)) may be waived in whole or part upon Motion to Waive Fees under Utah Code § 78A-2-302.",
+            "bounds": "Small Claims filing fees ($60–$185 up to $20,000 under § 78A-8-102(1)(a)(i)(B)) may be waived in whole or part upon Motion to Waive Fees under § 78A-2-302(2), (3)(d) (including legal-aid/pro-bono representation) and § 78A-2-304(2) post-waiver review.",
             "required_record": "Motion to Waive Fees + active DWS benefit letter"
           },
           "verification": {
@@ -9604,7 +9610,7 @@
                 "icon": "check"
               }
             ],
-            "common_oververification": "Justice Courts must accept a Motion to Waive Fees in Small Claims actions under Utah Code § 78A-2-303."
+            "common_oververification": "Justice Courts must accept a Small Claims Motion to Waive Fees (§ 78A-2-302(2); UCJA Rule 4-508(1)(A)); legal-aid/pro-bono clients qualify under § 78A-2-302(3)(d)."
           },
           "when": {
             "and": [
@@ -9638,7 +9644,7 @@
               "amount_usd": 60,
               "max_amount_usd": 185,
               "waiver_eligible": true,
-              "cite": "Utah Code §§ 78A-2-301.5, 78A-2-302",
+              "cite": "Utah Code §§ 78A-2-301.5, 78A-2-302(2)",
               "effective_from": "2022-05-04"
             },
             "channels": [
@@ -9652,17 +9658,17 @@
         {
           "id": "ut_deposit_waiver_no",
           "authority_layer": "statute",
-          "cite": "Utah Code §§ 57-17-5, 78A-2-302, 78A-8-102(1)(a)(i)(B)",
+          "cite": "Utah Code §§ 57-17-3(3)–(5), 57-17-5, 78A-2-302(2), (3)(d), 78A-8-102(1)(a)(i)(B)",
           "source_url": "https://le.utah.gov/xcode/Title57/Chapter17/57-17-S5.html",
           "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "landlord_written_notice",
-            "legally_sufficient": "Small Claims (up to $20,000, § 78A-8-102(1)(a)(i)(B)) recovers full deposit + $100 penalty + costs after the 5-business-day notice; <=150% FPL also supports a waiver.",
+            "legally_sufficient": "Small Claims (up to $20,000, § 78A-8-102(1)(a)(i)(B)) seeks full deposit + $100 (§ 57-17-5(1); costs/fees if bad faith under (2)); <=150% FPL or § 78A-2-302(3)(d) supports a waiver.",
             "proof_required": [],
             "common_oververification": null,
-            "rule_guardrail": "Keep proof of mailing/delivery of your 5-business-day notice for the Small Claims judge."
+            "rule_guardrail": "Keep proof of certified/registered mailing, personal service, or posting of your 5-business-day notice for the Small Claims judge."
           },
           "when": {
             "and": [
@@ -9689,7 +9695,7 @@
           "action_step": {
             "order": 2,
             "label": "If unpaid after 5 business days, file in Small Claims",
-            "fee_label": "$60–$185 (recoverable)",
+            "fee_label": "$60–$185 (waivable)",
             "fee": {
               "amount_usd": 60,
               "max_amount_usd": 185,
@@ -9782,13 +9788,13 @@
             ]
           },
           "scope_note": {
-            "text": "Supports a Utah Code § 78A-2-302 filing waiver AND mandates $0 divorce orientation fee (§ 81-4-105(7)(f))."
+            "text": "Supports a § 78A-2-302(2) filing waiver and mandates $0 divorce orientation (§ 81-4-105(7)(f)) & parenting class (§ 81-9-103(7)(c)) fees."
           },
           "options": [
             {
               "value": "yes",
               "label": "Have benefit letter",
-              "cue": "Supports § 78A-2-302 & $0 classes",
+              "cue": "Supports § 78A-2-302(2) & $0 classes",
               "icon": "check"
             },
             {
@@ -9824,7 +9830,7 @@
                 "icon": "document"
               }
             ],
-            "common_oververification": "Pure Answers (no Counterpetition) carry $0 court fee and $0 OCAP fee (§ 78A-2-501(5)(b))!",
+            "common_oververification": "Pure Answers (no Counterpetition) carry $0 court fee and $0 OCAP fee (§ 78A-2-501(5)(b)).",
             "rule_guardrail": "If day 21 or 30 hits a weekend or UT holiday (incl. July 24), URCP 6(a) rolls to the next court day."
           },
           "when": {
@@ -9877,18 +9883,18 @@
         {
           "id": "ut_family_served_waiver_yes",
           "authority_layer": "statute",
-          "cite": "Utah Code §§ 78A-2-302, 81-4-105(7)(f)",
+          "cite": "Utah Code §§ 78A-2-302(2), (3)(d), 78A-2-304(2), 81-4-105(7)(c)–(d), (7)(f), 81-4-402(4)(a), 81-9-103(7)(c); UCJA Rule 4-508(1)(A)",
           "source_url": "https://le.utah.gov/xcode/Title81/Chapter4/81-4-S105.html",
           "source_retrieved": "2026-12-05",
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Utah District Court Judge",
-            "bounds": "Initial divorce counterpetition fees ($130 under § 78A-2-301(1)(d)(iv), plus +$60 MyPaperwork/OCAP under § 78A-2-501(5)(a)) are reviewed under § 78A-2-302, while an approved § 78A-2-302 indigency affidavit mandates waiving divorce orientation/education fees under § 81-4-105(7)(f).",
+            "bounds": "Initial divorce counterpetition fees ($130 under § 78A-2-301(1)(d)(iv), plus +$60 MyPaperwork/OCAP under § 78A-2-501(5)(a)) are reviewed under § 78A-2-302(2), (3)(d) (legal-aid/pro-bono) and § 78A-2-304(2), while an approved § 78A-2-302 fee waiver mandates waiving the divorce orientation ($15 live within 30 days / $30 online, § 81-4-105(7)(c)–(d), (7)(f)) and $35 parenting class (§ 81-9-103(7)(c)) fees.",
             "required_record": "Motion to Waive Fees + DWS benefit verification"
           },
           "verification": {
             "fact_ref": "active_means_tested_benefit",
-            "legally_sufficient": "UT Medicaid, SNAP, FEP, or SSI letter waives $130 Counterpetition + $60 OCAP and divorce class fees upon approved indigency affidavit.",
+            "legally_sufficient": "UT Medicaid, SNAP, FEP, or SSI proof waives $130 Counterpetition + $60 OCAP, orientation (§ 81-4-105(7)(f)), and $35 parenting class (§ 81-9-103(7)(c)) fees upon approved fee waiver.",
             "proof_required": [
               {
                 "id": "benefit_letter",
@@ -9896,8 +9902,8 @@
                 "icon": "check"
               }
             ],
-            "common_oververification": "Course providers must waive orientation fees once an approved § 78A-2-302 impecunious form is provided (§ 81-4-105(7)(f)).",
-            "rule_guardrail": "Respondents in divorce with minor children must complete the online orientation/parenting courses within 30 days of service (§ 81-4-105)."
+            "common_oververification": "Course providers must waive orientation (§ 81-4-105(7)(f)) and $35 parenting class (§ 81-9-103(7)(c)) fees once an approved § 78A-2-302 fee waiver is provided.",
+            "rule_guardrail": "Respondents in divorce with minor children must finish orientation & parenting courses within 30 days of service (§ 81-4-402(4)(a)); $15 discount is live orientation only."
           },
           "when": {
             "and": [
@@ -9930,7 +9936,7 @@
             "fee": {
               "amount_usd": 0,
               "waiver_eligible": true,
-              "cite": "Utah Code §§ 78A-2-302, 81-4-105(7)(f)",
+              "cite": "Utah Code §§ 78A-2-302(2), 81-4-105(7)(f), 81-9-103(7)(c)",
               "effective_from": "2024-09-01"
             },
             "channels": [
@@ -9944,17 +9950,17 @@
         {
           "id": "ut_family_served_waiver_no",
           "authority_layer": "statute",
-          "cite": "Utah Code §§ 81-4-105, 81-9-103, 78A-2-302",
+          "cite": "Utah Code §§ 81-4-105(7)(c)–(d), 81-4-402(4)(a), 81-9-103(7)(c), 78A-2-302(2), (3)(d)",
           "source_url": "https://le.utah.gov/xcode/Title81/Chapter9/81-9-S103.html",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "family_financial_declaration",
-            "legally_sufficient": "Pure Answer is $0; if minor children are involved, complete Utah's online divorce orientation ($30, or $15 within 30 days) and parenting course ($35), waivable at <=150% FPL.",
+            "legally_sufficient": "Pure Answer is $0; with minor children, complete orientation ($30 online, or $15 live in-person within 30 days under § 81-4-105(7)(c)–(d)) & $35 parenting class (§ 81-9-103(7)(c)), waivable.",
             "proof_required": [],
             "common_oververification": null,
-            "rule_guardrail": "Call the free Utah Courts Self-Help Center (888-683-0009) to check forms before filing."
+            "rule_guardrail": "Respondents have 30 days from service to complete both courses (§ 81-4-402(4)(a)). Call Utah Courts Self-Help Center (888-683-0009) before filing."
           },
           "when": {
             "and": [
@@ -9986,7 +9992,7 @@
               "amount_usd": 0,
               "max_amount_usd": 65,
               "waiver_eligible": true,
-              "cite": "Utah Code §§ 81-4-105, 81-9-103",
+              "cite": "Utah Code §§ 81-4-105(7)(c)–(d), 81-9-103(7)(c)",
               "effective_from": "2024-09-01"
             },
             "channels": [
@@ -10000,14 +10006,14 @@
         {
           "id": "ut_family_start_30d_title81",
           "authority_layer": "statute",
-          "cite": "Utah Code §§ 81-4-402, 81-4-105, 81-9-103, 78A-2-301(1)(b)(iv), 78A-2-301(1)(y), 26B-8-128, 78A-2-501(5)(a)",
+          "cite": "Utah Code §§ 81-4-402(1)(a), (4)(a), 81-4-403(5), 81-4-105(7)(c)–(d), 81-9-103(7)(c), 78A-2-301(1)(b)(iv), (1)(c), (1)(y), 26B-8-128, 78A-2-501(5)(a)",
           "source_url": "https://le.utah.gov/xcode/Title81/Chapter4/81-4-S402.html",
           "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "parentage_or_orientation_record",
-            "legally_sufficient": "MyPaperwork/OCAP Petition (3-month county residency for divorce), 30-day waiting period (§ 81-4-402), and mandatory orientation + parenting classes when minor children are involved.",
+            "legally_sufficient": "MyPaperwork/OCAP Petition (90-day county residency under § 81-4-402(1)(a)), 30-day waiting period, and orientation + parenting classes within 60 days (§ 81-4-402(4)(a)).",
             "proof_required": [
               {
                 "id": "ut_ocap_petition",
@@ -10015,8 +10021,8 @@
                 "icon": "scale"
               }
             ],
-            "common_oververification": "Clerks cannot require class certificates on filing day; petitioners have 60 days after filing to finish courses (§ 81-4-105), and DV waives mediation (§ 81-4-403).",
-            "rule_guardrail": "Divorce total is $358 ($350 + $8 vital-stats, §§ 78A-2-301(1)(b)(iv), (1)(y)) plus +$60 OCAP (§ 78A-2-501(5)(a)), waivable under §§ 78A-2-302, 78A-2-304."
+            "common_oververification": "Clerks cannot demand class certificates at filing (60d deadline, § 81-4-402(4)(a)); courts may excuse mediation for good cause (§ 81-4-403(5)).",
+            "rule_guardrail": "Divorce is $358 vs $375 custody/parentage, plus +$60 OCAP (§ 78A-2-501(5)(a)), waivable under § 78A-2-302(2)."
           },
           "when": {
             "==": [
@@ -10032,7 +10038,7 @@
               "start_label": "Petition filed",
               "deadline_label": "Earliest decree: 30 days",
               "after_label": "Decree eligible",
-              "consequence": "Wait 30 days after filing before final decree entry.",
+              "consequence": "Wait 30 days after filing for decree entry.",
               "days": 30,
               "unit": "calendar_court",
               "ics_title": "Utah 30-day divorce waiting period (Utah Code § 81-4-402)"
@@ -10042,11 +10048,12 @@
           "action_step": {
             "order": 1,
             "label": "File OCAP Petition and finish Title 81 classes",
-            "fee_label": "$358 (waivable)",
+            "fee_label": "$358 divorce / $375 custody (waivable)",
             "fee": {
               "amount_usd": 358,
+              "max_amount_usd": 375,
               "waiver_eligible": true,
-              "cite": "Utah Code §§ 78A-2-301(1)(b)(iv), 78A-2-301(1)(y), 26B-8-128, 81-4-402",
+              "cite": "Utah Code §§ 78A-2-301(1)(b)(iv), (1)(c), (1)(y), 26B-8-128, 81-4-402",
               "effective_from": "2026-05-06"
             },
             "channels": [
@@ -10055,24 +10062,24 @@
             ],
             "official_url": "https://www.utcourts.gov/en/self-help/case-categories/family/divorce.html",
             "official_label": "Divorce guide",
-            "cover_slip_note": "Filing domestic relations petition under Utah Code Title 81 ($350 filing + $8 vital-stats fee under §§ 78A-2-301(1)(b)(iv), (1)(y), waivable under §§ 78A-2-302, 78A-2-304; 30-day waiting period under § 81-4-402; DV mediation exemption under § 81-4-403)."
+            "cover_slip_note": "Filing Title 81 petition ($358 divorce = $350 + $8 vital-stats, or $375 custody/parentage, waivable §§ 78A-2-302(2), (3)(d), 78A-2-304(2); 90-day residency & 30-day wait under § 81-4-402; good-cause DV mediation excusal under § 81-4-403(5))."
           }
         },
         {
           "id": "ut_family_start_waiver_yes",
           "authority_layer": "statute",
-          "cite": "Utah Code §§ 78A-2-302, 78A-2-304, 81-4-105(7)(f)",
+          "cite": "Utah Code §§ 78A-2-302(2), (3)(d), 78A-2-304(2), 81-4-105(7)(f), 81-9-103(7)(c); UCJA Rule 4-508(1)(A)",
           "source_url": "https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html",
           "source_retrieved": "2026-12-05",
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Utah District Court Judge",
-            "bounds": "Judges review financial motions under §§ 78A-2-302 and 78A-2-304 for full or partial waiver of the $358 divorce filing total (+$60 MyPaperwork/OCAP fee under § 78A-2-501(5)(a)), and an approved indigency affidavit mandates waiving divorce orientation fees under § 81-4-105(7)(f).",
+            "bounds": "Judges review financial motions under §§ 78A-2-302(2), (3)(d) and 78A-2-304(2) for full or partial waiver of the $358 divorce or $375 custody/parentage filing total (+$60 MyPaperwork/OCAP fee under § 78A-2-501(5)(a)); an approved fee waiver mandates waiving orientation (§ 81-4-105(7)(f)) and $35 parenting-class (§ 81-9-103(7)(c)) fees.",
             "required_record": "Motion to Waive Fees + active DWS benefit verification"
           },
           "verification": {
             "fact_ref": "active_means_tested_benefit",
-            "legally_sufficient": "Active UT Medicaid, SNAP, FEP, or SSI proof + Motion to Waive Fees waives the $358 divorce total, +$60 OCAP fee (§ 78A-2-501(5)(a)), service, and class fees.",
+            "legally_sufficient": "Active UT Medicaid, SNAP, FEP, or SSI proof + Motion to Waive Fees waives $358 divorce / $375 custody total, +$60 OCAP fee, service, orientation, and $35 parenting class fees.",
             "proof_required": [
               {
                 "id": "benefit_letter",
@@ -10080,7 +10087,7 @@
                 "icon": "check"
               }
             ],
-            "common_oververification": "Clerks must docket your Petition immediately when filed with a Motion to Waive Fees without demanding upfront payment (Utah Code § 78A-2-303)."
+            "common_oververification": "Clerks must docket your Petition with a Motion to Waive Fees under § 78A-2-302(2) and UCJA Rule 4-508(1)(A); legal-aid/pro-bono clients qualify under § 78A-2-302(3)(d)."
           },
           "when": {
             "and": [
@@ -10113,7 +10120,7 @@
             "fee": {
               "amount_usd": 0,
               "waiver_eligible": true,
-              "cite": "Utah Code §§ 78A-2-302, 81-4-105(7)(f)",
+              "cite": "Utah Code §§ 78A-2-302(2), 81-4-105(7)(f), 81-9-103(7)(c)",
               "effective_from": "2024-09-01"
             },
             "channels": [
@@ -10122,26 +10129,26 @@
             ],
             "official_url": "https://www.utcourts.gov/en/self-help/legal-help/procedures/waiver.html",
             "official_label": "Fee waiver",
-            "cover_slip_note": "Requesting Utah Code § 78A-2-302 civil fee waiver and § 81-4-105(7)(f) divorce education fee waiver supported by active DWS means-tested benefit proof."
+            "cover_slip_note": "Requesting Utah Code § 78A-2-302(2) civil fee waiver and § 81-4-105(7)(f) / § 81-9-103(7)(c) divorce education fee waivers supported by active DWS means-tested benefit proof."
           }
         },
         {
           "id": "ut_family_start_waiver_no",
           "authority_layer": "statute",
-          "cite": "Utah Code §§ 78A-2-302, 78A-2-304",
+          "cite": "Utah Code §§ 78A-2-302(2), (3)(d), 78A-2-304(2); UCJA Rule 4-508(1)(A)",
           "source_url": "https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html",
           "source_retrieved": "2026-12-05",
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Utah District Court Judge",
-            "bounds": "Households at <=150% FPL or unable to pay without losing basic necessities may request a full or partial filing fee waiver under §§ 78A-2-302 and 78A-2-304.",
+            "bounds": "Households at <=150% FPL, legal-aid/pro-bono clients (§ 78A-2-302(3)(d)), or unable to pay without losing basic necessities may request a full or partial waiver of the $358 divorce or $375 custody/parentage fee under §§ 78A-2-302(2) and 78A-2-304(2).",
             "required_record": "Motion to Waive Fees and Statement Supporting Motion"
           },
           "verification": {
             "fact_ref": "family_financial_declaration",
-            "legally_sufficient": "Motion to Waive Fees showing household income <= 150% FPL or inability to pay court fees and basic living expenses.",
+            "legally_sufficient": "Motion to Waive Fees showing household income <= 150% FPL, legal-aid/pro-bono representation (§ 78A-2-302(3)(d)), or inability to pay court fees and basic living expenses.",
             "proof_required": [],
-            "common_oververification": "Courts cannot require public-benefit enrollment to consider a § 78A-2-302 fee waiver motion."
+            "common_oververification": "Courts cannot require benefit enrollment for a § 78A-2-302(2) waiver; clerks accept filings (UCJA Rule 4-508(1)(A)) pending § 78A-2-304(2) review."
           },
           "when": {
             "and": [
@@ -10167,12 +10174,13 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 2,
-            "label": "Submit Motion to Waive Fees if <=150% FPL or financial hardship",
-            "fee_label": "$358 (waivable)",
+            "label": "Submit fee waiver if <=150% FPL or hardship",
+            "fee_label": "$358 divorce / $375 custody (waivable)",
             "fee": {
               "amount_usd": 358,
+              "max_amount_usd": 375,
               "waiver_eligible": true,
-              "cite": "Utah Code §§ 78A-2-301(1)(b)(iv), 78A-2-301(1)(y), 78A-2-302",
+              "cite": "Utah Code §§ 78A-2-301(1)(b)(iv), (1)(c), (1)(y), 78A-2-302(2)",
               "effective_from": "2026-05-06"
             },
             "channels": [
@@ -10186,14 +10194,14 @@
         {
           "id": "ut_child_support_low_income_table",
           "authority_layer": "statute",
-          "cite": "Utah Code §§ 81-6-204, 81-6-305, 81-6-209(1)(b)",
+          "cite": "Utah Code §§ 81-6-203, 81-6-204, 81-6-305, 81-6-209(1)(b)",
           "source_url": "https://le.utah.gov/xcode/Title81/Chapter6/81-6-S305.html",
           "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "family_financial_declaration",
-            "legally_sufficient": "Utah Child Support Worksheet applying the § 81-6-305 Low Income Table ($30/mo floor), excluding FEP/SSI/SNAP/Medicaid (§ 81-6-203), and exempting Low Income Table obligors from § 81-6-209 child care.",
+            "legally_sufficient": "Utah Child Support Worksheet using the § 81-6-305 Low Income Table ($30/mo floor), excluding FEP/SSI/SNAP/Medicaid (§ 81-6-203), and exempting Low Income Table parents from § 81-6-209 child care.",
             "proof_required": [
               {
                 "id": "ut_support_worksheet",
@@ -10201,8 +10209,8 @@
                 "icon": "document"
               }
             ],
-            "common_oververification": "FEP, SSI, Medicaid, and SNAP cannot be counted on income forms (§ 81-6-203), and Low Income Table obligors owe no Jan. 2027 minimal child care add-on (§ 81-6-209(1)(b)).",
-            "rule_guardrail": "Utah Office of Recovery Services (ORS) opens administrative child support cases for $0 application fee."
+            "common_oververification": "FEP, SSI, Medicaid, and SNAP cannot be counted on income forms (§ 81-6-203), and Low Income Table parents owe no minimal child care add-on (§ 81-6-209(1)(b)).",
+            "rule_guardrail": "Utah ORS charges $0 to apply, then 6% on ongoing payments (max $12/mo, waived on Cash/Medicaid) plus $35/yr once $550 is collected."
           },
           "when": {
             "==": [
@@ -10216,7 +10224,7 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "Open a $0 Utah ORS support case & check the § 81-6-305 Low Income Table",
+            "label": "Open a $0 Utah ORS case & check Low Income Table",
             "fee_label": "$0 application",
             "fee": {
               "amount_usd": 0,
@@ -10235,18 +10243,18 @@
         {
           "id": "ut_family_modify_or_enforce",
           "authority_layer": "statute",
-          "cite": "Utah Code §§ 81-6-212, 81-9-208, 78A-2-301(1)(q), 78A-2-501(5)(b); Utah R. Civ. P. 7B",
+          "cite": "Utah Code §§ 81-6-212(3)–(4), 81-9-208(1)(a)–(b), 78A-2-301(1)(q), (2), 78A-2-501(5)(b); Utah R. Civ. P. 7B",
           "source_url": "https://le.utah.gov/xcode/Title81/Chapter6/81-6-S212.html",
           "source_retrieved": "2026-12-05",
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Utah District Court Judge or Domestic Relations Commissioner",
-            "bounds": "Custody/parent-time modifications require a substantial and material change in circumstances (§ 81-9-208); child support may adjust by motion after 3 years with a >=10% difference or upon a >=30% permanent income change (§ 81-6-212).",
-            "required_record": "Petition to Modify ($100 fee under § 78A-2-301(1)(q), waivable) or Motion to Enforce Order (URCP 7B)"
+            "bounds": "Custody modification requires a material and substantial change in circumstances (§ 81-9-208(1)(a)), while parent-time-only modification uses a separate, lower change-in-circumstances and best-interests standard (§ 81-9-208(1)(b)); child support modifies after 3 years with >=10% difference or upon >=30% permanent income change and >=15% guidelines difference (§ 81-6-212(3)–(4)).",
+            "required_record": "Petition to Modify ($100 fee under § 78A-2-301(1)(q), waivable) or URCP 7B Motion to Enforce Order ($0 under § 78A-2-301(2))"
           },
           "verification": {
             "fact_ref": "parentage_or_orientation_record",
-            "legally_sufficient": "Petition to Modify ($100 under § 78A-2-301(1)(q)) or URCP 7B Motion to Enforce ($0–$35; $0 OCAP post-pleading fee under § 78A-2-501(5)(b)).",
+            "legally_sufficient": "Petition to Modify ($100 under § 78A-2-301(1)(q)) or URCP 7B Motion to Enforce ($0 under § 78A-2-301(2); $0 OCAP post-pleading fee under § 78A-2-501(5)(b)).",
             "proof_required": [
               {
                 "id": "current_ut_decree",
@@ -10254,7 +10262,7 @@
                 "icon": "calendar"
               }
             ],
-            "common_oververification": "Enforcing existing parent-time by URCP 7B Motion to Enforce does not require filing a $358 new lawsuit, and post-pleading motions in OCAP carry $0 document fee (§ 78A-2-501(5)(b))!",
+            "common_oververification": "Enforcing parent-time via URCP 7B Motion to Enforce is $0 (§ 78A-2-301(2); $0 OCAP fee § 78A-2-501(5)(b)) and does not require a new case; parent-time uses § 81-9-208(1)(b).",
             "rule_guardrail": "Moving >=150 miles from the other parent's residence requires 60 days' advance written relocation notice under Utah Code § 81-9-209."
           },
           "when": {
@@ -10269,13 +10277,13 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "File URCP 7B Motion to Enforce or Petition to Modify (§ 81-6-212 / § 81-9-208)",
-            "fee_label": "$0-$100 (waivable)",
+            "label": "File URCP 7B Motion to Enforce or Petition to Modify",
+            "fee_label": "$0 enforce / $100 modify (waivable)",
             "fee": {
               "amount_usd": 0,
               "max_amount_usd": 100,
               "waiver_eligible": true,
-              "cite": "Utah Code §§ 81-6-212, 78A-2-301(1)(q)",
+              "cite": "Utah Code §§ 81-6-212(3)–(4), 81-9-208(1)(b), 78A-2-301(1)(q), (2)",
               "effective_from": "2024-09-01"
             },
             "channels": [
@@ -10289,13 +10297,13 @@
         {
           "id": "ut_family_modify_waiver_yes",
           "authority_layer": "statute",
-          "cite": "Utah Code § 78A-2-302",
+          "cite": "Utah Code §§ 78A-2-302(2), (3)(d), 78A-2-304(2); UCJA Rule 4-508(1)(A)",
           "source_url": "https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html",
           "source_retrieved": "2026-12-05",
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Utah District Court Judge",
-            "bounds": "Judges waive modification or motion fees in whole or part under Utah Code § 78A-2-302.",
+            "bounds": "Judges waive modification fees in whole or part under Utah Code §§ 78A-2-302(2), (3)(d) and 78A-2-304(2); clerks accept filings under UCJA Rule 4-508(1)(A).",
             "required_record": "Motion to Waive Fees + active DWS benefit letter"
           },
           "verification": {
@@ -10336,12 +10344,12 @@
           ],
           "action_step": {
             "order": 2,
-            "label": "Attach Motion to Waive Fees + DWS benefit letter to waive modification fees",
+            "label": "Attach fee waiver + benefit letter for modification",
             "fee_label": "$0 if waived",
             "fee": {
               "amount_usd": 0,
               "waiver_eligible": true,
-              "cite": "Utah Code § 78A-2-302",
+              "cite": "Utah Code § 78A-2-302(2)",
               "effective_from": "2022-05-04"
             },
             "channels": [
@@ -10355,18 +10363,18 @@
         {
           "id": "ut_family_modify_waiver_no",
           "authority_layer": "statute",
-          "cite": "Utah Code §§ 78A-2-301(1)(q), 78A-2-302",
+          "cite": "Utah Code §§ 78A-2-301(1)(q), 78A-2-302(2), (3)(d), 78A-2-304(2); UCJA Rule 4-508(1)(A)",
           "source_url": "https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html",
           "source_retrieved": "2026-12-05",
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Utah District Court Judge",
-            "bounds": "Household income <=150% FPL or financial hardship supports full or partial modification fee waiver under § 78A-2-302.",
+            "bounds": "Household income <=150% FPL, legal-aid/pro-bono representation (§ 78A-2-302(3)(d)), or financial hardship supports full or partial modification fee waiver under §§ 78A-2-302(2) and 78A-2-304(2).",
             "required_record": "Motion to Waive Fees"
           },
           "verification": {
             "fact_ref": "family_financial_declaration",
-            "legally_sufficient": "Motion to Waive Fees showing household income <= 150% FPL or inability to pay court costs and basic necessities.",
+            "legally_sufficient": "Motion to Waive Fees showing household income <= 150% FPL, legal-aid/pro-bono status (§ 78A-2-302(3)(d)), or inability to pay court costs and basic necessities.",
             "proof_required": [],
             "common_oververification": null
           },
@@ -10394,12 +10402,12 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 2,
-            "label": "Submit Motion to Waive Fees if <=150% FPL when filing a modification",
+            "label": "Submit a fee waiver if <=150% FPL when modifying",
             "fee_label": "$100 (waivable)",
             "fee": {
               "amount_usd": 100,
               "waiver_eligible": true,
-              "cite": "Utah Code §§ 78A-2-301(1)(q), 78A-2-302",
+              "cite": "Utah Code §§ 78A-2-301(1)(q), 78A-2-302(2)",
               "effective_from": "2022-05-04"
             },
             "channels": [
@@ -10494,31 +10502,26 @@
         {
           "id": "ut_court_name_change_42_1_1",
           "authority_layer": "statute",
-          "cite": "Utah Code §§ 42-1-1, 42-1-2, 78A-2-301",
+          "cite": "Utah Code §§ 42-1-1(3)(a), 42-1-2, 53-29-303, 78A-2-301",
           "source_url": "https://le.utah.gov/xcode/Title42/Chapter1/42-1-S1.html",
           "source_retrieved": "2026-12-05",
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Utah District Court Judge",
-            "bounds": "Petitioner must be a bona fide resident of the filing county for at least 1 year (§ 42-1-1), obtain a Department of Corrections Offender Registry certification prior to hearing, and show proper cause without fraud or wrongful intent (§ 42-1-2).",
-            "required_record": "Verified Petition for Name Change + Offender Registry Certification"
+            "bounds": "Petitioner must be a bona fide resident of the filing county for at least 1 year (§ 42-1-1), attest in the petition whether Title 53, Ch. 29 offender registration applies (§ 42-1-1(3)(a); registered offenders give 30-day advance notice to DPS/BCI under § 53-29-303), and show proper cause without fraud or wrongful intent (§ 42-1-2).",
+            "required_record": "Verified Petition for Name Change (with § 42-1-1(3)(a) Title 53, Ch. 29 attestation)"
           },
           "verification": {
             "fact_ref": "legal_identity_and_name_order",
-            "legally_sufficient": "Verified District Court Petition for Name Change after >=1 year county residency, PLUS Utah Department of Corrections Offender & Child Abuse Registry Certification.",
+            "legally_sufficient": "Verified District Court Petition for Name Change after >=1 year county residency, attesting Title 53, Ch. 29 offender-registration status under § 42-1-1(3)(a).",
             "proof_required": [
-              {
-                "id": "ut_offender_cert",
-                "label": "DOC certification",
-                "icon": "check"
-              },
               {
                 "id": "ut_name_petition",
                 "label": "Name Petition",
                 "icon": "scale"
               }
             ],
-            "common_oververification": "Utah requires NO newspaper publication for adult name changes — but do NOT skip the mandatory Department of Corrections registry certification before filing/hearing!",
+            "common_oververification": "No newspaper publication or DOC certification is required (DOC cert repealed May 7, 2025, Ch. 291 & Ch. 299); only Title 53, Ch. 29 registrants notify DPS/BCI (§ 53-29-303).",
             "rule_guardrail": "$375 fee (+$60 OCAP § 78A-2-501(5)(a), waivable § 78A-2-302). Need safety privacy? Move under UCJA Rule 4-202.04 to seal records."
           },
           "when": {
@@ -10533,7 +10536,7 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "Get DOC certification, then file Name Petition",
+            "label": "File verified Name Petition in District Court",
             "fee_label": "$375 (waivable)",
             "fee": {
               "amount_usd": 375,
@@ -10547,19 +10550,19 @@
             ],
             "official_url": "https://www.utcourts.gov/en/self-help/case-categories/family/name-change/sex-change.html",
             "official_label": "Name-change packet",
-            "cover_slip_note": "Filing verified Petition for Adult Name Change under Utah Code § 42-1-1 with required Department of Corrections registry certification attached."
+            "cover_slip_note": "Filing verified Petition for Adult Name Change under Utah Code § 42-1-1 with Title 53, Ch. 29 attestation under § 42-1-1(3)(a) (DOC certification repealed May 7, 2025, Ch. 291 & Ch. 299; § 53-29-303 notice applies only to registered offenders)."
           }
         },
         {
           "id": "ut_id_waiver_yes",
           "authority_layer": "statute",
-          "cite": "Utah Code § 78A-2-302",
+          "cite": "Utah Code §§ 78A-2-302(2), (3)(d), 78A-2-304(2); UCJA Rule 4-508(1)(A)",
           "source_url": "https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html",
           "source_retrieved": "2026-12-05",
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Utah District Court Judge",
-            "bounds": "Judges waive the $375 District Court petition fee (+$60 OCAP fee if applicable) in whole or part upon Motion to Waive Fees under §§ 78A-2-302 and 78A-2-304.",
+            "bounds": "Judges waive the $375 District Court petition fee (+$60 OCAP fee if applicable) in whole or part upon Motion to Waive Fees under Utah Code § 78A-2-302(2) and § 78A-2-304(2) (post-waiver review), including § 78A-2-302(3)(d) legal-aid or pro-bono representation.",
             "required_record": "Motion to Waive Fees + active DWS benefit verification"
           },
           "verification": {
@@ -10572,7 +10575,7 @@
                 "icon": "check"
               }
             ],
-            "common_oververification": "Clerks must docket the petition immediately while the judge reviews your Motion to Waive Fees (Utah Code § 78A-2-303)."
+            "common_oververification": "Clerks must docket the petition when filed with a Motion to Waive Fees (§ 78A-2-302(2); UCJA Rule 4-508(1)(A)); legal-aid/pro-bono clients qualify under § 78A-2-302(3)(d)."
           },
           "when": {
             "and": [
@@ -10608,7 +10611,7 @@
             "fee": {
               "amount_usd": 0,
               "waiver_eligible": true,
-              "cite": "Utah Code § 78A-2-302",
+              "cite": "Utah Code § 78A-2-302(2)",
               "effective_from": "2022-05-04"
             },
             "channels": [
@@ -10622,20 +10625,20 @@
         {
           "id": "ut_id_waiver_no",
           "authority_layer": "statute",
-          "cite": "Utah Code §§ 78A-2-302, 78A-2-304",
+          "cite": "Utah Code §§ 78A-2-302(2), (3)(d), 78A-2-304(2); UCJA Rule 4-508(1)(A)",
           "source_url": "https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html",
           "source_retrieved": "2026-12-05",
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Utah District Court Judge",
-            "bounds": "Household income <=150% FPL or financial hardship supports full or partial waiver of the $375 filing fee under § 78A-2-302.",
+            "bounds": "Household income <=150% FPL, legal-aid/pro-bono representation (§ 78A-2-302(3)(d)), or financial hardship supports full or partial waiver under § 78A-2-302(2) and § 78A-2-304(2).",
             "required_record": "Motion to Waive Fees and financial declaration"
           },
           "verification": {
             "fact_ref": "legal_identity_and_name_order",
-            "legally_sufficient": "Motion to Waive Fees showing household income <= 150% FPL or inability to pay the $375 fee and basic living necessities.",
+            "legally_sufficient": "Motion to Waive Fees showing household income <= 150% FPL, legal-aid/pro-bono representation (§ 78A-2-302(3)(d)), or inability to pay the $375 fee and basic necessities.",
             "proof_required": [],
-            "common_oververification": "Courts cannot require public-benefit enrollment to evaluate a § 78A-2-302 fee waiver motion."
+            "common_oververification": "Courts cannot require benefit enrollment to evaluate a § 78A-2-302(2) waiver, and clerks accept filings under UCJA Rule 4-508(1)(A) pending § 78A-2-304(2) post-waiver review."
           },
           "when": {
             "and": [
@@ -10669,7 +10672,7 @@
             "fee": {
               "amount_usd": 375,
               "waiver_eligible": true,
-              "cite": "Utah Code § 78A-2-302",
+              "cite": "Utah Code § 78A-2-302(2)",
               "effective_from": "2022-05-04"
             },
             "channels": [
@@ -10683,7 +10686,7 @@
         {
           "id": "ut_ssa_and_dld_sequence",
           "authority_layer": "regulation",
-          "cite": "20 C.F.R. § 422.110; Utah Code §§ 53-3-105(25), 53-3-105(30)(a), 53-3-216",
+          "cite": "20 C.F.R. § 422.110; Utah Code §§ 53-3-105(25), 53-3-105(30)(a), 53-3-216(1)(a), (2)",
           "source_url": "https://www.ecfr.gov/current/title-20/chapter-III/part-422/subpart-B/section-422.110",
           "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
@@ -10699,7 +10702,7 @@
               }
             ],
             "common_oververification": "Social Security charges $0 for an updated card; bring a court-certified order (not a plain photocopy) to both SSA and Utah DLD.",
-            "rule_guardrail": "Notify Utah DLD within 10 days of a legal name change (Utah Code § 53-3-216); wait 1–2 business days after SSA so electronic verification matches."
+            "rule_guardrail": "Wait 1–2 business days after SSA so electronic checks match. Utah Code § 53-3-216(2) sets no 10-day limit for name changes (the 10-day rule in § 53-3-216(1)(a) is address-only)."
           },
           "when": {
             "==": [
@@ -10730,32 +10733,27 @@
         {
           "id": "ut_sex_designation_26b_8_111",
           "authority_layer": "statute",
-          "cite": "Utah Code § 26B-8-111 (SB 93 / HB 257)",
+          "cite": "Utah Code §§ 26B-8-111, 53-29-303; UCJA Rule 4-202.02",
           "source_url": "https://le.utah.gov/xcode/Title26B/Chapter8/26B-8-S111.html",
           "source_retrieved": "2026-12-05",
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Utah District Court Judge",
-            "bounds": "Unlike OR and WA self-attestation, Utah requires a District Court order under § 26B-8-111 supported by DOC registry certification, objective evidence of clinical treatment/transition, and >=6 months of outward expression (barred for minors under 18 except intersex/chromosomal conditions; 'X' markers are not issued).",
-            "required_record": "Verified Sex Designation Petition + DOC Registry Certification + medical/transition evidence"
+            "bounds": "Unlike OR/WA self-attestation, Utah requires a District Court order under § 26B-8-111 with Title 53, Ch. 29 petition attestation (§ 26B-8-111(2)(c)(i); registered offenders give 30-day advance DPS/BCI notice under § 53-29-303), clinical transition evidence, and >=6 months outward expression (M or F only). Minors age 15 years, 6 months or older may petition with custodial parent/guardian permission and a court-appointed GAL (effective at age 16; only under 15.5 are barred, § 26B-8-111(3)–(4)).",
+            "required_record": "Verified Sex Designation Petition (§ 26B-8-111(2)(c)(i) attestation) + clinical/transition evidence"
           },
           "verification": {
             "fact_ref": "legal_identity_and_name_order",
-            "legally_sufficient": "District Court order under § 26B-8-111 finding DOC registry clearance, clinical medical transition evidence (not self-attestation), and >=6 months outward expression (M or F only).",
+            "legally_sufficient": "District Court order under § 26B-8-111 with Title 53, Ch. 29 petition attestation, clinical transition evidence, and >=6 months expression (M/F; minors 15.5+ w/ parent permission & GAL, effective 16).",
             "proof_required": [
-              {
-                "id": "ut_doc_cert_sex",
-                "label": "DOC Offender Registry certification",
-                "icon": "check"
-              },
               {
                 "id": "ut_clinical_evidence",
                 "label": "Clinical evidence & 6-mo history",
                 "icon": "document"
               }
             ],
-            "common_oververification": "You can combine a legal name change and § 26B-8-111 sex-designation petition into ONE District Court case to pay/waive only a single $375 filing fee!",
-            "rule_guardrail": "PRIVACY NOTE: Under § 26B-8-111(6), amended Utah birth certificates display an amendment history note, and DLD requires an amended birth record or passport (M or F)."
+            "common_oververification": "No DOC certification is required (repealed May 7, 2025, Ch. 291 & 299). Combine name & sex-designation into one District Court case for a single $375 fee.",
+            "rule_guardrail": "Birth records omit amended fields unless requested (§ 26B-8-111(6)(a)(i); DHHS keeps history). UCJA Rule 4-202.02: petitions are private; final orders are public unless sealed."
           },
           "when": {
             "==": [
@@ -10769,7 +10767,7 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "Obtain DOC certification & clinical evidence, then file combined District Court petition",
+            "label": "Gather clinical evidence and file a District Court petition",
             "fee_label": "$375 (waivable)",
             "fee": {
               "amount_usd": 375,
@@ -10783,20 +10781,20 @@
             ],
             "official_url": "https://www.utcourts.gov/en/self-help/case-categories/family/name-change/sex-change.html",
             "official_label": "Utah § 26B-8-111 forms",
-            "cover_slip_note": "Petitioning Utah District Court under Utah Code § 26B-8-111 (combining adult name change under § 42-1-1 if requested under a single filing fee)."
+            "cover_slip_note": "Petitioning District Court under Utah Code § 26B-8-111 (minors 15.5+ with parent permission and GAL, effective 16) with § 26B-8-111(2)(c)(i) attestation. Under UCJA Rule 4-202.02, pleadings are private while the final order is public unless separately sealed."
           }
         },
         {
           "id": "ut_homeless_free_id_and_birth_record",
           "authority_layer": "statute",
-          "cite": "Utah Code §§ 53-3-105(30)(c)(i)-(ii), (31)(b), (32)(b), (39); 53-3-808; 26B-8-113",
+          "cite": "Utah Code §§ 53-3-105(30)(c)(i)-(iii), (31)(b), (32)(b), (39), 53-3-808, 26B-8-113; Utah Admin. Code R708-41",
           "source_url": "https://le.utah.gov/xcode/Title53/Chapter3/53-3-S808.html",
           "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "legal_identity_and_name_order",
-            "legally_sufficient": "Provider homelessness verification waives 100% ($0) for a UT ID (§ 53-3-105(30)(c)(ii)) & UT birth record (§ 26B-8-113); $0 Class D DL (§ 53-3-105(39)) is under-26 foster youth only ($52/$23 26+).",
+            "legally_sufficient": "Provider verification (R708-41) + § 53-3-808 affidavit waive UT ID (§ 53-3-105(30)(c)(ii)) & birth copy (§ 26B-8-113) fees to $0; <26 foster ID ((30)(c)(iii)) & DL ((39)) are $0.",
             "proof_required": [
               {
                 "id": "ut_homeless_verification",
@@ -10804,8 +10802,8 @@
                 "icon": "key"
               }
             ],
-            "common_oververification": "Utah DLD cannot demand utility bills or lease proof from unhoused applicants using an approved provider's address under Utah Code § 53-3-808.",
-            "rule_guardrail": "Born in UT? Get $0 birth copy (§ 26B-8-113), then bring + provider note to DLD for $0 UT ID ($0 Class D DL only if under 26 w/ DCFS foster custody)."
+            "common_oververification": "Utah DLD cannot demand utility bills or lease proof when you present approved provider residency verification (R708-41) and a § 53-3-808 indigent waiver affidavit.",
+            "rule_guardrail": "Born in UT? Get $0 birth copy (§ 26B-8-113), then bring + provider note to DLD for $0 UT ID ($0 Class D DL under § 53-3-105(39) or ID under (30)(c)(iii) for <26 foster youth)."
           },
           "when": {
             "==": [
@@ -10819,19 +10817,19 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "Get provider verification for a $0 Utah birth copy & $0 Utah ID card",
+            "label": "Get provider verification for $0 UT birth copy & ID",
             "fee_label": "$0 UT ID & birth",
             "fee": {
               "amount_usd": 0,
-              "cite": "Utah Code §§ 53-3-105(30)(c)(ii), (39), 53-3-808, 26B-8-113",
+              "cite": "Utah Code §§ 53-3-105(30)(c)(ii)-(iii), (39), 53-3-808, 26B-8-113; R708-41",
               "effective_from": "2023-05-03"
             },
             "channels": [
               "in_person"
             ],
-            "official_url": "https://dld.utah.gov/",
+            "official_url": "https://dld.utah.gov/homeless-fee-waiver/",
             "official_label": "Utah DLD fee-waiver info",
-            "cover_slip_note": "Requesting $0 homelessness exemption for certified UT birth record (§ 26B-8-113) and UT ID card (§§ 53-3-105(30)(c)(ii), (31)(b), (32)(b), 53-3-808; § 53-3-105(39) Class D DL is under-26 DCFS foster youth only)."
+            "cover_slip_note": "Requesting $0 homelessness exemption for certified UT birth record (§ 26B-8-113) and UT ID card (§§ 53-3-105(30)(c)(ii)-(iii), (31)(b), (32)(b), 53-3-808; Utah Admin. Code R708-41; § 53-3-105(39) Class D DL is under-26 DCFS foster youth only)."
           }
         }
       ]
@@ -10881,7 +10879,7 @@
             {
               "value": "change_locks",
               "label": "Stay and change locks",
-              "cue": "24-hr / next-business-day lock rule",
+              "cue": "Utah Code § 57-22-5.1 lock rules",
               "icon": "key"
             },
             {
@@ -10897,18 +10895,18 @@
         {
           "id": "ut_78b_7_protective_orders",
           "authority_layer": "statute",
-          "cite": "Utah Code §§ 78B-7-105(4), 78B-7-601, 78B-7-402, 78B-7-503, 78B-7-701",
+          "cite": "Utah Code §§ 78B-7-105(4), 78B-7-601, 78B-7-604, 78B-7-606, 78B-7-402, 78B-7-503, 78B-7-701(5), (7)",
           "source_url": "https://le.utah.gov/xcode/Title78B/Chapter7/78B-7-S105.html",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Utah District Court Judge or Domestic Relations Commissioner",
-            "bounds": "Judges review sworn MyPaperwork/OCAP petitions same-day/ex parte for Cohabitant Abuse (§ 78B-7-601), Dating Violence (§ 78B-7-402), Sexual Violence (§ 78B-7-503), or Civil Stalking Injunctions (§ 78B-7-701), setting a protective-order hearing within 21 days (§ 78B-7-604).",
+            "bounds": "Judges review sworn MyPaperwork/OCAP temporary order petitions for Cohabitant (§ 78B-7-601), Dating (§ 78B-7-402), or Sexual Violence (§ 78B-7-503) protective orders with automatic 21-day hearings (§ 78B-7-604; Cohabitant criminal provisions last 3 years and civil provisions 150 days under § 78B-7-606). Civil Stalking Injunctions (§ 78B-7-701(5), (7)) hold a hearing only if respondent requests one in writing within 10 days of service.",
             "required_record": "Sworn Request for Protective Order or Civil Stalking Injunction ($0 filing & service)"
           },
           "verification": {
             "fact_ref": "domestic_safety_verification",
-            "legally_sufficient": "Sworn MyPaperwork/OCAP petition matching your relationship: Cohabitant (spouse/ex/shared child/co-resident), Dating, Sexual Violence, or Civil Stalking Injunction (2+ acts).",
+            "legally_sufficient": "Sworn MyPaperwork/OCAP petition matching your relationship: Cohabitant (spouse, ex, shared child, co-resident), Dating, Sexual Violence, or Civil Stalking (2+ acts).",
             "proof_required": [
               {
                 "id": "ut_po_petition",
@@ -10916,8 +10914,8 @@
                 "icon": "shield"
               }
             ],
-            "common_oververification": "Filing, certified copies, and sheriff service are 100% $0 across all Utah protective orders and stalking injunctions (§ 78B-7-105(4)); no police report is required.",
-            "rule_guardrail": "Unlike WA's single form, Utah separates Cohabitant, Dating, Sexual Violence, and Stalking orders — MyPaperwork/OCAP routes you to the exact form automatically!"
+            "common_oververification": "Filing, certified copies, and sheriff service are $0 across all Utah protective orders and stalking injunctions (§ 78B-7-105(4)); no police report is required.",
+            "rule_guardrail": "Cohabitant/Dating/Sexual Violence POs set a 21-day hearing (§ 78B-7-606: 3-yr criminal / 150-day civil); Stalking Injunctions set a hearing only on 10-day written request."
           },
           "when": {
             "==": [
@@ -10930,10 +10928,10 @@
           "clocks": [
             {
               "trigger": "filing_date",
-              "start_label": "Ex parte order issued",
-              "deadline_label": "Hearing set: within 21 days",
+              "start_label": "Temporary order issued",
+              "deadline_label": "PO hearing: 21d (Stalking: if requested)",
               "after_label": "Final protective order",
-              "consequence": "Courts set the protective-order hearing within 21 days after issuing an ex parte order (Utah Code § 78B-7-604).",
+              "consequence": "Cohabitant, Dating & Sexual POs set a 21-day hearing; Stalking holds one only if requested within 10 days of service.",
               "days": 21,
               "unit": "calendar_court",
               "ics_title": "Utah 21-day protective order hearing window"
@@ -10944,7 +10942,7 @@
           ],
           "action_step": {
             "order": 1,
-            "label": "Prepare and file a $0 Utah Protective Order or Stalking Injunction in MyPaperwork",
+            "label": "File a $0 Utah Protective Order or Stalking Injunction",
             "fee_label": "$0 filing & service",
             "fee": {
               "amount_usd": 0,
@@ -10964,14 +10962,14 @@
         {
           "id": "ut_57_22_5_1_lease_termination",
           "authority_layer": "statute",
-          "cite": "Utah Code § 57-22-5.1(4)",
+          "cite": "Utah Code § 57-22-5.1(1)(a)(ii), (1)(h), (4)(d), (5)–(7)",
           "source_url": "https://le.utah.gov/xcode/Title57/Chapter22/57-22-S5.1.html",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "domestic_safety_verification",
-            "legally_sufficient": "Written termination notice + protective order/stalking injunction OR police report, lease compliance, AND either 45 days' written notice OR 15 days' rent payment (§ 57-22-5.1(4)).",
+            "legally_sufficient": "Written notice + final protective order/stalking injunction (not temporary) or police report showing non-aggressor, 15-day vacate with occupancy rent, and 1 month's rent fee.",
             "proof_required": [
               {
                 "id": "ut_written_exit_notice",
@@ -10982,17 +10980,17 @@
             "proof_any_of": [
               {
                 "id": "ut_protective_order_copy",
-                "label": "Protective order / injunction",
+                "label": "Final protective order / injunction",
                 "icon": "shield"
               },
               {
                 "id": "ut_police_report_copy",
-                "label": "Law-enforcement report",
+                "label": "Police report (non-aggressor)",
                 "icon": "document"
               }
             ],
-            "common_oververification": "Once you satisfy Utah Code § 57-22-5.1(4) (either 45 days' notice OR 15 days' rent), the owner cannot charge remainder-of-lease rent or extra lease-break penalties!",
-            "rule_guardrail": "Unlike OR/WA ($0 fee), Utah § 57-22-5.1(4) requires 45 days' notice OR 15 days' rent if leaving sooner, plus a protective order/injunction or police report."
+            "common_oververification": "Under § 57-22-5.1(5), <30-day DV noncompliance is excused; once notice, 1-month rent fee, and 15-day move-out are met, owners cannot charge remaining rent (§ 57-22-5.1(4)(d), (6)).",
+            "rule_guardrail": "Temporary orders do not qualify (§ 57-22-5.1(1)(a)(ii)), and exit is barred after an eviction notice (§ 57-22-5.1(7)). Pay fee on later of notice or move-out."
           },
           "when": {
             "==": [
@@ -11006,31 +11004,26 @@
             {
               "trigger": "notice_date",
               "start_label": "Notice delivered",
-              "deadline_label": "45 days (or pay 15d rent)",
+              "deadline_label": "Vacate within 15 days",
               "after_label": "Lease obligations end",
-              "consequence": "Give 45 days' written notice to pay $0 termination fee, OR vacate immediately and pay 15 days' rent (§ 57-22-5.1(4)).",
-              "days": 45,
+              "consequence": "Vacate within 15 calendar days, pay occupancy rent during those 15 days, and pay 1 month's rent termination fee.",
+              "days": 15,
               "unit": "calendar",
-              "ics_title": "Utah § 57-22-5.1 45-day survivor lease-exit window"
+              "ics_title": "Utah § 57-22-5.1 15-day survivor lease-exit deadline"
             }
           ],
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "Deliver written § 57-22-5.1 notice + protective order/police report (45d notice or 15d rent)",
-            "fee_label": "$0 w/ 45d notice (or 15d rent)",
-            "fee": {
-              "amount_usd": 0,
-              "cite": "Utah Code § 57-22-5.1(4)",
-              "effective_from": "2020-07-01"
-            },
+            "label": "Give written exit notice + final order or police report",
+            "fee_label": "1 mo. rent + occupancy",
             "channels": [
               "in_person",
               "mail"
             ],
             "official_url": "https://www.utcourts.gov/en/self-help/case-categories/housing.html",
             "official_label": "Utah DV housing rights",
-            "cover_slip_note": "Notice of Crime Victim Lease Termination under Utah Code § 57-22-5.1(4) with statutory protective order or police report attached."
+            "cover_slip_note": "Notice of Crime Victim Lease Termination under Utah Code § 57-22-5.1(1), (4)–(7) with final protective order/injunction or non-predominant-aggressor police report attached, paying 1 month's rent termination fee and 15-day occupancy rent."
           },
           "sequence_note": {
             "text": "After move-out, track your 30-day deposit:",
@@ -11041,23 +11034,23 @@
         {
           "id": "ut_57_22_5_1_lock_change",
           "authority_layer": "statute",
-          "cite": "Utah Code § 57-22-5.1(3)",
+          "cite": "Utah Code § 57-22-5.1(2)–(3), (10)",
           "source_url": "https://le.utah.gov/xcode/Title57/Chapter22/57-22-S5.1.html",
-          "source_retrieved": "2026-12-04",
+          "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "domestic_safety_verification",
-            "legally_sufficient": "Protective order/injunction or police report (court exclusion order if perpetrator is a co-tenant) + lock cost requires owner to rekey by end of NEXT business day (§ 57-22-5.1(3)).",
+            "legally_sufficient": "Final protective order/injunction or police report + written request + reasonable lock cost requires landlord lock replacement (§ 57-22-5.1(2)–(3)).",
             "proof_required": [
               {
                 "id": "ut_lock_proof",
-                "label": "Protective order or police report",
+                "label": "Final order or police report",
                 "icon": "key"
               }
             ],
-            "common_oververification": "Landlords cannot withhold a key from you or give a new key to an excluded perpetrator once served with a court exclusion order (Utah Code § 57-22-5.1(3)).",
-            "rule_guardrail": "Also protected: landlords cannot evict or penalize you for calling 911 or emergency assistance for domestic violence, stalking, or sexual assault (§ 57-22-5.1(2))!"
+            "common_oververification": "No co-tenant exclusion order is needed: under § 57-22-5.1(3)(d)–(e), the landlord must refuse a key to the perpetrator even without an exclusion order.",
+            "rule_guardrail": "Landlords also cannot evict or penalize you for calling 911 or emergency help for domestic violence, stalking, or sexual assault (§ 57-22-5.1(10))."
           },
           "when": {
             "==": [
@@ -11067,35 +11060,19 @@
               "change_locks"
             ]
           },
-          "clocks": [
-            {
-              "trigger": "notice_date",
-              "start_label": "Request + proof given",
-              "deadline_label": "1 business day",
-              "after_label": "Tenant may rekey (after 24h)",
-              "consequence": "Owner must rekey by end of next business day, or you may install a new lock after 24 hours (§ 57-22-5.1(3)).",
-              "days": 1,
-              "unit": "judicial",
-              "ics_title": "Utah next-business-day survivor lock-change deadline"
-            }
-          ],
+          "clocks": [],
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "Give owner your order/police report to change locks by end of next business day",
+            "label": "Give owner final order or police report to rekey locks",
             "fee_label": "Reasonable lock cost",
-            "fee": {
-              "amount_usd": 0,
-              "cite": "Utah Code § 57-22-5.1(3)",
-              "effective_from": "2020-07-01"
-            },
             "channels": [
               "in_person",
               "mail"
             ],
             "official_url": "https://www.utcourts.gov/en/self-help/case-categories/housing.html",
             "official_label": "Lock-change steps",
-            "cover_slip_note": "Requesting dwelling lock change by end of next business day under Utah Code § 57-22-5.1(3) with qualifying documentation attached."
+            "cover_slip_note": "Requesting dwelling lock change under Utah Code § 57-22-5.1(2)–(3) with qualifying documentation attached; landlord must refuse keys to the perpetrator under § 57-22-5.1(3)(d)–(e)."
           }
         },
         {
@@ -11252,17 +11229,17 @@
       "decision_mode": "judgment_bound",
       "discretion": {
         "authority_holder": "Utah District or Justice Court Judge",
-        "bounds": "Under Utah Code §§ 78A-2-302–304, a judge reviews the Motion to Waive Fees and financial declaration (means-tested benefit receipt or income <= 150% FPL supports full or partial waiver); § 81-4-105(7)(f) waives the divorce orientation course fee upon filing a § 78A-2-302 indigency affidavit.",
+        "bounds": "Under Utah Code § 78A-2-302(2), (3)(d) and § 78A-2-304(2) (post-waiver review), a judge reviews the Motion to Waive Fees and financial declaration (means-tested benefit receipt, legal-aid/pro-bono representation, or income <= 150% FPL supports full or partial waiver); § 81-4-105(7)(f) and § 81-9-103(7)(c) waive the divorce orientation ($15 live / $30 online) and $35 parenting-class fees upon filing an approved § 78A-2-302 indigency affidavit.",
         "required_record": "Free Utah Courts Motion to Waive Fees and Statement Supporting Motion with benefit proof"
       },
-      "cite": "Utah Code §§ 78A-2-302, 78A-2-304; Utah Code § 81-4-105(7)(f)",
+      "cite": "Utah Code §§ 78A-2-302(2), (3)(d), 78A-2-304(2), 81-4-105(7)(c)–(d), (7)(f), 81-9-103(7)(c); UCJA Rule 4-508(1)(A)",
       "source_url": "https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html",
-      "also_requires": "Filing Utah Courts Motion to Waive Fees alongside your civil complaint, answer, petition, or divorce orientation enrollment.",
+      "also_requires": "Filing Utah Courts Motion to Waive Fees with your complaint, answer, petition, or orientation/parenting enrollment.",
       "official_url": "https://www.utcourts.gov/en/self-help/legal-help/procedures/waiver.html",
       "official_label": "Get Utah fee waiver forms",
-      "friction_bypassed": "Supports waiving civil filing fees, sheriff service fees, and the mandatory $15–$30 divorce orientation course fee.",
-      "cover_slip_text": "Attached is active enrollment proof in Utah Medicaid, SNAP, FEP/TANF, or SSI with my Motion to Waive Fees under Utah Code §§ 78A-2-302 and 78A-2-304. I request full waiver of court filing and service fees, and prima facie indigency waiver of the mandatory divorce orientation course fee under Utah Code § 81-4-105(7)(f).",
-      "oververification_warning": "Clerks must accept your filing immediately without upfront fee payment while the judge reviews your Motion to Waive Fees (Utah Code § 78A-2-304(1)).",
+      "friction_bypassed": "Supports waiving court filing/service fees, divorce orientation ($15 live / $30 online), and $35 parenting class fees.",
+      "cover_slip_text": "Attached is proof of Utah Medicaid, SNAP, FEP (TANF), or SSI with my Motion to Waive Fees under Utah Code § 78A-2-302(2) and UCJA Rule 4-508(1)(A). I request full fee waiver (subject to § 78A-2-304(2) review) plus waiver of orientation (§ 81-4-105(7)(f)) and $35 parenting-class (§ 81-9-103(7)(c)) fees.",
+      "oververification_warning": "Clerks must docket filings without upfront fees under § 78A-2-302(2) and UCJA Rule 4-508(1)(A); legal-aid/pro-bono clients qualify under § 78A-2-302(3)(d).",
       "status_note": "Protective orders and civil stalking injunctions are already $0 by statute (Utah Code § 78B-7-105(4)) without needing a fee-waiver motion.",
       "effective_from": "2024-09-01",
       "effective_to": null,
@@ -11641,18 +11618,18 @@
       ],
       "from_label": "Protective order (Utah Ch. 78B-7)",
       "to_program": "ut_crime_victim_lease_and_locks",
-      "to_label": "Residential lease termination & 24-hour lock change",
+      "to_label": "Residential lease termination & lock change",
       "unlock_chip": "Lease exit & lock change",
       "decision_mode": "rule_bound",
-      "cite": "Utah Code § 57-22-5.1(3)–(4)",
+      "cite": "Utah Code § 57-22-5.1(1)–(7), (10)",
       "source_url": "https://le.utah.gov/xcode/Title57/Chapter22/57-22-S5.1.html",
-      "also_requires": "Protective order or police report, lease compliance, and 45 days' notice or 15 days' rent under § 57-22-5.1(4).",
+      "also_requires": "Final order or non-aggressor police report, written notice, 15-day vacate w/ occupancy rent, and 1 month's rent fee (§ 57-22-5.1).",
       "official_url": "https://www.utcourts.gov/en/self-help/case-categories/protect-order/protective-orders.html",
       "official_label": "Read Utah protection rights",
-      "friction_bypassed": "Proves statutory eligibility for early lease release and next-business-day landlord lock replacement.",
-      "cover_slip_text": "Attached is a Utah protective order or stalking injunction (Title 78B, Ch. 7). Under Utah Code § 57-22-5.1(3)–(4), this order verifies my right to change dwelling locks (excluding any restrained co-tenant) or terminate my residential lease early upon written notice and 45-day notice / 15-day rent compliance.",
-      "oververification_warning": "Landlords cannot demand remaining-term rent or extra lease-break fees once § 57-22-5.1(4) notice and 15-day rent terms are met.",
-      "status_note": "Unlike OR and WA ($0 break fee), Utah Code § 57-22-5.1(4)(d) requires paying 15 days' rent if vacating on fewer than 45 days' notice; ask local DV advocates about emergency funds.",
+      "friction_bypassed": "Verifies early lease exit (1-month fee + 15-day vacate) and lock replacement without a co-tenant exclusion order.",
+      "cover_slip_text": "Attached is a final Utah protective order or stalking injunction (Title 78B, Ch. 7). Under Utah Code § 57-22-5.1(2)–(6), this verifies my right to lock replacement (barring keys to the perpetrator under (3)(d)–(e) without a co-tenant exclusion order) or lease exit upon written notice, 15-day move-out with occupancy rent, and 1-month rent fee.",
+      "oververification_warning": "No co-tenant exclusion order is needed to deny a perpetrator a key (§ 57-22-5.1(3)(d)–(e)); <30d DV breaches excused ((5)); 911 calls protected ((10)).",
+      "status_note": "Temporary orders do not qualify ((1)(a)(ii)); exit is barred after an eviction notice ((7)). Pay 1 month's rent fee on later of notice or move-out plus 15-day occupancy rent.",
       "effective_from": "2023-05-03",
       "effective_to": null,
       "last_verified": "2026-12-05"
@@ -12966,9 +12943,9 @@
       "criterion_ids": [
         "ut_deposit_30d_and_5d_notice"
       ],
-      "cite": "Utah Code §§ 57-17-3, 57-17-5",
+      "cite": "Utah Code §§ 57-17-3(3)–(5), 57-17-5; Title 78B, Ch. 18a",
       "source_url": "https://le.utah.gov/xcode/Title57/Chapter17/57-17-S3.html",
-      "source_retrieved": "2026-12-04",
+      "source_retrieved": "2026-12-05",
       "safety_sensitive": false,
       "required_fields": [
         "tenant_full_name",
@@ -12982,12 +12959,15 @@
         "tenant_bank_routing_number"
       ],
       "notice_template": {
-        "heading": "Tenant's Notice to Provide Deposit Disposition (Utah Code § 57-17-5)",
+        "heading": "Tenant's Notice to Provide Deposit Disposition (§§ 57-17-3(3)–(5), 57-17-5)",
         "statutory_recipient_label": "Owner or Property Manager",
         "body_paragraphs": [
-          "Under Utah Code §§ 57-17-3 and 57-17-5, I, {{tenant_full_name}}, vacated and surrendered {{former_rental_address}} on {{possession_surrender_date}} after paying a ${{deposit_amount_paid}} security deposit.",
-          "Over 30 calendar days have passed since surrender (or 15 days since my forwarding address was provided) without receiving my deposit balance and itemized deduction statement.",
-          "Under Utah Code § 57-17-5, you have 5 business days from service of this notice to deliver the full deposit refund or itemized statement and balance to {{forwarding_mailing_address}}, or I may seek the full deposit, a $100 civil penalty, and court costs."
+          "This is a legal document. Please read and comply with the terms of this document.",
+          "Under Utah Code §§ 57-17-3(3)–(5) and 57-17-5, I, {{tenant_full_name}}, vacated and surrendered {{former_rental_address}} on {{possession_surrender_date}} after paying a ${{deposit_amount_paid}} security deposit.",
+          "Over 30 calendar days have passed since surrender of the premises without receiving my deposit balance and itemized deduction statement.",
+          "Under Utah Code §§ 57-17-3(3)–(5) and 57-17-5, you have 5 business days from service of this notice to deliver the full deposit refund or itemized statement and balance to {{forwarding_mailing_address}}, or I may seek the full deposit and a $100 civil penalty (§ 57-17-5(1)), plus court costs and reasonable attorney fees if you withheld in bad faith (§ 57-17-5(2)).",
+          "RETURN OF SERVICE (§ 57-17-3(4)): Served {{landlord_or_manager_name}} on (date): ____________ via 1 of 4 exclusive methods (regular mail invalid): [ ] Personal delivery; [ ] Registered/certified mail to residence/business; [ ] Suitable-age person at residence/business + registered/certified mail; or [ ] Conspicuous posting at lease address or owner residence/business when no suitable person is present.",
+          "DECLARATION UNDER UTAH CODE TITLE 78B, CH. 18a (Uniform Unsworn Declarations Act): I declare under criminal penalty under the law of Utah that the foregoing notice and Return of Service are true and correct. Signed on (date): ____________ at (city, state): ________________________."
         ],
         "signature_label": "Former Tenant Signature"
       },

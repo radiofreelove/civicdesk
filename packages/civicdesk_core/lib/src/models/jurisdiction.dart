@@ -229,14 +229,14 @@ abstract final class JurisdictionRegistry {
     facilitatorHeading:
         'Utah Courts Self-Help Center & Licensed Paralegal Practitioners',
     facilitatorSummary:
-        'The Utah State Courts Self-Help Center provides free procedural form help by phone, text, and email in English and Spanish without giving legal advice. Utah Licensed Paralegal Practitioners (UCJA Rule 15-701) can prepare pleadings and negotiate in family law, forcible entry and detainer (eviction), and debt collection matters within statutory caps, but do not appear at contested trials.',
+        'The Utah State Courts Self-Help Center provides free procedural form help by phone, text, and email in English and Spanish without giving legal advice. Utah Licensed Paralegal Practitioners (SCRPP Rules 4-802 & 5-701) can prepare pleadings and negotiate in family law, forcible entry and detainer (eviction), and debt collection matters within statutory caps, but do not appear at contested trials.',
     facilitatorLinks: [
       FacilitatorLink(
         label: 'Utah Courts Self-Help Center',
         url: 'https://www.utcourts.gov/en/self-help/services/contact.html',
       ),
       FacilitatorLink(
-        label: 'Licensed Paralegal Practitioners (UCJA 15-701)',
+        label: 'Licensed Paralegal Practitioners (SCRPP Rules 4-802 & 5-701)',
         url: 'https://www.utahbar.org/licensed-paralegal-practitioner/',
       ),
       FacilitatorLink(

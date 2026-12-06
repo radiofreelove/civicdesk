@@ -9,7 +9,7 @@ slug: ut/renters
 title: Utah Eviction Notices, Summons & Deposits
 short_title: Housing Court
 home_cue: 3-day notices & deposits
-summary_line: Check 3-business-day notices & summonses, treble-damage risks, expungement, and 5-day deposits.
+summary_line: Check 3-business-day notices, summonses, triple-rent risks, eviction sealing & 5-day deposits.
 icon: home
 safety_sensitive: false
 effective_from: "2026-01-01"
@@ -29,11 +29,11 @@ triage_questions:
         icon: alert
       - value: eviction_court
         label: Eviction summons
-        cue: Urgent 3-business-day Answer!
+        cue: 3-business-day Answer deadline
         icon: scale
       - value: eviction_sealing
-        label: Expunge eviction
-        cue: Utah Code § 78B-6-852 sealing
+        label: Seal eviction record
+        cue: Utah Code §§ 78B-6-851–854 sealing
         icon: shield
       - value: rent_increase
         label: Rent increase notice
@@ -50,11 +50,11 @@ triage_questions:
     options:
       - value: nonpayment_3bd
         label: 3-business-day rent
-        cue: Pay or vacate (skips weekends!)
+        cue: Pay or vacate (skips weekends)
         icon: mail
       - value: comply_3cd
         label: 3-calendar-day rule
-        cue: Cure lease rule or nuisance
+        cue: Fix lease issue or nuisance
         icon: alert
       - value: end_15d
         label: 15-day month-end
@@ -69,11 +69,11 @@ triage_questions:
     show_if:
       in: [{ var: "renter_issue" }, ["eviction_court", "deposit"]]
     scope_note:
-      text: Supports a Utah Code § 78A-2-302 court fee-waiver motion if you file counterclaims or Small Claims.
+      text: Supports a Utah Code § 78A-2-302(2) court fee-waiver motion if you file counterclaims or Small Claims.
     options:
       - value: yes
         label: Have benefit letter
-        cue: Supports § 78A-2-302 waiver
+        cue: Supports § 78A-2-302(2) waiver
         icon: check
       - value: no
         label: No benefit letter
@@ -84,18 +84,18 @@ criteria:
     authority_layer: statute
     cite: Utah Code §§ 78B-6-802(1)(c), 78B-6-805, 78B-6-811(3)
     source_url: https://le.utah.gov/xcode/Title78B/Chapter6/78B-6-S802.html
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-05"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: landlord_written_notice
-      legally_sufficient: Written 3-BUSINESS-day Notice to Pay or Vacate served under Utah Code § 78B-6-805 (weekends and Utah § 63G-1-301 holidays excluded!).
+      legally_sufficient: Written 3-business-day Notice to Pay or Vacate served under Utah Code § 78B-6-805 (weekends and Utah § 63G-1-301 holidays excluded).
       proof_required:
         - id: ut_3bd_notice
           label: 3-business-day written notice
           icon: mail
-      common_oververification: A Utah nonpayment paper notice MUST give 3 full business days excluding weekends/holidays (§ 78B-6-802(1)(c)), and owners cannot refuse full payment offered in time.
-      rule_guardrail: "URGENT: Staying past a valid 3-business-day notice without paying or vacating risks 3x (treble) daily holdover damages + attorney fees (§ 78B-6-811(3))! Call 211 immediately."
+      common_oververification: A Utah nonpayment paper notice must give 3 full business days excluding weekends and holidays (§ 78B-6-802(1)(c)), and owners cannot refuse full payment offered in time.
+      rule_guardrail: "Urgent: staying past a valid 3-business-day notice without paying or vacating risks triple-rent daily holdover damages plus attorney fees (§ 78B-6-811(3)). Call 211 immediately."
     when:
       and:
         - "==": [{ var: "renter_issue" }, "eviction_notice"]
@@ -105,14 +105,14 @@ criteria:
         start_label: Notice served
         deadline_label: 3 business days
         after_label: Unlawful detainer & 3x risk
-        consequence: Pay lease amounts due OR vacate within 3 business days (skips weekends & UT holidays, incl. July 24).
+        consequence: Pay lease amounts due or vacate within 3 business days (skips weekends and Utah holidays, including July 24).
         days: 3
         unit: judicial
         ics_title: Utah 3-business-day pay-or-vacate deadline
     unlocks_bridges: []
     action_step:
       order: 1
-      label: Count 3 business days (skip weekends); pay, call 211, or vacate in time
+      label: Count 3 business days; pay, call 211, or vacate in time
       fee_label: $0
       fee:
         amount_usd: 0
@@ -131,20 +131,20 @@ criteria:
 
   - id: ut_3cd_comply_or_nuisance
     authority_layer: statute
-    cite: Utah Code § 78B-6-802(1)(d)–(h)
+    cite: Utah Code §§ 78B-6-802(1)(d)–(h), 78B-6-805(1)(d)
     source_url: https://le.utah.gov/xcode/Title78B/Chapter6/78B-6-S802.html
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-05"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: landlord_written_notice
-      legally_sufficient: Written 3-CALENDAR-day notice specifying the lease breach to cure (or criminal/nuisance act) served strictly under Utah Code § 78B-6-805.
+      legally_sufficient: Written 3-calendar-day notice specifying the lease breach to fix (or criminal/nuisance act) served strictly under Utah Code § 78B-6-805.
       proof_required:
         - id: ut_3cd_notice
           label: 3-calendar-day notice
           icon: alert
-      common_oververification: Text messages or emails alone are invalid service unless accompanied by personal, substitute, or posted-and-mailed paper notice under Utah Code § 78B-6-805.
-      rule_guardrail: Note that lease-violation and nuisance notices count 3 CALENDAR days (including weekends), unlike unpaid-rent notices which count 3 business days!
+      common_oververification: Text messages or emails alone are invalid service; § 78B-6-805 requires personal, registered/certified mail, substitute, or conspicuous posting (§ 78B-6-805(1)(d)).
+      rule_guardrail: Lease-violation and nuisance notices count 3 calendar days (including weekends), unlike unpaid-rent notices which count 3 business days.
     when:
       and:
         - "==": [{ var: "renter_issue" }, "eviction_notice"]
@@ -154,14 +154,14 @@ criteria:
         start_label: Notice served
         deadline_label: 3 calendar days
         after_label: Cure window closes
-        consequence: Cure the stated lease violation in writing within 3 calendar days to avoid holdover/treble damages.
+        consequence: Fix the stated lease issue in writing within 3 calendar days to avoid holdover and triple-rent damages.
         days: 3
         unit: calendar
         ics_title: Utah 3-calendar-day cure deadline
     unlocks_bridges: []
     action_step:
       order: 1
-      label: Cure curable lease breaches within 3 calendar days and save written proof
+      label: Fix lease issues within 3 calendar days and save proof
       fee_label: $0
       fee:
         amount_usd: 0
@@ -178,12 +178,12 @@ criteria:
     authority_layer: statute
     cite: Utah Code § 78B-6-802(1)(b)(i)
     source_url: https://le.utah.gov/xcode/Title78B/Chapter6/78B-6-S802.html
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-05"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: landlord_written_notice
-      legally_sufficient: Written notice served at least 15 calendar days BEFORE the end of the monthly rental period (unless your written lease requires longer advance notice).
+      legally_sufficient: Written notice served at least 15 calendar days before the end of the monthly rental period (unless your written lease requires longer advance notice).
       proof_required:
         - id: ut_15d_notice
           label: 15-day written notice
@@ -206,7 +206,7 @@ criteria:
     unlocks_bridges: []
     action_step:
       order: 1
-      label: Check whether notice arrived 15+ days before month-end (and check lease notice clause)
+      label: Check 15-day month-end notice timing and lease clause
       fee_label: $0
       fee:
         amount_usd: 0
@@ -223,7 +223,7 @@ criteria:
     authority_layer: statute
     cite: Utah Code § 78B-6-814
     source_url: https://le.utah.gov/xcode/Title78B/Chapter6/78B-6-S814.html
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-05"
     decision_mode: rule_bound
     discretion: null
     verification:
@@ -243,7 +243,7 @@ criteria:
     unlocks_bridges: []
     action_step:
       order: 1
-      label: Demand immediate utility/lock restoration under § 78B-6-814 and call Utah Legal Services
+      label: Demand utility or lock restoration and call Utah Legal Services
       fee_label: $0 call
       fee:
         amount_usd: 0
@@ -258,20 +258,20 @@ criteria:
 
   - id: ut_eviction_summons_3bd_answer
     authority_layer: statute
-    cite: Utah Code §§ 78B-6-807(3), 78B-6-810, 78B-6-811
+    cite: Utah Code §§ 78B-6-807(3), 78B-6-810(2)(a), 78B-6-811
     source_url: https://le.utah.gov/xcode/Title78B/Chapter6/78B-6-S807.html
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-05"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: eviction_court_record
-      legally_sufficient: Written Answer filed with the District Court and served on landlord's counsel within the deadline printed on the Summons — typically ONLY 3 BUSINESS DAYS in Utah unlawful detainer cases!
+      legally_sufficient: Written Answer filed with the District Court and served on landlord's counsel within the deadline printed on the Summons — typically 3 business days in Utah unlawful detainer cases.
       proof_required:
         - id: summons_and_complaint
           label: Summons copy
           icon: scale
-      common_oververification: Filing a simple Answer (without a monetary counterclaim) in an existing Utah eviction case requires $0 court filing fee!
-      rule_guardrail: "FASTEST CLOCK: Most UT eviction summonses give ONLY 3 BUSINESS DAYS to Answer ($0 in OCAP, § 78A-2-501(5)(b)), with an Occupancy Hearing in 10 days (§ 78B-6-810)."
+      common_oververification: Filing a simple Answer (without a monetary counterclaim) in an existing Utah eviction case requires $0 court filing fee.
+      rule_guardrail: "Fastest clock: most UT eviction summonses give 3 business days to Answer ($0 in OCAP, § 78A-2-501(5)(b)), with an Occupancy Hearing in 10 business days (§ 78B-6-810(2)(a))."
     when:
       "==": [{ var: "renter_issue" }, "eviction_court"]
     clocks:
@@ -297,17 +297,17 @@ criteria:
         - in_person
       official_url: https://www.utcourts.gov/en/self-help/case-categories/housing/landlord/eviction-tenant.html
       official_label: Free OCAP Answer
-      cover_slip_note: Filing timely written Answer to Unlawful Detainer Summons within 3 business days under Utah Code § 78B-6-807(3) and requesting an evidentiary Occupancy Hearing under § 78B-6-810.
+      cover_slip_note: Filing timely written Answer to Unlawful Detainer Summons within 3 business days under Utah Code § 78B-6-807(3) and requesting an evidentiary Occupancy Hearing within 10 business days under § 78B-6-810(2)(a).
 
   - id: ut_eviction_court_waiver_yes
     authority_layer: statute
-    cite: Utah Code § 78A-2-302
+    cite: Utah Code §§ 78A-2-302(2), (3)(d), 78A-2-304(2); UCJA Rule 4-508(1)(A)
     source_url: https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-05"
     decision_mode: judgment_bound
     discretion:
       authority_holder: Utah District Court Judge
-      bounds: Answers alone are $0, while counterclaims or appeals carry filing fees that judges may waive in full or part upon Motion to Waive Fees under Utah Code §§ 78A-2-302 and 78A-2-304.
+      bounds: Answers alone are $0, while counterclaims or appeals carry filing fees that judges may waive in full or part upon Motion to Waive Fees under Utah Code § 78A-2-302(2), (3)(d) (including legal-aid/pro-bono representation) and § 78A-2-304(2) post-waiver review.
       required_record: Motion to Waive Fees + active DWS benefit verification
     verification:
       fact_ref: active_means_tested_benefit
@@ -316,7 +316,7 @@ criteria:
         - id: benefit_letter
           label: Benefit letter
           icon: check
-      common_oververification: Clerks cannot refuse to accept an Answer or fee-waiver motion while judicial review is pending (Utah Code § 78A-2-303).
+      common_oververification: Clerks must docket an Answer or fee-waiver motion immediately under § 78A-2-302(2) and UCJA Rule 4-508(1)(A); legal-aid/pro-bono clients qualify under § 78A-2-302(3)(d).
       rule_guardrail: Call Utah Legal Services (1-800-662-4245) or People's Legal Aid immediately before your Occupancy Hearing.
     when:
       and:
@@ -332,7 +332,7 @@ criteria:
       fee:
         amount_usd: 0
         waiver_eligible: true
-        cite: Utah Code § 78A-2-302
+        cite: Utah Code § 78A-2-302(2)
         effective_from: "2022-05-04"
       channels:
         - phone_711
@@ -343,14 +343,14 @@ criteria:
 
   - id: ut_eviction_court_waiver_no
     authority_layer: statute
-    cite: Utah Code § 78A-2-302
+    cite: Utah Code §§ 78A-2-302(2), (3)(d), 78A-2-304(2); UCJA Rule 4-508(1)(A)
     source_url: https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-05"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: eviction_court_record
-      legally_sufficient: Filing an Answer without a counterclaim is $0 regardless of benefit status; <=150% FPL also supports a § 78A-2-302 counterclaim fee waiver.
+      legally_sufficient: Filing an Answer without a counterclaim is $0; <=150% FPL or legal-aid/pro-bono status (§ 78A-2-302(3)(d)) supports a § 78A-2-302(2) counterclaim fee waiver.
       proof_required: []
       common_oververification: null
       rule_guardrail: Ask about free court-connected eviction mediation at or before the Occupancy Hearing.
@@ -376,56 +376,57 @@ criteria:
 
   - id: ut_eviction_expungement_852
     authority_layer: statute
-    cite: Utah Code §§ 78B-6-852, 78B-6-853, 78B-6-854
+    cite: Utah Code §§ 78B-6-851, 78B-6-852(1)(a)–(b), (3), 78B-6-853(1), 78B-6-854, 78A-2-301(1)(i), 78A-2-301.5(3), 78A-2-302(3)(b)
     source_url: https://le.utah.gov/xcode/Title78B/Chapter6/78B-6-S852.html
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-05"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: eviction_court_record
-      legally_sufficient: Automatic expungement if dismissed without prejudice and 3+ yrs old (or by joint stipulation), OR tenant petition 3 yrs after satisfying judgment (§ 78B-6-853; $0 if unopposed).
+      legally_sufficient: Automatic sealing covers any entire case dismissed (filed on or after July 1, 2022) after 3 years (§ 78B-6-852(1)(a), (3)), stipulated sealing (§ 78B-6-851), or immediate petition after payoff.
       proof_required:
         - id: ut_eviction_case_no
           label: Dismissal, stipulation, or payoff
           icon: shield
-      common_oververification: Once an eviction record is expunged (§ 78B-6-854), you may answer on rental forms as though it never occurred, and screeners must delete it.
-      rule_guardrail: Negotiating a settlement? Ask the landlord to include "stipulated expungement upon compliance" under Utah Code § 78B-6-852(2) so the case seals immediately!
+      common_oververification: Immediate petition after payoff (§ 78B-6-853(1); no 3-year wait, 60-day objection window—any objection requires denial). Once sealed (§ 78B-6-854), omit on rental forms.
+      rule_guardrail: "$150 District / $135 Justice Court (§ 78A-2-301(1)(i), -301.5(3)), waivable via 3-person 150% FPL floor (§ 78A-2-302(3)(b)); or seek stipulated sealing (§ 78B-6-852(1)(b))."
     when:
       "==": [{ var: "renter_issue" }, "eviction_sealing"]
     clocks: []
     unlocks_bridges: []
     action_step:
       order: 1
-      label: Check automatic expungement or file Petition to Expunge Eviction (§ 78B-6-853)
-      fee_label: $0 automatic / petition
+      label: Check automatic eviction sealing or petition after judgment payoff
+      fee_label: $0 auto / $150 petition (waivable)
       fee:
         amount_usd: 0
+        max_amount_usd: 150
         waiver_eligible: true
-        cite: Utah Code §§ 78B-6-852, 78B-6-853
+        cite: Utah Code §§ 78B-6-851, 78B-6-852(1)(a)–(b), (3), 78B-6-853(1), 78A-2-301(1)(i), 78A-2-301.5(3), 78A-2-302(3)(b)
         effective_from: "2022-07-01"
       channels:
         - online
         - in_person
       official_url: https://www.utcourts.gov/en/self-help/case-categories/housing/landlord/expunge.html
-      official_label: Expunge Utah eviction
-      cover_slip_note: Requesting eviction expungement under Utah Code §§ 78B-6-852–854, removing the case from public court records and tenant-screening reports.
+      official_label: Seal Utah eviction
+      cover_slip_note: Requesting eviction sealing under Utah Code §§ 78B-6-851–854 (automatic 3-year dismissal sealing for cases filed on/after July 1, 2022 under § 78B-6-852(1)(a), (3); stipulated under § 78B-6-851 / § 78B-6-852(1)(b); or post-satisfaction petition under § 78B-6-853(1)).
 
   - id: ut_rent_increase_15d_notice
     authority_layer: statute
-    cite: Utah Code §§ 57-20-1, 57-22-4(2)
+    cite: Utah Code §§ 57-20-1, 57-22-4(3), (5), 78B-6-802(1)(b)(i), 57-16-4(4)(a)
     source_url: https://le.utah.gov/xcode/Title57/Chapter20/57-20-S1.html
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-05"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: landlord_written_notice
-      legally_sufficient: Utah preempts city rent caps (§ 57-20-1), so no % cap applies after a lease ends — BUT rent cannot rise mid-lease, and month-to-month increases need 15+ days' written notice before the next period.
+      legally_sufficient: Utah preempts city rent caps (§ 57-20-1), so no % cap applies after a lease ends — rent cannot rise mid-lease, and month-to-month increases need 15+ days' written notice before the next period.
       proof_required:
         - id: lease_and_rent_notice
           label: Lease & written notice
           icon: calendar
-      common_oververification: Landlords cannot raise rent during an active fixed-term lease or add undisclosed non-rent fees not listed in pre-application written disclosures (Utah Code § 57-22-4(2)).
-      rule_guardrail: Mobile home park space rent increases require 60 days' written notice under the Utah Mobile Home Park Residency Act (Utah Code § 57-16-4(5)).
+      common_oververification: Owners cannot raise rent mid-lease or charge non-rent fees omitted from written pre-application disclosures (§ 57-22-4(3), (5); § 78B-6-802(1)(b)(i)).
+      rule_guardrail: Mobile home park space rent increases require 60 days' written notice under the Utah Mobile Home Park Residency Act (Utah Code § 57-16-4(4)(a)).
     when:
       "==": [{ var: "renter_issue" }, "rent_increase"]
     clocks:
@@ -440,11 +441,11 @@ criteria:
     unlocks_bridges: []
     action_step:
       order: 1
-      label: Check fixed-term lease lock, 15-day advance window, and § 57-22-4 fee disclosures
+      label: Check lease lock, 15-day notice, and § 57-22-4 fee disclosures
       fee_label: $0
       fee:
         amount_usd: 0
-        cite: Utah Code §§ 57-20-1, 57-22-4
+        cite: Utah Code §§ 57-20-1, 57-22-4(3), (5), 78B-6-802(1)(b)(i)
         effective_from: "2021-05-05"
       channels:
         - mail
@@ -455,20 +456,20 @@ criteria:
 
   - id: ut_deposit_30d_and_5d_notice
     authority_layer: statute
-    cite: Utah Code §§ 57-17-3, 57-17-5
+    cite: Utah Code §§ 57-17-3(3)–(5), 57-17-5
     source_url: https://le.utah.gov/xcode/Title57/Chapter17/57-17-S3.html
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-05"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: landlord_written_notice
-      legally_sufficient: Owner has 30 days after move-out (or 15 days after forwarding address) to refund/itemize — AND if missed, you MUST first serve a 5-business-day Tenant's Notice (§ 57-17-5) before suing!
+      legally_sufficient: Owner has 30 days after move-out to refund or itemize (§ 57-17-3); if missed, serve a 5-business-day notice (§ 57-17-3(3)–(5)) by personal, certified/registered mail, or posting before suing.
       proof_required:
         - id: ut_5d_deposit_notice
           label: 5-day notice
           icon: mail
       common_oververification: Landlords cannot deduct normal wear and tear or charge "non-refundable" fees unless stated in writing in the lease when signed (Utah Code § 57-17-2).
-      rule_guardrail: "DO NOT SUE BEFORE SERVING THE 5-DAY NOTICE (§ 57-17-5)! If unpaid after 5 business days, you recover the FULL deposit (zero deductions) + $100 civil penalty + court costs."
+      rule_guardrail: "Serve § 57-17-3(3)–(5) 5-day notice first (regular mail invalid). Unpaid after 5 business days: full deposit + $100 penalty (§ 57-17-5(1)); costs/fees require bad faith ((2))."
     when:
       "==": [{ var: "renter_issue" }, "deposit"]
     clocks:
@@ -479,7 +480,7 @@ criteria:
         consequence: Refund due in 30 days; if missed, serve the 5-business-day notice below.
         days: 30
         unit: calendar
-        past_deadline_note: Over 30 days? Serve the 5-business-day Tenant's Notice below!
+        past_deadline_note: Over 30 days? Serve the 5-business-day Tenant's Notice below.
         past_lead_step: 1
         ics_title: Utah 30-day security deposit check
     unlocks_bridges: []
@@ -489,24 +490,24 @@ criteria:
       fee_label: $0 notice
       fee:
         amount_usd: 0
-        cite: Utah Code §§ 57-17-3, 57-17-5
+        cite: Utah Code §§ 57-17-3(3)–(5), 57-17-5
         effective_from: "2018-05-08"
       channels:
         - mail
         - in_person
       official_url: https://www.utcourts.gov/en/self-help/case-categories/housing/landlord/refunding-deposits.html
       official_label: Deposit rules
-      cover_slip_note: Serving statutory Tenant's Notice to Provide Deposit Disposition under Utah Code § 57-17-5; failure to deliver refund or itemization within 5 business days forfeits deductions and triggers the $100 civil penalty.
+      cover_slip_note: Serving Tenant's Notice to Provide Deposit Disposition under Utah Code § 57-17-3(3)–(5); failure to deliver refund or itemization in 5 business days triggers full deposit + $100 penalty (§ 57-17-5(1)), plus court costs and attorney fees if bad faith (§ 57-17-5(2)).
 
   - id: ut_deposit_waiver_yes
     authority_layer: statute
-    cite: Utah Code § 78A-2-302
+    cite: Utah Code §§ 78A-2-302(2), (3)(d), 78A-2-304(2); UCJA Rule 4-508(1)(A)
     source_url: https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html
     source_retrieved: "2026-12-05"
     decision_mode: judgment_bound
     discretion:
       authority_holder: Utah Justice Court or District Court Judge
-      bounds: Small Claims filing fees ($60–$185 up to $20,000 under § 78A-8-102(1)(a)(i)(B)) may be waived in whole or part upon Motion to Waive Fees under Utah Code § 78A-2-302.
+      bounds: Small Claims filing fees ($60–$185 up to $20,000 under § 78A-8-102(1)(a)(i)(B)) may be waived in whole or part upon Motion to Waive Fees under § 78A-2-302(2), (3)(d) (including legal-aid/pro-bono representation) and § 78A-2-304(2) post-waiver review.
       required_record: Motion to Waive Fees + active DWS benefit letter
     verification:
       fact_ref: active_means_tested_benefit
@@ -515,7 +516,7 @@ criteria:
         - id: benefit_letter
           label: Benefit letter
           icon: check
-      common_oververification: Justice Courts must accept a Motion to Waive Fees in Small Claims actions under Utah Code § 78A-2-303.
+      common_oververification: Justice Courts must accept a Small Claims Motion to Waive Fees (§ 78A-2-302(2); UCJA Rule 4-508(1)(A)); legal-aid/pro-bono clients qualify under § 78A-2-302(3)(d).
       rule_guardrail: null
     when:
       and:
@@ -532,7 +533,7 @@ criteria:
         amount_usd: 60
         max_amount_usd: 185
         waiver_eligible: true
-        cite: Utah Code §§ 78A-2-301.5, 78A-2-302
+        cite: Utah Code §§ 78A-2-301.5, 78A-2-302(2)
         effective_from: "2022-05-04"
       channels:
         - online
@@ -543,17 +544,17 @@ criteria:
 
   - id: ut_deposit_waiver_no
     authority_layer: statute
-    cite: Utah Code §§ 57-17-5, 78A-2-302, 78A-8-102(1)(a)(i)(B)
+    cite: Utah Code §§ 57-17-3(3)–(5), 57-17-5, 78A-2-302(2), (3)(d), 78A-8-102(1)(a)(i)(B)
     source_url: https://le.utah.gov/xcode/Title57/Chapter17/57-17-S5.html
     source_retrieved: "2026-12-05"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: landlord_written_notice
-      legally_sufficient: Small Claims (up to $20,000, § 78A-8-102(1)(a)(i)(B)) recovers full deposit + $100 penalty + costs after the 5-business-day notice; <=150% FPL also supports a waiver.
+      legally_sufficient: Small Claims (up to $20,000, § 78A-8-102(1)(a)(i)(B)) seeks full deposit + $100 (§ 57-17-5(1); costs/fees if bad faith under (2)); <=150% FPL or § 78A-2-302(3)(d) supports a waiver.
       proof_required: []
       common_oververification: null
-      rule_guardrail: Keep proof of mailing/delivery of your 5-business-day notice for the Small Claims judge.
+      rule_guardrail: Keep proof of certified/registered mailing, personal service, or posting of your 5-business-day notice for the Small Claims judge.
     when:
       and:
         - "==": [{ var: "renter_issue" }, "deposit"]
@@ -563,7 +564,7 @@ criteria:
     action_step:
       order: 2
       label: If unpaid after 5 business days, file in Small Claims
-      fee_label: $60–$185 (recoverable)
+      fee_label: $60–$185 (waivable)
       fee:
         amount_usd: 60
         max_amount_usd: 185

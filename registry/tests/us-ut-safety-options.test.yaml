@@ -22,7 +22,7 @@ cases:
       safety_sensitive: true
 
   - id: UT-SAFE-02
-    description: Utah Crime Victim Lease Termination (§ 57-22-5.1(4)) honestly discloses 45-day notice OR 15-day rent requirement and protective order/police report proof
+    description: Utah Crime Victim Lease Termination (§ 57-22-5.1(1)(h), (4)(d), (6)) sets 15-day vacate clock, 1-month rent termination fee + occupancy rent, and final order/non-aggressor police report proof
     origin: algedonic_report
     as_of: "2026-12-04"
     inputs:
@@ -31,7 +31,7 @@ cases:
       matched_criteria_ids:
         - ut_57_22_5_1_lease_termination
       clock_days:
-        - 45
+        - 15
       required_proof_ids:
         - ut_written_exit_notice
       any_of_proof_groups:
@@ -40,7 +40,7 @@ cases:
       safety_sensitive: true
 
   - id: UT-SAFE-03
-    description: Utah lock-change request (§ 57-22-5.1(3)) surfaces next-business-day landlord deadline and 24-hour tenant rekey backup
+    description: Utah lock-change request (§ 57-22-5.1(2)–(3), (10)) removes non-existent 24-hour/next-day clock and co-tenant exclusion prerequisite
     origin: baseline
     as_of: "2026-12-04"
     inputs:
@@ -48,8 +48,7 @@ cases:
     expect:
       matched_criteria_ids:
         - ut_57_22_5_1_lock_change
-      clock_days:
-        - 1
+      clock_days: []
       has_oververification_warning: true
       safety_sensitive: true
 
@@ -65,4 +64,30 @@ cases:
       fee_amounts_usd:
         - 0
       has_oververification_warning: true
+      safety_sensitive: true
+
+  - id: UT-SAFE-05
+    description: Year-end 2026-12-31 rollover preserves Utah § 57-22-5.1 15-day survivor lease-exit window
+    origin: baseline
+    as_of: "2026-12-31"
+    inputs:
+      safety_goal: leave_lease
+    expect:
+      matched_criteria_ids:
+        - ut_57_22_5_1_lease_termination
+      clock_days:
+        - 15
+      safety_sensitive: true
+
+  - id: UT-SAFE-06
+    description: New-year 2027-01-01 rollover preserves Utah § 57-22-5.1 15-day survivor lease-exit window
+    origin: baseline
+    as_of: "2027-01-01"
+    inputs:
+      safety_goal: leave_lease
+    expect:
+      matched_criteria_ids:
+        - ut_57_22_5_1_lease_termination
+      clock_days:
+        - 15
       safety_sensitive: true
