@@ -952,9 +952,13 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       await expect(page.locator(href)).toHaveCount(1);
     }
 
-    // 404 recovery page offers all Oregon topics + bridges
+    // 404 recovery page offers state hub links (/or/, /wa/, /ut/)
     await page.goto("/404.html", { waitUntil: "networkidle" });
-    await expect(page.locator("main .cd-tile")).toHaveCount(6);
+    await expect(page.locator("main .cd-tile")).toHaveCount(3);
+    const notFoundHrefs = await page
+      .locator("main .cd-tile")
+      .evaluateAll((els) => els.map((e) => e.getAttribute("href") ?? ""));
+    expect(notFoundHrefs).toEqual(["/or/", "/wa/", "/ut/"]);
 
     // Helpers guide & printable 1-page QR flyer
     await page.goto("/open/", { waitUntil: "networkidle" });
@@ -2018,9 +2022,16 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       expect(metaSnapshot.ogImage).toBe(`${origin}/assets/og-card.png`);
       expect(metaSnapshot.ogImageWidth).toBe("1200");
       expect(metaSnapshot.ogImageHeight).toBe("630");
-      expect(metaSnapshot.ogImageAlt).toBe(
-        "CivicDesk: Free, plain-language Oregon legal steps, deadlines, and benefit bridges."
-      );
+      const isGlobalMultiStateRoute =
+        route === "/" ||
+        route === "/open/" ||
+        route === "/about/" ||
+        route === "/about/rebuild/" ||
+        route === "/404.html";
+      const expectedOgImageAlt = isGlobalMultiStateRoute
+        ? "CivicDesk: Free, plain-language Oregon, Washington, and Utah legal steps, deadlines, and benefit bridges."
+        : "CivicDesk: Free, plain-language Oregon legal steps, deadlines, and benefit bridges.";
+      expect(metaSnapshot.ogImageAlt).toBe(expectedOgImageAlt);
       expect(metaSnapshot.twitterCard).toBe("summary_large_image");
 
       if (route === "/404.html") {
@@ -2047,6 +2058,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
         expect(ld["@type"]).toBe("Dataset");
         expect(ld["name"]).toBe("CivicDesk Open Civic Rules & Conformance Registry");
         expect(ld["url"]).toBe(`${origin}/open/`);
+        expect(String(ld["description"] ?? "")).toContain("Oregon, Washington, and Utah");
         expect(ld["isAccessibleForFree"]).toBe(true);
         expect(ld["license"]).toBe("https://creativecommons.org/licenses/by/4.0/");
         const dist = ld["distribution"] as Record<string, unknown>;

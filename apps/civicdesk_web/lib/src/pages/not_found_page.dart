@@ -13,6 +13,7 @@ class NotFoundPage extends StatelessComponent {
     required this.workflows,
     required this.assets,
     this.jurisdiction = JurisdictionRegistry.defaultJurisdiction,
+    this.states = const [],
     this.stateRoutes = StateRoutePaths.singleStateRoot,
     super.key,
   });
@@ -20,6 +21,7 @@ class NotFoundPage extends StatelessComponent {
   final List<RuleWorkflow> workflows;
   final AssetPaths assets;
   final JurisdictionConfig jurisdiction;
+  final List<JurisdictionConfig> states;
   final StateRoutePaths stateRoutes;
 
   @override
@@ -27,26 +29,46 @@ class NotFoundPage extends StatelessComponent {
     return CivicLayout(
       title: 'Page Not Found',
       description:
-          'Page not found. Choose a ${jurisdiction.name} topic on CivicDesk for benefits, renters\' rights, ID records, lease options, or benefit-letter proof skips.',
+          'Page not found. Pick a CivicDesk topic for benefits, housing court, family court, safety options, ID records, or benefit bridges.',
       safetySensitive: false,
       surface: 'reference',
       routePath: '/404.html',
       canonicalPath: null,
       assets: assets,
       jurisdiction: jurisdiction,
+      states: states.isNotEmpty ? states : null,
       stateRoutes: stateRoutes,
       children: [
         const h1([Component.text('Page not found.')]),
-        p(classes: 'cd-lead', [
-          Component.text(
-            'That link may have been shortened or moved. Pick an ${jurisdiction.name} topic below to get where you need to go.',
-          ),
+        const p(classes: 'cd-lead', [
+          Component.text('That link may have moved. Pick a topic below.'),
         ]),
-        TopicTileGrid(
-          workflows: workflows,
-          bridgesHref: stateRoutes.bridgesHref,
-          bridgesCue: 'Skip repeat checks and fees',
-        ),
+        if (states.length > 1)
+          div(classes: 'cd-tile-grid', [
+            for (final state in states)
+              a(href: '/${state.slugPrefix}/', classes: 'cd-tile', [
+                const span(classes: 'cd-tile-icon', [IconSvg('book')]),
+                span(classes: 'cd-tile-body', [
+                  span(classes: 'cd-tile-title', [
+                    Component.text(state.name),
+                  ]),
+                  const span(classes: 'cd-tile-cue', [
+                    Component.text(
+                      'Benefits, housing, family, safety, ID & bridges',
+                    ),
+                  ]),
+                ]),
+                const span(classes: 'cd-tile-arrow', [
+                  IconSvg('arrow_right', small: true),
+                ]),
+              ]),
+          ])
+        else
+          TopicTileGrid(
+            workflows: workflows,
+            bridgesHref: stateRoutes.bridgesHref,
+            bridgesCue: 'Skip repeat checks and fees',
+          ),
         const div(classes: 'cd-tools-row', [
           a(href: '/', classes: 'cd-btn cd-btn-secondary', [
             IconSvg('home', small: true),

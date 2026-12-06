@@ -15,6 +15,7 @@ class RebuildNotePage extends StatelessComponent {
     required this.bridgeCount,
     required this.caseCount,
     this.jurisdiction = JurisdictionRegistry.defaultJurisdiction,
+    this.states = const [],
     this.stateRoutes = StateRoutePaths.singleStateRoot,
     this.steward = JurisdictionRegistry.steward,
     super.key,
@@ -25,6 +26,7 @@ class RebuildNotePage extends StatelessComponent {
   final int bridgeCount;
   final int caseCount;
   final JurisdictionConfig jurisdiction;
+  final List<JurisdictionConfig> states;
   final StateRoutePaths stateRoutes;
   final SiteStewardConfig steward;
 
@@ -33,20 +35,21 @@ class RebuildNotePage extends StatelessComponent {
     return CivicLayout(
       title: 'Why CivicDesk Rebuilt & Public Changelog',
       description:
-          'Why ${steward.siteName} rebuilt from scratch around executable open rules, zero-PII static hosting, multi-state Oregon, Washington, and Utah overlays, and our public changelog.',
+          'Why ${steward.siteName} rebuilt from scratch around open, tested rules for Oregon, Washington, and Utah, free privacy-first static hosting, and our public changelog.',
       safetySensitive: false,
       surface: 'reference',
       routePath: '/about/rebuild/',
       canonicalPath: '/about/rebuild/',
       assets: assets,
       jurisdiction: jurisdiction,
+      states: states.isNotEmpty ? states : null,
       stateRoutes: stateRoutes,
       steward: steward,
       children: [
         const h1([Component.text('Why CivicDesk rebuilt from scratch')]),
         p(classes: 'cd-lead', [
           Component.text(
-            'We replaced hand-edited prose guides with $workflowCount executable open-rule workflows, $bridgeCount statutory bridges (shared federal + state rules: 10 in OR, 9 in WA, 8 in UT), and $caseCount automated scenario tests across Oregon, Washington, and Utah.',
+            'We replaced hand-edited prose guides with $workflowCount tested open-rule guides, $bridgeCount benefit-letter bridges (10 in OR, 9 in WA, 8 in UT), and $caseCount automated scenario tests across Oregon, Washington, and Utah.',
           ),
         ]),
         const div(classes: 'cd-card-stack', [
@@ -54,12 +57,12 @@ class RebuildNotePage extends StatelessComponent {
             h2([Component.text('1. Why prose guides fail residents')]),
             p(classes: 'cd-clock-note', [
               Component.text(
-                'Traditional legal and benefit websites mix legal rules directly into prose paragraphs and UI templates. When statutes change on January 1, federal court stays pause agency rules, or front-counter staff ask for extra paperwork not required by law, static articles silently drift out of date.',
+                'Most benefit and legal sites bury rules inside long articles and page templates. When laws change on January 1, courts pause a rule, or an office asks for paperwork the law does not require, static articles quietly fall out of date.',
               ),
             ]),
             p(classes: 'cd-clock-note', [
               Component.text(
-                'CivicDesk rebuilt from a clean slate around Marina Nitze and Amira Boland\'s ',
+                'CivicDesk rebuilt from scratch around Marina Nitze and Amira Boland\'s ',
               ),
               a(
                 href:
@@ -67,24 +70,24 @@ class RebuildNotePage extends StatelessComponent {
                 [Component.text('Searchlight Institute 4-pillar blueprint')],
               ),
               Component.text(
-                ': (1) Open YAML rules evaluated by a pure Dart JSON Logic engine with effective dates, (2) cross-program income and household reconciliation maps, (3) a zero-PII authoritative fact and Rung 5/6 bridge catalog, and (4) automated conformance tests that block broken builds.',
+                ': (1) open, date-stamped legal rules checked by a shared rule engine, (2) plain maps comparing how programs count income and household size, (3) a catalog showing where one benefit letter skips repeat checks, and (4) automated resident-scenario tests that block broken updates.',
               ),
             ]),
           ]),
           article(classes: 'cd-card', [
             h2([
               Component.text(
-                '2. Zero-cost static hosting & zero-PII guarantees',
+                '2. Free static hosting & strict privacy',
               ),
             ]),
             p(classes: 'cd-clock-note', [
               Component.text(
-                'Residents facing eviction, domestic safety planning, benefit renewals, or identity updates should never have to trade personal data for clear rules. CivicDesk ships 100% as pre-rendered Cloudflare Workers Static Assets (\$0 compute, zero databases, zero cookies, zero localStorage or sessionStorage, zero analytics, Referrer-Policy: no-referrer, and Permissions-Policy: camera=()).',
+                'People facing eviction, safety planning, benefit renewals, or ID updates should not have to trade personal data for clear rules. CivicDesk runs as pre-built static pages on Cloudflare\'s free tier: no database, no accounts, no cookies, no browser storage, no analytics, and outgoing links never tell other sites you came from here.',
               ),
             ]),
             p(classes: 'cd-clock-note', [
               Component.text(
-                'Legacy civicdesk.net paths (/medicaid/*, /id-records/*, /bridges/*, /helpers/*) forward via clean 301 redirects so existing legal-aid handouts, library bookmarks, and 211 links keep working without interruption.',
+                'Older civicdesk.net links (/medicaid/*, /id-records/*, /bridges/*, /helpers/*) automatically redirect to their new pages so printed handouts, library bookmarks, and 211 links keep working.',
               ),
             ]),
           ]),
@@ -99,7 +102,7 @@ class RebuildNotePage extends StatelessComponent {
                 ]),
                 p(classes: 'cd-clock-note', [
                   Component.text(
-                    'Published the pure-static Horizon 2 Open Benefit Attestation Profile (/v1/attestations/ with SD-JWT VC, W3C VC 2.0, and Bitstring Status List Draft 2020-12 schemas plus deterministic ES256 test vectors), English/Spanish printable legal cover slips, legacy 301 redirects, and this transparency note.',
+                    'Published an open static format for digital benefit proof (/v1/attestations/ using standard verifiable-credential schemas and sample test keys), English and Spanish printable legal cover slips, automatic redirects for older links, and this public note.',
                   ),
                 ]),
               ]),
@@ -111,7 +114,7 @@ class RebuildNotePage extends StatelessComponent {
                 ]),
                 p(classes: 'cd-clock-note', [
                   Component.text(
-                    'Added Washington (Apple Health, Basic Food, HB 1217 rent cap, RCW 59.18.640 Right to Counsel, GR 34 waivers, RCW 7.105 orders) and Utah (Utah Medicaid/DWS, 3-business-day unlawful detainer & Pioneer Day holiday calendar, Title 81 family law, Sec. 57-17-5 deposit notice, Safe at Home ACP) alongside the <35-word State Front Door (/) and Flutter state switcher.',
+                    'Added Washington (Apple Health, Basic Food, HB 1217 rent cap, RCW 59.18.640 right to counsel, GR 34 fee waivers, RCW 7.105 protection orders) and Utah (Utah Medicaid/DWS, 3-business-day eviction notices with the Pioneer Day holiday calendar, Title 81 family law, § 57-17-5 deposit notice, Safe at Home address protection), plus the simple state picker at / and in the offline app.',
                   ),
                 ]),
               ]),
@@ -123,7 +126,7 @@ class RebuildNotePage extends StatelessComponent {
                 ]),
                 p(classes: 'cd-clock-note', [
                   Component.text(
-                    r'Added 7-day Expedited SNAP, 29-county ABAWD rules, split Oregon eviction notices (10d/13d, 30d, 90d, 24h/lockout), 2026 SB 1523 & HB 4123 protections, Portland 10%+ relocation intersection, SAPO/Stalking/EPPDAPA $0 orders, Oregon DOJ ACP, Form OHA 2673, $0 homeless ID/birth waivers, and honest box-by-box court prep sheets.',
+                    r'Added 7-day urgent SNAP, 29-county work-rule exemptions, split Oregon eviction notices (10-day, 13-day, 30-day, 90-day, and 24-hour/lockout), 2026 SB 1523 and HB 4123 renter protections, Portland relocation rules, $0 stalking and abuse protection orders, Oregon address confidentiality, Form OHA 2673, $0 homeless ID and birth-record waivers, and plain court prep sheets.',
                   ),
                 ]),
               ]),
@@ -135,7 +138,7 @@ class RebuildNotePage extends StatelessComponent {
                 ]),
                 p(classes: 'cd-clock-note', [
                   Component.text(
-                    'Launched the pure-Dart rule compiler, Jaspr static web renderer, standalone Flutter 3.50 offline app, WCAG 2.2 AA + 7:1 AAA Courthouse Stone/Night themes, OOTS minimal-disclosure packet workspace, and public agency Drift Log.',
+                    'Launched the open-rule website builder, offline mobile and desktop app, high-contrast Light and Dark themes, private printable packet builder (only what the form legally requires), and the public agency drift log.',
                   ),
                 ]),
               ]),

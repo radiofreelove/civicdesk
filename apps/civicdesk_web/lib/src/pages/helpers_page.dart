@@ -170,19 +170,19 @@ class HelpersPage extends StatelessComponent {
           article(classes: 'cd-card', [
             const h2([Component.text('Shared-computer & history privacy note')]),
             p(classes: 'cd-clock-note', [
-              const strong([Component.text('Important for sharing links:')]),
+              const strong([Component.text('Sharing safety links:')]),
               const Component.text(' On '),
               a(href: safetyHref, const [Component.text('Lease & Safety')]),
               const Component.text(' and '),
               a(href: idHref, const [Component.text('Name & ID')]),
               const Component.text(
-                ', choices intentionally stay on one neutral URL so specific selections never enter browser history. When sending either page to a resident, let them know which option to choose once it opens. Both routes also include a sticky ',
+                ', choices stay on one neutral URL so selections never enter browser history. Tell the resident which option to pick after opening. Both pages include a sticky ',
               ),
               const em([Component.text('Exit this page')]),
               const Component.text(' button and triple-'),
               const strong([Component.text('Shift')]),
               const Component.text(
-                ' quick exit (pressing Shift three times clears the page and opens weather.gov; kept only on those two sensitive pages so general pages stay calm).',
+                ' quick exit to weather.gov (shown only on sensitive pages so other pages stay calm).',
               ),
             ]),
           ]),

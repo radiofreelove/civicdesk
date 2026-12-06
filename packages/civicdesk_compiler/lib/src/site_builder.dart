@@ -1156,6 +1156,7 @@ abstract final class CivicSiteBuilder {
           assets: assets,
           forms: formsList,
           driftEntries: driftList,
+          states: activeStates,
           stateRoutes: defaultStateRoutes,
         ),
       ),
@@ -1164,7 +1165,11 @@ abstract final class CivicSiteBuilder {
       distDir,
       'about/index.html',
       await JasprStaticRenderer.renderDocument(
-        AboutPage(assets: assets, stateRoutes: defaultStateRoutes),
+        AboutPage(
+          assets: assets,
+          states: activeStates,
+          stateRoutes: defaultStateRoutes,
+        ),
       ),
     );
     _writeText(
@@ -1176,6 +1181,7 @@ abstract final class CivicSiteBuilder {
           workflowCount: concreteWorkflows.length,
           bridgeCount: bridgesList.length,
           caseCount: totalCases,
+          states: activeStates,
           stateRoutes: defaultStateRoutes,
         ),
       ),
@@ -1195,6 +1201,7 @@ abstract final class CivicSiteBuilder {
               )
               .toList(),
           assets: assets,
+          states: activeStates,
           stateRoutes: defaultStateRoutes,
         ),
       ),
