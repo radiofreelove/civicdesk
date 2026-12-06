@@ -38,6 +38,7 @@ class StateFrontDoorPage extends StatelessComponent {
       routePath: '/',
       canonicalPath: '/',
       assets: assets,
+      states: states,
       stateRoutes: defaultRoutes,
       steward: steward,
       jsonLd: {

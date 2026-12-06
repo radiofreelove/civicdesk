@@ -134,8 +134,8 @@ class FlyerPage extends StatelessComponent {
                     nonBreakingHyphens(jurisdiction.helplineTollFreeDisplay),
                   ),
                 ]),
-                const Component.text(' (TTY 711), or text your ZIP code to '),
-                strong([Component.text(jurisdiction.helplineSmsCode)]),
+                const Component.text(' (TTY 711), or '),
+                strong([Component.text(jurisdiction.helplineSmsNote)]),
                 Component.text(
                   ': free, confidential, language interpreters available. Free ${jurisdiction.name} legal aid directory: ',
                 ),

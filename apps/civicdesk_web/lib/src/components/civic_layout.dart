@@ -27,6 +27,7 @@ class CivicLayout extends StatelessComponent {
     this.jsonLd,
     this.workflowId,
     this.jurisdiction = JurisdictionRegistry.defaultJurisdiction,
+    this.states,
     this.stateRoutes = StateRoutePaths.singleStateRoot,
     this.steward = JurisdictionRegistry.steward,
     super.key,
@@ -43,14 +44,41 @@ class CivicLayout extends StatelessComponent {
   final Map<String, Object?>? jsonLd;
   final String? workflowId;
   final JurisdictionConfig jurisdiction;
+  final List<JurisdictionConfig>? states;
   final StateRoutePaths stateRoutes;
   final SiteStewardConfig steward;
 
   static const String ogImageAlt =
       'CivicDesk: Free, plain-language legal steps, deadlines, and benefit bridges.';
 
+  static const Set<String> _globalMultiStateRoutes = {
+    '/open/',
+    '/about/',
+    '/about/rebuild/',
+    '/404.html',
+  };
+
+  /// Formats one or more jurisdictions as an English list
+  /// (e.g. `'Oregon, Washington, and Utah'`).
+  static String formatJurisdictionList(List<JurisdictionConfig> states) {
+    final names = states.map((state) => state.name).toList(growable: false);
+    if (names.isEmpty) {
+      return JurisdictionRegistry.defaultJurisdiction.name;
+    }
+    if (names.length == 1) return names.first;
+    if (names.length == 2) return '${names[0]} and ${names[1]}';
+    return '${names.sublist(0, names.length - 1).join(', ')}, and ${names.last}';
+  }
+
   @override
   Component build(BuildContext context) {
+    final effectiveStates = (states != null && states!.isNotEmpty)
+        ? states!
+        : (_globalMultiStateRoutes.contains(routePath) &&
+                JurisdictionRegistry.allStates.length > 1
+            ? JurisdictionRegistry.allStates
+            : [jurisdiction]);
+    final ogScopeLabel = formatJurisdictionList(effectiveStates);
     final activeNav = navKeyForRoute(routePath);
     final navItems = <(NavKey, String, String)>[
       (NavKey.topics, stateRoutes.topicsHref, 'Topics'),
@@ -134,7 +162,7 @@ class CivicLayout extends StatelessComponent {
         meta(
           attributes: const {'property': 'og:image:alt'},
           content:
-              'CivicDesk: Free, plain-language ${jurisdiction.name} legal steps, deadlines, and benefit bridges.',
+              '${steward.siteName}: Free, plain-language $ogScopeLabel legal steps, deadlines, and benefit bridges.',
         ),
         const meta(
           name: 'twitter:card',

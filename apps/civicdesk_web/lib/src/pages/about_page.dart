@@ -10,6 +10,7 @@ class AboutPage extends StatelessComponent {
   const AboutPage({
     required this.assets,
     this.jurisdiction = JurisdictionRegistry.defaultJurisdiction,
+    this.states = const [],
     this.stateRoutes = StateRoutePaths.singleStateRoot,
     this.steward = JurisdictionRegistry.steward,
     super.key,
@@ -17,6 +18,7 @@ class AboutPage extends StatelessComponent {
 
   final AssetPaths assets;
   final JurisdictionConfig jurisdiction;
+  final List<JurisdictionConfig> states;
   final StateRoutePaths stateRoutes;
   final SiteStewardConfig steward;
 
@@ -37,6 +39,7 @@ class AboutPage extends StatelessComponent {
       canonicalPath: '/about/',
       assets: assets,
       jurisdiction: jurisdiction,
+      states: states.isNotEmpty ? states : null,
       stateRoutes: stateRoutes,
       steward: steward,
       children: [
@@ -58,13 +61,13 @@ class AboutPage extends StatelessComponent {
           const article(classes: 'cd-card', [
             h2([Component.text('Open, tested public rules')]),
             p(classes: 'cd-clock-note', [
-              Component.text('Built on Marina Nitze and Amira Boland\'s '),
+              Component.text('Inspired by Marina Nitze and Amira Boland\'s '),
               a(
                 href: 'https://www.searchlightinstitute.org/research/integrated-benefits-our-vision-for-america-gov/',
                 [Component.text('Searchlight Institute blueprint')],
               ),
               Component.text(
-                ', every screen compiles from open YAML rules verified by automated scenario tests rather than prose guides that drift out of date. Read ',
+                ', CivicDesk builds every screen from open, machine-tested rules instead of prose guides that drift out of date. Read ',
               ),
               a(href: '/about/rebuild/', [
                 Component.text('why we rebuilt from scratch & public changelog'),
