@@ -52,25 +52,22 @@ triage_questions:
 criteria:
   - id: ut_court_name_change_42_1_1
     authority_layer: statute
-    cite: Utah Code §§ 42-1-1, 42-1-2, 78A-2-301
+    cite: Utah Code §§ 42-1-1(3)(a), 42-1-2, 53-29-303, 78A-2-301
     source_url: https://le.utah.gov/xcode/Title42/Chapter1/42-1-S1.html
     source_retrieved: "2026-12-05"
     decision_mode: judgment_bound
     discretion:
       authority_holder: Utah District Court Judge
-      bounds: Petitioner must be a bona fide resident of the filing county for at least 1 year (§ 42-1-1), obtain a Department of Corrections Offender Registry certification prior to hearing, and show proper cause without fraud or wrongful intent (§ 42-1-2).
-      required_record: Verified Petition for Name Change + Offender Registry Certification
+      bounds: Petitioner must be a bona fide resident of the filing county for at least 1 year (§ 42-1-1), attest in the petition whether Title 53, Ch. 29 offender registration applies (§ 42-1-1(3)(a); registered offenders give 30-day advance notice to DPS/BCI under § 53-29-303), and show proper cause without fraud or wrongful intent (§ 42-1-2).
+      required_record: Verified Petition for Name Change (with § 42-1-1(3)(a) Title 53, Ch. 29 attestation)
     verification:
       fact_ref: legal_identity_and_name_order
-      legally_sufficient: Verified District Court Petition for Name Change after >=1 year county residency, PLUS Utah Department of Corrections Offender & Child Abuse Registry Certification.
+      legally_sufficient: Verified District Court Petition for Name Change after >=1 year county residency, attesting Title 53, Ch. 29 offender-registration status under § 42-1-1(3)(a).
       proof_required:
-        - id: ut_offender_cert
-          label: DOC certification
-          icon: check
         - id: ut_name_petition
           label: Name Petition
           icon: scale
-      common_oververification: Utah requires NO newspaper publication for adult name changes — but do NOT skip the mandatory Department of Corrections registry certification before filing/hearing!
+      common_oververification: No newspaper publication or DOC certification is required (DOC cert repealed May 7, 2025, Ch. 291 & Ch. 299); only Title 53, Ch. 29 registrants notify DPS/BCI (§ 53-29-303).
       rule_guardrail: "$375 fee (+$60 OCAP § 78A-2-501(5)(a), waivable § 78A-2-302). Need safety privacy? Move under UCJA Rule 4-202.04 to seal records."
     when:
       "==": [{ var: "id_goal" }, "court_name"]
@@ -78,7 +75,7 @@ criteria:
     unlocks_bridges: []
     action_step:
       order: 1
-      label: Get DOC certification, then file Name Petition
+      label: File verified Name Petition in District Court
       fee_label: $375 (waivable)
       fee:
         amount_usd: 375
@@ -90,17 +87,17 @@ criteria:
         - in_person
       official_url: https://www.utcourts.gov/en/self-help/case-categories/family/name-change/sex-change.html
       official_label: Name-change packet
-      cover_slip_note: Filing verified Petition for Adult Name Change under Utah Code § 42-1-1 with required Department of Corrections registry certification attached.
+      cover_slip_note: Filing verified Petition for Adult Name Change under Utah Code § 42-1-1 with Title 53, Ch. 29 attestation under § 42-1-1(3)(a) (DOC certification repealed May 7, 2025, Ch. 291 & Ch. 299; § 53-29-303 notice applies only to registered offenders).
 
   - id: ut_id_waiver_yes
     authority_layer: statute
-    cite: Utah Code § 78A-2-302
+    cite: Utah Code §§ 78A-2-302(2), (3)(d), 78A-2-304(2); UCJA Rule 4-508(1)(A)
     source_url: https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html
     source_retrieved: "2026-12-05"
     decision_mode: judgment_bound
     discretion:
       authority_holder: Utah District Court Judge
-      bounds: Judges waive the $375 District Court petition fee (+$60 OCAP fee if applicable) in whole or part upon Motion to Waive Fees under §§ 78A-2-302 and 78A-2-304.
+      bounds: Judges waive the $375 District Court petition fee (+$60 OCAP fee if applicable) in whole or part upon Motion to Waive Fees under Utah Code § 78A-2-302(2) and § 78A-2-304(2) (post-waiver review), including § 78A-2-302(3)(d) legal-aid or pro-bono representation.
       required_record: Motion to Waive Fees + active DWS benefit verification
     verification:
       fact_ref: active_means_tested_benefit
@@ -109,7 +106,7 @@ criteria:
         - id: benefit_letter
           label: Benefit letter
           icon: check
-      common_oververification: Clerks must docket the petition immediately while the judge reviews your Motion to Waive Fees (Utah Code § 78A-2-303).
+      common_oververification: Clerks must docket the petition when filed with a Motion to Waive Fees (§ 78A-2-302(2); UCJA Rule 4-508(1)(A)); legal-aid/pro-bono clients qualify under § 78A-2-302(3)(d).
       rule_guardrail: null
     when:
       and:
@@ -125,7 +122,7 @@ criteria:
       fee:
         amount_usd: 0
         waiver_eligible: true
-        cite: Utah Code § 78A-2-302
+        cite: Utah Code § 78A-2-302(2)
         effective_from: "2022-05-04"
       channels:
         - online
@@ -136,19 +133,19 @@ criteria:
 
   - id: ut_id_waiver_no
     authority_layer: statute
-    cite: Utah Code §§ 78A-2-302, 78A-2-304
+    cite: Utah Code §§ 78A-2-302(2), (3)(d), 78A-2-304(2); UCJA Rule 4-508(1)(A)
     source_url: https://le.utah.gov/xcode/Title78A/Chapter2/78A-2-S302.html
     source_retrieved: "2026-12-05"
     decision_mode: judgment_bound
     discretion:
       authority_holder: Utah District Court Judge
-      bounds: Household income <=150% FPL or financial hardship supports full or partial waiver of the $375 filing fee under § 78A-2-302.
+      bounds: Household income <=150% FPL, legal-aid/pro-bono representation (§ 78A-2-302(3)(d)), or financial hardship supports full or partial waiver under § 78A-2-302(2) and § 78A-2-304(2).
       required_record: Motion to Waive Fees and financial declaration
     verification:
       fact_ref: legal_identity_and_name_order
-      legally_sufficient: Motion to Waive Fees showing household income <= 150% FPL or inability to pay the $375 fee and basic living necessities.
+      legally_sufficient: Motion to Waive Fees showing household income <= 150% FPL, legal-aid/pro-bono representation (§ 78A-2-302(3)(d)), or inability to pay the $375 fee and basic necessities.
       proof_required: []
-      common_oververification: Courts cannot require public-benefit enrollment to evaluate a § 78A-2-302 fee waiver motion.
+      common_oververification: Courts cannot require benefit enrollment to evaluate a § 78A-2-302(2) waiver, and clerks accept filings under UCJA Rule 4-508(1)(A) pending § 78A-2-304(2) post-waiver review.
       rule_guardrail: null
     when:
       and:
@@ -163,7 +160,7 @@ criteria:
       fee:
         amount_usd: 375
         waiver_eligible: true
-        cite: Utah Code § 78A-2-302
+        cite: Utah Code § 78A-2-302(2)
         effective_from: "2022-05-04"
       channels:
         - online
@@ -174,7 +171,7 @@ criteria:
 
   - id: ut_ssa_and_dld_sequence
     authority_layer: regulation
-    cite: 20 C.F.R. § 422.110; Utah Code §§ 53-3-105(25), 53-3-105(30)(a), 53-3-216
+    cite: 20 C.F.R. § 422.110; Utah Code §§ 53-3-105(25), 53-3-105(30)(a), 53-3-216(1)(a), (2)
     source_url: https://www.ecfr.gov/current/title-20/chapter-III/part-422/subpart-B/section-422.110
     source_retrieved: "2026-12-05"
     decision_mode: rule_bound
@@ -187,7 +184,7 @@ criteria:
           label: Certified order
           icon: document
       common_oververification: Social Security charges $0 for an updated card; bring a court-certified order (not a plain photocopy) to both SSA and Utah DLD.
-      rule_guardrail: Notify Utah DLD within 10 days of a legal name change (Utah Code § 53-3-216); wait 1–2 business days after SSA so electronic verification matches.
+      rule_guardrail: Wait 1–2 business days after SSA so electronic checks match. Utah Code § 53-3-216(2) sets no 10-day limit for name changes (the 10-day rule in § 53-3-216(1)(a) is address-only).
     when:
       "==": [{ var: "id_goal" }, "court_name"]
     clocks: []
@@ -208,33 +205,30 @@ criteria:
 
   - id: ut_sex_designation_26b_8_111
     authority_layer: statute
-    cite: Utah Code § 26B-8-111 (SB 93 / HB 257)
+    cite: Utah Code §§ 26B-8-111, 53-29-303; UCJA Rule 4-202.02
     source_url: https://le.utah.gov/xcode/Title26B/Chapter8/26B-8-S111.html
     source_retrieved: "2026-12-05"
     decision_mode: judgment_bound
     discretion:
       authority_holder: Utah District Court Judge
-      bounds: Unlike OR and WA self-attestation, Utah requires a District Court order under § 26B-8-111 supported by DOC registry certification, objective evidence of clinical treatment/transition, and >=6 months of outward expression (barred for minors under 18 except intersex/chromosomal conditions; 'X' markers are not issued).
-      required_record: Verified Sex Designation Petition + DOC Registry Certification + medical/transition evidence
+      bounds: Unlike OR/WA self-attestation, Utah requires a District Court order under § 26B-8-111 with Title 53, Ch. 29 petition attestation (§ 26B-8-111(2)(c)(i); registered offenders give 30-day advance DPS/BCI notice under § 53-29-303), clinical transition evidence, and >=6 months outward expression (M or F only). Minors age 15 years, 6 months or older may petition with custodial parent/guardian permission and a court-appointed GAL (effective at age 16; only under 15.5 are barred, § 26B-8-111(3)–(4)).
+      required_record: Verified Sex Designation Petition (§ 26B-8-111(2)(c)(i) attestation) + clinical/transition evidence
     verification:
       fact_ref: legal_identity_and_name_order
-      legally_sufficient: District Court order under § 26B-8-111 finding DOC registry clearance, clinical medical transition evidence (not self-attestation), and >=6 months outward expression (M or F only).
+      legally_sufficient: District Court order under § 26B-8-111 with Title 53, Ch. 29 petition attestation, clinical transition evidence, and >=6 months expression (M/F; minors 15.5+ w/ parent permission & GAL, effective 16).
       proof_required:
-        - id: ut_doc_cert_sex
-          label: DOC Offender Registry certification
-          icon: check
         - id: ut_clinical_evidence
           label: Clinical evidence & 6-mo history
           icon: document
-      common_oververification: You can combine a legal name change and § 26B-8-111 sex-designation petition into ONE District Court case to pay/waive only a single $375 filing fee!
-      rule_guardrail: "PRIVACY NOTE: Under § 26B-8-111(6), amended Utah birth certificates display an amendment history note, and DLD requires an amended birth record or passport (M or F)."
+      common_oververification: No DOC certification is required (repealed May 7, 2025, Ch. 291 & 299). Combine name & sex-designation into one District Court case for a single $375 fee.
+      rule_guardrail: "Birth records omit amended fields unless requested (§ 26B-8-111(6)(a)(i); DHHS keeps history). UCJA Rule 4-202.02: petitions are private; final orders are public unless sealed."
     when:
       "==": [{ var: "id_goal" }, "sex_designation"]
     clocks: []
     unlocks_bridges: []
     action_step:
       order: 1
-      label: Obtain DOC certification & clinical evidence, then file combined District Court petition
+      label: Gather clinical evidence and file a District Court petition
       fee_label: $375 (waivable)
       fee:
         amount_usd: 375
@@ -246,38 +240,38 @@ criteria:
         - in_person
       official_url: https://www.utcourts.gov/en/self-help/case-categories/family/name-change/sex-change.html
       official_label: Utah § 26B-8-111 forms
-      cover_slip_note: Petitioning Utah District Court under Utah Code § 26B-8-111 (combining adult name change under § 42-1-1 if requested under a single filing fee).
+      cover_slip_note: Petitioning District Court under Utah Code § 26B-8-111 (minors 15.5+ with parent permission and GAL, effective 16) with § 26B-8-111(2)(c)(i) attestation. Under UCJA Rule 4-202.02, pleadings are private while the final order is public unless separately sealed.
 
   - id: ut_homeless_free_id_and_birth_record
     authority_layer: statute
-    cite: Utah Code §§ 53-3-105(30)(c)(i)-(ii), (31)(b), (32)(b), (39); 53-3-808; 26B-8-113
+    cite: Utah Code §§ 53-3-105(30)(c)(i)-(iii), (31)(b), (32)(b), (39), 53-3-808, 26B-8-113; Utah Admin. Code R708-41
     source_url: https://le.utah.gov/xcode/Title53/Chapter3/53-3-S808.html
     source_retrieved: "2026-12-05"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: legal_identity_and_name_order
-      legally_sufficient: Provider homelessness verification waives 100% ($0) for a UT ID (§ 53-3-105(30)(c)(ii)) & UT birth record (§ 26B-8-113); $0 Class D DL (§ 53-3-105(39)) is under-26 foster youth only ($52/$23 26+).
+      legally_sufficient: Provider verification (R708-41) + § 53-3-808 affidavit waive UT ID (§ 53-3-105(30)(c)(ii)) & birth copy (§ 26B-8-113) fees to $0; <26 foster ID ((30)(c)(iii)) & DL ((39)) are $0.
       proof_required:
         - id: ut_homeless_verification
           label: Shelter, DWS, or liaison note
           icon: key
-      common_oververification: Utah DLD cannot demand utility bills or lease proof from unhoused applicants using an approved provider's address under Utah Code § 53-3-808.
-      rule_guardrail: Born in UT? Get $0 birth copy (§ 26B-8-113), then bring + provider note to DLD for $0 UT ID ($0 Class D DL only if under 26 w/ DCFS foster custody).
+      common_oververification: Utah DLD cannot demand utility bills or lease proof when you present approved provider residency verification (R708-41) and a § 53-3-808 indigent waiver affidavit.
+      rule_guardrail: Born in UT? Get $0 birth copy (§ 26B-8-113), then bring + provider note to DLD for $0 UT ID ($0 Class D DL under § 53-3-105(39) or ID under (30)(c)(iii) for <26 foster youth).
     when:
       "==": [{ var: "id_goal" }, "free_homeless_id"]
     clocks: []
     unlocks_bridges: []
     action_step:
       order: 1
-      label: Get provider verification for a $0 Utah birth copy & $0 Utah ID card
+      label: Get provider verification for $0 UT birth copy & ID
       fee_label: $0 UT ID & birth
       fee:
         amount_usd: 0
-        cite: Utah Code §§ 53-3-105(30)(c)(ii), (39), 53-3-808, 26B-8-113
+        cite: Utah Code §§ 53-3-105(30)(c)(ii)-(iii), (39), 53-3-808, 26B-8-113; R708-41
         effective_from: "2023-05-03"
       channels:
         - in_person
-      official_url: https://dld.utah.gov/
+      official_url: https://dld.utah.gov/homeless-fee-waiver/
       official_label: Utah DLD fee-waiver info
-      cover_slip_note: Requesting $0 homelessness exemption for certified UT birth record (§ 26B-8-113) and UT ID card (§§ 53-3-105(30)(c)(ii), (31)(b), (32)(b), 53-3-808; § 53-3-105(39) Class D DL is under-26 DCFS foster youth only).
+      cover_slip_note: Requesting $0 homelessness exemption for certified UT birth record (§ 26B-8-113) and UT ID card (§§ 53-3-105(30)(c)(ii)-(iii), (31)(b), (32)(b), 53-3-808; Utah Admin. Code R708-41; § 53-3-105(39) Class D DL is under-26 DCFS foster youth only).

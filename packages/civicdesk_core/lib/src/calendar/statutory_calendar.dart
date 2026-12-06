@@ -78,13 +78,16 @@ sealed class HolidayCalendar {
     return false;
   }
 
-  static bool _isSharedTenHoliday(DateTime date) {
+  static bool _isSharedTenHoliday(
+    DateTime date, {
+    bool includeStandardJuneteenth = true,
+  }) {
     final y = date.year;
     // Fixed-date holidays with Sat->Fri / Sun->Mon observance shift:
     // New Year's Day (Jan 1), Juneteenth (Jun 19), Independence Day (Jul 4),
     // Veterans Day (Nov 11), Christmas Day (Dec 25).
     if (_isObservedFixed(date, 1, 1)) return true;
-    if (_isObservedFixed(date, 6, 19)) return true;
+    if (includeStandardJuneteenth && _isObservedFixed(date, 6, 19)) return true;
     if (_isObservedFixed(date, 7, 4)) return true;
     if (_isObservedFixed(date, 11, 11)) return true;
     if (_isObservedFixed(date, 12, 25)) return true;
@@ -200,19 +203,83 @@ final class WashingtonStatutoryCalendar extends HolidayCalendar {
 
 /// Utah statutory legal holiday calendar under **Utah Code § 63G-1-301**.
 ///
-/// - Includes the 10 shared statutory holidays PLUS **Pioneer Day** (July 24,
-///   observed Friday July 23 when Saturday / Monday July 25 when Sunday under
-///   § 63G-1-301(2)) AND **Columbus Day** (2nd Monday in October,
-///   § 63G-1-301(1)(a)(viii)).
+/// - Includes the shared statutory holidays, year-gating **Juneteenth**:
+///   - `<= 2026` (`§ 63G-1-301(2)(c)–(d)`): preceding Monday when Juneteenth
+///     falls Tuesday–Friday (e.g., June 15, 2026), or following Monday when it
+///     falls Saturday or Sunday.
+///   - `>= 2027` (H.B. 309 / `§ 63G-1-301(1)(a)(ii)`): standard Sat->Fri /
+///     Sun->Mon shift (e.g., June 18, 2027).
+/// - Adds **Good Friday** for `>= 2027` (S.B. 193 / `§ 63G-1-301(1)(b)(iii)`,
+///   Easter Sunday minus 2 days, e.g., March 26, 2027), with a
+///   [closureVarianceAdvisory] noting the 4-hour state PTO rule under
+///   `§ 63G-1-301(6)`.
+/// - Includes **Pioneer Day** (July 24, observed Friday July 23 when Saturday /
+///   Monday July 25 when Sunday under `§ 63G-1-301(2)`) and **Columbus Day**
+///   (2nd Monday in October, `§ 63G-1-301(1)(b)(vii)`).
 final class UtahStatutoryCalendar extends HolidayCalendar {
   const UtahStatutoryCalendar();
 
   @override
   String get calendarId => 'us-ut-63g-1-301';
 
+  /// Utah Code § 63G-1-301(2)(c)–(d) pre-2027 Juneteenth rule:
+  /// Monday stays Monday; Tue–Fri moves to preceding Monday; Sat/Sun moves to
+  /// following Monday.
+  static DateTime _utahLegacyJuneteenth(int year) {
+    final jun19 = DateTime.utc(year, 6, 19);
+    return switch (jun19.weekday) {
+      DateTime.monday => jun19,
+      DateTime.saturday => jun19.add(const Duration(days: 2)),
+      DateTime.sunday => jun19.add(const Duration(days: 1)),
+      _ => jun19.subtract(Duration(days: jun19.weekday - DateTime.monday)),
+    };
+  }
+
+  /// Anonymous Gregorian (Meeus/Jones/Butcher) computus for Easter Sunday.
+  static DateTime _gregorianEasterSunday(int year) {
+    final a = year % 19;
+    final b = year ~/ 100;
+    final c = year % 100;
+    final d = b ~/ 4;
+    final e = b % 4;
+    final f = (b + 8) ~/ 25;
+    final g = (b - f + 1) ~/ 3;
+    final h = (19 * a + b - d - g + 15) % 30;
+    final i = c ~/ 4;
+    final k = c % 4;
+    final l = (32 + 2 * e + 2 * i - h - k) % 7;
+    final m = (a + 11 * h + 22 * l) ~/ 451;
+    final month = (h + l - 7 * m + 114) ~/ 31;
+    final day = ((h + l - 7 * m + 114) % 31) + 1;
+    return DateTime.utc(year, month, day);
+  }
+
+  /// Returns `true` if [utcDate] is Good Friday (Easter minus 2 days) in 2027
+  /// or later under S.B. 193 / Utah Code § 63G-1-301(1)(b)(iii).
+  bool isGoodFriday(DateTime utcDate) {
+    if (utcDate.year < 2027) return false;
+    final goodFriday = _gregorianEasterSunday(
+      utcDate.year,
+    ).subtract(const Duration(days: 2));
+    return HolidayCalendar._matchesSameUtcDay(utcDate, goodFriday);
+  }
+
   @override
   bool isHoliday(DateTime utcDate) {
-    if (HolidayCalendar._isSharedTenHoliday(utcDate)) return true;
+    if (HolidayCalendar._isSharedTenHoliday(
+      utcDate,
+      includeStandardJuneteenth: utcDate.year >= 2027,
+    )) {
+      return true;
+    }
+    if (utcDate.year <= 2026 &&
+        HolidayCalendar._matchesSameUtcDay(
+          utcDate,
+          _utahLegacyJuneteenth(utcDate.year),
+        )) {
+      return true;
+    }
+    if (isGoodFriday(utcDate)) return true;
     if (HolidayCalendar._isObservedFixed(utcDate, 7, 24)) return true;
     final columbusDay = HolidayCalendar._nthWeekdayOfMonth(
       utcDate.year,
@@ -221,6 +288,18 @@ final class UtahStatutoryCalendar extends HolidayCalendar {
       2,
     );
     return HolidayCalendar._matchesSameUtcDay(utcDate, columbusDay);
+  }
+
+  @override
+  String? closureVarianceAdvisory(DateTime utcDate) {
+    if (isGoodFriday(utcDate)) {
+      return 'Note: Good Friday is a Utah statutory legal holiday starting in '
+          '2027 (Utah Code § 63G-1-301(1)(b)(iii)), while state employees '
+          'receive a 4-hour state PTO benefit under Utah Code § 63G-1-301(6). '
+          'Court and agency filing hours may vary; confirm with the clerk or '
+          'file one day early.';
+    }
+    return null;
   }
 }
 

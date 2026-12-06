@@ -35,7 +35,7 @@ cases:
         - 21
 
   - id: UT-FAM-03
-    description: Starting Utah divorce or custody case with benefit letter surfaces Title 81 30-day waiting period, $358 filing total, and § 78A-2-302 + § 81-4-105(7)(f) fee waiver
+    description: Starting Utah divorce ($358) or custody/parentage ($375) case with benefit letter surfaces Title 81 30-day waiting period and § 78A-2-302(2) + § 81-4-105(7)(f) + § 81-9-103(7)(c) fee waivers
     origin: baseline
     as_of: "2026-12-05"
     inputs:
@@ -55,7 +55,7 @@ cases:
       has_oververification_warning: true
 
   - id: UT-FAM-04
-    description: Starting Utah divorce or custody case without benefit letter surfaces $358 filing total and <=150% FPL § 78A-2-302 fee waiver option
+    description: Starting Utah divorce ($358) or custody/parentage ($375) case without benefit letter surfaces <=150% FPL / § 78A-2-302(3)(d) fee waiver option
     origin: baseline
     as_of: "2026-12-05"
     inputs:
@@ -73,7 +73,7 @@ cases:
         - 30
 
   - id: UT-FAM-05
-    description: Utah child support path surfaces § 81-6-305 Low Income Table, benefit income exclusion (§ 81-6-203), and Jan 2027 § 81-6-209(1)(b) minimal child care exemption
+    description: Utah child support path surfaces § 81-6-305 Low Income Table, benefit income exclusion (§ 81-6-203), and § 81-6-209(1)(b) minimal child care exemption plus ORS fee disclosures
     origin: algedonic_report
     as_of: "2026-12-05"
     inputs:
@@ -88,7 +88,7 @@ cases:
       has_oververification_warning: true
 
   - id: UT-FAM-06
-    description: Modify or enforce Utah family order with benefit letter unlocks § 78A-2-302 waiver ($100 modify / $0 URCP 7B)
+    description: Modify or enforce Utah family order with benefit letter unlocks § 78A-2-302(2) waiver ($100 modify / $0 URCP 7B under § 78A-2-301(2))
     origin: baseline
     as_of: "2026-12-05"
     inputs:
@@ -105,7 +105,7 @@ cases:
         - ut-court-fee-waiver
 
   - id: UT-FAM-07
-    description: Modify or enforce Utah family order without benefit letter surfaces URCP 7B enforcement and $100 modify <=150% FPL waiver
+    description: Modify or enforce Utah family order without benefit letter surfaces $0 URCP 7B enforcement and $100 modify <=150% FPL waiver
     origin: baseline
     as_of: "2026-12-05"
     inputs:
@@ -119,3 +119,29 @@ cases:
         - 0
         - 100
       unlocked_bridge_ids: []
+
+  - id: UT-FAM-08
+    description: Year-end 2026-12-31 rollover preserves Utah child support Low Income Table and § 81-6-209(1)(b) exemption
+    origin: baseline
+    as_of: "2026-12-31"
+    inputs:
+      family_issue: child_support
+    expect:
+      matched_criteria_ids:
+        - ut_child_support_low_income_table
+      fee_amounts_usd:
+        - 0
+      safety_sensitive: false
+
+  - id: UT-FAM-09
+    description: New-year 2027-01-01 rollover preserves Utah child support Low Income Table and § 81-6-209(1)(b) exemption
+    origin: baseline
+    as_of: "2027-01-01"
+    inputs:
+      family_issue: child_support
+    expect:
+      matched_criteria_ids:
+        - ut_child_support_low_income_table
+      fee_amounts_usd:
+        - 0
+      safety_sensitive: false

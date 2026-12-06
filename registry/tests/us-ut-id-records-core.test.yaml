@@ -2,7 +2,7 @@ suite_id: us-ut-id-records-core-conformance
 workflow_id: us-ut-id-records-core
 cases:
   - id: UT-ID-01
-    description: Utah District Court adult name change with benefit letter surfaces DOC Offender Registry prerequisite, § 78A-2-302 waiver, and SSA ($0) -> Utah DLD ($23) sequence
+    description: Utah District Court adult name change with benefit letter omits repealed DOC cert, uses § 42-1-1(3)(a) attestation, § 78A-2-302(2) waiver, and SSA ($0) -> Utah DLD ($23) sequence
     origin: baseline
     as_of: "2026-12-05"
     inputs:
@@ -22,11 +22,15 @@ cases:
         - 23
       unlocked_bridge_ids:
         - ut-court-fee-waiver
+      required_proof_ids:
+        - ut_name_petition
+        - benefit_letter
+        - certified_ut_order
       has_oververification_warning: true
       safety_sensitive: true
 
   - id: UT-ID-02
-    description: Utah District Court adult name change without benefit letter surfaces <=150% FPL § 78A-2-302 option without unlocking benefit bridge
+    description: Utah District Court adult name change without benefit letter surfaces <=150% FPL § 78A-2-302(2) option without unlocking benefit bridge
     origin: baseline
     as_of: "2026-12-05"
     inputs:
@@ -41,7 +45,7 @@ cases:
       safety_sensitive: true
 
   - id: UT-ID-03
-    description: Utah § 26B-8-111 sex-designation petition with benefit letter discloses clinical-evidence + 6-month requirement and birth-record amendment history note
+    description: Utah § 26B-8-111 sex-designation petition omits repealed DOC cert, states 15.5+ minor eligibility, birth-record § 26B-8-111(6)(a)(i) rule, and UCJA Rule 4-202.02 privacy split
     origin: algedonic_report
     as_of: "2026-12-05"
     inputs:
@@ -55,6 +59,9 @@ cases:
         - judgment_bound
       unlocked_bridge_ids:
         - ut-court-fee-waiver
+      required_proof_ids:
+        - ut_clinical_evidence
+        - benefit_letter
       has_oververification_warning: true
       safety_sensitive: true
 
@@ -73,7 +80,7 @@ cases:
       safety_sensitive: true
 
   - id: UT-ID-05
-    description: Unhoused Utah ID path surfaces 100% $0 Utah birth certificate (§ 26B-8-113) and $0 Utah ID card (§§ 53-3-105(30)(c)(ii), 53-3-808); § 53-3-105(39) Class D waiver is under-26 foster youth only
+    description: Unhoused Utah ID path surfaces $0 Utah birth certificate (§ 26B-8-113), $0 ID (§§ 53-3-105(30)(c)(ii), 53-3-808, R708-41), and <26 foster ID/DL (§ 53-3-105(30)(c)(iii), (39))
     origin: baseline
     as_of: "2026-12-05"
     inputs:
@@ -84,4 +91,34 @@ cases:
       fee_amounts_usd:
         - 0
       has_oververification_warning: true
+      safety_sensitive: true
+
+  - id: UT-ID-06
+    description: Year-end 2026-12-31 rollover preserves Utah § 26B-8-111 sex-designation and § 78A-2-302(2) fee waiver routing
+    origin: baseline
+    as_of: "2026-12-31"
+    inputs:
+      id_goal: sex_designation
+      has_benefit_letter: "yes"
+    expect:
+      matched_criteria_ids:
+        - ut_sex_designation_26b_8_111
+        - ut_id_waiver_yes
+      unlocked_bridge_ids:
+        - ut-court-fee-waiver
+      safety_sensitive: true
+
+  - id: UT-ID-07
+    description: New-year 2027-01-01 rollover preserves Utah § 26B-8-111 sex-designation and § 78A-2-302(2) fee waiver routing
+    origin: baseline
+    as_of: "2027-01-01"
+    inputs:
+      id_goal: sex_designation
+      has_benefit_letter: "yes"
+    expect:
+      matched_criteria_ids:
+        - ut_sex_designation_26b_8_111
+        - ut_id_waiver_yes
+      unlocked_bridge_ids:
+        - ut-court-fee-waiver
       safety_sensitive: true

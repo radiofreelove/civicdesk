@@ -2,7 +2,7 @@ suite_id: us-ut-renters-core-conformance
 workflow_id: us-ut-renters-core
 cases:
   - id: UT-RENT-01
-    description: 3-business-day nonpayment notice surfaces business-day weekend/holiday exclusion and treble-damages holdover warning
+    description: 3-business-day nonpayment notice surfaces business-day weekend/holiday exclusion and triple-rent holdover warning
     origin: baseline
     as_of: "2026-12-04"
     inputs:
@@ -62,7 +62,7 @@ cases:
       has_oververification_warning: true
 
   - id: UT-RENT-05
-    description: Utah Unlawful Detainer Summons with benefit letter surfaces urgent 3-business-day Answer clock ($0 Answer fee) and § 78A-2-302 counterclaim waiver
+    description: Utah Unlawful Detainer Summons with benefit letter surfaces urgent 3-business-day Answer clock ($0 Answer fee) and § 78A-2-302(2) counterclaim waiver
     origin: baseline
     as_of: "2026-12-04"
     inputs:
@@ -97,7 +97,7 @@ cases:
         - 3
 
   - id: UT-RENT-07
-    description: Eviction expungement surfaces automatic/stipulated/petition sealing under Utah Code §§ 78B-6-852–854
+    description: Eviction sealing surfaces automatic 3-yr dismissal sealing (§ 78B-6-852(1)(a), (3)), stipulated sealing (§ 78B-6-851 / -852(1)(b)), and immediate post-payoff petition (§ 78B-6-853(1), $150/$135 waivable)
     origin: baseline
     as_of: "2026-12-04"
     inputs:
@@ -123,7 +123,7 @@ cases:
       has_oververification_warning: true
 
   - id: UT-RENT-09
-    description: Security deposit with benefit letter surfaces 30-day surrender clock, 5-business-day Tenant's Notice (§ 57-17-5), and § 78A-2-302 Small Claims waiver
+    description: Security deposit with benefit letter surfaces 30-day surrender clock, 5-business-day Tenant's Notice (§ 57-17-3(3)-(5)), and § 78A-2-302(2) Small Claims waiver
     origin: baseline
     as_of: "2026-12-04"
     inputs:
@@ -153,3 +153,29 @@ cases:
       unlocked_bridge_ids: []
       clock_days:
         - 30
+
+  - id: UT-RENT-11
+    description: Year-end 2026-12-31 rollover preserves Utah eviction sealing routing and $0 auto / $150 waivable fee floor
+    origin: baseline
+    as_of: "2026-12-31"
+    inputs:
+      renter_issue: eviction_sealing
+    expect:
+      matched_criteria_ids:
+        - ut_eviction_expungement_852
+      fee_amounts_usd:
+        - 0
+      safety_sensitive: false
+
+  - id: UT-RENT-12
+    description: New-year 2027-01-01 rollover preserves Utah eviction sealing routing and $0 auto / $150 waivable fee floor
+    origin: baseline
+    as_of: "2027-01-01"
+    inputs:
+      renter_issue: eviction_sealing
+    expect:
+      matched_criteria_ids:
+        - ut_eviction_expungement_852
+      fee_amounts_usd:
+        - 0
+      safety_sensitive: false

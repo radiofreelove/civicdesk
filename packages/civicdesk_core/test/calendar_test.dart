@@ -344,5 +344,105 @@ void main() {
         equals('2026-12-04'),
       );
     });
+
+    test('Utah year-gates Juneteenth (<=2026 preceding/following Monday vs >=2027 Sat->Fri)', () {
+      const ut = UtahStatutoryCalendar();
+
+      // 2026: June 19 is Friday -> observed preceding Monday June 15, 2026
+      // (§ 63G-1-301(2)(c)-(d)); June 19 itself is NOT a Utah holiday.
+      expect(ut.isHoliday(DateTime.utc(2026, 6, 15)), isTrue);
+      expect(ut.isHoliday(DateTime.utc(2026, 6, 19)), isFalse);
+
+      // Other legacy pre-2027 day-of-week cases:
+      // 2023-06-19 Monday -> Monday June 19
+      expect(ut.isHoliday(DateTime.utc(2023, 6, 19)), isTrue);
+      // 2022-06-19 Sunday -> following Monday June 20
+      expect(ut.isHoliday(DateTime.utc(2022, 6, 20)), isTrue);
+      expect(ut.isHoliday(DateTime.utc(2022, 6, 19)), isFalse);
+      // 2021-06-19 Saturday -> following Monday June 21
+      expect(ut.isHoliday(DateTime.utc(2021, 6, 21)), isTrue);
+
+      // >= 2027 (H.B. 309 / § 63G-1-301(1)(a)(ii)): Sat->Fri / Sun->Mon
+      // 2027-06-19 is Saturday -> observed Friday June 18, 2027.
+      expect(ut.isHoliday(DateTime.utc(2027, 6, 18)), isTrue);
+      expect(ut.isHoliday(DateTime.utc(2027, 6, 19)), isFalse);
+      expect(ut.isHoliday(DateTime.utc(2027, 6, 21)), isFalse);
+
+      // Judicial deadlines respect pre-2027 and 2027+ Juneteenth rules:
+      // Fri Jun 12, 2026 + 1 judicial day skips Mon Jun 15 -> Tue Jun 16, 2026
+      final jun2026Calc = DeadlineCalculator.compute(
+        startDateUtc: DateTime.utc(2026, 6, 12),
+        baseDays: 1,
+        unit: ClockUnit.judicial,
+        statutoryCalendar: ut,
+      );
+      expect(jun2026Calc.targetDateUtc, equals(DateTime.utc(2026, 6, 16)));
+
+      // Thu Jun 17, 2027 + 1 judicial day skips Fri Jun 18 -> Mon Jun 21, 2027
+      final jun2027Calc = DeadlineCalculator.compute(
+        startDateUtc: DateTime.utc(2027, 6, 17),
+        baseDays: 1,
+        unit: ClockUnit.judicial,
+        statutoryCalendar: ut,
+      );
+      expect(jun2027Calc.targetDateUtc, equals(DateTime.utc(2027, 6, 21)));
+    });
+
+    test('Utah adds Good Friday starting in 2027 with § 63G-1-301(6) 4-hour PTO advisory', () {
+      const ut = UtahStatutoryCalendar();
+
+      // 2026 Good Friday (April 3, 2026) is NOT a Utah statutory holiday.
+      final goodFriday2026 = DateTime.utc(2026, 4, 3);
+      expect(ut.isGoodFriday(goodFriday2026), isFalse);
+      expect(ut.isHoliday(goodFriday2026), isFalse);
+      expect(ut.closureVarianceAdvisory(goodFriday2026), isNull);
+
+      // 2027 Good Friday (March 26, 2027) IS a Utah statutory holiday (S.B. 193).
+      final goodFriday2027 = DateTime.utc(2027, 3, 26);
+      expect(ut.isGoodFriday(goodFriday2027), isTrue);
+      expect(ut.isHoliday(goodFriday2027), isTrue);
+      final advisory = ut.closureVarianceAdvisory(goodFriday2027);
+      expect(advisory, isNotNull);
+      expect(advisory, contains('63G-1-301(6)'));
+      expect(advisory, contains('4-hour'));
+
+      // calendarCourt deadline landing on Fri Mar 26, 2027 rolls to Mon Mar 29.
+      final courtCalc = DeadlineCalculator.compute(
+        startDateUtc: DateTime.utc(2027, 3, 23),
+        baseDays: 3,
+        unit: ClockUnit.calendarCourt,
+        statutoryCalendar: ut,
+      );
+      expect(courtCalc.targetDateUtc, equals(DateTime.utc(2027, 3, 29)));
+
+      // Plain calendar deadline landing on Fri Mar 26, 2027 attaches advisory.
+      final calCalc = DeadlineCalculator.compute(
+        startDateUtc: DateTime.utc(2027, 3, 23),
+        baseDays: 3,
+        unit: ClockUnit.calendar,
+        statutoryCalendar: ut,
+      );
+      expect(calCalc.targetDateUtc, equals(goodFriday2027));
+      expect(calCalc.advisoryNote, contains('63G-1-301(6)'));
+    });
+
+    test('Utah JurisdictionConfig LPP cite and ProofToken labels match Utah programs', () {
+      expect(
+        JurisdictionRegistry.utah.facilitatorSummary,
+        contains('SCRPP Rules 4-802 & 5-701'),
+      );
+      expect(
+        JurisdictionRegistry.utah.facilitatorLinks[1].label,
+        contains('SCRPP Rules 4-802 & 5-701'),
+      );
+      expect(
+        ProofToken.tanf.labelForJurisdiction('us-ut'),
+        equals('FEP (TANF)'),
+      );
+      expect(
+        ProofToken.liheap.labelForJurisdiction('us-ut'),
+        equals('HEAT (LIHEAP)'),
+      );
+    });
   });
 }

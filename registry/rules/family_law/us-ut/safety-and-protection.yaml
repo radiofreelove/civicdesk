@@ -35,7 +35,7 @@ triage_questions:
         icon: mail
       - value: change_locks
         label: Stay and change locks
-        cue: 24-hr / next-business-day lock rule
+        cue: Utah Code § 57-22-5.1 lock rules
         icon: key
       - value: address_privacy
         label: Safe at Home ACP
@@ -44,31 +44,31 @@ triage_questions:
 criteria:
   - id: ut_78b_7_protective_orders
     authority_layer: statute
-    cite: Utah Code §§ 78B-7-105(4), 78B-7-601, 78B-7-402, 78B-7-503, 78B-7-701
+    cite: Utah Code §§ 78B-7-105(4), 78B-7-601, 78B-7-604, 78B-7-606, 78B-7-402, 78B-7-503, 78B-7-701(5), (7)
     source_url: https://le.utah.gov/xcode/Title78B/Chapter7/78B-7-S105.html
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-05"
     decision_mode: judgment_bound
     discretion:
       authority_holder: Utah District Court Judge or Domestic Relations Commissioner
-      bounds: Judges review sworn MyPaperwork/OCAP petitions same-day/ex parte for Cohabitant Abuse (§ 78B-7-601), Dating Violence (§ 78B-7-402), Sexual Violence (§ 78B-7-503), or Civil Stalking Injunctions (§ 78B-7-701), setting a protective-order hearing within 21 days (§ 78B-7-604).
+      bounds: Judges review sworn MyPaperwork/OCAP temporary order petitions for Cohabitant (§ 78B-7-601), Dating (§ 78B-7-402), or Sexual Violence (§ 78B-7-503) protective orders with automatic 21-day hearings (§ 78B-7-604; Cohabitant criminal provisions last 3 years and civil provisions 150 days under § 78B-7-606). Civil Stalking Injunctions (§ 78B-7-701(5), (7)) hold a hearing only if respondent requests one in writing within 10 days of service.
       required_record: Sworn Request for Protective Order or Civil Stalking Injunction ($0 filing & service)
     verification:
       fact_ref: domestic_safety_verification
-      legally_sufficient: "Sworn MyPaperwork/OCAP petition matching your relationship: Cohabitant (spouse/ex/shared child/co-resident), Dating, Sexual Violence, or Civil Stalking Injunction (2+ acts)."
+      legally_sufficient: "Sworn MyPaperwork/OCAP petition matching your relationship: Cohabitant (spouse, ex, shared child, co-resident), Dating, Sexual Violence, or Civil Stalking (2+ acts)."
       proof_required:
         - id: ut_po_petition
           label: Sworn MyPaperwork petition ($0)
           icon: shield
-      common_oververification: Filing, certified copies, and sheriff service are 100% $0 across all Utah protective orders and stalking injunctions (§ 78B-7-105(4)); no police report is required.
-      rule_guardrail: "Unlike WA's single form, Utah separates Cohabitant, Dating, Sexual Violence, and Stalking orders — MyPaperwork/OCAP routes you to the exact form automatically!"
+      common_oververification: Filing, certified copies, and sheriff service are $0 across all Utah protective orders and stalking injunctions (§ 78B-7-105(4)); no police report is required.
+      rule_guardrail: "Cohabitant/Dating/Sexual Violence POs set a 21-day hearing (§ 78B-7-606: 3-yr criminal / 150-day civil); Stalking Injunctions set a hearing only on 10-day written request."
     when:
       "==": [{ var: "safety_goal" }, "protective_order"]
     clocks:
       - trigger: filing_date
-        start_label: Ex parte order issued
-        deadline_label: "Hearing set: within 21 days"
+        start_label: Temporary order issued
+        deadline_label: "PO hearing: 21d (Stalking: if requested)"
         after_label: Final protective order
-        consequence: Courts set the protective-order hearing within 21 days after issuing an ex parte order (Utah Code § 78B-7-604).
+        consequence: Cohabitant, Dating & Sexual POs set a 21-day hearing; Stalking holds one only if requested within 10 days of service.
         days: 21
         unit: calendar_court
         ics_title: Utah 21-day protective order hearing window
@@ -76,7 +76,7 @@ criteria:
       - ut-protective-lease-shield
     action_step:
       order: 1
-      label: Prepare and file a $0 Utah Protective Order or Stalking Injunction in MyPaperwork
+      label: File a $0 Utah Protective Order or Stalking Injunction
       fee_label: $0 filing & service
       fee:
         amount_usd: 0
@@ -92,53 +92,50 @@ criteria:
 
   - id: ut_57_22_5_1_lease_termination
     authority_layer: statute
-    cite: Utah Code § 57-22-5.1(4)
+    cite: Utah Code § 57-22-5.1(1)(a)(ii), (1)(h), (4)(d), (5)–(7)
     source_url: https://le.utah.gov/xcode/Title57/Chapter22/57-22-S5.1.html
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-05"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: domestic_safety_verification
-      legally_sufficient: Written termination notice + protective order/stalking injunction OR police report, lease compliance, AND either 45 days' written notice OR 15 days' rent payment (§ 57-22-5.1(4)).
+      legally_sufficient: Written notice + final protective order/stalking injunction (not temporary) or police report showing non-aggressor, 15-day vacate with occupancy rent, and 1 month's rent fee.
       proof_required:
         - id: ut_written_exit_notice
           label: Written termination notice
           icon: mail
       proof_any_of:
         - id: ut_protective_order_copy
-          label: Protective order / injunction
+          label: Final protective order / injunction
           icon: shield
         - id: ut_police_report_copy
-          label: Law-enforcement report
+          label: Police report (non-aggressor)
           icon: document
-      common_oververification: Once you satisfy Utah Code § 57-22-5.1(4) (either 45 days' notice OR 15 days' rent), the owner cannot charge remainder-of-lease rent or extra lease-break penalties!
-      rule_guardrail: "Unlike OR/WA ($0 fee), Utah § 57-22-5.1(4) requires 45 days' notice OR 15 days' rent if leaving sooner, plus a protective order/injunction or police report."
+      common_oververification: Under § 57-22-5.1(5), <30-day DV noncompliance is excused; once notice, 1-month rent fee, and 15-day move-out are met, owners cannot charge remaining rent (§ 57-22-5.1(4)(d), (6)).
+      rule_guardrail: Temporary orders do not qualify (§ 57-22-5.1(1)(a)(ii)), and exit is barred after an eviction notice (§ 57-22-5.1(7)). Pay fee on later of notice or move-out.
     when:
       "==": [{ var: "safety_goal" }, "leave_lease"]
     clocks:
       - trigger: notice_date
         start_label: Notice delivered
-        deadline_label: "45 days (or pay 15d rent)"
+        deadline_label: Vacate within 15 days
         after_label: Lease obligations end
-        consequence: Give 45 days' written notice to pay $0 termination fee, OR vacate immediately and pay 15 days' rent (§ 57-22-5.1(4)).
-        days: 45
+        consequence: Vacate within 15 calendar days, pay occupancy rent during those 15 days, and pay 1 month's rent termination fee.
+        days: 15
         unit: calendar
-        ics_title: Utah § 57-22-5.1 45-day survivor lease-exit window
+        ics_title: Utah § 57-22-5.1 15-day survivor lease-exit deadline
     unlocks_bridges: []
     action_step:
       order: 1
-      label: Deliver written § 57-22-5.1 notice + protective order/police report (45d notice or 15d rent)
-      fee_label: $0 w/ 45d notice (or 15d rent)
-      fee:
-        amount_usd: 0
-        cite: Utah Code § 57-22-5.1(4)
-        effective_from: "2020-07-01"
+      label: Give written exit notice + final order or police report
+      fee_label: 1 mo. rent + occupancy
+      fee: null
       channels:
         - in_person
         - mail
       official_url: https://www.utcourts.gov/en/self-help/case-categories/housing.html
       official_label: Utah DV housing rights
-      cover_slip_note: Notice of Crime Victim Lease Termination under Utah Code § 57-22-5.1(4) with statutory protective order or police report attached.
+      cover_slip_note: Notice of Crime Victim Lease Termination under Utah Code § 57-22-5.1(1), (4)–(7) with final protective order/injunction or non-predominant-aggressor police report attached, paying 1 month's rent termination fee and 15-day occupancy rent.
     sequence_note:
       text: "After move-out, track your 30-day deposit:"
       link_label: Security deposit
@@ -146,46 +143,35 @@ criteria:
 
   - id: ut_57_22_5_1_lock_change
     authority_layer: statute
-    cite: Utah Code § 57-22-5.1(3)
+    cite: Utah Code § 57-22-5.1(2)–(3), (10)
     source_url: https://le.utah.gov/xcode/Title57/Chapter22/57-22-S5.1.html
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-05"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: domestic_safety_verification
-      legally_sufficient: Protective order/injunction or police report (court exclusion order if perpetrator is a co-tenant) + lock cost requires owner to rekey by end of NEXT business day (§ 57-22-5.1(3)).
+      legally_sufficient: Final protective order/injunction or police report + written request + reasonable lock cost requires landlord lock replacement (§ 57-22-5.1(2)–(3)).
       proof_required:
         - id: ut_lock_proof
-          label: Protective order or police report
+          label: Final order or police report
           icon: key
-      common_oververification: Landlords cannot withhold a key from you or give a new key to an excluded perpetrator once served with a court exclusion order (Utah Code § 57-22-5.1(3)).
-      rule_guardrail: "Also protected: landlords cannot evict or penalize you for calling 911 or emergency assistance for domestic violence, stalking, or sexual assault (§ 57-22-5.1(2))!"
+      common_oververification: "No co-tenant exclusion order is needed: under § 57-22-5.1(3)(d)–(e), the landlord must refuse a key to the perpetrator even without an exclusion order."
+      rule_guardrail: Landlords also cannot evict or penalize you for calling 911 or emergency help for domestic violence, stalking, or sexual assault (§ 57-22-5.1(10)).
     when:
       "==": [{ var: "safety_goal" }, "change_locks"]
-    clocks:
-      - trigger: notice_date
-        start_label: Request + proof given
-        deadline_label: 1 business day
-        after_label: Tenant may rekey (after 24h)
-        consequence: Owner must rekey by end of next business day, or you may install a new lock after 24 hours (§ 57-22-5.1(3)).
-        days: 1
-        unit: judicial
-        ics_title: Utah next-business-day survivor lock-change deadline
+    clocks: []
     unlocks_bridges: []
     action_step:
       order: 1
-      label: Give owner your order/police report to change locks by end of next business day
+      label: Give owner final order or police report to rekey locks
       fee_label: Reasonable lock cost
-      fee:
-        amount_usd: 0
-        cite: Utah Code § 57-22-5.1(3)
-        effective_from: "2020-07-01"
+      fee: null
       channels:
         - in_person
         - mail
       official_url: https://www.utcourts.gov/en/self-help/case-categories/housing.html
       official_label: Lock-change steps
-      cover_slip_note: Requesting dwelling lock change by end of next business day under Utah Code § 57-22-5.1(3) with qualifying documentation attached.
+      cover_slip_note: Requesting dwelling lock change under Utah Code § 57-22-5.1(2)–(3) with qualifying documentation attached; landlord must refuse keys to the perpetrator under § 57-22-5.1(3)(d)–(e).
 
   - id: ut_safe_at_home_acp
     authority_layer: statute

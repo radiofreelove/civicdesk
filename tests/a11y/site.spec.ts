@@ -2192,7 +2192,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     const utPkt = page.locator('[data-cd-packet="true"]');
     await utPkt.locator("summary").click();
     await expect(utPkt.locator('[data-cd-form-heading="true"]')).toHaveText(
-      "Tenant 5-Business-Day Notice to Provide Deposit Disposition (Utah Code §§ 57-17-3, 57-17-5)"
+      "Tenant 5-Business-Day Notice to Provide Deposit Disposition (Utah Code §§ 57-17-3(3)–(5), 57-17-5; Title 78B, Ch. 18a)"
     );
   });
 
