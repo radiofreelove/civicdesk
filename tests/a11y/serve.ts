@@ -39,7 +39,7 @@ interface RedirectRule {
 function patternToRegex(pattern: string): RegExp {
   const escaped = pattern
     .replace(/[.+?^${}()|[\]\\]/g, "\\$&")
-    .replace(/\*/g, ".*");
+    .replace(/\*/g, "(.*)");
   return new RegExp(`^${escaped}$`);
 }
 
@@ -124,10 +124,12 @@ const server = http.createServer((req, res) => {
   const urlPath = (req.url ?? "/").split("?")[0];
 
   for (const rule of redirectRules) {
-    if (rule.regex.test(urlPath)) {
+    const match = rule.regex.exec(urlPath);
+    if (match) {
+      const location = rule.target.replaceAll(":splat", match[1] ?? "");
       res.writeHead(
         rule.status,
-        resolveHeadersForPath(urlPath, { Location: rule.target })
+        resolveHeadersForPath(urlPath, { Location: location })
       );
       res.end();
       return;

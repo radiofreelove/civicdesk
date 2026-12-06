@@ -151,6 +151,10 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       const sRes = await request.get(safetyUrl);
       expect(sRes.status()).toBe(200);
       expect(sRes.headers()["cache-control"]).toBe("no-store");
+
+      const bareUrl = safetyUrl.replace(/\/+$/, "");
+      const bareRes = await request.get(bareUrl, { maxRedirects: 0 });
+      expect(bareRes.headers()["cache-control"]).toBe("no-store");
     }
 
     const cssRes = await request.get(manifest.assets.css);
@@ -177,6 +181,10 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     const legacyBridges = await request.get("/bridges/", { maxRedirects: 0 });
     expect(legacyBridges.status()).toBe(301);
     expect(legacyBridges.headers()["location"]).toContain("/or/bridges/");
+
+    const splatBridge = await request.get("/bridges/snap/", { maxRedirects: 0 });
+    expect(splatBridge.status()).toBe(301);
+    expect(splatBridge.headers()["location"]).toBe("/or/bridges/snap/");
 
     const legacyHelpers = await request.get("/helpers/", { maxRedirects: 0 });
     expect(legacyHelpers.status()).toBe(301);
@@ -734,6 +742,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
   }) => {
     const llmsRes = await request.get("/llms.txt");
     const llmsBody = await llmsRes.text();
+    expect(llmsBody).toContain("Steward: The Editor (editor@civicdesk.net).");
     expect(llmsBody).toContain("Oregon Protection Orders & Lease Safety");
     expect(llmsBody).not.toContain("Lease Options");
 
@@ -922,10 +931,10 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     const homeHelpingCount = (homeBodyText.match(/Helping someone\?/g) ?? []).length;
     expect(homeHelpingCount).toBe(1);
 
-    // About page: steward Theia, email contact rocicorp@muse.ai, deduplicated links, plain-language privacy
+    // About page: steward the Editor, email contact editor@civicdesk.net, deduplicated links, plain-language privacy
     await page.goto("/about/", { waitUntil: "networkidle" });
-    await expect(page.locator("main")).toContainText("Theia");
-    await expect(page.locator("main")).toContainText("rocicorp@muse.ai");
+    await expect(page.locator("main")).toContainText("the Editor");
+    await expect(page.locator("main")).toContainText("editor@civicdesk.net");
     await expect(
       page.locator('main a[href*="github.com/radiofreelove/civicdesk"]')
     ).toHaveCount(1);
@@ -955,8 +964,8 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
 
     await page.goto("/or/helpers/", { waitUntil: "networkidle" });
     await expect(page.locator('.cd-nav a[aria-current="page"]')).toHaveCount(0);
-    await expect(page.locator("main")).toContainText("Theia");
-    await expect(page.locator("main")).toContainText("rocicorp@muse.ai");
+    await expect(page.locator("main")).toContainText("the Editor");
+    await expect(page.locator("main")).toContainText("editor@civicdesk.net");
     await expect(page.locator("main")).toContainText(/Family Law Facilitators/i);
     await expect(page.locator("main")).toContainText(/Licensed Paralegals/i);
     const helpersButtonGap = await page.evaluate(() => {
@@ -1457,7 +1466,15 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
 
     const v1Index = await page.request.get("/v1/");
     expect(v1Index.status()).toBe(200);
-    const v1Json = (await v1Index.json()) as { drift_log_count?: number; forms?: unknown[] };
+    const v1Json = (await v1Index.json()) as {
+      steward?: { name?: string; contact_email?: string };
+      drift_log_count?: number;
+      forms?: unknown[];
+    };
+    expect(v1Json.steward).toEqual({
+      name: "The Editor",
+      contact_email: "editor@civicdesk.net",
+    });
     expect(v1Json.drift_log_count).toBeGreaterThanOrEqual(4);
     expect((v1Json.forms ?? []).length).toBeGreaterThanOrEqual(7);
 
@@ -1481,13 +1498,31 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(page.locator("#drift")).toContainText("OR-FAM-01");
     await expect(page.locator("#drift")).toContainText("OR-RENT-14");
 
-    // 4. Algedonic issue prefill URL on safety page contains canonical workflow_id & zero PII
+    // 4. Algedonic links on safety_sensitive pages omit workflow, Page, and citation prefill
     await page.goto("/or/id-records/", { waitUntil: "networkidle" });
     const proofDrawer = page.locator('[data-cd-branch-item="0"] .cd-details').last();
     await proofDrawer.locator("summary").click();
-    const issueHref = await proofDrawer.locator('a:has-text("report on GitHub")').getAttribute("href");
-    expect(issueHref).toContain("workflow=us-or-id-records-core");
-    expect(issueHref).toContain("Rule+mismatch%3A+us-or-id-records-core");
+    const expectedBlankIssue =
+      "https://github.com/radiofreelove/civicdesk/issues/new?template=rule-mismatch.yml";
+    const drawerIssueHref = await proofDrawer
+      .locator('a:has-text("report on GitHub")')
+      .getAttribute("href");
+    const footerIssueHref = await page
+      .locator('footer a:has-text("Report on GitHub")')
+      .getAttribute("href");
+    expect(drawerIssueHref).toBe(expectedBlankIssue);
+    expect(footerIssueHref).toBe(expectedBlankIssue);
+
+    const drawerMailHref = await proofDrawer.locator('a[href^="mailto:"]').getAttribute("href");
+    const footerMailHref = await page.locator('footer a[href^="mailto:"]').getAttribute("href");
+    for (const mailHref of [drawerMailHref, footerMailHref]) {
+      expect(mailHref).toMatch(/^mailto:editor@civicdesk\.net\?/);
+      expect(mailHref).toContain("no%20personal%20details");
+      expect(mailHref).not.toContain("us-or-id-records-core");
+      expect(mailHref).not.toContain("/or/id-records/");
+      expect(mailHref).not.toContain("Page%3A");
+      expect(mailHref).not.toContain("Rule%20cited");
+    }
 
     // 5. Safety notice +3d ORS 90.155 toggle, forwarding address withheld, and pageshow persisted wipe
     await page.goto("/or/safety-options/", { waitUntil: "networkidle" });
@@ -1507,8 +1542,13 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       leasePkt.locator('input[data-cd-vault-field="tenant_full_name"]')
     ).toHaveValue("");
 
-    // 6. Portal Transfer Sheet 1-to-1 copy on OHP renewal
+    // 6. Portal Transfer Sheet 1-to-1 copy on OHP renewal + non-safety prefill still active
     await page.goto("/or/benefits/renewal/expansion_19_64/", { waitUntil: "networkidle" });
+    const nonSafetyIssueHref = await page
+      .locator('footer a:has-text("Report on GitHub")')
+      .getAttribute("href");
+    expect(nonSafetyIssueHref).toContain("workflow=us-or-benefits-core");
+    expect(nonSafetyIssueHref).toContain("Rule+mismatch%3A+us-or-benefits-core");
     const portalPkt = page.locator('[data-cd-packet="true"]');
     await portalPkt.locator("summary").click();
     await expect(portalPkt.locator('[data-cd-transfer-list="true"]')).toContainText("ONE Screen 1");
@@ -2231,7 +2271,68 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(bilingualBtn).toHaveAttribute("aria-pressed", "false");
     await expect(slipBodyPs.first()).not.toContainText("Español (resumen para usted):");
   });
+
+  test("Utah /ut/id-records/ multi-value show_if preserves has_benefit_letter on Sex designation order and reaches $375 fee-waiver pass", async ({
+    page,
+  }) => {
+    await page.goto("/ut/id-records/", { waitUntil: "networkidle" });
+    const startUrl = page.url();
+    const startHistory = await page.evaluate(() => window.history.length);
+
+    const primaryGroup = page
+      .locator('.cd-seg-track[role="radiogroup"]')
+      .first();
+    const primaryRadios = primaryGroup.locator(
+      'button.cd-seg-btn[role="radio"]'
+    );
+    await expect(primaryRadios).toHaveCount(3);
+    await expect(primaryRadios.nth(0)).toHaveText("Legal name change");
+    await expect(primaryRadios.nth(1)).toHaveText("Sex designation order");
+    await expect(primaryRadios.nth(2)).toHaveText("Free homeless ID");
+
+    const letterControls = page.locator('[data-seg-controls="has_benefit_letter"]');
+    const letterHiddenNote = page.locator('[data-seg-hidden-note="has_benefit_letter"]');
+    await expect(letterControls).toBeVisible();
+    await expect(letterControls).toContainText("$375 District Court filing fee");
+    await expect(letterHiddenNote).toBeHidden();
+
+    // Selecting Sex designation order keeps has_benefit_letter visible and shows the $375 waiver pass
+    await primaryRadios.nth(1).click();
+    await expect(primaryRadios.nth(1)).toHaveAttribute("aria-checked", "true");
+    await expect(letterControls).toBeVisible();
+    await expect(letterHiddenNote).toBeHidden();
+
+    const sexYesPass = page.locator('[data-cd-branch-item="2"]');
+    const sexNoPass = page.locator('[data-cd-branch-item="3"]');
+    await expect(sexYesPass).toBeVisible();
+    await expect(sexYesPass).toContainText("Attach Motion to Waive Fees + benefit letter");
+    await expect(sexYesPass).toContainText("$0 if waived");
+
+    // Toggling to No benefit letter shows the <=150% FPL $375 waiver pass
+    await letterControls
+      .locator('button.cd-seg-btn[role="radio"]', { hasText: "No benefit letter" })
+      .click();
+    await expect(sexNoPass).toBeVisible();
+    await expect(sexNoPass).toContainText("Submit Motion to Waive Fees if <=150% FPL");
+    await expect(sexNoPass).toContainText("$375 (waivable)");
+
+    // Toggling back to Have benefit letter returns to the $0-if-waived pass
+    await letterControls
+      .locator('button.cd-seg-btn[role="radio"]', { hasText: "Have benefit letter" })
+      .click();
+    await expect(sexYesPass).toBeVisible();
+
+    // Selecting Free homeless ID hides has_benefit_letter controls and reveals hidden_note
+    await primaryRadios.nth(2).click();
+    await expect(letterControls).toBeHidden();
+    await expect(letterHiddenNote).toBeVisible();
+    await expect(letterHiddenNote).toContainText(/Unhoused Utah ID/i);
+
+    expect(page.url()).toBe(startUrl);
+    expect(await page.evaluate(() => window.history.length)).toBe(startHistory);
+  });
 });
+
 
 
 

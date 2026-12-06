@@ -69,11 +69,13 @@ class CivicLayout extends StatelessComponent {
     final footerMismatchUrl = buildMismatchUrl(
       routePath: routePath,
       workflowId: workflowId,
+      safetySensitive: safetySensitive,
       steward: steward,
     );
     final footerEmailUrl = buildEmailMismatchUrl(
       routePath: routePath,
       workflowId: workflowId,
+      safetySensitive: safetySensitive,
       steward: steward,
     );
     final footerEmailLabel = safetySensitive

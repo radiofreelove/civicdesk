@@ -79,7 +79,13 @@ class const SiteStewardConfig({
   required final String stewardName,
   required final String stewardEmail,
   required final String quickExitUrl,
-});
+}) {
+  /// Capitalized form for sentence starts and standalone metadata labels
+  /// (e.g. `'The Editor'` from `'the Editor'`).
+  String get stewardTitle => stewardName.isEmpty
+      ? stewardName
+      : '${stewardName[0].toUpperCase()}${stewardName.substring(1)}';
+}
 
 abstract final class JurisdictionRegistry {
   /// Single canonical production origin shared across sitemap, robots.txt,
@@ -91,8 +97,8 @@ abstract final class JurisdictionRegistry {
     siteOrigin: canonicalOrigin,
     siteHost: 'civicdesk.net',
     repoUrl: 'https://github.com/radiofreelove/civicdesk',
-    stewardName: 'Theia',
-    stewardEmail: 'rocicorp@muse.ai',
+    stewardName: 'the Editor',
+    stewardEmail: 'editor@civicdesk.net',
     quickExitUrl: 'https://www.weather.gov',
   );
 

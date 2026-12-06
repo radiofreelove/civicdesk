@@ -121,10 +121,11 @@ void main() {
         expect(homeHtml, contains('Reuse one benefit letter'));
         expect(homeHtml, isNot(contains('Skip repeat checks, fees')));
         expect(notFoundHtml, contains('Skip repeat checks and fees'));
-        expect(aboutHtml, contains('>rocicorp@muse.ai</a>'));
+        expect(aboutHtml, contains('>editor@civicdesk.net</a>'));
+        expect(aboutHtml, contains('maintained by <strong>the Editor</strong>'));
         expect(
           aboutHtml,
-          isNot(contains('Email rule error (rocicorp@muse.ai)')),
+          isNot(contains('Email rule error (editor@civicdesk.net)')),
         );
       },
     );
@@ -286,16 +287,158 @@ void main() {
         expect(openHtml, contains('Verified agency &amp; counter drift log'));
 
         final url = buildMismatchUrl(
-          routePath: '/or/id-records/',
-          workflowId: 'us-or-id-records-core',
-          lastVerified: '2026-12-03',
-          citation: 'ORS 21.682',
+          routePath: '/or/benefits/renewal/yes/',
+          workflowId: 'us-or-benefits-core',
+          citation: '42 C.F.R. 435.916',
         );
         final parsed = Uri.parse(url);
-        expect(parsed.queryParameters['workflow'], equals('us-or-id-records-core'));
+        expect(parsed.queryParameters['workflow'], equals('us-or-benefits-core'));
         expect(
           parsed.queryParameters['title'],
-          equals('Rule mismatch: us-or-id-records-core'),
+          equals('Rule mismatch: us-or-benefits-core'),
+        );
+        expect(
+          parsed.queryParameters['citation'],
+          equals('42 C.F.R. 435.916'),
+        );
+
+        final safetyUrl = buildMismatchUrl(
+          routePath: '/or/id-records/',
+          workflowId: 'us-or-id-records-core',
+          citation: 'ORS 21.682',
+          safetySensitive: true,
+        );
+        expect(
+          safetyUrl,
+          equals(
+            'https://github.com/radiofreelove/civicdesk/issues/new?template=rule-mismatch.yml',
+          ),
+        );
+
+        final safetyEmail = buildEmailMismatchUrl(
+          routePath: '/or/id-records/',
+          workflowId: 'us-or-id-records-core',
+          citation: 'ORS 21.682',
+          safetySensitive: true,
+        );
+        expect(safetyEmail, startsWith('mailto:editor@civicdesk.net?'));
+        expect(safetyEmail, contains('no%20personal%20details'));
+        expect(safetyEmail, isNot(contains('us-or-id-records-core')));
+        expect(safetyEmail, isNot(contains('%2For%2Fid-records%2F')));
+        expect(safetyEmail, isNot(contains('ORS%2021.682')));
+      },
+    );
+
+    test(
+      'SafetySinglePage encodes multi-value show_if arrays in data-cd-questions',
+      () async {
+        const utWorkflow = RuleWorkflow(
+          workflowId: 'us-ut-id-records-core',
+          homeOrder: 4,
+          domain: DomainId.courtsAndRecords,
+          jurisdiction: 'us-ut',
+          jurisdictionLabel: 'Utah',
+          slug: 'ut/id-records',
+          title: 'Utah Name, Sex Designation & ID Roadmap',
+          shortTitle: 'Name & ID',
+          homeCue: 'Name, sex marker, \$0 ID',
+          summaryLine: 'Summary',
+          icon: IconName.idCard,
+          safetySensitive: true,
+          effectiveFrom: '2026-01-01',
+          effectiveTo: null,
+          lastVerified: '2026-12-05',
+          triageQuestions: [
+            TriageQuestion(
+              id: 'id_goal',
+              prompt: 'What do you want to update?',
+              options: [
+                TriageOption(
+                  value: 'court_name',
+                  label: 'Legal name change',
+                  icon: IconName.scale,
+                ),
+                TriageOption(
+                  value: 'sex_designation',
+                  label: 'Sex designation order',
+                  icon: IconName.document,
+                ),
+                TriageOption(
+                  value: 'free_homeless_id',
+                  label: 'Free homeless ID',
+                  icon: IconName.key,
+                ),
+              ],
+            ),
+            TriageQuestion(
+              id: 'has_benefit_letter',
+              prompt: 'Do you have Utah Medicaid, SNAP, FEP, or SSI?',
+              showIf: {
+                'in': [
+                  {'var': 'id_goal'},
+                  ['court_name', 'sex_designation'],
+                ],
+              },
+              options: [
+                TriageOption(
+                  value: 'yes',
+                  label: 'Have benefit letter',
+                  icon: IconName.check,
+                ),
+                TriageOption(
+                  value: 'no',
+                  label: 'No benefit letter',
+                  icon: IconName.document,
+                ),
+              ],
+            ),
+          ],
+          criteria: [],
+        );
+
+        final eval = evaluateWorkflow(
+          utWorkflow,
+          const {'id_goal': 'sex_designation', 'has_benefit_letter': 'yes'},
+          '2026-12-05',
+          const {},
+        );
+        final html = await JasprStaticRenderer.renderDocument(
+          SafetySinglePage(
+            workflow: utWorkflow,
+            passes: [
+              SafetyPassBranch(
+                headingLabel: 'Legal name change',
+                summaryLabel: 'Legal name change',
+                passId: 'p1',
+                evaluation: eval,
+                answers: const {'id_goal': 'court_name', 'has_benefit_letter': 'yes'},
+              ),
+              SafetyPassBranch(
+                headingLabel: 'Sex designation order',
+                summaryLabel: 'Sex designation order',
+                passId: 'p2',
+                evaluation: eval,
+                answers: const {'id_goal': 'sex_designation', 'has_benefit_letter': 'yes'},
+              ),
+            ],
+            routePath: '/ut/id-records/',
+            assets: assets,
+          ),
+        );
+        final match = RegExp(r'data-cd-questions="([^"]+)"').firstMatch(html);
+        expect(match, isNotNull);
+        final decoded = match!
+            .group(1)!
+            .replaceAll('&quot;', '"')
+            .replaceAll('&#39;', "'")
+            .replaceAll('&amp;', '&');
+        final parsed = jsonDecode(decoded) as List<dynamic>;
+        final secondQ = parsed[1] as Map<String, dynamic>;
+        expect(
+          secondQ['visibleWhen'],
+          equals({
+            'id_goal': ['court_name', 'sex_designation'],
+          }),
         );
       },
     );

@@ -87,14 +87,15 @@ class ActionPassBlock extends StatelessComponent {
     final mismatchUrl = buildMismatchUrl(
       routePath: routePath,
       workflowId: workflow.workflowId,
-      lastVerified: workflow.lastVerified,
       citation: primaryCite,
+      safetySensitive: workflow.safetySensitive,
       steward: steward,
     );
     final emailReportUrl = buildEmailMismatchUrl(
       routePath: routePath,
       workflowId: workflow.workflowId,
       citation: primaryCite,
+      safetySensitive: workflow.safetySensitive,
       steward: steward,
     );
 

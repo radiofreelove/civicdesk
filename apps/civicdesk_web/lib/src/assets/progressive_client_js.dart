@@ -690,7 +690,7 @@ return {q:q,wrap:qWrap,controls:controlWrap,hiddenEl:hiddenEl,radios:radios};
 });
 function isQVisible(q){
 if(!q.visibleWhen)return true;
-return Object.keys(q.visibleWhen).every(function(k){return state[k]===q.visibleWhen[k];});
+return Object.keys(q.visibleWhen).every(function(k){var want=q.visibleWhen[k];return Array.isArray(want)?want.indexOf(state[k])!==-1:state[k]===want;});
 }
 function syncQuestionBranches(focusBtn){
 syncing=true;
