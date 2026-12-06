@@ -33,6 +33,9 @@ class PacketPrepSection extends StatefulWidget {
   final VaultMemoryStore? store;
   final String? asOfDate;
 
+  bool get safetySensitive =>
+      workflow.safetySensitive || forms.any((f) => f.safetySensitive);
+
   @override
   State<PacketPrepSection> createState() => _PacketPrepSectionState();
 }
@@ -390,7 +393,7 @@ class _PacketPrepSectionState extends State<PacketPrepSection> {
               child: Text(
                 form.targetType == FormTargetType.portalTransferSheet
                     ? 'Portal transfer values'
-                    : 'Packet preview (included fields only)',
+                    : 'Prep sheet: copy each line onto the court form',
                 style: Theme.of(context).textTheme.titleSmall,
               ),
             ),
@@ -462,15 +465,7 @@ class _PacketPrepSectionState extends State<PacketPrepSection> {
               ),
               OutlinedButton.icon(
                 key: const Key('wipe-vault-btn'),
-                onPressed: () {
-                  _store.wipe();
-                  Clipboard.setData(const ClipboardData(text: ''));
-                  setState(() {
-                    _lastPdfBytes = 0;
-                    _servedByMail = false;
-                    _status = null;
-                  });
-                },
+                onPressed: _wipeVault,
                 icon: const Icon(Icons.delete_sweep_outlined, size: 18),
                 label: const Text('Wipe entered facts'),
               ),
@@ -600,6 +595,19 @@ class _PacketPrepSectionState extends State<PacketPrepSection> {
     }
   }
 
+  void _wipeVault() {
+    _store.wipe();
+    _passCtrl.clear();
+    Clipboard.setData(const ClipboardData(text: ''));
+    setState(() {
+      _lastPdfBytes = 0;
+      _servedByMail = false;
+      _showPass = false;
+      _status = null;
+      _statusIsError = false;
+    });
+  }
+
   Future<void> _exportBundle() async {
     final pass = _passCtrl.text;
     setState(() => _busy = true);
@@ -617,7 +625,9 @@ class _PacketPrepSectionState extends State<PacketPrepSection> {
       _passCtrl.clear();
       final ok = await PacketFileExporter.instance.saveFiles([
         ExportFile(
-          name: 'civicdesk-vault.civicbundle',
+          name: widget.safetySensitive
+              ? 'backup.civicbundle'
+              : 'civicdesk-vault.civicbundle',
           mimeType: 'application/json',
           bytes: Uint8List.fromList(utf8.encode(json)),
         ),
@@ -691,7 +701,7 @@ class _PacketPrepSectionState extends State<PacketPrepSection> {
           autocorrect: false,
           enableSuggestions: false,
           enableIMEPersonalizedLearning: false,
-          autofillHints: const [AutofillHints.newPassword],
+          autofillHints: null,
           decoration: InputDecoration(
             labelText: 'Bundle passphrase (min 8 characters)',
             border: const OutlineInputBorder(),

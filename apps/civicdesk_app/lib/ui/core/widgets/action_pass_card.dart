@@ -309,6 +309,11 @@ class _ActionPassCardState extends State<ActionPassCard> {
                       dateLabel: trackClocks.first.trigger.baseDateLabel,
                       jurisdictionCode: workflow.jurisdiction,
                       safetySensitive: workflow.safetySensitive,
+                      onPastLeadStepChanged: (lead) {
+                        if (_pastLeadStepOrder != lead) {
+                          setState(() => _pastLeadStepOrder = lead);
+                        }
+                      },
                     )
                   else
                     for (var i = 0; i < trackClocks.length; i++) ...[
@@ -428,8 +433,12 @@ class _ActionPassCardState extends State<ActionPassCard> {
                   ),
                   const SizedBox(height: 8),
                 ],
-                _coverSlipDrawer(context, palette, matched),
-                const SizedBox(height: 8),
+                if (matched.any(
+                  (c) => c.actionStep.coverSlipNote?.trim().isNotEmpty ?? false,
+                )) ...[
+                  _coverSlipDrawer(context, palette, matched),
+                  const SizedBox(height: 8),
+                ],
                 _legalProofDrawer(
                   context,
                   palette,
@@ -750,27 +759,26 @@ class _ActionPassCardState extends State<ActionPassCard> {
     CivicPaletteExtension palette,
     List<RuleCriterion> matched,
   ) {
-    final cites = matched.map((c) => c.cite).toSet().join('; ');
-    final stepTitles = matched
-        .map((c) => c.actionStep.coverSlipNote ?? c.actionStep.label)
-        .join(' ');
-    final englishBody =
-        'To Whom It May Concern: I am submitting this written request under '
-        '$cites. $stepTitles Please provide written notice of your decision '
-        'and any appeal or hearing rights.\n\n'
-        'Laws checked: $cites (CivicDesk open rules, checked ${formatHumanDate(workflow.lastVerified)}).';
+    const steward = JurisdictionRegistry.steward;
+    final coverNotes = [
+      for (final c in matched)
+        if (c.actionStep.coverSlipNote case final note?
+            when note.trim().isNotEmpty)
+          note.trim(),
+    ];
+    final englishCore = coverNotes.join(' ');
+    final attribution =
+        'Laws checked ${formatHumanDate(workflow.lastVerified)} via ${steward.siteName} (${workflow.workflowId}).';
+    final spanishSummary = _buildSpanishCoverSummary(matched);
     final slipBody = _bilingualCoverSlip
-        ? 'Español (resumen para usted): Presento esta solicitud o constancia '
-              'escrita conforme a $cites; solicito confirmación escrita y aviso '
-              'de mis derechos de apelación o audiencia.\n\n'
-              'English (for clerk or agency): $englishBody'
-        : englishBody;
+        ? '$spanishSummary\n\nEnglish: $englishCore\n\n$attribution'
+        : '$englishCore\n\n$attribution';
     final headingText = _bilingualCoverSlip
-        ? 'Hoja de portada legal bilingüe / Bilingual legal cover slip:'
+        ? 'Hoja de presentaci\u00F3n legal biling\u00FCe / Bilingual legal cover slip:'
         : 'Cover slip (printed law-citation sheet to attach to your form or notice):';
     final blanksText = _bilingualCoverSlip
-        ? 'Nombre / Name: _______________   Fecha / Date: ___________'
-        : 'Name: _____________________   Date: _______________';
+        ? 'Nombre / Name: __________________   Fecha / Date: ____________   N.\u00BA de caso o ID / Case or ID #: ______________'
+        : 'Name: ________________________   Date: ______________   Case / ID #: __________________';
 
     return Material(
       color: palette.bgSubtle,
@@ -802,13 +810,20 @@ class _ActionPassCardState extends State<ActionPassCard> {
             ),
           ),
           const SizedBox(height: 6),
-          Text(
-            blanksText,
-            semanticsLabel: 'Blank lines for your name and date',
-            style: Theme.of(context).textTheme.bodySmall,
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              blanksText,
+              semanticsLabel:
+                  'Blank lines for your name, date, and case or ID number',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
           ),
           const SizedBox(height: 8),
-          Text(slipBody, style: Theme.of(context).textTheme.bodyMedium),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(slipBody, style: Theme.of(context).textTheme.bodyMedium),
+          ),
           const SizedBox(height: 10),
           Align(
             alignment: Alignment.centerLeft,
@@ -842,7 +857,7 @@ class _ActionPassCardState extends State<ActionPassCard> {
                           ? palette.ruleInk
                           : palette.inkPrimary,
                     ),
-                    label: const Text('Español / Bilingual'),
+                    label: const Text('Espa\u00F1ol / Bilingual'),
                   ),
                 ),
               ],
@@ -860,7 +875,20 @@ class _ActionPassCardState extends State<ActionPassCard> {
     int subHeadingLevel, {
     required bool showFoldedBridges,
   }) {
+    const steward = JurisdictionRegistry.steward;
     final citeHeadingLevel = (subHeadingLevel + 1).clamp(1, 6);
+    final primaryCite = matched.isNotEmpty ? matched.first.cite : null;
+    final emailReportUrl = buildEmailMismatchUrl(
+      workflow: workflow,
+      citation: primaryCite,
+      steward: steward,
+    );
+    final mismatchUrl = buildMismatchIssueUrl(
+      workflow: workflow,
+      citation: primaryCite,
+      steward: steward,
+    );
+
     return Material(
       color: palette.bgSubtle,
       shape: RoundedRectangleBorder(
@@ -966,10 +994,17 @@ class _ActionPassCardState extends State<ActionPassCard> {
                         c.verification.legallySufficient,
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
+                      if (c.discretion case final d?) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          'Discretion: ${d.authorityHolder} (${d.bounds})',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
                       if (c.verification.ruleGuardrail != null) ...[
                         const SizedBox(height: 6),
                         Text(
-                          'Guardrail: ${c.verification.ruleGuardrail}',
+                          'Key rule: ${c.verification.ruleGuardrail}',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ],
@@ -1013,9 +1048,120 @@ class _ActionPassCardState extends State<ActionPassCard> {
                 ),
               ),
             ),
+          const SizedBox(height: 4),
+          const Divider(),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Agency disagreed or asked for extra paper? Never include personal or case details. Verified fixes are logged publicly.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    OutlinedButton.icon(
+                      key: const Key('report-mismatch-email-btn'),
+                      onPressed: () =>
+                          launcher.openUrl(context, emailReportUrl),
+                      icon: CivicIcon(
+                        'mail',
+                        size: 17,
+                        color: palette.accentPrimary,
+                      ),
+                      label: Text(
+                        'Email ${steward.stewardName} (${steward.stewardEmail})',
+                      ),
+                    ),
+                    OutlinedButton.icon(
+                      key: const Key('report-mismatch-github-btn'),
+                      onPressed: () => launcher.openUrl(context, mismatchUrl),
+                      icon: CivicIcon(
+                        'external',
+                        size: 17,
+                        color: palette.accentPrimary,
+                      ),
+                      label: const Text('Report on GitHub'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
+  }
+
+  static const _passportStayIds = <String>{
+    'fed_passport_orr_stay',
+    'fed_passport_ssa_sex_marker_litigation',
+  };
+
+  static String _buildSpanishCoverSummary(List<RuleCriterion> matched) {
+    final hasPassportStay = matched.any((c) => _passportStayIds.contains(c.id));
+    final nonPassportCites = matched
+        .where((c) => !_passportStayIds.contains(c.id))
+        .map((c) => c.cite)
+        .toSet()
+        .join('; ');
+    final allCites = matched.map((c) => c.cite).toSet().join('; ');
+    const passportWarning =
+        'Aviso sobre pasaportes: No env\u00EDe por correo un pasaporte vigente con marcador de sexo actualizado o marcador X; los pasaportes existentes siguen siendo v\u00E1lidos hasta su vencimiento.';
+    if (hasPassportStay) {
+      if (nonPassportCites.isNotEmpty) {
+        return 'Espa\u00F1ol (resumen): Presento este aviso o solicitud por escrito conforme a $nonPassportCites. Solicito confirmaci\u00F3n por escrito de recibo y de los pr\u00F3ximos pasos. $passportWarning';
+      }
+      return 'Espa\u00F1ol (resumen): $passportWarning';
+    }
+    return 'Espa\u00F1ol (resumen): Presento este aviso o solicitud por escrito conforme a $allCites. Solicito confirmaci\u00F3n por escrito de recibo y de los pr\u00F3ximos pasos.';
+  }
+
+  static String buildMismatchIssueUrl({
+    required RuleWorkflow workflow,
+    String? citation,
+    SiteStewardConfig steward = JurisdictionRegistry.steward,
+  }) {
+    final params = workflow.safetySensitive
+        ? const <String, String>{'template': 'rule-mismatch.yml'}
+        : <String, String>{
+            'template': 'rule-mismatch.yml',
+            'title': 'Rule mismatch: ${workflow.workflowId}',
+            'workflow': workflow.workflowId,
+            'citation': ?citation,
+          };
+    return Uri.parse(
+      '${steward.repoUrl}/issues/new',
+    ).replace(queryParameters: params).toString();
+  }
+
+  static String buildEmailMismatchUrl({
+    required RuleWorkflow workflow,
+    String? citation,
+    SiteStewardConfig steward = JurisdictionRegistry.steward,
+  }) {
+    if (workflow.safetySensitive) {
+      const subject = 'CivicDesk rule error (no personal details)';
+      const body =
+          'Reminder: Never include your name, case number, address, or personal details. Verified rule fixes are logged publicly.\n\n'
+          'What did the agency, landlord, or court ask for or say?';
+      return 'mailto:${steward.stewardEmail}?subject=${Uri.encodeComponent(subject)}&body=${Uri.encodeComponent(body)}';
+    }
+    final subject = 'CivicDesk rule error: ${workflow.workflowId}';
+    final bodyLines = <String>[
+      'Page: ${steward.siteOrigin}/${workflow.slug}/',
+      if (citation != null) 'Rule cited: $citation',
+      '',
+      'Reminder: Never include your name, case number, address, or personal details. Verified rule fixes are logged publicly.',
+      '',
+      'What did the agency, landlord, or court ask for or say?',
+    ];
+    return 'mailto:${steward.stewardEmail}?subject=${Uri.encodeComponent(subject)}&body=${Uri.encodeComponent(bodyLines.join('\n'))}';
   }
 
   static String _clockDateLabel(RuleClock clock, int totalComputable) {

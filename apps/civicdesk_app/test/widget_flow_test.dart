@@ -4,7 +4,10 @@ import 'dart:io';
 import 'package:civicdesk_app/data/packet_file_exporter.dart';
 import 'package:civicdesk_app/data/vault_memory_store.dart';
 import 'package:civicdesk_app/main.dart';
+import 'package:civicdesk_app/ui/core/theme/civic_theme.dart';
 import 'package:civicdesk_app/ui/core/theme/theme_controller.dart';
+import 'package:civicdesk_app/ui/core/widgets/action_pass_card.dart';
+import 'package:civicdesk_app/ui/core/widgets/clock_card.dart';
 import 'package:civicdesk_app/ui/core/widgets/external_link_launcher.dart';
 import 'package:civicdesk_core/civicdesk_core.dart';
 import 'package:flutter/services.dart';
@@ -738,7 +741,9 @@ void main() {
 
         // Item 4: chain line visible on HomeScreen
         expect(
-          find.textContaining('One benefit letter unlocks bridges'),
+          find.text(
+            'Reuse one benefit letter to skip repeat checks and ask for fee waivers.',
+          ),
           findsOneWidget,
         );
 
@@ -1179,6 +1184,9 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(coverDrawer);
         await tester.pumpAndSettle();
+        expect(find.textContaining('To Whom It May Concern'), findsNothing);
+        expect(find.textContaining('appeal or hearing rights'), findsNothing);
+
         final bilingualToggle = find.byKey(
           const Key('toggle-bilingual-slip-btn'),
         );
@@ -1187,10 +1195,739 @@ void main() {
         await tester.tap(bilingualToggle);
         await tester.pumpAndSettle();
         expect(
-          find.textContaining('Español (resumen para usted):'),
+          find.text(
+            'Hoja de presentación legal bilingüe / Bilingual legal cover slip:',
+          ),
           findsOneWidget,
         );
-        expect(find.textContaining('Nombre / Name:'), findsOneWidget);
+        expect(
+          find.textContaining('Español (resumen):'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('apelación o audiencia'), findsNothing);
+        expect(
+          find.textContaining('N.º de caso o ID / Case or ID #:'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'Cover slip parity: ActionPassCard and BridgesScreen unify Spanish summary and enforce passport stay safety guard',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(1024, 900));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        final themeController = CivicThemeController(observeLifecycle: false);
+        addTearDown(themeController.dispose);
+
+        await tester.pumpWidget(
+          CivicDeskApp(
+            bundle: bundle,
+            themeController: themeController,
+            launcher: CivicExternalLauncher(handler: (_) async => true),
+            asOfOverride: '2026-12-04',
+            initialLocation:
+                '/workflow/us-or-renters-core?path=eviction_notice/nonpayment/yes',
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final coverDrawer = find.byKey(const Key('cover-slip-drawer'));
+        await tester.scrollUntilVisible(
+          coverDrawer,
+          250,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.ensureVisible(coverDrawer);
+        await tester.pumpAndSettle();
+        await tester.tap(coverDrawer);
+        await tester.pumpAndSettle();
+
+        expect(find.textContaining('To Whom It May Concern'), findsNothing);
+        expect(find.textContaining('appeal or hearing rights'), findsNothing);
+        expect(
+          find.textContaining(
+            'Under ORS 90.394(2), 90.395(2)–(3), and Or Laws 2026, ch 23 § 3 (SB 1523, eff. June 5, 2026), nonpayment notices require 10/13 days (+3d mailed), ORS 105.136 attached, no late fees, check acceptance, and dismissal on rent or rent-aid tender.',
+          ),
+          findsOneWidget,
+        );
+
+        final toggleBtn = find.byKey(const Key('toggle-bilingual-slip-btn'));
+        await tester.ensureVisible(toggleBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(toggleBtn);
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining(
+            'Español (resumen): Presento este aviso o solicitud por escrito conforme a',
+          ),
+          findsOneWidget,
+        );
+        expect(find.textContaining('apelación o audiencia'), findsNothing);
+
+        // Passport safety guard on live /workflow/us-or-id-records-core
+        await tester.tap(find.byKey(const Key('brand-home-btn')));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const Key('topic-tile-us-or-id-records-core')),
+        );
+        await tester.pumpAndSettle();
+
+        final idCoverDrawer = find.byKey(const Key('cover-slip-drawer'));
+        await tester.scrollUntilVisible(
+          idCoverDrawer,
+          250,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.ensureVisible(idCoverDrawer);
+        await tester.pumpAndSettle();
+        await tester.tap(idCoverDrawer);
+        await tester.pumpAndSettle();
+        final idToggle = find.byKey(const Key('toggle-bilingual-slip-btn'));
+        await tester.ensureVisible(idToggle);
+        await tester.pumpAndSettle();
+        await tester.tap(idToggle);
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining(
+            'Aviso sobre pasaportes: No envíe por correo un pasaporte vigente con marcador de sexo actualizado o marcador X; los pasaportes existentes siguen siendo válidos hasta su vencimiento.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.textContaining('conforme a EO 14168'), findsNothing);
+
+        // BridgesScreen unified cover slip
+        await tester.tap(find.text('Bridges'));
+        await tester.pumpAndSettle();
+        final bridgeSlip = find.byKey(
+          const Key('bridge-cover-slip-or-court-fee-waiver'),
+        );
+        await tester.scrollUntilVisible(
+          bridgeSlip,
+          250,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.ensureVisible(bridgeSlip);
+        await tester.pumpAndSettle();
+        await tester.tap(bridgeSlip);
+        await tester.pumpAndSettle();
+        final bridgeToggle = find.byKey(
+          const Key('toggle-bilingual-bridge-slip-or-court-fee-waiver'),
+        );
+        await tester.ensureVisible(bridgeToggle);
+        await tester.pumpAndSettle();
+        await tester.tap(bridgeToggle);
+        await tester.pumpAndSettle();
+        expect(
+          find.text(
+            'Hoja de presentación legal bilingüe / Bilingual legal cover slip:',
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.textContaining(
+            'Español (resumen): Presento este aviso o solicitud por escrito conforme a',
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.textContaining('N.º de caso o ID / Case or ID #:'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('apelación o audiencia'), findsNothing);
+
+        // Direct fed_passport_orr_stay criterion check
+        const orrPassportCrit = RuleCriterion(
+          id: 'fed_passport_orr_stay',
+          authorityLayer: AuthorityLayer.courtOrder,
+          cite: 'EO 14168; Trump v. Orr, No. 25A319',
+          sourceUrl:
+              'https://travel.state.gov/en/passports/renew-replace/change-correct-passport.html',
+          sourceRetrieved: '2026-12-04',
+          decisionMode: DecisionMode.inCourt,
+          discretion: null,
+          verification: CriterionVerification(
+            factRef: 'ssa_identity_record',
+            legallySufficient: 'Use Form SS-5.',
+            proofRequired: [],
+            commonOververification: null,
+          ),
+          when: <String, Object?>{},
+          actionStep: ActionStep(
+            order: 1,
+            label: 'Keep existing passport until expiration',
+            feeLabel: 'Rule in court',
+            channels: [ChannelId.online],
+            coverSlipNote: 'Do not mail an unexpired updated/X passport.',
+          ),
+        );
+        const orrWf = RuleWorkflow(
+          workflowId: 'us-or-orr-stay-test',
+          homeOrder: 1,
+          domain: DomainId.courtsAndRecords,
+          jurisdiction: 'us-or',
+          jurisdictionLabel: 'Oregon',
+          slug: 'or/id-records',
+          title: 'ID Roadmap',
+          shortTitle: 'Name & ID',
+          homeCue: 'Orders',
+          summaryLine: 'Summary',
+          icon: IconName.idCard,
+          safetySensitive: true,
+          effectiveFrom: '2026-01-01',
+          effectiveTo: null,
+          lastVerified: '2026-12-04',
+          triageQuestions: [],
+          criteria: [orrPassportCrit],
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: CivicTheme.light(),
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: ActionPassCard(
+                  workflow: orrWf,
+                  evaluation: evaluateWorkflow(
+                    orrWf,
+                    const <String, String>{},
+                    '2026-12-04',
+                    const <String, LegalBridge>{},
+                  ),
+                  launcher: CivicExternalLauncher(handler: (_) async => true),
+                  onOpenBridge: (_) {},
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('cover-slip-drawer')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('toggle-bilingual-slip-btn')));
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining(
+            'Español (resumen): Aviso sobre pasaportes: No envíe por correo un pasaporte vigente con marcador de sexo actualizado o marcador X; los pasaportes existentes siguen siendo válidos hasta su vencimiento.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.textContaining('conforme a EO 14168'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'PacketPrepSection privacy: disables passphrase autofill, scopes export filenames by safetySensitive, clears passphrase on wipe, and uses Prep sheet heading',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(1024, 900));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        VaultMemoryStore.instance.wipe();
+        addTearDown(() => VaultMemoryStore.instance.wipe());
+
+        final fakeExporter = _FakePacketFileExporter();
+        final previousExporter = PacketFileExporter.instance;
+        PacketFileExporter.instance = fakeExporter;
+        addTearDown(() => PacketFileExporter.instance = previousExporter);
+
+        final themeController = CivicThemeController(observeLifecycle: false);
+        addTearDown(themeController.dispose);
+
+        await tester.pumpWidget(
+          CivicDeskApp(
+            bundle: bundle,
+            themeController: themeController,
+            launcher: CivicExternalLauncher(handler: (_) async => true),
+            asOfOverride: '2026-12-04',
+            initialLocation: '/workflow/us-or-family-core?path=served_papers/yes',
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final pktDrawer = find.byKey(const Key('packet-prep-drawer'));
+        await tester.scrollUntilVisible(
+          pktDrawer,
+          250,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.ensureVisible(pktDrawer);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Form packet prep (optional)'));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('Prep sheet: copy each line onto the court form'),
+          findsOneWidget,
+        );
+        expect(
+          find.text('Packet preview (included fields only)'),
+          findsNothing,
+        );
+
+        final bundleDrawer = find.byKey(const Key('civicbundle-drawer'));
+        await tester.scrollUntilVisible(
+          bundleDrawer,
+          250,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.ensureVisible(bundleDrawer);
+        await tester.pumpAndSettle();
+        await tester.tap(bundleDrawer);
+        await tester.pumpAndSettle();
+
+        final passFinder = find.byKey(const Key('civicbundle-passphrase'));
+        await tester.ensureVisible(passFinder);
+        await tester.pumpAndSettle();
+        final passField = tester.widget<TextField>(passFinder);
+        expect(passField.autofillHints, isNull);
+        expect(passField.enableSuggestions, isFalse);
+        expect(passField.autocorrect, isFalse);
+        expect(passField.enableIMEPersonalizedLearning, isFalse);
+
+        await tester.enterText(passFinder, 'correct horse battery');
+        await tester.pump();
+        final exportBtn = find.byKey(const Key('civicbundle-export-btn'));
+        await tester.ensureVisible(exportBtn);
+        await tester.pumpAndSettle();
+        await tester.runAsync(() async {
+          await tester.tap(exportBtn);
+          for (var i = 0; i < 600 && fakeExporter.saved.isEmpty; i++) {
+            await Future<void>.delayed(const Duration(milliseconds: 25));
+          }
+        });
+        await tester.pumpAndSettle();
+        expect(fakeExporter.saved.length, equals(1));
+        expect(
+          fakeExporter.saved.single.name,
+          equals('civicdesk-vault.civicbundle'),
+        );
+
+        // Entering a passphrase then tapping Wipe entered facts clears _passCtrl
+        await tester.enterText(passFinder, 'wipe-me-passphrase');
+        await tester.pump();
+        final wipeBtn = find.byKey(const Key('wipe-vault-btn'));
+        await tester.ensureVisible(wipeBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(wipeBtn);
+        await tester.pumpAndSettle();
+        expect(tester.widget<TextField>(passFinder).controller!.text, isEmpty);
+
+        // Safety-sensitive workflow exports to generic backup.civicbundle
+        fakeExporter.saved.clear();
+        await tester.tap(find.byKey(const Key('brand-home-btn')));
+        await tester.pumpAndSettle();
+        final safetyTile = find.byKey(
+          const Key('topic-tile-us-or-safety-options'),
+        );
+        await tester.scrollUntilVisible(
+          safetyTile,
+          150,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.ensureVisible(safetyTile);
+        await tester.pumpAndSettle();
+        await tester.tap(safetyTile);
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.descendant(
+            of: find.byKey(const Key('safety-segment-safety_goal')),
+            matching: find.text('End lease early'),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final safetyPkt = find.byKey(const Key('packet-prep-drawer'));
+        await tester.scrollUntilVisible(
+          safetyPkt,
+          250,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.ensureVisible(safetyPkt);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Form packet prep (optional)'));
+        await tester.pumpAndSettle();
+        final safetyBundleDrawer = find.byKey(const Key('civicbundle-drawer'));
+        await tester.scrollUntilVisible(
+          safetyBundleDrawer,
+          250,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.ensureVisible(safetyBundleDrawer);
+        await tester.pumpAndSettle();
+        await tester.tap(safetyBundleDrawer);
+        await tester.pumpAndSettle();
+        final safetyPassFinder = find.byKey(const Key('civicbundle-passphrase'));
+        await tester.ensureVisible(safetyPassFinder);
+        await tester.pumpAndSettle();
+        await tester.enterText(safetyPassFinder, 'correct horse battery');
+        await tester.pump();
+        final safetyExportBtn = find.byKey(
+          const Key('civicbundle-export-btn'),
+        );
+        await tester.ensureVisible(safetyExportBtn);
+        await tester.pumpAndSettle();
+        await tester.runAsync(() async {
+          await tester.tap(safetyExportBtn);
+          for (var i = 0; i < 600 && fakeExporter.saved.isEmpty; i++) {
+            await Future<void>.delayed(const Duration(milliseconds: 25));
+          }
+        });
+        await tester.pumpAndSettle();
+        expect(fakeExporter.saved.length, equals(1));
+        expect(fakeExporter.saved.single.name, equals('backup.civicbundle'));
+      },
+    );
+
+    testWidgets(
+      'State switchers on BridgesScreen and HelpersScreen, state-scoped flyer URLs, UnifiedClockCard past deadlines, ProofDrawer discretion/mismatch links, OpenRulesScreen labels, and ThemeSwitcher copy',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(1024, 900));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        final launchedUrls = <String>[];
+        final themeController = CivicThemeController(observeLifecycle: false);
+        addTearDown(themeController.dispose);
+
+        await tester.pumpWidget(
+          CivicDeskApp(
+            bundle: bundle,
+            themeController: themeController,
+            launcher: CivicExternalLauncher(
+              handler: (uri) async {
+                launchedUrls.add(uri.toString());
+                return true;
+              },
+            ),
+            asOfOverride: '2026-12-04',
+            initialLocation: '/bridges',
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // 1. State switcher on BridgesScreen
+        expect(find.byKey(const Key('state-chip-or')), findsOneWidget);
+        expect(find.byKey(const Key('state-chip-wa')), findsOneWidget);
+        expect(find.byKey(const Key('state-chip-ut')), findsOneWidget);
+        await tester.tap(find.byKey(const Key('state-chip-wa')));
+        await tester.pumpAndSettle();
+        final waBridgeCard = find.byKey(
+          const Key('bridge-card-wa-gr34-fee-waiver'),
+        );
+        await tester.scrollUntilVisible(
+          waBridgeCard,
+          200,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.pumpAndSettle();
+        expect(waBridgeCard, findsOneWidget);
+
+        // 2. State switcher, state-scoped flyer URLs, and plain-language copy on HelpersScreen
+        await tester.tap(find.text('Helpers'));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('state-chip-wa')), findsOneWidget);
+        await tester.tap(find.byKey(const Key('open-flyer-btn')));
+        await tester.pumpAndSettle();
+        expect(launchedUrls.last, endsWith('/wa/helpers/flyer/'));
+
+        await tester.tap(find.byKey(const Key('state-chip-ut')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('open-flyer-btn')));
+        await tester.pumpAndSettle();
+        expect(launchedUrls.last, endsWith('/ut/helpers/flyer/'));
+
+        final flyerPreview = find.byKey(const Key('helper-flyer-preview'));
+        await tester.scrollUntilVisible(
+          flyerPreview,
+          250,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining('or ask to waive court fees.'),
+          findsOneWidget,
+        );
+
+        // 3. OpenRulesScreen maps snake_case verificationMechanism to plain language
+        await tester.tap(find.text('Open rules'));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Official award letter'), findsWidgets);
+        final writtenNoticeFinder = find.textContaining('Written notice');
+        await tester.scrollUntilVisible(
+          writtenNoticeFinder,
+          250,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.pumpAndSettle();
+        expect(writtenNoticeFinder, findsWidgets);
+        expect(find.textContaining('official_award_letter'), findsNothing);
+        expect(find.textContaining('electronic_data_match'), findsNothing);
+        expect(find.textContaining('written_notice'), findsNothing);
+        expect(find.textContaining('court_order'), findsNothing);
+        expect(find.textContaining('signed_credential'), findsNothing);
+
+        // 4. ThemeSwitcher drops internal theme codenames
+        await tester.tap(find.byKey(const Key('theme-switcher-trigger')));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('High-contrast light background for bright light.'),
+          findsOneWidget,
+        );
+        expect(
+          find.text('Low-glare dark background for dim rooms.'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Courthouse Stone'), findsNothing);
+        expect(find.textContaining('Deep Marine'), findsNothing);
+        await tester.tap(find.byKey(const Key('theme-sheet-close-btn')));
+        await tester.pumpAndSettle();
+
+        // 5. ProofDrawer Discretion, Key rule, and safety-aware mismatch links
+        await tester.tap(find.text('Topics'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('state-chip-or')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('topic-tile-us-or-renters-core')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('triage-option-renter_issue-deposit')));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const Key('triage-option-has_benefit_letter-yes')),
+        );
+        await tester.pumpAndSettle();
+
+        final depositProofDrawer = find.byKey(const Key('legal-proof-drawer'));
+        await tester.scrollUntilVisible(
+          depositProofDrawer,
+          250,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.ensureVisible(depositProofDrawer);
+        await tester.pumpAndSettle();
+        await tester.tap(depositProofDrawer);
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Discretion:'), findsWidgets);
+        expect(find.textContaining('Key rule:'), findsWidgets);
+        expect(find.textContaining('Guardrail:'), findsNothing);
+
+        launchedUrls.clear();
+        final emailBtn = find.byKey(const Key('report-mismatch-email-btn'));
+        await tester.scrollUntilVisible(
+          emailBtn,
+          200,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.ensureVisible(emailBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(emailBtn);
+        await tester.pumpAndSettle();
+        expect(launchedUrls.last, startsWith('mailto:editor@civicdesk.net?'));
+        expect(launchedUrls.last, contains('us-or-renters-core'));
+
+        final githubBtn = find.byKey(const Key('report-mismatch-github-btn'));
+        await tester.ensureVisible(githubBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(githubBtn);
+        await tester.pumpAndSettle();
+        expect(launchedUrls.last, contains('workflow=us-or-renters-core'));
+
+        // Safety-sensitive workflow omits workflow/page/citation from mismatch links
+        await tester.tap(find.byKey(const Key('brand-home-btn')));
+        await tester.pumpAndSettle();
+        final safetyTile = find.byKey(
+          const Key('topic-tile-us-or-safety-options'),
+        );
+        await tester.scrollUntilVisible(
+          safetyTile,
+          150,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.ensureVisible(safetyTile);
+        await tester.pumpAndSettle();
+        await tester.tap(safetyTile);
+        await tester.pumpAndSettle();
+
+        final safetyProofDrawer = find.byKey(const Key('legal-proof-drawer'));
+        await tester.scrollUntilVisible(
+          safetyProofDrawer,
+          250,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.ensureVisible(safetyProofDrawer);
+        await tester.pumpAndSettle();
+        await tester.tap(safetyProofDrawer);
+        await tester.pumpAndSettle();
+
+        launchedUrls.clear();
+        final safetyEmailBtn = find.byKey(
+          const Key('report-mismatch-email-btn'),
+        );
+        await tester.scrollUntilVisible(
+          safetyEmailBtn,
+          200,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.ensureVisible(safetyEmailBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(safetyEmailBtn);
+        await tester.pumpAndSettle();
+        expect(launchedUrls.last, startsWith('mailto:editor@civicdesk.net?'));
+        expect(launchedUrls.last, isNot(contains('us-or-safety-options')));
+        expect(launchedUrls.last, isNot(contains('Page%3A')));
+
+        final safetyGithubBtn = find.byKey(
+          const Key('report-mismatch-github-btn'),
+        );
+        await tester.ensureVisible(safetyGithubBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(safetyGithubBtn);
+        await tester.pumpAndSettle();
+        expect(
+          launchedUrls.last,
+          equals(
+            'https://github.com/radiofreelove/civicdesk/issues/new?template=rule-mismatch.yml',
+          ),
+        );
+
+        // 6. UnifiedClockCard isPast / pastDeadlineNote parity
+        int? reportedLeadStep;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: CivicTheme.light(),
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: UnifiedClockCard(
+                  clocks: const [
+                    RuleClock(
+                      days: 10,
+                      unit: ClockUnit.calendar,
+                      trigger: ClockTrigger.noticeDate,
+                      startLabel: 'Notice date',
+                      deadlineLabel: '10 days',
+                      afterLabel: 'After 10 days',
+                      consequence: 'Continue benefits',
+                      icsTitle: '10-day deadline',
+                      pastDeadlineNote: 'Request late hearing.',
+                      pastLeadStep: 2,
+                    ),
+                    RuleClock(
+                      days: 90,
+                      unit: ClockUnit.calendar,
+                      trigger: ClockTrigger.noticeDate,
+                      startLabel: 'Notice date',
+                      deadlineLabel: '90 days',
+                      afterLabel: 'After 90 days',
+                      consequence: 'Hearing cutoff',
+                      icsTitle: '90-day deadline',
+                    ),
+                  ],
+                  workflowTitle: 'Benefits',
+                  workflowId: 'us-or-benefits-core',
+                  dateLabel: 'Notice date',
+                  onPastLeadStepChanged: (step) => reportedLeadStep = step,
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final now = DateTime.now();
+        final pastDate = DateTime(now.year, now.month, now.day).subtract(
+          const Duration(days: 30),
+        );
+        await tester.enterText(
+          find.byKey(const Key('clock-date-input-0')),
+          formatIsoDate(pastDate),
+        );
+        await tester.pumpAndSettle();
+        expect(reportedLeadStep, equals(2));
+        expect(find.textContaining('(passed)'), findsOneWidget);
+        expect(
+          find.textContaining('Deadline passed:'),
+          findsOneWidget,
+        );
+        expect(
+          find.textContaining('Request late hearing.'),
+          findsOneWidget,
+        );
       },
     );
   });

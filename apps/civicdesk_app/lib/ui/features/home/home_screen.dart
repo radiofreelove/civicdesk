@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/civic_theme.dart';
 import '../../core/widgets/civic_icon.dart';
+import '../../core/widgets/state_switcher_bar.dart';
 
 const double _twoColumnBreakpoint = 544.0;
 
@@ -68,28 +69,16 @@ class HomeScreen extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          'One benefit letter unlocks bridges: skip checks, request fee waivers.',
+          'Reuse one benefit letter to skip repeat checks and ask for fee waivers.',
           style: Theme.of(context).textTheme.bodySmall
               ?.copyWith(color: palette.inkSecondary),
         ),
         if (activeStates.length > 1 && onSelectJurisdiction != null) ...[
           const SizedBox(height: 14),
-          Semantics(
-            container: true,
-            label: 'Select state',
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final stateConfig in activeStates)
-                  _StateSelectorPill(
-                    key: Key('state-chip-${stateConfig.slugPrefix}'),
-                    stateConfig: stateConfig,
-                    selected: stateConfig.code == effectiveJurisdiction.code,
-                    onTap: () => onSelectJurisdiction!(stateConfig),
-                  ),
-              ],
-            ),
+          StateSwitcherBar(
+            activeStates: activeStates,
+            selectedCode: effectiveJurisdiction.code,
+            onSelectJurisdiction: onSelectJurisdiction,
           ),
         ],
         const SizedBox(height: 20),
@@ -319,84 +308,6 @@ class _TopicTileState extends State<_TopicTile> {
                         ),
                       ),
                     ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _StateSelectorPill extends StatelessWidget {
-  const _StateSelectorPill({
-    required this.stateConfig,
-    required this.selected,
-    required this.onTap,
-    super.key,
-  });
-
-  final JurisdictionConfig stateConfig;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = CivicPaletteExtension.of(context);
-    final selectedFg = palette.isHighContrast
-        ? palette.inkPrimary
-        : palette.ruleInk;
-
-    return MergeSemantics(
-      child: Semantics(
-        selected: selected,
-        child: OutlinedButton(
-          onPressed: onTap,
-          style:
-              OutlinedButton.styleFrom(
-                minimumSize: const Size(88, 48),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
-                ),
-                backgroundColor: selected
-                    ? palette.accentSoft
-                    : palette.bgSurface,
-                foregroundColor: selected ? selectedFg : palette.inkPrimary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(
-                    CivicDesignTokens.radiusMd,
-                  ),
-                ),
-              ).copyWith(
-                side: WidgetStateProperty.resolveWith((states) {
-                  if (states.contains(WidgetState.focused)) {
-                    return BorderSide(color: palette.focusRing, width: 2.5);
-                  }
-                  return BorderSide(
-                    color: selected
-                        ? palette.selectedBorder
-                        : palette.interactiveBorder,
-                    width: selected ? 2.0 : palette.interactiveBorderWidth,
-                  );
-                }),
-              ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CivicIcon(
-                selected ? 'check' : 'pin',
-                size: 17,
-                color: selected ? selectedFg : palette.accentPrimary,
-              ),
-              const SizedBox(width: 7),
-              Flexible(
-                child: Text(
-                  stateConfig.name,
-                  style: TextStyle(
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                   ),
                 ),
               ),

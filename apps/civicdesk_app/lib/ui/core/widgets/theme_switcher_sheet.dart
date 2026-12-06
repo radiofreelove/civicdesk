@@ -151,7 +151,7 @@ class _ThemeOptionsSheet extends StatelessWidget {
               preference: ThemePreference.light,
               iconName: 'sun',
               title: 'Light mode',
-              subtitle: 'Courthouse Stone high-contrast light palette.',
+              subtitle: 'High-contrast light background for bright light.',
               selected: active == ThemePreference.light,
               palette: palette,
               onSelect: () {
@@ -164,7 +164,7 @@ class _ThemeOptionsSheet extends StatelessWidget {
               preference: ThemePreference.dark,
               iconName: 'moon',
               title: 'Dark mode',
-              subtitle: 'Deep Marine AAA low-glare dark palette.',
+              subtitle: 'Low-glare dark background for dim rooms.',
               selected: active == ThemePreference.dark,
               palette: palette,
               onSelect: () {

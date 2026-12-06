@@ -546,6 +546,7 @@ class UnifiedClockCard extends StatefulWidget {
     required this.dateLabel,
     this.jurisdictionCode = 'us-or',
     this.safetySensitive = false,
+    this.onPastLeadStepChanged,
     super.key,
   });
 
@@ -555,6 +556,7 @@ class UnifiedClockCard extends StatefulWidget {
   final String dateLabel;
   final String jurisdictionCode;
   final bool safetySensitive;
+  final ValueChanged<int?>? onPastLeadStepChanged;
 
   @override
   State<UnifiedClockCard> createState() => _UnifiedClockCardState();
@@ -564,6 +566,7 @@ class _UnifiedClockCardState extends State<UnifiedClockCard> {
   final TextEditingController _dateController = TextEditingController();
   List<DeadlineCalculation>? _calculations;
   List<String?> _trackStatuses = const [];
+  List<bool> _trackIsPast = const [];
   String? _sharedWarning;
   String? _errorText;
   bool _isWarning = false;
@@ -572,6 +575,17 @@ class _UnifiedClockCardState extends State<UnifiedClockCard> {
   void initState() {
     super.initState();
     _trackStatuses = List<String?>.filled(widget.clocks.length, null);
+    _trackIsPast = List<bool>.filled(widget.clocks.length, false);
+  }
+
+  @override
+  void didUpdateWidget(covariant UnifiedClockCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.clocks.length != widget.clocks.length) {
+      _calculations = null;
+      _trackStatuses = List<String?>.filled(widget.clocks.length, null);
+      _trackIsPast = List<bool>.filled(widget.clocks.length, false);
+    }
   }
 
   @override
@@ -586,10 +600,12 @@ class _UnifiedClockCardState extends State<UnifiedClockCard> {
       setState(() {
         _calculations = null;
         _trackStatuses = List<String?>.filled(widget.clocks.length, null);
+        _trackIsPast = List<bool>.filled(widget.clocks.length, false);
         _sharedWarning = null;
         _errorText = null;
         _isWarning = false;
       });
+      widget.onPastLeadStepChanged?.call(null);
       return;
     }
 
@@ -599,19 +615,23 @@ class _UnifiedClockCardState extends State<UnifiedClockCard> {
         setState(() {
           _calculations = null;
           _trackStatuses = List<String?>.filled(widget.clocks.length, null);
+          _trackIsPast = List<bool>.filled(widget.clocks.length, false);
           _sharedWarning = null;
           _errorText = null;
           _isWarning = false;
         });
+        widget.onPastLeadStepChanged?.call(null);
         return;
       }
       setState(() {
         _calculations = null;
         _trackStatuses = List<String?>.filled(widget.clocks.length, null);
+        _trackIsPast = List<bool>.filled(widget.clocks.length, false);
         _isWarning = true;
         _errorText = 'Use YYYY-MM-DD (for example 2026-12-01)';
         _sharedWarning = 'Warning: Enter a valid date as YYYY-MM-DD (for example 2026-12-01).';
       });
+      widget.onPastLeadStepChanged?.call(null);
       return;
     }
 
@@ -619,15 +639,21 @@ class _UnifiedClockCardState extends State<UnifiedClockCard> {
       setState(() {
         _calculations = null;
         _trackStatuses = List<String?>.filled(widget.clocks.length, null);
+        _trackIsPast = List<bool>.filled(widget.clocks.length, false);
         _isWarning = true;
         _errorText = 'Must be within the past year or next 5 years';
         _sharedWarning = 'Warning: Check the year: enter a start date within the past year or next 5 years.';
       });
+      widget.onPastLeadStepChanged?.call(null);
       return;
     }
 
+    final now = DateTime.now();
+    final todayUtc = DateTime.utc(now.year, now.month, now.day);
     final calcs = <DeadlineCalculation>[];
     final statuses = <String?>[];
+    final pastFlags = <bool>[];
+    int? pastLeadStep;
     for (final clk in widget.clocks) {
       final calc = DeadlineCalculator.compute(
         startDateUtc: parsed,
@@ -641,18 +667,28 @@ class _UnifiedClockCardState extends State<UnifiedClockCard> {
       calcs.add(calc);
       final readable = formatHumanWeekdayDate(calc.targetDateUtc);
       final advisory = calc.advisoryNote != null ? ' ${calc.advisoryNote}' : '';
+      final pastNote = clk.pastDeadlineNote;
+      final isPast = pastNote != null && calc.targetDateUtc.isBefore(todayUtc);
+      pastFlags.add(isPast);
+      if (isPast && pastLeadStep == null && clk.pastLeadStep != null) {
+        pastLeadStep = clk.pastLeadStep;
+      }
       statuses.add(
-        'Calculated deadline: $readable (+${calc.totalDays} days; calendar reminder alerts 2 days early in your calendar app).$advisory',
+        isPast
+            ? 'Deadline passed: $readable (+${calc.totalDays} days). $pastNote$advisory'
+            : 'Calculated deadline: $readable (+${calc.totalDays} days; calendar reminder alerts 2 days early in your calendar app).$advisory',
       );
     }
 
     setState(() {
       _calculations = calcs;
       _trackStatuses = statuses;
+      _trackIsPast = pastFlags;
       _sharedWarning = null;
       _isWarning = false;
       _errorText = null;
     });
+    widget.onPastLeadStepChanged?.call(pastLeadStep);
   }
 
   Future<void> _pickDate() async {
@@ -838,11 +874,15 @@ class _UnifiedClockCardState extends State<UnifiedClockCard> {
                     Expanded(
                       child: Builder(
                         builder: (context) {
+                          final trackPast =
+                              i < _trackIsPast.length && _trackIsPast[i];
                           final deadlineDisplay =
                               _calculations != null && i < _calculations!.length
-                              ? formatHumanWeekdayDate(
-                                  _calculations![i].targetDateUtc,
-                                )
+                              ? (trackPast
+                                    ? '${formatHumanWeekdayDate(_calculations![i].targetDateUtc)} (passed)'
+                                    : formatHumanWeekdayDate(
+                                        _calculations![i].targetDateUtc,
+                                      ))
                               : widget.clocks[i].deadlineLabel;
                           return Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -883,39 +923,79 @@ class _UnifiedClockCardState extends State<UnifiedClockCard> {
                   container: true,
                   liveRegion: true,
                   child: i < _trackStatuses.length && _trackStatuses[i] != null
-                      ? Padding(
-                          padding: const EdgeInsets.only(top: 10),
-                          child: DecoratedBox(
-                            key: Key('clock-preview-$i'),
-                            decoration: BoxDecoration(
-                              color: palette.bgSurface,
-                              border: palette.isHighContrast
-                                  ? Border.all(
-                                      color: palette.borderStrong,
-                                      width: 2.0,
-                                    )
-                                  : Border(
-                                      left: BorderSide(
-                                        color: palette.accentPrimary,
-                                        width: CivicDesignTokens.accentBarWidth,
+                      ? Builder(
+                          builder: (context) {
+                            final trackPast =
+                                i < _trackIsPast.length && _trackIsPast[i];
+                            return Padding(
+                              padding: const EdgeInsets.only(top: 10),
+                              child: ClipRRect(
+                                borderRadius: palette.isHighContrast
+                                    ? BorderRadius.circular(
+                                        CivicDesignTokens.radiusSm,
+                                      )
+                                    : const BorderRadius.horizontal(
+                                        right: Radius.circular(
+                                          CivicDesignTokens.radiusSm,
+                                        ),
                                       ),
+                                child: DecoratedBox(
+                                  key: Key('clock-preview-$i'),
+                                  decoration: BoxDecoration(
+                                    color: trackPast
+                                        ? palette.judgeBg
+                                        : palette.bgSurface,
+                                    border: palette.isHighContrast
+                                        ? Border.all(
+                                            color: palette.borderStrong,
+                                            width: 2.0,
+                                          )
+                                        : Border(
+                                            left: BorderSide(
+                                              color: trackPast
+                                                  ? palette.judgeBorder
+                                                  : palette.accentPrimary,
+                                              width: CivicDesignTokens
+                                                  .accentBarWidth,
+                                            ),
+                                          ),
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(10),
+                                    child: Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        if (trackPast) ...[
+                                          CivicIcon(
+                                            'alert',
+                                            size: 18,
+                                            color: palette.judgeInk,
+                                          ),
+                                          const SizedBox(width: 8),
+                                        ],
+                                        Expanded(
+                                          child: Text(
+                                            _trackStatuses[i]!,
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w700,
+                                              color: trackPast
+                                                  ? palette.judgeInk
+                                                  : palette.inkPrimary,
+                                              fontFeatures: const [
+                                                FontFeature.tabularFigures(),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(10),
-                              child: Text(
-                                _trackStatuses[i]!,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                  color: palette.inkPrimary,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
+                                  ),
                                 ),
                               ),
-                            ),
-                          ),
+                            );
+                          },
                         )
                       : const SizedBox.shrink(),
                 ),

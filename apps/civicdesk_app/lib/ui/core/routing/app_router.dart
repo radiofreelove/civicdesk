@@ -176,6 +176,7 @@ GoRouter buildCivicRouter({
               builder: (context, _) => BridgesScreen(
                 bundle: bundle,
                 jurisdiction: themeController.activeJurisdiction,
+                onSelectJurisdiction: themeController.setJurisdiction,
                 launcher: launcher,
                 highlightedBridgeId: state.uri.queryParameters['highlight'],
                 asOfOverride: asOfOverride,
@@ -194,6 +195,7 @@ GoRouter buildCivicRouter({
               builder: (context, _) => HelpersScreen(
                 bundle: bundle,
                 jurisdiction: themeController.activeJurisdiction,
+                onSelectJurisdiction: themeController.setJurisdiction,
                 launcher: launcher,
               ),
             ),

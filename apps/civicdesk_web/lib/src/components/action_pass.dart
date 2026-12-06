@@ -263,30 +263,60 @@ class ActionPassBlock extends StatelessComponent {
                     [
                       const p(classes: 'cd-slip-heading', [
                         strong([
-                          Component.text(
-                            'Cover slip (printed law-citation sheet to attach to your form or notice):',
-                          ),
+                          span(classes: 'cd-slip-en-only', [
+                            Component.text(
+                              'Cover slip (printed law-citation sheet to attach to your form or notice):',
+                            ),
+                          ]),
+                          span(classes: 'cd-slip-bilingual-only', [
+                            span(attributes: {'lang': 'es'}, [
+                              Component.text(
+                                'Hoja de presentaci\u00F3n legal biling\u00FCe',
+                              ),
+                            ]),
+                            Component.text(' / Bilingual legal cover slip:'),
+                          ]),
                         ]),
                       ]),
                       p([
-                        span(classes: 'cd-slip-en', [
-                          Component.text(coverNotes.join(' ')),
-                        ]),
-                        const Component.text(' '),
                         span(
                           classes: 'cd-slip-es',
                           attributes: const {'lang': 'es'},
                           [
                             Component.text(
-                              'Espa\u00F1ol: Presento esta solicitud o constancia conforme a ${evaluation.matchedCriteria.map((c) => c.cite).toSet().join('; ')}; solicito confirmaci\u00F3n escrita y aviso de apelaci\u00F3n o audiencia.',
+                              _buildSpanishCoverSummary(
+                                evaluation.matchedCriteria,
+                              ),
                             ),
                           ],
                         ),
+                        const span(classes: 'cd-slip-bilingual-only', [
+                          Component.text('English: '),
+                        ]),
+                        span(classes: 'cd-slip-en', [
+                          Component.text(coverNotes.join(' ')),
+                        ]),
                       ]),
                       const p(classes: 'cd-slip-blanks', [
-                        Component.text(
-                          'Name: ________________________ \u00A0 Date: ______________ \u00A0 Case / ID #: __________________',
-                        ),
+                        span(classes: 'cd-slip-en-only', [
+                          Component.text(
+                            'Name: ________________________ \u00A0 Date: ______________ \u00A0 Case / ID #: __________________',
+                          ),
+                        ]),
+                        span(classes: 'cd-slip-bilingual-only', [
+                          span(attributes: {'lang': 'es'}, [
+                            Component.text('Nombre'),
+                          ]),
+                          Component.text(' / Name: __________________ \u00A0 '),
+                          span(attributes: {'lang': 'es'}, [
+                            Component.text('Fecha'),
+                          ]),
+                          Component.text(' / Date: ____________ \u00A0 '),
+                          span(attributes: {'lang': 'es'}, [
+                            Component.text('N.\u00BA de caso o ID'),
+                          ]),
+                          Component.text(' / Case or ID #: ______________'),
+                        ]),
                       ]),
                       p([
                         Component.text(
@@ -323,8 +353,11 @@ class ActionPassBlock extends StatelessComponent {
                       },
                       [
                         IconSvg('globe', small: true),
-                        span(attributes: {'lang': 'es'}, [
-                          Component.text('Español / Bilingual'),
+                        span([
+                          span(attributes: {'lang': 'es'}, [
+                            Component.text('Espa\u00F1ol'),
+                          ]),
+                          Component.text(' / Bilingual'),
                         ]),
                       ],
                     ),
@@ -665,5 +698,29 @@ class ActionPassBlock extends StatelessComponent {
         const RawText(' &middot; Not government or legal advice.'),
       ]),
     ]);
+  }
+
+  static const _passportStayIds = <String>{
+    'fed_passport_orr_stay',
+    'fed_passport_ssa_sex_marker_litigation',
+  };
+
+  static String _buildSpanishCoverSummary(List<RuleCriterion> matched) {
+    final hasPassportStay = matched.any((c) => _passportStayIds.contains(c.id));
+    final nonPassportCites = matched
+        .where((c) => !_passportStayIds.contains(c.id))
+        .map((c) => c.cite)
+        .toSet()
+        .join('; ');
+    final allCites = matched.map((c) => c.cite).toSet().join('; ');
+    const passportWarning =
+        'Aviso sobre pasaportes: No env\u00EDe por correo un pasaporte vigente con marcador de sexo actualizado o marcador X; los pasaportes existentes siguen siendo v\u00E1lidos hasta su vencimiento.';
+    if (hasPassportStay) {
+      if (nonPassportCites.isNotEmpty) {
+        return 'Espa\u00F1ol (resumen): Presento este aviso o solicitud por escrito conforme a $nonPassportCites. Solicito confirmaci\u00F3n por escrito de recibo y de los pr\u00F3ximos pasos. $passportWarning';
+      }
+      return 'Espa\u00F1ol (resumen): $passportWarning';
+    }
+    return 'Espa\u00F1ol (resumen): Presento este aviso o solicitud por escrito conforme a $allCites. Solicito confirmaci\u00F3n por escrito de recibo y de los pr\u00F3ximos pasos.';
   }
 }

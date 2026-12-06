@@ -186,30 +186,58 @@ class BridgesPage extends StatelessComponent {
               [
                 const p(classes: 'cd-slip-heading', [
                   strong([
-                    Component.text(
-                      'Cover slip (printed law-citation sheet to attach to your form or notice):',
-                    ),
+                    span(classes: 'cd-slip-en-only', [
+                      Component.text(
+                        'Cover slip (printed law-citation sheet to attach to your form or notice):',
+                      ),
+                    ]),
+                    span(classes: 'cd-slip-bilingual-only', [
+                      span(attributes: {'lang': 'es'}, [
+                        Component.text(
+                          'Hoja de presentaci\u00F3n legal biling\u00FCe',
+                        ),
+                      ]),
+                      Component.text(' / Bilingual legal cover slip:'),
+                    ]),
                   ]),
                 ]),
                 p([
-                  span(classes: 'cd-slip-en', [
-                    Component.text(b.coverSlipText),
-                  ]),
-                  const Component.text(' '),
                   span(
                     classes: 'cd-slip-es',
                     attributes: const {'lang': 'es'},
                     [
                       Component.text(
-                        'Espa\u00F1ol: Presento esta solicitud o constancia conforme a ${b.cite}; solicito confirmaci\u00F3n escrita y aviso de apelaci\u00F3n o audiencia.',
+                        'Espa\u00F1ol (resumen): Presento este aviso o solicitud por escrito conforme a ${b.cite}. Solicito confirmaci\u00F3n por escrito de recibo y de los pr\u00F3ximos pasos.',
                       ),
                     ],
                   ),
+                  const span(classes: 'cd-slip-bilingual-only', [
+                    Component.text('English: '),
+                  ]),
+                  span(classes: 'cd-slip-en', [
+                    Component.text(b.coverSlipText),
+                  ]),
                 ]),
                 const p(classes: 'cd-slip-blanks', [
-                  Component.text(
-                    'Name: ________________________ \u00A0 Date: ______________ \u00A0 Case / ID #: __________________',
-                  ),
+                  span(classes: 'cd-slip-en-only', [
+                    Component.text(
+                      'Name: ________________________ \u00A0 Date: ______________ \u00A0 Case / ID #: __________________',
+                    ),
+                  ]),
+                  span(classes: 'cd-slip-bilingual-only', [
+                    span(attributes: {'lang': 'es'}, [
+                      Component.text('Nombre'),
+                    ]),
+                    Component.text(' / Name: __________________ \u00A0 '),
+                    span(attributes: {'lang': 'es'}, [
+                      Component.text('Fecha'),
+                    ]),
+                    Component.text(' / Date: ____________ \u00A0 '),
+                    span(attributes: {'lang': 'es'}, [
+                      Component.text('N.\u00BA de caso o ID'),
+                    ]),
+                    Component.text(' / Case or ID #: ______________'),
+                  ]),
                 ]),
                 p([
                   const strong([Component.text('Law:')]),
@@ -260,8 +288,11 @@ class BridgesPage extends StatelessComponent {
                 },
                 [
                   IconSvg('globe', small: true),
-                  span(attributes: {'lang': 'es'}, [
-                    Component.text('Español / Bilingual'),
+                  span([
+                    span(attributes: {'lang': 'es'}, [
+                      Component.text('Espa\u00F1ol'),
+                    ]),
+                    Component.text(' / Bilingual'),
                   ]),
                 ],
               ),
