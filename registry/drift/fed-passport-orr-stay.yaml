@@ -1,13 +1,13 @@
 drift_id: fed-passport-orr-stay
 workflow_id: us-or-id-records-core
 criterion_id: fed_passport_ssa_sex_marker_litigation
-observed_date: "2026-11-10"
+observed_date: "2026-12-06"
 actor_type: federal_litigation
 actor_label: U.S. State Department & SSA Records Policy
-observed_practice: Renewals or name updates involving mailed U.S. passports risk reverting updated or X sex markers to sex assigned at birth under EO 14168.
-legal_requirement: Under the Nov. 6, 2025 stay in Trump v. Orr (Orr v. Trump, No. 1:25-cv-10313), previously issued passports stay valid until expiration while new federal X/updated markers remain paused.
-cite: EO 14168; Trump v. Orr, No. 25A319 (U.S. Nov. 6, 2025); Orr v. Trump, No. 1:25-cv-10313 (D. Mass.)
-source_url: https://travel.state.gov/en/passports/renew-replace/change-correct-passport.html
+observed_practice: Renewals or name updates involving mailed U.S. passports revert updated or X sex markers to sex assigned at birth under EO 14168.
+legal_requirement: After the Nov. 6, 2025 stay (25A319) and June 5, 2026 First Circuit vacatur (No. 25-1579), Orr v. Trump (1:25-cv-10313, D. Mass.) stays in merits discovery; unexpired updated/X passports stay valid.
+cite: EO 14168; Trump v. Orr, No. 25A319 (U.S. Nov. 6, 2025); Orr v. Trump, No. 25-1579 (1st Cir. June 5, 2026); Orr v. Trump, No. 1:25-cv-10313 (D. Mass.)
+source_url: https://travel.state.gov/en/passports/apply/unique-needs/sex-markers.html
 resolution_status: monitoring_in_court
-resolution_summary: Added fed_passport_ssa_sex_marker_litigation (Rule in court) step warning residents not to mail existing X passports while CourtListener docket monitoring stays active.
+resolution_summary: Updated fed_passport_ssa_sex_marker_litigation across OR, WA, and UT with First Circuit vacatur (No. 25-1579), D. Mass. merits discovery, and warning never to mail unexpired updated/X passports.
 conformance_test_case: OR-ID-01

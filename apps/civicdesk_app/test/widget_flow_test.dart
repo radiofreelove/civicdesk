@@ -98,7 +98,7 @@ void main() {
 
         // Action Pass assertions
         expect(
-          find.textContaining('save letter for fee waiver if sued'),
+          find.textContaining('save letter for waiver'),
           findsOneWidget,
         );
         expect(find.text('Court summons'), findsOneWidget);
@@ -163,7 +163,7 @@ void main() {
         );
         await tester.tap(legalDrawer);
         await tester.pumpAndSettle();
-        expect(find.textContaining('ORS 90.394(2)'), findsWidgets);
+        expect(find.textContaining('ORS 90.394(1)–(2)'), findsWidgets);
         expect(
           find.byKey(const Key('unlock-bridge-or-court-fee-waiver')),
           findsOneWidget,
@@ -602,7 +602,7 @@ void main() {
 
         expect(
           find.byKey(const Key('withheld-field-monthly_gross_wages')),
-          findsOneWidget,
+          findsNothing,
         );
         final nameField = find.byKey(
           const Key('vault-input-applicant_full_name'),
@@ -610,18 +610,25 @@ void main() {
         await tester.ensureVisible(nameField);
         await tester.enterText(nameField, 'Alex Rivera');
         await tester.pumpAndSettle();
+        final wagesField = find.byKey(
+          const Key('vault-input-monthly_gross_wages'),
+        );
+        expect(wagesField, findsOneWidget);
+        await tester.ensureVisible(wagesField);
+        await tester.enterText(wagesField, '1200');
+        await tester.pumpAndSettle();
         expect(
           VaultMemoryStore.instance.facts['applicant_full_name'],
           equals('Alex Rivera'),
         );
-        // Item 15: official AcroForm PDF shows live per-line preview respecting withholding
+        // Item 15: official AcroForm PDF shows live per-line preview including sworn Sections 4-6 totals
         expect(
           find.byKey(const Key('packet-preview-applicant_full_name')),
           findsOneWidget,
         );
         expect(
           find.byKey(const Key('packet-preview-monthly_gross_wages')),
-          findsNothing,
+          findsOneWidget,
         );
 
         final pdfBtn = find.byKey(const Key('generate-offline-pdf-btn'));
@@ -894,7 +901,7 @@ void main() {
         );
         expect(optToggle, findsOneWidget);
 
-        // Family Court fee waiver (or-ojd-fee-waiver) DOES render benefit-deeming toggle & single citation
+        // Family Court fee waiver (or-ojd-fee-waiver) requires sworn totals -> no benefit-deeming toggle
         await tester.tap(find.byKey(const Key('brand-home-btn')));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('topic-tile-us-or-family-core')));
@@ -924,13 +931,49 @@ void main() {
         await tester.tap(find.text('Form packet prep (optional)'));
         await tester.pumpAndSettle();
 
-        expect(find.byKey(const Key('packet-deeming-toggle')), findsOneWidget);
+        expect(find.byKey(const Key('packet-deeming-toggle')), findsNothing);
         expect(
           find.text(
             'Oregon Court Fee Deferral or Waiver Packet (ORS 21.682; ORS 21.685)',
           ),
           findsOneWidget,
         );
+        expect(
+          find.byKey(const Key('vault-input-monthly_gross_wages')),
+          findsOneWidget,
+        );
+
+        // WIC adjunct transfer (or-wic-adjunct-transfer) DOES render benefit-deeming toggle
+        await tester.tap(find.byKey(const Key('brand-home-btn')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('topic-tile-us-or-benefits-core')));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const Key('triage-option-situation-unlock')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const Key('triage-option-has_benefit_letter-yes')),
+        );
+        await tester.pumpAndSettle();
+
+        final wicPkt = find.byKey(const Key('packet-prep-drawer'));
+        await tester.scrollUntilVisible(
+          wicPkt,
+          250,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.ensureVisible(wicPkt);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Form packet prep (optional)'));
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('packet-deeming-toggle')), findsOneWidget);
 
         // Source-level guarantee across apps/civicdesk_app/lib: zero retired authority or RAM-jargon strings
         final libFiles = Directory('lib')

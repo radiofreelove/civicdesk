@@ -17,7 +17,7 @@ discretion:
   authority_holder: Local Public Housing Authority (PHA)
   bounds: Under 24 C.F.R. § 5.609(c)(3), each PHA decides in its Administrative Plan whether to adopt Safe Harbor benefit income reuse.
   required_record: Means-tested benefit letter dated within 12 months stating household size and annual income
-cite: 24 C.F.R. § 5.609(c)(3)
+cite: 24 C.F.R. § 5.609(c)(3); HUD Notice PIH 2026-15; HUD Notice H 2026-07
 source_url: https://www.ecfr.gov/current/title-24/subtitle-A/part-5/subpart-F/section-5.609
 also_requires: Already living in HUD-subsidized housing whose housing authority or Multifamily owner adopted Safe Harbor.
 official_url: https://www.hud.gov/contactus/public-housing-contacts
@@ -25,7 +25,7 @@ official_label: Find your local housing authority
 friction_bypassed: Participating housing authorities accept your 12-month benefit income letter instead of asking for pay stubs.
 cover_slip_text: Attached is a means-tested federal benefit income determination dated within the past 12 months showing household size and annual income. Under 24 C.F.R. § 5.609(c)(3) (HOTMA Safe Harbor), please confirm whether this housing authority accepts this determination without additional pay stubs or employer letters.
 oververification_warning: Once a housing authority applies Safe Harbor, it cannot demand extra pay stubs or bank statements on top.
-status_note: Optional for each Public Housing Authority (PHA) and HUD Multifamily owner; HUD set Jan. 1, 2027 as the HOTMA income-rule compliance date (FR Doc. 2025-23989). Does not apply to private-market landlords.
+status_note: "Optional per housing provider (private landlords excluded). HOTMA compliance: Jan. 1, 2027 for PHAs (PIH 2026-15) vs. Jan. 1, 2028 for HUD Multifamily owners (H 2026-07); FR Doc. 2025-23989 covers CPD programs."
 effective_from: "2024-01-01"
 effective_to: null
-last_verified: "2026-12-05"
+last_verified: "2026-12-06"

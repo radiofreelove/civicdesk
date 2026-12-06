@@ -336,6 +336,20 @@ var c=new Date(d.getTime());
 while(c.getUTCDay()===0||c.getUTCDay()===6||isStateHolidayUtc(c,jur||"us-or"))c.setUTCDate(c.getUTCDate()+1);
 return c;
 }
+function rollToNightBeforeCourtDay(d,jur){
+var c=new Date(d.getTime());
+var wd=c.getUTCDay();
+if(wd!==0&&wd!==6&&!isStateHolidayUtc(c,jur||"us-or"))return c;
+var nextCourt=rollToCourtDay(c,jur);
+return addCalendarDays(nextCourt,-1);
+}
+function computeCalendarCourtTarget(base,days,mailExtra,jur){
+if((jur||"us-or")==="us-or"&&days>0&&days<7){
+var b=addWorkingDays(base,days,jur);
+return mailExtra>0?rollToCourtDay(addCalendarDays(b,mailExtra),jur):b;
+}
+return rollToCourtDay(addCalendarDays(base,days+mailExtra),jur);
+}
 function computeTargetDate(inputEl,overrideDays,overrideUnit){
 var base=parseInputDateUtc(inputEl.value);
 if(!base)return {error:"missing",target:null};
@@ -349,7 +363,7 @@ var mailEl=id?document.querySelector('[data-cd-mail-extra-for="'+id+'"]'):null;
 var mailExtra=mailEl&&mailEl.checked?parseInt(mailEl.getAttribute("data-mail-days")||"0",10):0;
 var totalDays=days+mailExtra;
 var unit=overrideUnit||inputEl.getAttribute("data-ics-unit")||"calendar";
-var target=unit==="judicial"?addWorkingDays(base,totalDays,jur):unit==="business"?addWorkingDays(base,totalDays,""):unit==="calendar_court"?rollToCourtDay(addCalendarDays(base,totalDays),jur):addCalendarDays(base,totalDays);
+var target=unit==="judicial"?addWorkingDays(base,totalDays,jur):unit==="business"?addWorkingDays(base,totalDays,""):unit==="calendar_court"?computeCalendarCourtTarget(base,days,mailExtra,jur):unit==="calendar_before_court"?rollToNightBeforeCourtDay(addCalendarDays(base,totalDays),jur):addCalendarDays(base,totalDays);
 var advisory="";
 if(jur==="us-or"&&isFridayAfterThanksgivingUtc(target)){
 advisory=" Note: Friday after Thanksgiving. Oregon offices and courts may be closed (ORS 174.120).";

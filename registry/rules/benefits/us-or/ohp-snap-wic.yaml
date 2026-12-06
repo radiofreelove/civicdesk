@@ -7,14 +7,14 @@ jurisdiction: us-or
 jurisdiction_label: Oregon
 slug: or/benefits
 title: Oregon Health Plan, SNAP & WIC
-short_title: Benefits (OHP & Food)
+short_title: Benefits
 home_cue: Renewals, appeals, skips
 summary_line: Keep health coverage and reuse one benefit letter for WIC, subsidized housing, and court fees.
 icon: health
 safety_sensitive: false
 effective_from: "2024-07-01"
 effective_to: null
-last_verified: "2026-12-05"
+last_verified: "2026-12-06"
 notice_matcher:
   title: Notice date
   highlight_label: Notice Date
@@ -23,7 +23,7 @@ triage_questions:
   - id: situation
     prompt: What do you need help with?
     scope_note:
-      text: "Reuse one benefit letter to skip checks and fees. SNAP periodic reports:"
+      text: "SNAP periodic reports or renewals:"
       link_label: Oregon ONE
       url: https://one.oregon.gov/
     options:
@@ -77,20 +77,24 @@ triage_questions:
         label: No benefit letter
         cue: Apply in Oregon ONE first
         icon: document
+criterion_overrides:
+  - id: fed_2027_community_engagement_litigation
+    cite: P.L. 119-21 § 71119; CMS SMD #26-006 (Nov. 13, 2026); Massachusetts v. Oz, No. 1:26-cv-12962 (D. Mass. Oct. 29, 2026); State of Oregon v. Oz, No. 6:26-cv-02435 (D. Or., filed Nov. 5, 2026)
+    rule_guardrail: "OHA elected CMS SMD #26-006 6-month hold-harmless (no closures before Oct. 1, 2027); OR/WA/MN/NM sued in Oregon v. Oz (6:26-cv-02435). Self-attestation cap: Jan. 1, 2028."
 criteria:
   - id: or_one_renewal_channel
     authority_layer: state_option
     cite: OAR 410-200-0110; P.L. 119-21 §§ 71107, 71119; OHA federal changes notice (Nov. 23, 2026)
     source_url: https://www.oregon.gov/oha/hsd/ohp/pages/federal-changes.aspx
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-06"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: active_means_tested_benefit
-      legally_sufficient: Oregon ONE account update or phone confirmation. Renewals stay yearly for now; 6-month renewals for expansion adults start in late 2027.
+      legally_sufficient: Most current OHP members renew every 2 years (children under 6 until age 6) until late 2027, when expansion adults shift to 6-month renewals and others to yearly. Confirm in ONE.
       proof_required: []
       common_oververification: null
-      rule_guardrail: "OHA hold-harmless: work-rule grace period through June 30, 2027; no OHP closures for work rules before Oct. 1, 2027. 2027 exemptions are self-attested."
+      rule_guardrail: "OHA hold-harmless (CMS SMD #26-006) pauses work-rule penalties through June 30, 2027 (no OHP closures before Oct. 1, 2027); self-attestation is capped Jan. 1, 2028."
     when:
       and:
         - "==": [{ var: "situation" }, "renewal"]
@@ -169,7 +173,7 @@ criteria:
     authority_layer: regulation
     cite: OAR 410-200-0145; OAR 461-025-0311; 42 C.F.R. §§ 431.230(a), 431.231(a)
     source_url: https://www.oregon.gov/oha/hsd/ohp/pages/appeals-hearings.aspx
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-06"
     decision_mode: rule_bound
     discretion: null
     verification:
@@ -184,7 +188,7 @@ criteria:
           label: Case number
           icon: document
       common_oververification: Ask by phone; no extra papers or lawyer.
-      rule_guardrail: Service denials have 60 days from an OHA notice (120 days after a CCO appeal decision). SNAP continued benefits can be recouped if an appeal loses (7 C.F.R. § 273.15(k)).
+      rule_guardrail: Service denials give 60 days from an OHA letter (120 days after a CCO appeal). If you lose a SNAP appeal, you may have to pay back continued SNAP (7 C.F.R. § 273.15(k)).
     when:
       "==": [{ var: "situation" }, "denial"]
     clocks:
@@ -225,9 +229,9 @@ criteria:
   - id: or_ohp_bridge_and_open_card
     effective_from: "2024-07-01"
     authority_layer: state_option
-    cite: ORS 414.231; OAR 410-200-0405; OHA federal changes notice (Nov. 23, 2026)
+    cite: ORS 414.231; ORS 414.241; OAR 410-200-0438; OAR 410-200-0437; OHA federal changes notice (Nov. 23, 2026)
     source_url: https://www.oregon.gov/oha/hsd/ohp/pages/bridge.aspx
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-06"
     decision_mode: rule_bound
     discretion: null
     verification:
@@ -246,14 +250,14 @@ criteria:
       fee_label: $0
       fee:
         amount_usd: 0
-        cite: OAR 410-200-0405; ORS 414.231
+        cite: OAR 410-200-0438; OAR 410-200-0437; ORS 414.241; ORS 414.231
         effective_from: "2024-07-01"
       channels:
         - online
         - phone_711
       official_url: https://www.oregon.gov/oha/hsd/ohp/pages/bridge.aspx
       official_label: OHP Bridge
-      cover_slip_note: "Requesting eligibility review for $0 OHP Bridge (138–200% FPL, OAR 410-200-0405) or Healthier Oregon Open Card coverage (ORS 414.231)."
+      cover_slip_note: "Requesting eligibility review for $0 OHP Bridge (138–200% FPL, OAR 410-200-0438; OAR 410-200-0437; ORS 414.241) or Healthier Oregon Open Card coverage (ORS 414.231)."
 
   - id: or_expedited_snap_7day
     authority_layer: regulation
@@ -312,18 +316,18 @@ criteria:
     authority_layer: statute
     cite: 7 U.S.C. § 2015(o) (P.L. 119-21); OAR 461-135-0520
     source_url: https://www.oregon.gov/odhs/food/Pages/snap-time-limits.aspx
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-06"
     decision_mode: local_varies
     discretion:
       authority_holder: Oregon Department of Human Services (ODHS)
-      bounds: SNAP 80-hour/month ABAWD time limits (3 months in 36) apply in 29 of 36 Oregon counties to non-exempt adults ages 18 to 64 without a child under 14; 7 rural counties hold waivers recalculated Jan. 1.
+      bounds: SNAP 80-hour/month work-rule time limits (3 months in 36) apply in 29 of 36 Oregon counties to non-exempt adults ages 18 to 64 without a child under 14; 7 rural counties hold waivers recalculated Jan. 1.
       required_record: Exemption screening (pregnancy, physical/mental unfitness for work, child under 14, or Tribal/IHS eligibility) or 80 monthly work/volunteer hours
     verification:
       fact_ref: active_means_tested_benefit
       legally_sufficient: Report pregnancy, physical or mental barrier to work, a child under 14 in your SNAP group, Tribal/IHS eligibility, or 80 monthly work, training, or volunteer hours.
       proof_required: []
       common_oververification: No SSI award letter required for health exemption screening.
-      rule_guardrail: "Active now in 29 OR counties for ages 18 to 64 (homeless, veteran, and foster ABAWD exemptions ended). Report income over 130% FPL by the 10th of next month."
+      rule_guardrail: "Active now in 29 OR counties for ages 18 to 64 (homeless, veteran, and foster work-rule exemptions ended). Report income over 130% FPL by the 10th of next month."
     when:
       "==": [{ var: "situation" }, "urgent_snap"]
     clocks: []
@@ -341,7 +345,7 @@ criteria:
         - phone_711
       official_url: https://www.oregon.gov/odhs/food/Pages/snap-time-limits.aspx
       official_label: County rules
-      cover_slip_note: Requesting SNAP ABAWD time-limit exemption screening under OAR 461-135-0520 and 7 U.S.C. § 2015(o) (pregnancy, child under 14, Tribal/IHS eligibility, or physical/mental unfitness for work).
+      cover_slip_note: Requesting SNAP work-rule time-limit exemption screening under OAR 461-135-0520 and 7 U.S.C. § 2015(o) (pregnancy, child under 14, Tribal/IHS eligibility, or physical/mental unfitness for work).
 
   - id: or_wic_adjunct_unlock
     authority_layer: regulation
@@ -472,8 +476,8 @@ criteria:
   - id: or_start_one_keystone
     authority_layer: state_option
     cite: OAR 461-115-0020; OAR 410-200-0110
-    source_url: https://secure.sos.state.or.us/oard/displayDivisionRules.action?selectedDivision=301
-    source_retrieved: "2026-11-30"
+    source_url: https://secure.sos.state.or.us/oard/displayDivisionRules.action?selectedDivision=2277
+    source_retrieved: "2026-12-06"
     decision_mode: rule_bound
     discretion: null
     verification:
@@ -521,3 +525,41 @@ criteria:
       text: "Next, once approved:"
       link_label: Reuse your benefit letter
       url: /or/benefits/unlock/yes/
+
+  - id: or_ohp_retroactive_coverage_2027
+    effective_from: "2027-01-01"
+    effective_to: null
+    authority_layer: statute
+    cite: P.L. 119-21 § 71112(a); OAR 410-200-0130
+    source_url: https://secure.sos.state.or.us/oard/view.action?ruleNumber=410-200-0130
+    source_retrieved: "2026-12-06"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: Starting Jan. 1, 2027, retroactive OHP coverage for unpaid medical bills drops from 3 months to 1 month before your application month for expansion adults and 2 months for other groups.
+      proof_required: []
+      common_oververification: null
+      rule_guardrail: "Apply before month-end if you have unpaid medical bills: expansion adults get 1 month back; children, pregnant, and 65+/disabled groups get 2 months."
+    when:
+      or:
+        - and:
+            - "==": [{ var: "situation" }, "unlock"]
+            - "==": [{ var: "has_benefit_letter" }, "no"]
+        - "==": [{ var: "situation" }, "denial"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 3
+      label: Unpaid bills? Apply this month (shorter 2027 back-coverage)
+      fee_label: $0 free
+      fee:
+        amount_usd: 0
+        cite: P.L. 119-21 § 71112(a); OAR 410-200-0130
+        effective_from: "2027-01-01"
+      channels:
+        - online
+        - phone_711
+      official_url: https://www.oregon.gov/oha/hsd/ohp/pages/federal-changes.aspx
+      official_label: OHA 2027 rules
+      cover_slip_note: "Requesting retroactive OHP medical coverage under OAR 410-200-0130 and P.L. 119-21 § 71112(a) (effective Jan. 1, 2027: up to 1 month before application month for expansion adults; up to 2 months for other OHP groups)."

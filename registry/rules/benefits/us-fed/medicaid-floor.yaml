@@ -12,7 +12,7 @@ icon: health
 safety_sensitive: false
 effective_from: "2024-06-03"
 effective_to: null
-last_verified: "2026-11-30"
+last_verified: "2026-12-06"
 notice_matcher:
   title: Check notice date
   highlight_label: Notice Date
@@ -130,17 +130,17 @@ criteria:
     effective_from: "2026-07-31"
     effective_to: null
     authority_layer: court_order
-    cite: P.L. 119-21 § 71119; 42 U.S.C. § 1396a(xx)(9)(A)(ii)(V); 42 C.F.R. §§ 435.550-435.563; Commonwealth of Massachusetts v. Oz, No. 1:26-cv-12962 (D. Mass. Oct. 29, 2026)
+    cite: P.L. 119-21 § 71119; 42 U.S.C. § 1396a(xx)(9)(A)(ii)(V); 42 C.F.R. §§ 435.550–435.563; CMS SMD #26-006 (Nov. 13, 2026); Massachusetts v. Oz, No. 1:26-cv-12962 (D. Mass. Oct. 29, 2026); State of Oregon v. Oz, No. 6:26-cv-02435 (D. Or., filed Nov. 5, 2026)
     source_url: https://www.federalregister.gov/documents/2026/06/03/2026-11094/medicaid-program-community-engagement-requirement-for-certain-individuals
-    source_retrieved: "2026-12-03"
+    source_retrieved: "2026-12-06"
     decision_mode: in_court
     discretion: null
     verification:
       fact_ref: medicaid_electronic_income
       legally_sufficient: State must check electronic 12-month claims and exemption data first across all 5 statutory frailty categories before requesting activity forms.
       proof_required: []
-      common_oververification: Mass. v. Oz (Oct. 29, 2026) vacated CMS's extra 42 C.F.R. § 435.554(c)(5)(i) "significantly impairs ability to work" demand for medical frailty.
-      rule_guardrail: Mass. v. Oz left the 5 statutory frailty categories and 12-month claims lookback intact; federal work rules start Jan. 1, 2027, but state enforcement timing varies.
+      common_oververification: Mass. v. Oz (Oct. 29, 2026) vacated CMS's extra "significantly impairs ability to work" test (42 C.F.R. § 435.554(c)(5)(i)), but upheld the Jan. 1, 2028 self-attestation cap.
+      rule_guardrail: CMS SMD #26-006 (Nov. 13, 2026) offers a 6-month hold-harmless pause; OR/WA/MN/NM also challenge the rule in State of Oregon v. Oz (6:26-cv-02435, D. Or., filed Nov. 5, 2026).
     when:
       and:
         - "==": [{ var: "situation" }, "renewal"]
@@ -159,7 +159,7 @@ criteria:
         - online
       official_url: null
       official_label: null
-      cover_slip_note: For 2027 checks (42 C.F.R. § 435.557), apply electronic exemptions across all 5 statutory frailty categories and 12-month claims lookback; Mass. v. Oz (D. Mass. Oct. 29, 2026) vacated CMS's extra "significantly impairs ability to work" requirement.
+      cover_slip_note: Under 42 C.F.R. § 435.557, CMS SMD #26-006 (Nov. 13, 2026 hold-harmless), Mass. v. Oz (1:26-cv-12962; vacating § 435.554(c)(5)(i), upholding Jan. 1, 2028 self-attestation cap), and State of Oregon v. Oz (6:26-cv-02435, D. Or.), apply 12-month electronic frailty checks first.
     background_reference:
       label: Federal 2027 rulemaking (Federal Register)
       url: https://www.federalregister.gov/documents/2026/06/03/2026-11094/medicaid-program-community-engagement-requirement-for-certain-individuals

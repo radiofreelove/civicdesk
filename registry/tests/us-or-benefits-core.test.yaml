@@ -283,3 +283,38 @@ cases:
       clock_days:
         - 7
       safety_sensitive: false
+
+  - id: OR-BEN-15
+    description: Temporal gate on Dec 31, 2026 omits the Jan. 1, 2027 OHP retroactive-coverage cut (3-month lookback still applies)
+    origin: baseline
+    as_of: "2026-12-31"
+    inputs:
+      situation: unlock
+      has_benefit_letter: "no"
+    expect:
+      matched_criteria_ids:
+        - or_start_one_keystone
+      step_decision_modes:
+        - rule_bound
+      unlocked_bridge_ids: []
+      safety_sensitive: false
+
+  - id: OR-BEN-16
+    description: Temporal cutover on Jan 1, 2027 activates P.L. 119-21 § 71112(a) / OAR 410-200-0130 retroactive OHP coverage cut (1 mo expansion adults / 2 mo others)
+    origin: baseline
+    as_of: "2027-01-01"
+    inputs:
+      situation: unlock
+      has_benefit_letter: "no"
+    expect:
+      matched_criteria_ids:
+        - or_start_one_keystone
+        - or_ohp_retroactive_coverage_2027
+      step_decision_modes:
+        - rule_bound
+        - rule_bound
+      fee_amounts_usd:
+        - 0
+        - 0
+      unlocked_bridge_ids: []
+      safety_sensitive: false

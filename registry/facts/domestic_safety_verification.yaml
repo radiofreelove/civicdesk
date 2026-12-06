@@ -1,14 +1,14 @@
 fact_id: domestic_safety_verification
-label: Safety verification or FAPA order
-plain_description: Valid 2-year FAPA protective order, police report, conviction record, or free qualified statement verifying abuse, assault, bias crime, or stalking.
+label: Safety verification or protection order
+plain_description: Valid civil protective order, police report, conviction record, or qualified third-party statement verifying domestic violence, sexual assault, or stalking.
 authoritative_source:
-  agency: Oregon Circuit Court, Law Enforcement, or Qualified Third Party
-  system: FAPA Order (ORS 107.718) or ORS 90.453 Verification Statement
-  url: https://www.oregonlegislature.gov/bills_laws/ors/ors107.html
+  agency: State Trial Court, Law Enforcement, or Qualified Advocate
+  system: Civil Protective Order or Qualified Safety Verification
+  url: https://www.justice.gov/ovw/domestic-violence
 verification_mechanism: court_order
 volatility: point_in_time
 typical_validity_days: 730
 correction_process:
-  summary: Request a $0 2-year FAPA order at circuit court (no police report required) or ask a qualified advocate, attorney, officer, or licensed health provider to sign the free ORS 90.453 statement.
-  url: https://www.courts.oregon.gov/programs/family/domestic-violence/Pages/restraining.aspx
-last_verified: "2026-12-05"
+  summary: Request a $0 civil protective order at state trial court or ask a qualified advocate, attorney, officer, or licensed health provider to sign a state lease-safety statement.
+  url: https://www.justice.gov/ovw/resources-victims-and-survivors
+last_verified: "2026-12-06"

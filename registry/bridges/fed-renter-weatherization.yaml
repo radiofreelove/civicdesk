@@ -12,18 +12,18 @@ to_label: Free rental home weatherization
 unlock_chip: Free weatherization
 decision_mode: rule_bound
 discretion: null
-cite: 10 C.F.R. § 440.22
+cite: 10 C.F.R. § 440.22(a)(2)–(3), (b)(1)
 source_url: https://www.ecfr.gov/current/title-10/chapter-II/subchapter-D/part-440/section-440.22
 also_requires: Written permission from your landlord and an open slot with your local weatherization agency.
 official_url: https://www.energy.gov/cmei/scep/wap/how-apply-weatherization-assistance
 official_label: Find local weatherization agency
 friction_bypassed: Counts as income proof so you skip full household wage checks for insulation and heating upgrades.
-cover_slip_text: Attached is proof of SSI, TANF, or LIHEAP receipt within the past 12 months. Under 10 C.F.R. § 440.22(a)(2), this rental dwelling unit is categorically income-eligible for the Weatherization Assistance Program upon landlord written consent.
+cover_slip_text: Attached is proof of SSI, TANF, or LIHEAP receipt within the past 12 months. Under 10 C.F.R. § 440.22(a)(2)–(3) and (b)(1), this rental dwelling unit is categorically income-eligible for the Weatherization Assistance Program upon landlord written consent.
 oververification_warning: Agencies may ask for written landlord permission, not extra wage history when categorical benefit proof is attached.
 status_note: Rental units require written landlord consent; local waitlist priority rules may apply.
 effective_from: "2000-12-08"
 effective_to: null
-last_verified: "2026-12-05"
+last_verified: "2026-12-06"
 state_overrides:
   us-or:
     official_url: https://www.oregon.gov/ohcs/energy-weatherization/pages/weatherization-services.aspx

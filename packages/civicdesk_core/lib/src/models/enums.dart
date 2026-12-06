@@ -283,14 +283,19 @@ enum ClockTrigger {
 ///
 /// - [calendar]: consecutive calendar days with no roll-forward (ORS Ch. 90
 ///   landlord-tenant notices, ORS 90.160(1)).
-/// - [calendarCourt]: consecutive calendar days, but a final day on a
-///   Saturday, Sunday, or legal holiday (ORS 187.010) rolls forward to the next
-///   court day (ORS 174.120; ORCP 10 A).
+/// - [calendarCourt]: consecutive calendar days rolling a final Saturday,
+///   Sunday, or legal holiday to the next court day (ORS 174.120; ORCP 10 A).
+///   For Oregon ORCP 10 A periods under 7 days, intermediate Saturdays,
+///   Sundays, and ORS 187.010 legal holidays are excluded.
+/// - [calendarBeforeCourt]: consecutive calendar days; if the final day lands
+///   on a Saturday, Sunday, or legal holiday, extends through 11:59 p.m. on
+///   the day immediately preceding the next judicial day (ORS 105.159(1)(b)).
 /// - [business]: weekdays only.
 /// - [judicial]: weekdays excluding statutory holidays.
 enum ClockUnit {
   calendar('calendar'),
   calendarCourt('calendar_court'),
+  calendarBeforeCourt('calendar_before_court'),
   business('business'),
   judicial('judicial');
 
@@ -301,6 +306,7 @@ enum ClockUnit {
   static ClockUnit fromWire(String value) => switch (value) {
     'calendar' => ClockUnit.calendar,
     'calendar_court' => ClockUnit.calendarCourt,
+    'calendar_before_court' => ClockUnit.calendarBeforeCourt,
     'business' => ClockUnit.business,
     'judicial' => ClockUnit.judicial,
     _ => throw FormatException('Unknown clock unit: "$value"'),

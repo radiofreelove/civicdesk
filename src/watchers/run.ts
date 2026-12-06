@@ -64,9 +64,15 @@ export const MONITORED_COURTLISTENER_DOCKETS = [
     cite: "42 C.F.R. § 435.554",
   },
   {
+    docketNumber: "6:26-cv-02435",
+    court: "ord",
+    label: "State of Oregon v. Oz (D. Or., OR/WA/MN/NM)",
+    cite: "P.L. 119-21 § 71119; 42 C.F.R. §§ 435.550–435.563; CMS SMD #26-006",
+  },
+  {
     docketNumber: "1:25-cv-10313",
     court: "mad",
-    label: "Orr v. Trump (D. Mass. / U.S. 25A319)",
+    label: "Orr v. Trump (D. Mass. / 1st Cir. 25-1579 / U.S. 25A319)",
     cite: "EO 14168; Trump v. Orr",
   },
 ] as const;

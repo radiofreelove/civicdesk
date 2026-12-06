@@ -14,7 +14,7 @@ programs:
     program_name: Oregon Health Plan (Medicaid MAGI)
     definition: IRS Modified Adjusted Gross Income (MAGI), excluding SSI, child support received, and most nontaxable veterans benefits.
     household_boundary: Federal tax filing unit (plus non-filer household rules).
-    window: Current monthly or projected annual income (6-month renewals for expansion adults; Oregon starts them in late 2027).
+    window: Current monthly or projected annual income (most OHP renewals stay every 2 years until late 2027, when expansion adults shift to 6-month renewals and others to yearly).
     cite: 42 C.F.R. § 435.603; P.L. 119-21 § 71107
     source_url: https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-G/section-435.603
   - program_id: us-wa-medicaid-apple-health
@@ -68,7 +68,7 @@ programs:
   - program_id: us-wa-gr34-fee-waiver
     jurisdiction: us-wa
     program_name: Washington GR 34 Mandatory Court Fee Waiver
-    definition: Mandatory rule-bound fee waiver when receiving means-tested benefits (Apple Health, Basic Food/SNAP, TANF, ABD, SSI) or household income at or below 125% FPL (discretionary above 125% FPL on financial hardship).
+    definition: Mandatory rule-bound fee waiver when receiving qualifying means-tested assistance (such as TANF, ABD, Food Stamps/Basic Food, SSI, or comparable programs like Apple Health) or household income at or below 125% FPL (discretionary above 125% FPL on hardship).
     household_boundary: Applicant and household dependents financially supported by the applicant.
     window: Current monthly net income or active means-tested benefit status at filing.
     cite: Wash. GR 34(a)(3)
@@ -97,4 +97,4 @@ programs:
     window: Current or historical annual/monthly gross income rounded to the nearest dollar.
     cite: Utah Code §§ 81-6-204, 81-6-209, 81-6-305
     source_url: https://le.utah.gov/xcode/Title81/Chapter6/81-6-S305.html
-last_verified: "2026-12-05"
+last_verified: "2026-12-06"

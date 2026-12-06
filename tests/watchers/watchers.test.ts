@@ -90,9 +90,10 @@ test("checkLegiScan and checkCourtListener return SKIPPED_NO_API_KEY without sec
   assert.equal(legi.status, "SKIPPED_NO_API_KEY");
 
   const cl = await checkCourtListener({});
-  assert.equal(cl.length, 2);
+  assert.equal(cl.length, 3);
   assert.ok(cl.every((c) => c.status === "SKIPPED_NO_API_KEY"));
   assert.ok(cl.some((c) => c.source.includes("1:26-cv-12962")));
+  assert.ok(cl.some((c) => c.source.includes("6:26-cv-02435")));
   assert.ok(cl.some((c) => c.source.includes("1:25-cv-10313")));
 });
 

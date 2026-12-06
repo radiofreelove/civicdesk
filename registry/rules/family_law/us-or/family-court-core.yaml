@@ -14,7 +14,7 @@ icon: scale
 safety_sensitive: false
 effective_from: "2026-01-01"
 effective_to: null
-last_verified: "2026-12-05"
+last_verified: "2026-12-06"
 notice_matcher:
   title: Date served
   highlight_label: Date Served
@@ -261,14 +261,14 @@ criteria:
 
   - id: or_family_start_local_gates
     authority_layer: local_memo
-    cite: ORS 3.425; ORS 3.428; ORS 107.755
+    cite: ORS 3.425(6)(c); ORS 3.428; ORS 107.755; County SLRs
     source_url: https://www.courts.oregon.gov/programs/family/courtinfo/Pages/default.aspx
-    source_retrieved: "2026-12-03"
+    source_retrieved: "2026-12-06"
     decision_mode: local_varies
     discretion:
       authority_holder: County Circuit Court Family Law Program
       bounds: Each of Oregon's 36 counties sets its own parenting-class providers, mediation orientation schedule, and Family Law Facilitator walk-in hours via Supplementary Local Rules.
-      required_record: Filed parenting education certificate (ORS 3.425(6)(c)) and proof of service before judgment (UTCR 8.010(7))
+      required_record: Filed parenting education certificate (ORS 3.425(6)(c) and county SLRs) plus proof of service before judgment
     verification:
       fact_ref: or_parenting_education_certificate
       legally_sufficient: Parenting class completion certificate filed with the clerk before judgment (and Uniform Support Declaration if support is requested).
@@ -277,7 +277,7 @@ criteria:
           label: Class certificate
           icon: check
       common_oververification: null
-      rule_guardrail: Under UTCR 8.010(7), judges cannot enter judgment until proof of service, parenting-class certificate, and required support declarations are filed.
+      rule_guardrail: Under ORS 3.425(6)(c) and county Supplementary Local Rules (SLRs), judges cannot enter judgment until your parenting-class certificate and required filings are submitted.
     when:
       "==": [{ var: "family_issue" }, "start_case"]
     clocks: []
@@ -379,9 +379,9 @@ criteria:
 
   - id: or_doj_child_support_30d
     authority_layer: statute
-    cite: ORS 25.511(2)(g); ORS 25.527(4)(b); OAR 137-055-1080; OAR 137-055-3440
+    cite: ORS 25.511(2)(g); ORS 25.527(4); OAR 137-055-1080; OAR 137-055-3440
     source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors025.html
-    source_retrieved: "2026-12-03"
+    source_retrieved: "2026-12-06"
     decision_mode: rule_bound
     discretion: null
     verification:
@@ -421,7 +421,7 @@ criteria:
         - phone_711
       official_url: https://www.doj.state.or.us/child-support/services/modify-an-existing-support-order/
       official_label: Oregon DOJ Child Support
-      cover_slip_note: Requesting Oregon DOJ Child Support enrollment, modification (effective 1st of month after service, OAR 137-055-3440), or administrative hearing within 30 days (ORS 25.511(2)(g); 25.527(4)(b)). Enrollment is $0 upfront ($0 for TANF/OHP) under OAR 137-055-1080.
+      cover_slip_note: Requesting Oregon DOJ Child Support enrollment, modification (effective 1st of month after service, OAR 137-055-3440), or administrative hearing within 30 days (ORS 25.511(2)(g); 25.527(4)). Enrollment is $0 upfront ($0 for TANF/OHP) under OAR 137-055-1080.
 
   - id: or_child_support_benefit_shield
     authority_layer: statute
@@ -464,21 +464,22 @@ criteria:
       cover_slip_note: Attached is active OHP/Medicaid, TANF, or SSI proof. Requesting $0 enrollment fee (OAR 137-055-1080(2)(a)) and/or ORS 25.245(1)–(2) inability-to-pay presumption and exemption from the $100 minimum order (OAR 137-050-0755(2)(d)(C)).
 
   - id: or_child_support_standard_doj
+    effective_to: "2027-06-30"
     authority_layer: regulation
-    cite: OAR 137-050-0715; OAR 137-050-0745(2); ORS 25.287
+    cite: OAR 137-050-0715(8); OAR 137-050-0745(2); ORS 25.287; ORS 25.527(12)
     source_url: https://secure.sos.state.or.us/oard/view.action?ruleNumber=137-050-0745
-    source_retrieved: "2026-12-03"
+    source_retrieved: "2026-12-06"
     decision_mode: judgment_bound
     discretion:
       authority_holder: Oregon DOJ Child Support Program, OAH Administrative Law Judge, or Circuit Court Judge
-      bounds: The base guideline formula and $1,729/month self-support reserve (OAR 137-050-0745, July 1, 2026 to June 30, 2027) are set by rule, while potential-income imputation (OAR 137-050-0715(6)) and guideline rebuttals (OAR 137-050-0760) require case-by-case written findings.
-      required_record: Recent pay stubs, tax returns, childcare/health insurance receipts, and disability proof if unable to work full-time
+      bounds: The base guideline formula and $1,729/month self-support reserve (OAR 137-050-0745, July 1, 2026 to June 30, 2027) are set by rule, while counting potential full-time income (OAR 137-050-0715(6)) and guideline rebuttals (OAR 137-050-0760) require case-by-case written findings.
+      required_record: Recent pay stubs, tax returns, childcare/health insurance receipts, and proof of disability preventing full-time work, workers' comp, incarceration, or temporary unemployment
     verification:
       fact_ref: or_uniform_support_declaration
-      legally_sufficient: Proof of actual wages, mandatory union dues, health insurance, non-joint children, and disability or unemployment records (preventing potential-income imputation under OAR 137-050-0715(8)).
+      legally_sufficient: Proof of actual wages, union dues, health insurance, non-joint kids, and any verified disability blocking full-time work, workers' comp, incarceration, or ORS 25.527(12) unemployment.
       proof_required: []
-      common_oververification: Potential income cannot be imputed with verified disability or unemployment proof (OAR 137-050-0715(8)).
-      rule_guardrail: Periodic review is available every 35 months without proving a substantial change (ORS 25.287); non-TANF families owe a $35 annual fee only after $550 is disbursed.
+      common_oververification: DOJ cannot assume full-time wages with proof of disability blocking full-time work, workers' comp, or incarceration (OAR 137-050-0715(8)); temporary job loss uses ORS 25.527(12).
+      rule_guardrail: Ask for a periodic review every 35 months without proving a major change (ORS 25.287); non-TANF families owe a $35 yearly fee only after $550 in support is paid out.
     when:
       and:
         - "==": [{ var: "family_issue" }, "child_support"]
@@ -500,7 +501,7 @@ criteria:
         - online
       official_url: https://www.doj.state.or.us/child-support/calculators-laws/child-support-calculator/
       official_label: Open calculator
-      cover_slip_note: Requesting Oregon Child Support Guideline review applying the $1,729/month self-support reserve in effect July 1, 2026 to June 30, 2027 (OAR 137-050-0745), non-joint child deduction (OAR 137-050-0720), and imputation bars under OAR 137-050-0715(8) where applicable.
+      cover_slip_note: Requesting Oregon Child Support review with the $1,729/mo self-support reserve (July 2026–June 2027, OAR 137-050-0745), non-joint child credit (OAR 137-050-0720), OAR 137-050-0715(8) disability/workers' comp/incarceration limits, or ORS 25.527(12) unemployment relief.
 
   - id: or_family_modify_enforce_rules
     authority_layer: statute

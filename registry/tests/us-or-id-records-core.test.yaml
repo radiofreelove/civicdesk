@@ -130,7 +130,7 @@ cases:
       safety_sensitive: true
 
   - id: OR-ID-07
-    description: Federal passport sex-marker stay warning surfaces alongside mixed Oregon DMV rules when only updating gender marker in 2027
+    description: Federal passport sex-marker litigation warning (First Circuit vacatur No. 25-1579; D. Mass. merits discovery) surfaces alongside mixed Oregon DMV rules in 2027
     origin: algedonic_report
     as_of: "2027-01-02"
     inputs:
@@ -148,7 +148,7 @@ cases:
       safety_sensitive: true
 
   - id: OR-ID-08
-    description: Court order petition without benefit letter in 2027 preserves $124 ORS 21.145 fee, $30 license / $40 ID notice, and Trump v. Orr stay warning
+    description: Court order petition without benefit letter in 2027 preserves $124 ORS 21.145 fee, $30 license / $40 ID notice, and Orr v. Trump litigation warning
     origin: baseline
     as_of: "2027-02-01"
     inputs:
@@ -226,9 +226,9 @@ cases:
       safety_sensitive: true
 
   - id: OR-ID-12
-    description: Unhoused Oregonian gets $0 non-REAL ID DMV card waiver (ORS 807.410(3)) with ACP note and $0 certified Oregon birth certificate waiver (ORS 432.450)
+    description: Unhoused Oregonian gets $0 non-REAL ID waiver via DMV Form 735-7183 (OAR 735-062-0133; address proof OAR 735-062-0030(3)(q), (5)) and local_varies OHA-provider birth certificate waiver (ORS 432.450; OAR 333-011-0328, any U.S. state)
     origin: baseline
-    as_of: "2026-12-04"
+    as_of: "2026-12-06"
     inputs:
       id_goal: free_homeless_id
     expect:
@@ -237,7 +237,7 @@ cases:
         - or_homeless_free_birth_certificate
       step_decision_modes:
         - rule_bound
-        - rule_bound
+        - local_varies
       unlocked_bridge_ids: []
       must_not_unlock_bridge_ids:
         - or-court-fee-waiver

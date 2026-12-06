@@ -87,7 +87,8 @@ criterion_overrides:
     official_label: Healthplanfinder
     cover_slip_note: Requesting ex parte Apple Health renewal review using electronic state wage and tax data first under 42 C.F.R. § 435.916 and WAC 182-504-0035.
   - id: fed_2027_community_engagement_litigation
-    rule_guardrail: "On Nov. 17, 2026, WA HCA elected CMS hold-harmless: no Apple Health closures for work rules through June 30, 2027, and frailty is self-attested through 2027."
+    cite: P.L. 119-21 § 71119; CMS SMD #26-006 (Nov. 13, 2026); Massachusetts v. Oz, No. 1:26-cv-12962 (D. Mass. Oct. 29, 2026); State of Oregon v. Oz, No. 6:26-cv-02435 (D. Or., filed Nov. 5, 2026)
+    rule_guardrail: "WA HCA elected CMS SMD #26-006 hold-harmless through June 30, 2027 & joined OR/MN/NM in State of Oregon v. Oz (6:26-cv-02435); self-attestation cap starts Jan. 1, 2028."
 criteria:
   - id: wa_hca_renewal_channel
     authority_layer: regulation

@@ -79,6 +79,53 @@ abstract final class DeadlineCalculator {
     return cursor;
   }
 
+  /// For ORS 105.159(1)(b) 4-day Notice of Restitution deadlines: if [dateUtc]
+  /// lands on a Saturday, Sunday, or [calendar] legal holiday, extends through
+  /// 11:59 p.m. on the day immediately preceding the next judicial day.
+  static DateTime rollToNightBeforeCourtDay(
+    DateTime dateUtc,
+    HolidayCalendar calendar,
+  ) {
+    final base = DateTime.utc(dateUtc.year, dateUtc.month, dateUtc.day);
+    final isNonJudicial =
+        base.weekday == DateTime.saturday ||
+        base.weekday == DateTime.sunday ||
+        calendar.isHoliday(base);
+    if (!isNonJudicial) return base;
+    final nextCourtDay = rollForwardToCourtDay(base, calendar);
+    return addCalendarDays(nextCourtDay, -1);
+  }
+
+  static DateTime _computeCalendarCourt({
+    required DateTime startDateUtc,
+    required int baseDays,
+    required int mailExtraDays,
+    required HolidayCalendar statutoryCalendar,
+  }) {
+    // ORCP 10 A: Oregon court periods shorter than 7 days exclude intermediate
+    // Saturdays, Sundays, and ORS 187.010 legal holidays.
+    if (statutoryCalendar is OregonStatutoryCalendar &&
+        baseDays > 0 &&
+        baseDays < 7) {
+      final baseTarget = addWorkingDays(
+        startDateUtc,
+        baseDays,
+        calendar: statutoryCalendar,
+      );
+      if (mailExtraDays > 0) {
+        return rollForwardToCourtDay(
+          addCalendarDays(baseTarget, mailExtraDays),
+          statutoryCalendar,
+        );
+      }
+      return baseTarget;
+    }
+    return rollForwardToCourtDay(
+      addCalendarDays(startDateUtc, baseDays + mailExtraDays),
+      statutoryCalendar,
+    );
+  }
+
   /// Computes a deadline for [startDateUtc], optional [mailExtraDays], and [unit].
   ///
   /// Flags Oregon ORS 174.120 Friday-after-Thanksgiving closure variance if the
@@ -99,7 +146,13 @@ abstract final class DeadlineCalculator {
       ),
       ClockUnit.business => addWorkingDays(startDateUtc, totalDays),
       ClockUnit.calendar => addCalendarDays(startDateUtc, totalDays),
-      ClockUnit.calendarCourt => rollForwardToCourtDay(
+      ClockUnit.calendarCourt => _computeCalendarCourt(
+        startDateUtc: startDateUtc,
+        baseDays: baseDays,
+        mailExtraDays: mailExtraDays,
+        statutoryCalendar: statutoryCalendar,
+      ),
+      ClockUnit.calendarBeforeCourt => rollToNightBeforeCourtDay(
         addCalendarDays(startDateUtc, totalDays),
         statutoryCalendar,
       ),

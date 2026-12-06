@@ -15,7 +15,7 @@ discretion: null
 cite: 42 U.S.C. §§ 1758(b)(4), 1758(b)(15), 1762
 source_url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap13-sec1758.htm
 also_requires: School-age child enrolled in a participating school.
-official_url: https://www.fns.usda.gov/nslp
+official_url: https://www.fna.usda.gov/nslp
 official_label: Check school meal rules
 friction_bypassed: Schools enroll eligible children automatically from SNAP, TANF, or Medicaid records without a meal form.
 cover_slip_text: Under 42 U.S.C. §§ 1758(b)(4), 1758(b)(15), and 1762 (7 C.F.R. §§ 245.6(b), 292.12), children in active SNAP or TANF households, and qualifying Medicaid households, receive direct certification for free school meals (and Summer EBT in participating states) without a separate income application.
@@ -23,7 +23,7 @@ oververification_warning: Schools must not require a paper income form when a SN
 status_note: Direct school meal certification applies nationwide; Summer EBT ($120/child, expires in 122 days) depends on state participation.
 effective_from: "2022-12-29"
 effective_to: null
-last_verified: "2026-12-05"
+last_verified: "2026-12-06"
 state_overrides:
   us-or:
     from_label: Active SNAP, TANF, or OHP
@@ -43,6 +43,6 @@ state_overrides:
     from_label: Active SNAP, FEP (TANF), or Utah Medicaid
     to_label: Free school meals (direct match)
     also_requires: School-age child enrolled in a participating Utah school.
-    official_url: https://www.schools.utah.gov/cnp
+    official_url: https://schools.utah.gov/cnp/
     official_label: Check Utah school meal rules
-    status_note: Utah opted out of Summer EBT (SUN Bucks) for 2026, but Utah schools directly certify SNAP, FEP (TANF), and qualifying Medicaid students for free school meals with no paper form.
+    status_note: Utah opted out of Summer EBT (SUN Bucks) for 2026 and 2027, but Utah schools directly certify SNAP, FEP (TANF), and qualifying Medicaid students for free school meals with no paper form.

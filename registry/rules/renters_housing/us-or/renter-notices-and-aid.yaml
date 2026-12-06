@@ -14,7 +14,7 @@ icon: home
 safety_sensitive: false
 effective_from: "2026-01-01"
 effective_to: null
-last_verified: "2026-12-05"
+last_verified: "2026-12-06"
 notice_matcher:
   title: Notice date
   highlight_label: Date Delivered
@@ -94,9 +94,9 @@ triage_questions:
 criteria:
   - id: or_nonpayment_notice_clock
     authority_layer: statute
-    cite: ORS 90.394(2); ORS 90.394(1); ORS 90.395(2)–(3); Or Laws 2026, ch 23 § 3 (SB 1523)
+    cite: ORS 90.394(1)–(2); ORS 90.395(2)–(3); ORS 105.136
     source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors090.html
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-06"
     decision_mode: rule_bound
     discretion: null
     verification:
@@ -104,13 +104,13 @@ criteria:
       legally_sufficient: Written 10-day (day 8+) or 13-day (day 5–7) monthly notice (72h week-to-week after day 4), +3d if mailed alone, with OJD's ORS 105.136 eviction-help notice attached.
       proof_required:
         - id: landlord_notice
-          label: Landlord notice
+          label: Notice
           icon: mail
         - id: mailed_envelope
-          label: Mailed envelope
+          label: Envelope
           icon: calendar
-      common_oververification: Cannot demand late fees; must attach ORS 105.136.
-      rule_guardrail: Tendering rent or rent-aid proof dismisses nonpayment (ORS 90.395(3)); refusing a paper check bars late fees or eviction (Or Laws 2026, ch 23 § 3, eff. June 5, 2026).
+      common_oververification: No late fees; ORS 105.136 required.
+      rule_guardrail: Paying rent or showing rent-aid proof dismisses a nonpayment notice (ORS 90.395(3)); keep dated receipts and copies.
     when:
       and:
         - "==": [{ var: "renter_issue" }, "eviction_notice"]
@@ -119,7 +119,7 @@ criteria:
       - trigger: notice_date
         start_label: Notice date
         deadline_label: "Earliest: 10 days"
-        after_label: Court filing risk
+        after_label: Filing risk
         consequence: Earliest cure date (+3d mailed; 13d if given day 5–7).
         days: 10
         unit: calendar
@@ -132,7 +132,7 @@ criteria:
     unlocks_bridges: []
     action_step:
       order: 1
-      label: Check notice days, ORS 105.136, and rent aid
+      label: Check notice days, rent aid
       fee_label: $0
       fee:
         amount_usd: 0
@@ -142,16 +142,16 @@ criteria:
         - online
         - phone_711
       official_url: https://oregonlawhelp.org/
-      official_label: Notice defenses
-      cover_slip_note: Under ORS 90.394(2), 90.395(2)–(3), and Or Laws 2026, ch 23 § 3 (SB 1523, eff. June 5, 2026), nonpayment notices require 10/13 days (+3d mailed), ORS 105.136 attached, no late fees, check acceptance, and dismissal on rent or rent-aid tender.
+      official_label: Defenses
+      cover_slip_note: Under ORS 90.394(1)–(2) and ORS 90.395(2)–(3), nonpayment notices require 10/13 days (+3d mailed), ORS 105.136 attached, no late fees, and dismissal on rent or rent-aid tender.
     sequence_note:
       text: Sued in court?
       link_label: Court summons
       url: /or/renters/eviction_court/
     background_reference:
-      label: 2026 SB 1523 & Oregon Legal Referral (LPs)
-      url: https://www.oregonlegislature.gov/bills_laws/lawsstatutes/2026orLaw0023.pdf
-      note: Or Laws 2026, ch 23 (eff. June 5, 2026) guarantees non-electronic rent payment and non-portal access. Call 211 for rent aid or OSB Legal Referral for Licensed Paralegals.
+      label: Oregon 211 Rent Aid & Legal Referral (LPs)
+      url: https://www.osbar.org/public/ris/
+      note: Call 211 for emergency rent aid (ORS 90.395(3)) or contact OSB Legal Referral for Licensed Paralegals (RLP 11.2).
 
   - id: or_eviction_court_waiver
     authority_layer: statute
@@ -182,7 +182,7 @@ criteria:
       - or-court-fee-waiver
     action_step:
       order: 2
-      label: Call 211; save letter for fee waiver if sued
+      label: Call 211; save letter for waiver
       fee_label: $0
       fee:
         amount_usd: 88
@@ -193,7 +193,7 @@ criteria:
         - phone_711
         - in_person
       official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
-      official_label: Waiver form
+      official_label: Waiver
       cover_slip_note: Attached is active benefit proof requesting waiver (or deferral) of the $88 residential eviction answer fee (ORS 105.130(3)) under ORS 21.682.
 
   - id: or_eviction_income_waiver
@@ -224,7 +224,7 @@ criteria:
           "==": [{ var: "has_benefit_letter" }, "yes"]
     action_step:
       order: 2
-      label: Call 211; income waiver applies if sued
+      label: Call 211; request income waiver
       fee_label: $0
       fee:
         amount_usd: 88
@@ -235,7 +235,7 @@ criteria:
         - phone_711
         - in_person
       official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
-      official_label: Waiver form
+      official_label: Waiver
       cover_slip_note: Requesting waiver or deferral of the $88 residential eviction answer fee (ORS 105.130(3)) based on inability to pay under ORS 21.682.
 
   - id: or_sb1523_non_electronic_payment_and_portal
@@ -243,25 +243,25 @@ criteria:
     authority_layer: statute
     cite: Or Laws 2026, ch 23 (SB 1523); ORS 90.320(1)(m)
     source_url: https://www.oregonlegislature.gov/bills_laws/lawsstatutes/2026orLaw0023.pdf
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-06"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: landlord_written_notice
-      legally_sufficient: Effective June 5, 2026 (91st day post-sine-die), landlords must accept check or non-electronic rent payment and cannot require a tenant portal for addenda, ID, or door locks (2026 c.23 §§ 2, 3, 6).
+      legally_sufficient: Since June 5, 2026, landlords must accept check or non-electronic rent payment and cannot require a tenant portal for addenda, ID, or door locks (2026 c.23 §§ 2, 3, 6).
       proof_required: []
       common_oververification: null
-      rule_guardrail: Written portal-alternative denials owe actual damages or $100 minimum (2026 c.23 § 2(4)); locks/common doors must offer a key, fob, card, or code outside a portal.
+      rule_guardrail: Refusing a check bars late fees or eviction (2026 c.23 § 3); denying non-portal access owes actual damages or $100+ (§ 2(4)).
     when:
       and:
         - "==": [{ var: "renter_issue" }, "eviction_notice"]
-        - "==": [{ var: "notice_type" }, "for_cause_30d"]
+        - in: [{ var: "notice_type" }, ["nonpayment", "for_cause_30d"]]
     clocks: []
     unlocks_bridges: []
     action_step:
-      order: 2
-      label: Forced onto a portal, app lock, or e-pay? Cite SB 1523
-      fee_label: $100+ damages
+      order: 3
+      label: Check/portal refused? Cite SB 1523
+      fee_label: $100+
       fee:
         amount_usd: 0
         cite: Or Laws 2026, ch 23 §§ 2–3, 6
@@ -270,7 +270,7 @@ criteria:
         - mail
         - in_person
       official_url: https://www.oregonlegislature.gov/bills_laws/lawsstatutes/2026orLaw0023.pdf
-      official_label: SB 1523
+      official_label: Law
       cover_slip_note: Under Oregon Laws 2026, chapter 23 §§ 2–3 and ORS 90.320(1)(m) (SB 1523, eff. June 5, 2026), landlords must accept check or non-electronic payment, may not evict or charge late fees after refusing it, and must provide non-portal document and lock access.
 
   - id: or_30day_for_cause_notice
@@ -476,20 +476,20 @@ criteria:
 
   - id: or_illegal_lockout_and_essential_services
     authority_layer: statute
-    cite: ORS 90.375; ORS 90.365; ORS 90.320(1)(m) (2026 c.23)
+    cite: ORS 90.375; ORS 90.365; ORS 105.161
     source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors090.html
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-06"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: landlord_written_notice
-      legally_sufficient: Photos, texts, or witness notes showing the landlord changed locks, cut portal/key access (2026 c.23 § 6), removed doors, or shut off water, heat, or electricity without a sheriff writ.
+      legally_sufficient: Photos, texts, or witness notes showing the landlord changed locks, removed doors, or shut off water, heat, or electricity without a sheriff writ.
       proof_required:
         - id: lockout_evidence
           label: Photos, texts, or witness note
           icon: key
       common_oververification: Only a county sheriff enforcing a court order (Writ of Execution) after an FED case can lock out a residential tenant (ORS 105.161).
-      rule_guardrail: Under ORS 90.375 and ORS 90.365, illegal lockouts or utility shutoffs let you recover possession (or end the lease) plus up to 2x monthly rent or twice actual damages.
+      rule_guardrail: ORS 90.375 / 90.365 illegal lockouts or shutoffs let you recover possession (or end your lease) plus up to 2 months' rent or twice actual damages, whichever is greater.
     when:
       and:
         - "==": [{ var: "renter_issue" }, "eviction_notice"]
@@ -517,21 +517,21 @@ criteria:
         - in_person
       official_url: https://oregonlawhelp.org/
       official_label: Emergency lockout help
-      cover_slip_note: Demand for immediate restoration of possession/essential services under ORS 90.375, ORS 90.365, and ORS 90.320(1)(m) (2026 c.23). Self-help lockouts without a sheriff writ under ORS 105.161 carry statutory damages up to twice monthly rent.
+      cover_slip_note: Demand for immediate restoration of possession/essential services under ORS 90.375 and ORS 90.365. Self-help lockouts without a sheriff writ under ORS 105.161 carry damages up to 2 months' rent or twice actual damages, whichever is greater.
 
   - id: or_hb4123_confidential_records_shield
     effective_from: "2026-06-05"
     authority_layer: statute
     cite: Or Laws 2026, ch 61 (HB 4123)
     source_url: https://www.oregonlegislature.gov/bills_laws/lawsstatutes/2026orLaw0061.pdf
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-06"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: landlord_written_notice
-      legally_sufficient: Effective June 5, 2026 (91st day post-sine-die), landlords cannot share immigration, survivor (ORS 90.449/453/459), benefit, ID, or disability records without written consent or judicial warrant.
+      legally_sufficient: Since June 5, 2026, landlords cannot share immigration, survivor (ORS 90.449/453/459), benefit, ID, or disability records without written consent or a judge-signed court warrant.
       proof_required: []
-      common_oververification: Administrative warrants cannot force record sharing; judicial order required.
+      common_oververification: Administrative warrants cannot force record sharing; a judge-signed court order is required.
       rule_guardrail: Knowing landlord disclosure of confidential tenant or household records owes twice the monthly rent (2x monthly rent, 2026 c.61 § 2(3)).
     when:
       and:
@@ -552,7 +552,7 @@ criteria:
         - phone_711
       official_url: https://www.oregonlegislature.gov/bills_laws/lawsstatutes/2026orLaw0061.pdf
       official_label: HB 4123 text
-      cover_slip_note: Under Oregon Laws 2026, chapter 61 § 2 (HB 4123, eff. June 5, 2026), landlords may not disclose confidential immigration, survivor, benefit, ID, or disability information without separate written consent or a judicial warrant (2x monthly rent statutory damages).
+      cover_slip_note: Under Or. Laws 2026, ch. 61 § 2 (HB 4123, eff. June 5, 2026), landlords may not disclose confidential immigration, survivor, benefit, ID, or disability information without separate written consent or a judge-signed court warrant (2x monthly rent damages).
 
   - id: or_fed_first_appearance
     authority_layer: statute
@@ -654,12 +654,12 @@ criteria:
       cover_slip_note: Attached is active benefit proof requesting waiver or deferral of the $88 residential FED Answer fee (ORS 105.130(3)) under ORS 21.682.
 
   - id: or_fed_infant_ohp_hrsn_stay
-    effective_from: "2025-07-24"
+    effective_from: "2025-09-01"
     effective_to: "2027-09-27"
     authority_layer: statute
     cite: Or Laws 2025, ch 598 (SB 690); ORS 105.137 note
     source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors105.html
-    source_retrieved: "2026-12-03"
+    source_retrieved: "2026-12-06"
     decision_mode: rule_bound
     discretion: null
     verification:
@@ -682,7 +682,7 @@ criteria:
       fee:
         amount_usd: 0
         cite: Or Laws 2025, ch 598
-        effective_from: "2025-07-24"
+        effective_from: "2025-09-01"
       channels:
         - in_person
       official_url: https://www.oregon.gov/oha/hsd/medicaid-policy/pages/hrsn.aspx
@@ -733,7 +733,7 @@ criteria:
     authority_layer: statute
     cite: ORS 105.146–105.149; ORS 105.151; ORS 105.159
     source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors105.html
-    source_retrieved: "2026-12-03"
+    source_retrieved: "2026-12-06"
     decision_mode: rule_bound
     discretion: null
     verification:
@@ -757,7 +757,7 @@ criteria:
         after_label: Sheriff writ risk
         consequence: "Ends 11:59 p.m. Day 4. Weekend or holiday: ends the night before the next court day."
         days: 4
-        unit: calendar
+        unit: calendar_before_court
         ics_title: Oregon 4-day Notice of Restitution deadline
     unlocks_bridges: []
     action_step:

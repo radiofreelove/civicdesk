@@ -2,7 +2,7 @@ suite_id: us-or-renters-core-conformance
 workflow_id: us-or-renters-core
 cases:
   - id: OR-RENT-01
-    description: Renter with nonpayment eviction notice and active benefit letter gets 10-day earliest clock and judgment_bound $88 ORS 105.130(3) fee-waiver request
+    description: Renter with nonpayment eviction notice and active benefit letter gets 10-day earliest clock, judgment_bound $88 ORS 105.130(3) waiver, and 2026 SB 1523 check/portal protections
     origin: baseline
     as_of: "2026-12-04"
     inputs:
@@ -13,9 +13,11 @@ cases:
       matched_criteria_ids:
         - or_nonpayment_notice_clock
         - or_eviction_court_waiver
+        - or_sb1523_non_electronic_payment_and_portal
       step_decision_modes:
         - rule_bound
         - judgment_bound
+        - rule_bound
       unlocked_bridge_ids:
         - or-court-fee-waiver
       clock_days:
@@ -27,11 +29,12 @@ cases:
       fee_amounts_usd:
         - 0
         - 88
+        - 0
       has_oververification_warning: true
       safety_sensitive: false
 
   - id: OR-RENT-02
-    description: Renter with nonpayment eviction notice and NO benefit letter gets income-based $88 fee waiver and MUST NOT unlock benefit-letter bridge
+    description: Renter with nonpayment eviction notice and NO benefit letter gets income-based $88 fee waiver + SB 1523 and MUST NOT unlock benefit-letter bridge
     origin: algedonic_report
     as_of: "2026-12-04"
     inputs:
@@ -42,9 +45,11 @@ cases:
       matched_criteria_ids:
         - or_nonpayment_notice_clock
         - or_eviction_income_waiver
+        - or_sb1523_non_electronic_payment_and_portal
       step_decision_modes:
         - rule_bound
         - judgment_bound
+        - rule_bound
       unlocked_bridge_ids: []
       must_not_unlock_bridge_ids:
         - or-court-fee-waiver
@@ -53,6 +58,7 @@ cases:
       fee_amounts_usd:
         - 0
         - 88
+        - 0
       has_oververification_warning: true
       safety_sensitive: false
 
@@ -308,7 +314,7 @@ cases:
       safety_sensitive: false
 
   - id: OR-RENT-15
-    description: 2027 nonpayment eviction notice with benefit letter retains 10/13-day clock and $88 ORS 21.682 waiver bridge
+    description: 2027 nonpayment eviction notice with benefit letter retains 10/13-day clock, $88 ORS 21.682 waiver bridge, and SB 1523 check/portal protections
     origin: baseline
     as_of: "2027-01-02"
     inputs:
@@ -319,6 +325,7 @@ cases:
       matched_criteria_ids:
         - or_nonpayment_notice_clock
         - or_eviction_court_waiver
+        - or_sb1523_non_electronic_payment_and_portal
       unlocked_bridge_ids:
         - or-court-fee-waiver
       clock_days:
@@ -409,7 +416,7 @@ cases:
       safety_sensitive: false
 
   - id: OR-RENT-20
-    description: Temporal gate on June 4, 2026 (before June 5, 2026 91st-day effective date of 2026 Regular Session laws) omits HB 4123
+    description: Temporal gate on June 4, 2026 (before June 5, 2026 effective date of 2026 Regular Session laws) omits HB 4123
     origin: baseline
     as_of: "2026-06-04"
     inputs:
@@ -422,7 +429,7 @@ cases:
       safety_sensitive: false
 
   - id: OR-RENT-21
-    description: Temporal gate on June 4, 2026 omits SB 1523 before its June 5, 2026 91st-day post-sine-die effective date
+    description: Temporal gate on June 4, 2026 omits SB 1523 before its June 5, 2026 effective date
     origin: baseline
     as_of: "2026-06-04"
     inputs:
@@ -433,4 +440,22 @@ cases:
         - or_30day_for_cause_notice
       clock_days:
         - 14
+      safety_sensitive: false
+
+  - id: OR-RENT-22
+    description: Temporal gate on June 4, 2026 omits SB 1523 on nonpayment notices before June 5, 2026 while keeping 10/13d notice and $88 waiver
+    origin: baseline
+    as_of: "2026-06-04"
+    inputs:
+      renter_issue: eviction_notice
+      notice_type: nonpayment
+      has_benefit_letter: "yes"
+    expect:
+      matched_criteria_ids:
+        - or_nonpayment_notice_clock
+        - or_eviction_court_waiver
+      unlocked_bridge_ids:
+        - or-court-fee-waiver
+      clock_days:
+        - 10
       safety_sensitive: false

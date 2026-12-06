@@ -289,6 +289,91 @@ void main() {
       );
       expect(calc.targetDateUtc, DateTime.utc(2026, 12, 31));
     });
+
+    test('Oregon <7-day ORCP 10 A guard excludes intermediate weekends and ORS 187.010 holidays', () {
+      // Thu Dec 10, 2026 + 5 days (ORCP 10 A < 7) excludes Sat Dec 12 & Sun Dec 13 -> Thu Dec 17
+      final weekendCalc = DeadlineCalculator.compute(
+        startDateUtc: DateTime.utc(2026, 12, 10),
+        baseDays: 5,
+        unit: ClockUnit.calendarCourt,
+        statutoryCalendar: DeadlineCalculator.calendarForJurisdiction('us-or'),
+      );
+      expect(weekendCalc.targetDateUtc, DateTime.utc(2026, 12, 17));
+
+      // Mon Dec 21, 2026 + 5 days excludes Fri Dec 25 (Christmas) & Sat/Sun -> Tue Dec 29
+      final holidayCalc = DeadlineCalculator.compute(
+        startDateUtc: DateTime.utc(2026, 12, 21),
+        baseDays: 5,
+        unit: ClockUnit.calendarCourt,
+        statutoryCalendar: DeadlineCalculator.calendarForJurisdiction('us-or'),
+      );
+      expect(holidayCalc.targetDateUtc, DateTime.utc(2026, 12, 29));
+
+      // 7-day Oregon period is NOT < 7, so it counts consecutive calendar days (Sat/Sun included)
+      final sevenDayCalc = DeadlineCalculator.compute(
+        startDateUtc: DateTime.utc(2026, 12, 10),
+        baseDays: 7,
+        unit: ClockUnit.calendarCourt,
+        statutoryCalendar: DeadlineCalculator.calendarForJurisdiction('us-or'),
+      );
+      expect(sevenDayCalc.targetDateUtc, DateTime.utc(2026, 12, 17));
+    });
+  });
+
+  group('ClockUnit.calendarBeforeCourt (ORS 105.159(1)(b) 4-day Notice of Restitution)', () {
+    test('parses the calendar_before_court wire value', () {
+      expect(
+        ClockUnit.fromWire('calendar_before_court'),
+        ClockUnit.calendarBeforeCourt,
+      );
+      expect(ClockUnit.calendarBeforeCourt.wireValue, 'calendar_before_court');
+    });
+
+    test('weekday Day 4 is unchanged', () {
+      // Mon Dec 7 + 4 = Fri Dec 11
+      final calc = DeadlineCalculator.compute(
+        startDateUtc: DateTime.utc(2026, 12, 7),
+        baseDays: 4,
+        unit: ClockUnit.calendarBeforeCourt,
+      );
+      expect(calc.targetDateUtc, DateTime.utc(2026, 12, 11));
+    });
+
+    test('Saturday or Sunday Day 4 extends through Sunday (day before Monday judicial day)', () {
+      // Tue Dec 8 + 4 = Sat Dec 12 -> next court day Mon Dec 14 -> Sun Dec 13 (11:59 p.m.)
+      final satCalc = DeadlineCalculator.compute(
+        startDateUtc: DateTime.utc(2026, 12, 8),
+        baseDays: 4,
+        unit: ClockUnit.calendarBeforeCourt,
+      );
+      expect(satCalc.targetDateUtc, DateTime.utc(2026, 12, 13));
+
+      // Wed Dec 9 + 4 = Sun Dec 13 -> next court day Mon Dec 14 -> Sun Dec 13 (11:59 p.m.)
+      final sunCalc = DeadlineCalculator.compute(
+        startDateUtc: DateTime.utc(2026, 12, 9),
+        baseDays: 4,
+        unit: ClockUnit.calendarBeforeCourt,
+      );
+      expect(sunCalc.targetDateUtc, DateTime.utc(2026, 12, 13));
+    });
+
+    test('holiday Day 4 extends through night before next judicial day (Christmas & Memorial Day)', () {
+      // Mon Dec 21, 2026 + 4 = Fri Dec 25 (Christmas) -> next court day Mon Dec 28 -> Sun Dec 27
+      final xmasCalc = DeadlineCalculator.compute(
+        startDateUtc: DateTime.utc(2026, 12, 21),
+        baseDays: 4,
+        unit: ClockUnit.calendarBeforeCourt,
+      );
+      expect(xmasCalc.targetDateUtc, DateTime.utc(2026, 12, 27));
+
+      // Wed May 20, 2026 + 4 = Sun May 24 -> Mon May 25 is Memorial Day -> next court day Tue May 26 -> Mon May 25
+      final memorialCalc = DeadlineCalculator.compute(
+        startDateUtc: DateTime.utc(2026, 5, 20),
+        baseDays: 4,
+        unit: ClockUnit.calendarBeforeCourt,
+      );
+      expect(memorialCalc.targetDateUtc, DateTime.utc(2026, 5, 25));
+    });
   });
 
   group('Multi-state statutory calendars (WA RCW 1.16.050 & UT § 63G-1-301)', () {

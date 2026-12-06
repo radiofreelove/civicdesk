@@ -4,10 +4,10 @@ criterion_id: or_family_response_benefit_waiver
 observed_date: "2026-11-18"
 actor_type: court_clerk
 actor_label: Oregon Circuit Court Counter Desk
-observed_practice: Counter requested full paystubs and bank balances when filer already presented an active OHP or SNAP benefit letter.
-legal_requirement: Active means-tested public benefit proof supports inability to pay under ORS 21.682 without extra paystub demands or application fees (ORS 21.685).
+observed_practice: Counter demanded extra pay stubs and bank statements beyond the OJD form's sworn Sections 4–6 totals when filer attached an active OHP or SNAP benefit letter.
+legal_requirement: OJD Gen-FeeWaiver-Applic-Decl.pdf requires sworn totals in Sections 4–6 even when checking Section 3 benefits (OHP/SNAP/TANF/SSI; list WIC in Section 7), without extra clerk pay stub or bank attachments (ORS 21.682; 21.685).
 cite: ORS 21.682; ORS 21.685
 source_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
 resolution_status: resolved_in_rules
-resolution_summary: Updated proof protection text and added the OOTS ORS 21.682 cover sheet explicitly withholding paystub and bank fields when benefit proof is attached.
+resolution_summary: Kept sworn Sections 4–6 totals required on or-ojd-fee-waiver while clarifying Section 3 vs. Section 7 (WIC) and distinguishing sworn form totals from resisting extra clerk pay stub or bank statement demands.
 conformance_test_case: OR-FAM-01

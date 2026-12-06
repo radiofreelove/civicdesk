@@ -327,7 +327,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(page.getByText(/Case-by-case/i).first()).toBeVisible();
     await expect(page.locator(".cd-auth-sub").first()).toBeVisible();
     await expect(
-      page.getByText(/save letter for fee waiver if sued/i)
+      page.getByText(/save letter for waiver/i)
     ).toBeVisible();
     // Single-bridge yes-pass folds .cd-unlock-box into the step + proof drawer
     await expect(page.locator(".cd-unlock-box")).toHaveCount(0);
@@ -605,7 +605,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     );
     await expect(primaryRadios).toHaveCount(4);
     await expect(primaryRadios.nth(0)).toHaveAttribute("aria-checked", "true");
-    await expect(primaryRadios.nth(0)).toHaveText("Court name or sex change");
+    await expect(primaryRadios.nth(0)).toHaveText("Name or sex order");
     await expect(primaryRadios.nth(1)).toHaveText("DMV sex marker only");
     await expect(primaryRadios.nth(2)).toHaveText("Oregon birth record");
     await expect(primaryRadios.nth(3)).toHaveText("Free ID (unhoused)");
@@ -643,7 +643,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       "Rule in court"
     );
 
-    // Switch back to Court name or sex change and select No benefit letter
+    // Switch back to Name or sex order and select No benefit letter
     await primaryRadios.nth(0).click();
     await expect(letterControls).toBeVisible();
     await expect(letterHiddenNote).toBeHidden();
@@ -763,7 +763,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     // OHA hold-harmless (Nov. 23, 2026): no recurring 180-day schedule box until late 2027.
     await expect(page.locator(".cd-schedule-box")).toHaveCount(0);
     await expect(page.locator(".cd-pass").first()).toContainText(
-      /6-month renewals for expansion adults start in late 2027/i
+      /until late 2027, when expansion adults shift to 6-month renewals/i
     );
     await expect(page.locator(".cd-pass-help")).toContainText("211");
     await expect(page.locator(".cd-pass-disclaimer")).toContainText(
@@ -1579,7 +1579,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
 
     const pktDetails = page.locator('[data-cd-packet="true"]').first();
     await pktDetails.locator("summary").click();
-    await expect(pktDetails.locator('[data-cd-disclosure-preview="true"]')).toBeVisible();
+    await expect(pktDetails.locator('[data-cd-pkt-field-row]').first()).toBeVisible();
 
     // Layer 2 cleanup: no duplicate "included" chips; each disclosed field renders once,
     // optional include/omit checkbox sits on its label row with a >=44px target.
@@ -1615,10 +1615,12 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       .analyze();
     expect(openPktAxe.violations).toEqual([]);
 
-    // Deemed wage fields must be withheld under ORS 21.682 benefit deeming
-    await expect(pktDetails.locator('[data-cd-withheld-list="true"]')).toContainText(
-      "ORS 21.682"
-    );
+    // OJD Gen-FeeWaiver-Applic-Decl requires sworn Sections 4-6 totals even with Section 3 benefits
+    await expect(pktDetails.locator('[data-cd-benefit-deem-toggle="true"]')).toHaveCount(0);
+    await expect(pktDetails.locator('[data-cd-withheld-list="true"]')).toHaveCount(0);
+    await expect(pktDetails.locator('input[data-cd-vault-field="monthly_gross_wages"]')).toHaveCount(1);
+    await expect(pktDetails.locator('input[data-cd-vault-field="bank_account_balances"]')).toHaveCount(1);
+    await expect(pktDetails.locator('input[data-cd-vault-field="monthly_household_expenses"]')).toHaveCount(1);
     await pktDetails.locator('input[data-cd-vault-field="applicant_full_name"]').fill("Alex Rivera");
     await pktDetails.locator('input[data-cd-vault-field="county_circuit_court"]').fill("Multnomah");
     await pktDetails.locator('input[data-cd-vault-field="case_or_filing_type"]').fill("26DR00123");
@@ -1716,10 +1718,14 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     await expect(page.locator('[data-cd-pass-print="true"]')).toBeHidden();
     const pkt = page.locator('[data-cd-packet="true"]');
     await pkt.locator("summary").click();
-    await expect(pkt).toContainText("unneeded items left out by law");
+    await expect(pkt).toContainText("7 lines filled.");
     await expect(pkt).not.toContainText(/browser RAM|RAM only/i);
     const pdfLink = pkt.locator('a[href="/assets/forms/Gen-FeeWaiver-Applic-Decl.pdf"]');
     await expect(pdfLink).toBeVisible();
+    await page.goto("/or/benefits/unlock/yes/", { waitUntil: "domcontentloaded" });
+    const wicPkt = page.locator('[data-cd-packet="true"]');
+    await wicPkt.locator("summary").click();
+    await expect(wicPkt).toContainText("unneeded items left out by law");
     await context.close();
   });
 
@@ -1733,7 +1739,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     );
     await page.goto("/or/benefits/", { waitUntil: "networkidle" });
     await expect(page.locator(".cd-scope-note")).toContainText(
-      /Reuse one benefit letter to skip checks and fees\./i
+      /SNAP periodic reports or renewals:/i
     );
 
     // Item 1: bridge defined on /or/bridges/, bridges mentioned on /or/helpers/ & /or/helpers/flyer/
@@ -1761,22 +1767,21 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
     expect(evicHtml).toContain("day 5\u20137");
     expect(evicHtml).not.toContain("day 5+");
 
-    // Item 14, 15, 9: Form packet prep shows no empty loading message, renders per-line preview respecting withholding, and explains .civicbundle
+    // Item 14, 15, 9: Form packet prep shows no empty loading message, renders per-line preview including Sections 4-6 totals, and explains .civicbundle
     const pkt = page.locator('[data-cd-packet="true"]');
     await expect(pkt.locator("summary")).toContainText("Form packet prep (optional)");
     await pkt.locator("summary").click();
     await expect(pkt).not.toContainText("Loading form rules from self");
-    await expect(pkt.locator('[data-cd-benefit-deem-toggle="true"]')).toHaveCount(1);
+    await expect(pkt.locator('[data-cd-benefit-deem-toggle="true"]')).toHaveCount(0);
     await expect(pkt.locator('[data-cd-form-heading="true"]')).toHaveText(
       "Oregon Court Fee Deferral or Waiver Packet (ORS 21.682; ORS 21.685)"
     );
-    await expect(pkt.locator('[data-cd-disclosure-preview="true"]')).toContainText(
-      /Protected: \d+ unneeded items left out, \d+ lines filled below/
-    );
+    await expect(pkt.locator('[data-cd-disclosure-preview="true"]')).toHaveCount(0);
     await pkt.locator('input[data-cd-vault-field="applicant_full_name"]').fill("Jordan Lee");
+    await pkt.locator('input[data-cd-vault-field="monthly_gross_wages"]').fill("1200");
     const previewList = pkt.locator('[data-cd-packet-preview="true"]');
     await expect(previewList).toContainText("Jordan Lee");
-    await expect(previewList.locator('[data-cd-preview-field="monthly_gross_wages"]')).toHaveCount(0);
+    await expect(previewList.locator('[data-cd-preview-field="monthly_gross_wages"]')).toContainText("1200");
     await pkt.locator('summary:has-text(".civicbundle")').click();
     await expect(pkt.locator('[data-cd-bundle-help="true"]')).toContainText(
       /encrypted on this device.*CivicDesk never sees or stores it/i
@@ -1815,7 +1820,7 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       "Steps below: Challenged in court \u00B7 Case-by-case \u00B7 Set by law."
     );
     await expect(visiblePass).toContainText(/Existing updated\/X passports stay valid until expiration/i);
-    await expect(visiblePass.locator(".cd-step-callout-in_court")).toContainText(/Don.t mail a valid passport; DS-82\/DS-5504 require mailing it/i);
+    await expect(visiblePass.locator(".cd-step-callout-in_court")).toContainText(/Don.t mail them; DS-82\/DS-5504 revert marker\./i);
 
     // Item 11: Child support yes-pass explains no separate court fee-waiver form is needed
     await page.goto("/or/family/child_support/yes/", { waitUntil: "networkidle" });
