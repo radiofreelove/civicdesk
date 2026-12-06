@@ -132,20 +132,22 @@ String sourceHostLabel(String urlStr) {
 String buildMismatchUrl({
   required String routePath,
   String? workflowId,
-  String? lastVerified,
   String? citation,
+  bool safetySensitive = false,
   SiteStewardConfig steward = JurisdictionRegistry.steward,
 }) {
   final cleanSlug = routePath == '/'
       ? 'home'
       : routePath.replaceAll(RegExp(r'^/+|/+$'), '');
   final canonicalId = workflowId ?? cleanSlug;
-  final params = <String, String>{
-    'template': 'rule-mismatch.yml',
-    'title': 'Rule mismatch: $canonicalId',
-    'workflow': workflowId ?? routePath,
-    'citation': ?citation,
-  };
+  final params = safetySensitive
+      ? const <String, String>{'template': 'rule-mismatch.yml'}
+      : <String, String>{
+          'template': 'rule-mismatch.yml',
+          'title': 'Rule mismatch: $canonicalId',
+          'workflow': workflowId ?? routePath,
+          'citation': ?citation,
+        };
   return Uri.parse(
     '${steward.repoUrl}/issues/new',
   ).replace(queryParameters: params).toString();
@@ -155,8 +157,16 @@ String buildEmailMismatchUrl({
   required String routePath,
   String? workflowId,
   String? citation,
+  bool safetySensitive = false,
   SiteStewardConfig steward = JurisdictionRegistry.steward,
 }) {
+  if (safetySensitive) {
+    const subject = 'CivicDesk rule error (no personal details)';
+    const body =
+        'Reminder: Never include your name, case number, address, or personal details. Verified rule fixes are logged publicly.\n\n'
+        'What did the agency, landlord, or court ask for or say?';
+    return 'mailto:${steward.stewardEmail}?subject=${Uri.encodeComponent(subject)}&body=${Uri.encodeComponent(body)}';
+  }
   final subject = workflowId != null
       ? 'CivicDesk rule error: $workflowId'
       : 'CivicDesk rule error: $routePath';

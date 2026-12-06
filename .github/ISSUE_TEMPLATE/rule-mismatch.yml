@@ -11,7 +11,7 @@ body:
     id: workflow
     attributes:
       label: Workflow ID or page URL
-      placeholder: e.g. us-or-renters-core or /or/benefits/renewal/no/
+      placeholder: e.g. us-or-renters-core or /or/benefits/renewal/exempt_or_other/
     validations:
       required: true
   - type: textarea

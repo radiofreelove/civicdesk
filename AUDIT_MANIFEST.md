@@ -8,10 +8,10 @@
 
 ---
 
-## Owner Sign-Off Flag: Centralized Steward Contact
+## Centralized Steward Contact
 
-- **Configured Value:** `JurisdictionRegistry.steward` -> `stewardName: 'Theia'`, `stewardEmail: 'rocicorp@muse.ai'` at [`packages/civicdesk_core/lib/src/models/jurisdiction.dart`](packages/civicdesk_core/lib/src/models/jurisdiction.dart).
-- **Action Required:** Confirm `Theia <rocicorp@muse.ai>` remains the intended public steward address for `civicdesk.net`, `/about/`, and `mailto:` rule-error links.
+- **Configured Value:** `JurisdictionRegistry.steward` -> `stewardName: 'the Editor'`, `stewardEmail: 'editor@civicdesk.net'` at [`packages/civicdesk_core/lib/src/models/jurisdiction.dart`](packages/civicdesk_core/lib/src/models/jurisdiction.dart).
+- **Usage:** Public steward contact (`The Editor <editor@civicdesk.net>`) across `civicdesk.net`, `/about/`, `/llms.txt`, `/v1/index.json`, and `mailto:` rule-error links.
 
 ---
 
@@ -20,7 +20,7 @@
 ### 1. Executable Open-Rule Engine & Multi-State Overlays
 - **Registry (`registry/`):** Validated YAML backed by JSON Schema 2020-12 (`registry/schemas/`), supporting `extends:` layer-cake inheritance, `effective_from`/`effective_to` temporal validity, and typed `JurisdictionConfig` (`us-or`, `us-wa`, `us-ut`) with `JurisdictionRegistry.resolve` throwing `ArgumentError` on unknown jurisdiction codes.
 - **Civil Time (`packages/civicdesk_core/lib/src/engine/as_of.dart`):** `parseIsoDateUtc` and `toCivilWallClock` resolve jurisdiction civil dates (`PT` for Oregon/Washington, `MT` for Utah via `JurisdictionConfig.civilTime`) without UTC off-by-one drift. Footer build stamps and `/v1/` metadata label the jurisdiction's civil timezone (`PT` / `MT`).
-- **Safety & Privacy Scoping:** `SiteBuilder._buildHeadersFile` generates `Cache-Control: no-store` blocks in `dist/_headers` for every `safety_sensitive: true` route (`/or/id-records/*`, `/or/safety-options/*`, `/wa/id-records/*`, `/wa/safety-options/*`, `/ut/id-records/*`, `/ut/safety-options/*`), verified by `auditSafetyNoStore` in `tests/simplicity/lint.ts`. `Exit this page` (`https://www.weather.gov`, triple-`Shift`, DOM/RAM/clipboard wipe) is strictly scoped to `safety_sensitive: true` routes.
+- **Safety & Privacy Scoping:** `SiteBuilder._buildHeadersFile` generates `Cache-Control: no-store` blocks in `dist/_headers` for both the bare path and wildcard subpath of every `safety_sensitive: true` route (`/or/id-records`, `/or/id-records/*`, `/or/safety-options`, `/or/safety-options/*`, `/wa/id-records`, `/wa/id-records/*`, `/wa/safety-options`, `/wa/safety-options/*`, `/ut/id-records`, `/ut/id-records/*`, `/ut/safety-options`, `/ut/safety-options/*`), verified by `auditSafetyNoStore` in `tests/simplicity/lint.ts`. `Exit this page` (`https://www.weather.gov`, triple-`Shift`, DOM/RAM/clipboard wipe) is strictly scoped to `safety_sensitive: true` routes.
 
 ### 2. Ephemeral Vault, OOTS Minimal Disclosure & `.civicbundle`
 - **Declarative Forms (`registry/forms/`):** `9` validated forms across OR, WA, and UT (`or-ojd-fee-waiver`, `or-ojd-adult-name-sex`, `or-tenant-90-453-release`, `or-tenant-90-459-locks`, `or-tenant-90-300-deposit`, `or-one-renewal-transfer`, `or-wic-adjunct-transfer`, plus WA/UT statutory notice & transfer forms).

@@ -105,7 +105,10 @@ abstract final class CivicSiteBuilder {
   ) {
     final safetyBlocks = workflows
         .where((w) => !w.isAbstract && w.safetySensitive)
-        .map((w) => '/${w.slug}/*\n  Cache-Control: no-store')
+        .map(
+          (w) =>
+              '/${w.slug}\n  Cache-Control: no-store\n\n/${w.slug}/*\n  Cache-Control: no-store',
+        )
         .join('\n\n');
     return '${baseHeaders.trimRight()}\n\n# Generated safety_sensitive no-store routes\n$safetyBlocks\n';
   }
@@ -168,7 +171,7 @@ abstract final class CivicSiteBuilder {
     final lines = <String>[
       '# CivicDesk Open Civic Rules (Searchlight Blueprint)',
       '',
-      '> Built as of: $asOf (build $buildId). Steward: ${steward.stewardName} (${steward.stewardEmail}). Independent public-interest rules. CivicDesk is NOT a government agency or court and does NOT provide legal advice.',
+      '> Built as of: $asOf (build $buildId). Steward: ${steward.stewardTitle} (${steward.stewardEmail}). Independent public-interest rules. CivicDesk is NOT a government agency or court and does NOT provide legal advice.',
       '> Deterministic, primary-source-cited civic rules and executable conformance suites compiled as static JSON.',
       '',
       '## Core Machine Endpoints',
@@ -1258,7 +1261,7 @@ abstract final class CivicSiteBuilder {
         'built_as_of': asOf,
         'build_id': buildId,
         'steward': {
-          'name': steward.stewardName,
+          'name': steward.stewardTitle,
           'contact_email': steward.stewardEmail,
         },
         'disclaimer': 'Independent public-interest rules. CivicDesk is not a government agency or court and does not provide legal advice.',

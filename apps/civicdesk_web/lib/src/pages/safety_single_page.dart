@@ -151,16 +151,18 @@ class SafetySinglePage extends StatelessComponent {
     final payload = <Map<String, Object?>>[];
     for (var i = 0; i < questions.length; i++) {
       final q = questions[i];
-      Map<String, String>? visibleWhen;
+      Map<String, List<String>>? visibleWhen;
       if (q.showIf != null && i > 0) {
         for (final prev in questions.take(i)) {
-          for (final opt in prev.options) {
-            if (isQuestionVisible(q, {prev.id: opt.value})) {
-              visibleWhen = {prev.id: opt.value};
-              break;
-            }
+          final matchingValues = <String>[
+            for (final opt in prev.options)
+              if (isQuestionVisible(q, {prev.id: opt.value})) opt.value,
+          ];
+          if (matchingValues.isNotEmpty &&
+              matchingValues.length < prev.options.length) {
+            visibleWhen = {prev.id: matchingValues};
+            break;
           }
-          if (visibleWhen != null) break;
         }
       }
       payload.add({

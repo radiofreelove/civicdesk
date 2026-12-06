@@ -72,12 +72,23 @@ function auditSafetyNoStore(safetyRoutes: Set<string>, errors: string[]): number
   let ok = 0;
   for (const route of safetyRoutes) {
     const base = route.replace(/\/+$/, "");
-    const block = new RegExp(
+    const bareBlock = new RegExp(
+      `^${escapeRegex(base)}[ \\t]*\\r?\\n(?:[ \\t]+[^\\n]*\\r?\\n)*?[ \\t]+Cache-Control:[ \\t]*no-store[ \\t]*$`,
+      "m"
+    );
+    const wildcardBlock = new RegExp(
       `^${escapeRegex(base)}/\\*[ \\t]*\\r?\\n(?:[ \\t]+[^\\n]*\\r?\\n)*?[ \\t]+Cache-Control:[ \\t]*no-store[ \\t]*$`,
       "m"
     );
-    if (block.test(text)) ok++;
-    else errors.push(`${route}: safety_sensitive route lacks "Cache-Control: no-store" in dist/_headers`);
+    const hasBare = bareBlock.test(text);
+    const hasWildcard = wildcardBlock.test(text);
+    if (!hasBare) {
+      errors.push(`${route}: safety_sensitive bare path lacks "Cache-Control: no-store" in dist/_headers`);
+    }
+    if (!hasWildcard) {
+      errors.push(`${route}: safety_sensitive wildcard path lacks "Cache-Control: no-store" in dist/_headers`);
+    }
+    if (hasBare && hasWildcard) ok++;
   }
   return ok;
 }
