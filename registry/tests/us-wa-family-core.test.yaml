@@ -52,10 +52,13 @@ cases:
         - wa-gr34-fee-waiver
       clock_days:
         - 90
+      fee_amounts_usd:
+        - 344
+        - 0
       has_oververification_warning: true
 
   - id: WA-FAM-04
-    description: Starting WA divorce or parenting case without benefit letter surfaces ~$314 fee with <=125% FPL mandatory GR 34 option
+    description: Starting WA divorce or parenting case without benefit letter surfaces $344–$364 dissolution fee with <=125% FPL mandatory GR 34 option
     origin: baseline
     as_of: "2026-12-04"
     inputs:
@@ -68,9 +71,12 @@ cases:
       unlocked_bridge_ids: []
       clock_days:
         - 90
+      fee_amounts_usd:
+        - 344
+        - 344
 
   - id: WA-FAM-05
-    description: Child support path surfaces DSHS DCS $0 upfront route, 125% FPL self-support reserve, and SSI/TANF/ABD/SNAP exclusion
+    description: Child support path surfaces DSHS DCS $0 upfront route, 180% FPL ($2,394/mo in 2026) self-support reserve ($50/mo per child floor), and SSI/TANF/ABD/SNAP exclusion
     origin: algedonic_report
     as_of: "2026-12-04"
     inputs:
@@ -85,7 +91,7 @@ cases:
       has_oververification_warning: true
 
   - id: WA-FAM-06
-    description: Parenting-plan modification with benefit letter flags judgment_bound adequate-cause rule and unlocks GR 34 waiver of $56 fee
+    description: Parenting-plan modification with benefit letter flags judgment_bound adequate-cause rule and unlocks GR 34 waiver of $36–$56 modification fee
     origin: baseline
     as_of: "2026-12-04"
     inputs:
@@ -100,9 +106,12 @@ cases:
         - rule_bound
       unlocked_bridge_ids:
         - wa-gr34-fee-waiver
+      fee_amounts_usd:
+        - 36
+        - 0
 
   - id: WA-FAM-07
-    description: Parenting-plan modification without benefit letter flags $56 modification fee and <=125% FPL GR 34 option
+    description: Parenting-plan modification without benefit letter flags $36–$56 modification fee and <=125% FPL GR 34 option
     origin: baseline
     as_of: "2026-12-04"
     inputs:
@@ -113,3 +122,6 @@ cases:
         - wa_family_modify_enforce
         - wa_family_modify_gr34_no
       unlocked_bridge_ids: []
+      fee_amounts_usd:
+        - 36
+        - 36

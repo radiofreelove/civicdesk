@@ -15,7 +15,7 @@ safety_sensitive: true
 support_line: null
 effective_from: "2026-01-01"
 effective_to: null
-last_verified: "2026-12-05"
+last_verified: "2026-12-06"
 notice_matcher: null
 triage_questions:
   - id: id_goal
@@ -56,14 +56,14 @@ triage_questions:
 criteria:
   - id: wa_court_name_change_petition
     authority_layer: statute
-    cite: RCW 4.24.130(1), (4), (5)
+    cite: RCW 4.24.130(1), (4), (5); RCW 36.18.020(2)(a), (6)
     source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=4.24.130
     source_retrieved: "2026-12-05"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: legal_identity_and_name_order
-      legally_sufficient: District Court petition (public, Auditor-recorded) OR Superior Court sealed petition under RCW 4.24.130(5) for DV or gender identity ($0 Auditor fee).
+      legally_sufficient: Superior Court sealed petition under RCW 4.24.130(5) for DV or gender identity ($290 filing fee, $0 Auditor fee) OR public District Court petition (~$286 to $302 including Auditor recording).
       proof_required:
         - id: wa_name_petition
           label: District or Superior petition
@@ -72,7 +72,7 @@ criteria:
           label: Photo ID
           icon: id_card
       common_oververification: WA requires no newspaper notice or doctor letter, and Superior Court must seal gender-identity or DV petitions under RCW 4.24.130(5) without ACP enrollment.
-      rule_guardrail: Need privacy? File in Superior Court under RCW 4.24.130(5) instead of District Court so the order is sealed and NEVER recorded with the County Auditor ($0 recording fee).
+      rule_guardrail: Need privacy? File in Superior Court under RCW 4.24.130(5) ($290, $0 Auditor fee) vs. District Court (~$286–$302 w/ Auditor recording) so the order stays sealed.
     when:
       "==": [{ var: "id_goal" }, "court_order"]
     clocks: []
@@ -80,19 +80,19 @@ criteria:
     action_step:
       order: 1
       label: File in District Court (public) or Superior Court (sealed under RCW 4.24.130(5))
-      fee_label: ~$200–$314 (or $0 GR 34)
+      fee_label: $290–$302 (or $0 GR 34)
       fee:
-        amount_usd: 200
-        max_amount_usd: 314
+        amount_usd: 290
+        max_amount_usd: 302
         waiver_eligible: true
-        cite: RCW 4.24.130; Wash. GR 34
-        effective_from: "2023-07-23"
+        cite: RCW 4.24.130; RCW 36.18.020(2)(a), (6); Wash. GR 34
+        effective_from: "2025-07-27"
       channels:
         - in_person
         - online
       official_url: https://www.courts.wa.gov/forms/?fa=forms.static&staticID=13
       official_label: WA name change forms
-      cover_slip_note: Petitioning for adult legal name change under RCW 4.24.130 (Superior Court mandatory sealing applies under RCW 4.24.130(5) when related to gender expression/identity or domestic violence safety, with $0 Auditor recording fee).
+      cover_slip_note: Petitioning for adult legal name change under RCW 4.24.130 ($290 sealed Superior Court filing fee under RCW 4.24.130(5) with $0 Auditor fee vs. ~$286 to $302 District Court including Auditor recording; waivable under Wash. GR 34).
 
   - id: wa_id_gr34_waiver_yes
     authority_layer: court_order
@@ -125,7 +125,7 @@ criteria:
         amount_usd: 0
         waiver_eligible: true
         cite: Wash. GR 34(a)(3)(A); RCW 4.24.130(4)
-        effective_from: "2010-12-07"
+        effective_from: "2010-12-28"
       channels:
         - in_person
       official_url: https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=87
@@ -156,11 +156,11 @@ criteria:
       label: File Form GR 34.0100 if <=125% FPL (mandatory) or financial hardship
       fee_label: $0 if <=125% FPL
       fee:
-        amount_usd: 200
-        max_amount_usd: 314
+        amount_usd: 290
+        max_amount_usd: 302
         waiver_eligible: true
         cite: Wash. GR 34(a)(3)(B); RCW 4.24.130(4)
-        effective_from: "2010-12-07"
+        effective_from: "2010-12-28"
       channels:
         - in_person
       official_url: https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=87
@@ -245,7 +245,7 @@ criteria:
     discretion: null
     verification:
       fact_ref: legal_identity_and_name_order
-      legally_sufficient: Notarized WA DOH Request to Change Sex Designation (M, F, or X) for any Washington-born adult (or parent with minor attestation), with $0 amendment fee ($25 per certified copy).
+      legally_sufficient: Notarized DOH Sex Designation form (M/F/X) for WA-born adults; minors need Form DOH 422-144 signed by BOTH parent/guardian AND licensed health/mental health provider ($0 amend; $25 copy).
       proof_required:
         - id: notarized_doh_form
           label: Notarized WA DOH form
@@ -253,8 +253,8 @@ criteria:
         - id: photo_id
           label: Government photo ID
           icon: id_card
-      common_oververification: Adults need no court order or medical letter for a WA birth-record sex designation change, and DOH charges $0 to process the amendment itself.
-      rule_guardrail: Note that changing your legal NAME on a WA birth certificate still requires a court name-change order (unlike sex designation, which is administrative).
+      common_oververification: Adults need no court order or medical note for WA birth-record sex changes ($0 DOH fee); minors need Form DOH 422-144 signed by parent/guardian AND health/mental health provider.
+      rule_guardrail: Minor Form DOH 422-144 (WAC 246-490-075) requires BOTH a parent/guardian signature AND a licensed health or mental health provider signature. Name changes require a court order.
     when:
       "==": [{ var: "id_goal" }, "birth_record"]
     clocks: []
@@ -272,24 +272,25 @@ criteria:
         - mail
       official_url: https://app.leg.wa.gov/wac/default.aspx?cite=246-490-075
       official_label: Read WAC 246-490-075
-      cover_slip_note: Submitting notarized adult Request to Change Sex Designation (M, F, or X) on a Washington birth record under WAC 246-490-075 ($0 amendment processing fee; no court or medical proof required for adults).
+      cover_slip_note: Submitting Request to Change Sex Designation (M/F/X) on a WA birth record under WAC 246-490-075 ($0 amendment; no court/medical proof for adults; minors submit Form DOH 422-144 with both parent/guardian and licensed health/mental health provider signatures).
 
   - id: wa_homeless_identicard_and_birth_waiver
+    effective_from: "2025-10-01"
     authority_layer: statute
-    cite: RCW 46.20.117(1)(c); RCW 46.20.049; RCW 70.58A.560
+    cite: RCW 46.20.195; RCW 46.20.117(1)(c); RCW 70.58A.560
     source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=46.20.117
     source_retrieved: "2026-12-05"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: legal_identity_and_name_order
-      legally_sufficient: Provider verification gets $0 WA birth copy (RCW 70.58A.560) & $0 (<25, RCW 46.20.117(1)(c)(ii)) or $5 at-cost Identicard (vs. $61 6-yr / $81 8-yr incl. $1 tech fee, $20 replacement).
+      legally_sufficient: "Any age unhoused: one-per-lifetime $0 Identicard (RCW 46.20.195, subject to appropriated funds) OR $5 at-cost Identicard (RCW 46.20.117(1)(c), unhoused/DSHS; no letter <25) + $0 birth."
       proof_required:
         - id: homeless_provider_letter
           label: Shelter, DSHS, or liaison note
           icon: key
-      common_oververification: WA DOL cannot demand utility bills or lease proof from unhoused applicants using a shelter or provider mailing address under RCW 46.20.117.
-      rule_guardrail: Youth <25 get $0 Identicard (RCW 46.20.117(1)(c)(ii)); eligible adults/DSHS/WIC pay $5 at-cost (vs. $61 6-yr / $81 8-yr) and $0 for a WA birth certificate.
+      common_oververification: DOL cannot demand utility bills or leases from unhoused applicants using a shelter address (RCW 46.20.117); <25 applicants need no letter for the $5 ID (RCW 46.20.117(1)(c)(ii)).
+      rule_guardrail: One-per-lifetime $0 ID (RCW 46.20.195, any age, subject to appropriated funds) OR $5 at-cost ID (RCW 46.20.117(1)(c), unhoused or DSHS cash/food; no letter <25) vs $61/$81.
     when:
       "==": [{ var: "id_goal" }, "free_homeless_id"]
     clocks: []
@@ -301,11 +302,11 @@ criteria:
       fee:
         amount_usd: 0
         max_amount_usd: 5
-        cite: RCW 46.20.117(1)(c); RCW 70.58A.560
-        effective_from: "2023-01-01"
+        cite: RCW 46.20.195; RCW 46.20.117(1)(c); RCW 70.58A.560
+        effective_from: "2025-10-01"
       channels:
         - in_person
         - mail
       official_url: https://app.leg.wa.gov/rcw/default.aspx?cite=46.20.117
       official_label: RCW 46.20.117 rules
-      cover_slip_note: Requesting homelessness fee exemption for a certified Washington birth record ($0 under RCW 70.58A.560) and $0 (under 25, RCW 46.20.117(1)(c)(ii)) or $5 at-cost Washington Identicard under RCW 46.20.117(1)(c) (standard $61 6-yr / $81 8-yr).
+      cover_slip_note: Requesting $0 WA birth copy (RCW 70.58A.560) and either a one-per-lifetime $0 Identicard (RCW 46.20.195, any age, subject to appropriated funds) or $5 at-cost ID (RCW 46.20.117(1)(c), unhoused or DSHS cash/food; no verification letter if under 25 per (1)(c)(ii)).

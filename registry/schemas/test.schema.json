@@ -59,6 +59,10 @@
                 "type": "array",
                 "items": { "type": "integer", "minimum": 1 }
               },
+              "clock_mail_extra_days": {
+                "type": "array",
+                "items": { "type": "integer", "minimum": 0 }
+              },
               "required_proof_ids": {
                 "type": "array",
                 "items": { "type": "string" }

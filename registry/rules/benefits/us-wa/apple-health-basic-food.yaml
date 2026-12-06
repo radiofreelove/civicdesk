@@ -14,7 +14,7 @@ icon: health
 safety_sensitive: false
 effective_from: "2026-01-01"
 effective_to: null
-last_verified: "2026-12-05"
+last_verified: "2026-12-06"
 notice_matcher:
   title: Notice date
   highlight_label: Notice Date
@@ -23,7 +23,7 @@ triage_questions:
   - id: situation
     prompt: What do you need help with?
     scope_note:
-      text: "Reuse one benefit letter to skip checks and fees. Basic Food portal:"
+      text: "Manage Basic Food online:"
       link_label: Washington Connection
       url: https://www.washingtonconnection.org/home/
     options:
@@ -82,14 +82,16 @@ criterion_overrides:
     cite: 42 C.F.R. § 435.916; WAC 182-504-0035
     source_url: https://app.leg.wa.gov/wac/default.aspx?cite=182-504-0035
     source_retrieved: "2026-12-04"
-    label: Check automatic renewal in Washington Healthplanfinder
+    label: Check auto-renewal
     official_url: https://www.wahealthplanfinder.org/
     official_label: Healthplanfinder
     cover_slip_note: Requesting ex parte Apple Health renewal review using electronic state wage and tax data first under 42 C.F.R. § 435.916 and WAC 182-504-0035.
   - id: fed_2027_community_engagement_litigation
-    rule_guardrail: "On Nov. 17, 2026, WA HCA elected CMS hold-harmless: no Apple Health closures for work rules through June 30, 2027, and frailty is self-attested through 2027."
+    rule_guardrail: "WA HCA CMS hold-harmless pauses work-rule closures through June 30, 2027; frailty is self-attested through 2027."
 criteria:
   - id: wa_hca_renewal_channel
+    effective_from: "2026-01-01"
+    effective_to: "2027-06-30"
     authority_layer: regulation
     cite: WAC 182-504-0035; P.L. 119-21 §§ 71107, 71119
     source_url: https://app.leg.wa.gov/wac/default.aspx?cite=182-504-0035
@@ -101,7 +103,7 @@ criteria:
       legally_sufficient: Healthplanfinder update or phone confirmation. Apple Health for Adults shifts to 6-month renewals starting Jan. 1, 2027 (Tribal/AI/AN members keep 12 months).
       proof_required: []
       common_oververification: null
-      rule_guardrail: "WA HCA hold-harmless protects adults from work-rule denials through June 30, 2027. Earning $580/mo, 80 monthly hours, or half-time school meets 2027 rules."
+      rule_guardrail: "Hold-harmless pauses denials through June 30, 2027. $580/mo, 80 hrs/mo, or half-time school meets 2027 rules."
     when:
       and:
         - "==": [{ var: "situation" }, "renewal"]
@@ -111,8 +113,8 @@ criteria:
       - fed-medicaid-ex-parte
     action_step:
       order: 3
-      label: Confirm address and contact info in Healthplanfinder
-      fee_label: $0 free
+      label: Confirm contact info
+      fee_label: $0
       fee:
         amount_usd: 0
         cite: WAC 182-504-0035
@@ -121,11 +123,52 @@ criteria:
         - online
         - phone_711
       official_url: https://www.wahealthplanfinder.org/
-      official_label: Update Healthplanfinder
+      official_label: Healthplanfinder
       cover_slip_note: null
     sequence_note:
-      text: "Denied or ended?"
-      link_label: Appeal denial
+      text: "Denied?"
+      link_label: Appeal
+      url: /wa/benefits/denial/
+
+  - id: wa_hca_renewal_channel_post_pause
+    effective_from: "2027-07-01"
+    effective_to: null
+    authority_layer: regulation
+    cite: WAC 182-504-0035; P.L. 119-21 §§ 71107, 71119
+    source_url: https://app.leg.wa.gov/wac/default.aspx?cite=182-504-0035
+    source_retrieved: "2026-12-06"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: Healthplanfinder renewal verifying 80 monthly hours, $580/mo earnings, half-time school, or an exemption; Adults run on 6-month renewals (Tribal/AI/AN keep 12 months).
+      proof_required: []
+      common_oververification: null
+      rule_guardrail: "Hold-harmless ended June 30, 2027; report 80 hrs/mo, $580/mo, half-time school, or an exemption (frailty self-attested in 2027)."
+    when:
+      and:
+        - "==": [{ var: "situation" }, "renewal"]
+        - "==": [{ var: "renewal_group" }, "expansion_19_64"]
+    clocks: []
+    unlocks_bridges:
+      - fed-medicaid-ex-parte
+    action_step:
+      order: 3
+      label: Verify hours, income, or exemption
+      fee_label: $0
+      fee:
+        amount_usd: 0
+        cite: WAC 182-504-0035
+        effective_from: "2027-07-01"
+      channels:
+        - online
+        - phone_711
+      official_url: https://www.wahealthplanfinder.org/
+      official_label: Healthplanfinder
+      cover_slip_note: null
+    sequence_note:
+      text: "Denied?"
+      link_label: Appeal
       url: /wa/benefits/denial/
 
   - id: wa_hca_exempt_renewal
@@ -164,11 +207,114 @@ criteria:
       official_label: Open Healthplanfinder
       cover_slip_note: Confirming Apple Health renewal and statutory community-engagement exemption under P.L. 119-21 § 71119 and WAC 182-504-0035 (self-attested frailty accepted through 2027).
 
+  - id: wa_apple_health_retro_2026
+    effective_from: "2026-01-01"
+    effective_to: "2026-12-31"
+    authority_layer: statute
+    cite: 42 U.S.C. § 1396a(a)(34); WAC 182-504-0005; P.L. 119-21 § 71112(a)
+    source_url: https://app.leg.wa.gov/wac/default.aspx?cite=182-504-0005
+    source_retrieved: "2026-12-06"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: Through Dec. 31, 2026, retroactive Apple Health covers 3 months before applying (WAC 182-504-0005); Jan. 1, 2027 cuts this to 1 month (expansion) or 2 months (others).
+      proof_required: []
+      common_oververification: null
+      rule_guardrail: "Jan. 1, 2027: retroactive coverage drops from 3m to 1m (expansion) / 2m (others)."
+    when:
+      "==": [{ var: "situation" }, "renewal"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 4
+      label: 3-month retro care
+      fee_label: $0
+      fee:
+        amount_usd: 0
+        cite: WAC 182-504-0005
+        effective_from: "2026-01-01"
+      channels:
+        - online
+      official_url: https://app.leg.wa.gov/wac/default.aspx?cite=182-504-0005
+      official_label: Rules
+      cover_slip_note: Requesting up to 3 months of retroactive Apple Health coverage under WAC 182-504-0005 prior to the Jan. 1, 2027 P.L. 119-21 § 71112(a) reduction.
+
+  - id: wa_apple_health_retro_expansion_2027
+    effective_from: "2027-01-01"
+    effective_to: null
+    authority_layer: statute
+    cite: P.L. 119-21 § 71112(a); 42 U.S.C. § 1396a(a)(34); WAC 182-504-0005
+    source_url: https://app.leg.wa.gov/wac/default.aspx?cite=182-504-0005
+    source_retrieved: "2026-12-06"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: Starting Jan. 1, 2027, P.L. 119-21 § 71112(a) limits retroactive Apple Health to 1 month before application for expansion adults (down from 3 months; other groups receive 2 months).
+      proof_required: []
+      common_oververification: null
+      rule_guardrail: "Jan. 1, 2027: expansion adults get 1 month retroactive coverage (down from 3m)."
+    when:
+      and:
+        - "==": [{ var: "situation" }, "renewal"]
+        - "==": [{ var: "renewal_group" }, "expansion_19_64"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 4
+      label: 1-month retro limit
+      fee_label: $0
+      fee:
+        amount_usd: 0
+        cite: P.L. 119-21 § 71112(a); WAC 182-504-0005
+        effective_from: "2027-01-01"
+      channels:
+        - online
+      official_url: https://app.leg.wa.gov/wac/default.aspx?cite=182-504-0005
+      official_label: Rules
+      cover_slip_note: Requesting retroactive Apple Health coverage under P.L. 119-21 § 71112(a) and WAC 182-504-0005 (1-month limit for expansion adults starting Jan. 1, 2027).
+
+  - id: wa_apple_health_retro_other_2027
+    effective_from: "2027-01-01"
+    effective_to: null
+    authority_layer: statute
+    cite: P.L. 119-21 § 71112(a); 42 U.S.C. § 1396a(a)(34); WAC 182-504-0005
+    source_url: https://app.leg.wa.gov/wac/default.aspx?cite=182-504-0005
+    source_retrieved: "2026-12-06"
+    decision_mode: rule_bound
+    discretion: null
+    verification:
+      fact_ref: active_means_tested_benefit
+      legally_sufficient: Starting Jan. 1, 2027, P.L. 119-21 § 71112(a) caps retroactive Apple Health at 2 months for parents, pregnant, 65+, blind, disabled, and non-expansion groups (1 month for expansion).
+      proof_required: []
+      common_oververification: null
+      rule_guardrail: "Jan. 1, 2027: non-expansion groups get 2 months retroactive coverage (down from 3m)."
+    when:
+      and:
+        - "==": [{ var: "situation" }, "renewal"]
+        - "==": [{ var: "renewal_group" }, "exempt_or_other"]
+    clocks: []
+    unlocks_bridges: []
+    action_step:
+      order: 3
+      label: 2-month retro limit
+      fee_label: $0
+      fee:
+        amount_usd: 0
+        cite: P.L. 119-21 § 71112(a); WAC 182-504-0005
+        effective_from: "2027-01-01"
+      channels:
+        - online
+      official_url: https://app.leg.wa.gov/wac/default.aspx?cite=182-504-0005
+      official_label: Rules
+      cover_slip_note: Requesting retroactive Apple Health coverage under P.L. 119-21 § 71112(a) and WAC 182-504-0005 (2-month limit for non-expansion groups starting Jan. 1, 2027).
+
   - id: wa_oah_hearing_route
     replaces: fed_fair_hearing_aid_pending
     authority_layer: regulation
-    cite: WAC 182-526-0200; WAC 388-458-0040; 42 C.F.R. § 431.230
-    source_url: https://app.leg.wa.gov/wac/default.aspx?cite=182-526-0200
+    cite: RCW 74.09.741(5)(c); WAC 182-526-0095; WAC 182-504-0130; WAC 388-458-0040; 42 C.F.R. § 431.230
+    source_url: https://app.leg.wa.gov/wac/default.aspx?cite=182-526-0095
     source_retrieved: "2026-12-04"
     decision_mode: rule_bound
     discretion: null
@@ -194,7 +340,7 @@ criteria:
         after_label: Coverage may pause
         consequence: Ask within 10 days (or before termination date) for continued coverage during your appeal.
         days: 10
-        unit: calendar
+        unit: calendar_court
         ics_title: Washington 10-day continued benefits deadline
       - trigger: notice_date
         start_label: Notice date
@@ -202,7 +348,7 @@ criteria:
         after_label: Appeal window closes
         consequence: Request an OAH administrative hearing within 90 calendar days of the notice date.
         days: 90
-        unit: calendar
+        unit: calendar_court
         ics_title: Washington 90-day administrative hearing deadline
     unlocks_bridges: []
     action_step:
@@ -211,15 +357,15 @@ criteria:
       fee_label: $0 free
       fee:
         amount_usd: 0
-        cite: WAC 182-526-0200
+        cite: RCW 74.09.741(5)(c); WAC 182-526-0095; WAC 182-504-0130
         effective_from: "2024-01-01"
       channels:
         - phone_711
         - online
         - mail
-      official_url: https://app.leg.wa.gov/wac/default.aspx?cite=182-526-0200
-      official_label: Read WAC 182-526-0200
-      cover_slip_note: Requesting an administrative hearing under WAC 182-526-0200 / WAC 388-458-0040 and continued benefits pending hearing decision under 42 C.F.R. §§ 431.230–431.231.
+      official_url: https://app.leg.wa.gov/wac/default.aspx?cite=182-526-0095
+      official_label: Read WAC 182-526-0095
+      cover_slip_note: Requesting an administrative hearing under RCW 74.09.741(5)(c), WAC 182-526-0095, and WAC 388-458-0040, and continued benefits pending hearing decision under WAC 182-504-0130 and 42 C.F.R. §§ 431.230–431.231.
 
   - id: wa_expedited_basic_food_7day
     authority_layer: regulation
@@ -240,7 +386,7 @@ criteria:
           label: Identity check
           icon: check
       common_oververification: DSHS must issue 7-day Basic Food with identity proof alone; other documents can be postponed.
-      rule_guardrail: Apply on Washington Connection or call 1-877-501-2233 today to start the 7-day clock. Screen for ABAWD exemptions (child under 14, pregnancy, unfitness for work).
+      rule_guardrail: Apply on Washington Connection or call 1-877-501-2233 today to start the 7-day clock. Screen for work-rule exemptions (child under 14, pregnancy, or health barrier).
     when:
       "==": [{ var: "situation" }, "urgent_snap"]
     clocks:
@@ -304,7 +450,7 @@ criteria:
       fee:
         amount_usd: 0
         cite: Wash. GR 34(a)(3)(A)
-        effective_from: "2010-12-07"
+        effective_from: "2010-12-28"
       channels:
         - online
         - in_person
@@ -315,7 +461,7 @@ criteria:
   - id: wa_benefit_letter_unlock_no
     authority_layer: regulation
     cite: WAC 182-503-0005; WAC 388-406-0005; Wash. GR 34(a)(3)(B)
-    source_url: https://app.leg.wa.gov/wac/default.aspx?cite=182-504-0035
+    source_url: https://app.leg.wa.gov/wac/default.aspx?cite=182-503-0005
     source_retrieved: "2026-12-04"
     decision_mode: rule_bound
     discretion: null
@@ -338,7 +484,7 @@ criteria:
       fee:
         amount_usd: 0
         cite: Wash. GR 34(a)(3)(B)
-        effective_from: "2010-12-07"
+        effective_from: "2010-12-28"
       channels:
         - online
         - phone_711

@@ -170,8 +170,8 @@ final class OregonStatutoryCalendar extends HolidayCalendar {
 ///
 /// - Includes the 10 shared statutory holidays PLUS **Native American Heritage
 ///   Day** (the Friday immediately following the 4th Thursday in November,
-///   RCW 1.16.050(1)(j)), with Saturday->Friday and Sunday->Monday shifts
-///   (RCW 1.16.050(2)–(3)).
+///   RCW 1.16.050(1)(k)), with Saturday->Friday and Sunday->Monday shifts
+///   (RCW 1.16.050(5)(a)–(b)).
 /// - Excludes Columbus Day (not a legal holiday under RCW 1.16.050).
 final class WashingtonStatutoryCalendar extends HolidayCalendar {
   const WashingtonStatutoryCalendar();

@@ -494,6 +494,23 @@ List<ConformanceFailure> runConformanceSuite(
       }
     }
 
+    if (tc.expect.clockMailExtraDays case final expMailDays?) {
+      final actualMailDays = [
+        for (final c in res.clocks)
+          if (c.days > 0) c.mailExtraDays ?? 0,
+      ];
+      if (!_listEquals(actualMailDays, expMailDays)) {
+        failures.add(
+          ConformanceFailure(
+            suiteId: suite.suiteId,
+            caseId: tc.id,
+            reason:
+                'clock_mail_extra_days mismatch: expected $expMailDays, got $actualMailDays',
+          ),
+        );
+      }
+    }
+
     if (tc.expect.requiredProofIds case final expReq?) {
       final actualReq = [for (final p in res.proofRequired) p.id]..sort();
       final expectedReq = [...expReq]..sort();

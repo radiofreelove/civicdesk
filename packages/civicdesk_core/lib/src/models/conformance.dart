@@ -7,6 +7,7 @@ class const ConformanceExpectation({
   final List<String>? unlockedBridgeIds,
   final List<String>? mustNotUnlockBridgeIds,
   final List<int>? clockDays,
+  final List<int>? clockMailExtraDays,
   final List<String>? requiredProofIds,
   final List<List<String>>? anyOfProofGroups,
   final List<num>? feeAmountsUsd,
@@ -48,6 +49,12 @@ class const ConformanceExpectation({
             for (final n in json['clock_days'] as List<Object?>)
               (n as num).toInt(),
           ],
+    clockMailExtraDays: json['clock_mail_extra_days'] == null
+        ? null
+        : [
+            for (final n in json['clock_mail_extra_days'] as List<Object?>)
+              (n as num).toInt(),
+          ],
     requiredProofIds: json['required_proof_ids'] == null
         ? null
         : [
@@ -77,6 +84,8 @@ class const ConformanceExpectation({
     if (mustNotUnlockBridgeIds != null)
       'must_not_unlock_bridge_ids': mustNotUnlockBridgeIds,
     if (clockDays != null) 'clock_days': clockDays,
+    if (clockMailExtraDays != null)
+      'clock_mail_extra_days': clockMailExtraDays,
     if (requiredProofIds != null) 'required_proof_ids': requiredProofIds,
     if (anyOfProofGroups != null) 'any_of_proof_groups': anyOfProofGroups,
     if (feeAmountsUsd != null) 'fee_amounts_usd': feeAmountsUsd,

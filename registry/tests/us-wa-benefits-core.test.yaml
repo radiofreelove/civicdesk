@@ -13,12 +13,14 @@ cases:
         - fed_ex_parte_data_first
         - fed_2027_community_engagement_litigation
         - wa_hca_renewal_channel
+        - wa_apple_health_retro_2026
       decision_modes:
         - rule_bound
         - in_court
       step_decision_modes:
         - rule_bound
         - in_court
+        - rule_bound
         - rule_bound
       unlocked_bridge_ids:
         - fed-medicaid-ex-parte
@@ -41,7 +43,9 @@ cases:
       matched_criteria_ids:
         - fed_ex_parte_data_first
         - wa_hca_exempt_renewal
+        - wa_apple_health_retro_2026
       step_decision_modes:
+        - rule_bound
         - rule_bound
         - rule_bound
       unlocked_bridge_ids:
@@ -53,7 +57,7 @@ cases:
       safety_sensitive: false
 
   - id: WA-BEN-03
-    description: Apple Health or Basic Food denial replaces generic federal hearing criterion with WA OAH WAC 182-526-0200 route and keeps 10-day + 90-day clocks
+    description: Apple Health or Basic Food denial replaces generic federal hearing criterion with WA OAH RCW 74.09.741(5)(c) / WAC 182-526-0095 route and keeps 10-day + 90-day clocks
     origin: algedonic_report
     as_of: "2026-12-04"
     inputs:
@@ -142,7 +146,7 @@ cases:
       safety_sensitive: false
 
   - id: WA-BEN-07
-    description: Forward check in 2027 keeps Apple Health renewal rules and federal litigation guardrail active
+    description: Forward check in 2027 keeps Apple Health renewal rules, federal litigation guardrail, and 1-month expansion retroactive coverage cap active
     origin: baseline
     as_of: "2027-01-15"
     inputs:
@@ -153,5 +157,94 @@ cases:
         - fed_ex_parte_data_first
         - fed_2027_community_engagement_litigation
         - wa_hca_renewal_channel
+        - wa_apple_health_retro_expansion_2027
       clock_days:
         - 30
+
+  - id: WA-BEN-08
+    description: Year-end 2026-12-31 boundary retains 3-month retroactive Apple Health coverage prior to P.L. 119-21 § 71112(a) cut
+    origin: baseline
+    as_of: "2026-12-31"
+    inputs:
+      situation: renewal
+      renewal_group: expansion_19_64
+    expect:
+      matched_criteria_ids:
+        - fed_ex_parte_data_first
+        - fed_2027_community_engagement_litigation
+        - wa_hca_renewal_channel
+        - wa_apple_health_retro_2026
+      clock_days:
+        - 30
+
+  - id: WA-BEN-09
+    description: Jan 1, 2027 rollover applies 1-month retroactive Apple Health cap for expansion adults under P.L. 119-21 § 71112(a)
+    origin: baseline
+    as_of: "2027-01-01"
+    inputs:
+      situation: renewal
+      renewal_group: expansion_19_64
+    expect:
+      matched_criteria_ids:
+        - fed_ex_parte_data_first
+        - fed_2027_community_engagement_litigation
+        - wa_hca_renewal_channel
+        - wa_apple_health_retro_expansion_2027
+      clock_days:
+        - 30
+
+  - id: WA-BEN-10
+    description: Jan 1, 2027 rollover applies 2-month retroactive Apple Health cap for non-expansion groups under P.L. 119-21 § 71112(a)
+    origin: baseline
+    as_of: "2027-01-01"
+    inputs:
+      situation: renewal
+      renewal_group: exempt_or_other
+    expect:
+      matched_criteria_ids:
+        - fed_ex_parte_data_first
+        - wa_hca_exempt_renewal
+        - wa_apple_health_retro_other_2027
+      clock_days:
+        - 30
+
+  - id: WA-BEN-11
+    description: June 30, 2027 boundary keeps WA HCA hold-harmless pause active on its final day
+    origin: baseline
+    as_of: "2027-06-30"
+    inputs:
+      situation: renewal
+      renewal_group: expansion_19_64
+    expect:
+      matched_criteria_ids:
+        - fed_ex_parte_data_first
+        - fed_2027_community_engagement_litigation
+        - wa_hca_renewal_channel
+        - wa_apple_health_retro_expansion_2027
+      clock_days:
+        - 30
+
+  - id: WA-BEN-12
+    description: July 1, 2027 rollover shifts expansion adults to post-pause work/exemption verification after WA HCA hold-harmless expires
+    origin: baseline
+    as_of: "2027-07-01"
+    inputs:
+      situation: renewal
+      renewal_group: expansion_19_64
+    expect:
+      matched_criteria_ids:
+        - fed_ex_parte_data_first
+        - fed_2027_community_engagement_litigation
+        - wa_hca_renewal_channel_post_pause
+        - wa_apple_health_retro_expansion_2027
+      step_decision_modes:
+        - rule_bound
+        - in_court
+        - rule_bound
+        - rule_bound
+      unlocked_bridge_ids:
+        - fed-medicaid-ex-parte
+      clock_days:
+        - 30
+      has_oververification_warning: true
+      safety_sensitive: false

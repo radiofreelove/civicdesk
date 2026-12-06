@@ -14,7 +14,7 @@ icon: scale
 safety_sensitive: false
 effective_from: "2026-01-01"
 effective_to: null
-last_verified: "2026-12-05"
+last_verified: "2026-12-06"
 notice_matcher:
   title: Date served
   highlight_label: Date Served
@@ -37,7 +37,7 @@ triage_questions:
         icon: scale
       - value: child_support
         label: Child support
-        cue: DSHS DCS & 125% FPL reserve
+        cue: DSHS DCS & 180% FPL reserve
         icon: document
       - value: modify_enforce
         label: Change or enforce plan
@@ -48,7 +48,7 @@ triage_questions:
     show_if:
       in: [{ var: "family_issue" }, ["served_papers", "start_case", "modify_enforce"]]
     scope_note:
-      text: Any of these four guarantees a mandatory $0 GR 34 court fee waiver (saving ~$314 filing fees).
+      text: Any of these four guarantees a mandatory $0 GR 34 court fee waiver (saving $344–$364 filing fees).
     options:
       - value: yes
         label: Have benefit letter
@@ -61,14 +61,14 @@ triage_questions:
 criteria:
   - id: wa_family_20d_60d_response
     authority_layer: regulation
-    cite: Wash. CR 4(a)(2); Wash. CR 6(a); RCW 26.09.030
+    cite: Wash. CR 4(a)(2); Wash. CR 4.1; Wash. CR 6(a); Wash. CR 12(a)(3); RCW 4.28.180; RCW 26.09.030
     source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=26.09.030
     source_retrieved: "2026-12-04"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: family_financial_declaration
-      legally_sufficient: Written Response to Petition (Form FL Divorce 211 / FL Parentage) filed and served within 20 calendar days if served in Washington (60 days if served outside Washington).
+      legally_sufficient: Written Response (FL Divorce 211 / FL Parentage) filed and served in 20 days if served in WA (CR 4(a)(2), CR 4.1) or 60 days if served outside WA (CR 12(a)(3); RCW 4.28.180).
       proof_required:
         - id: summons_petition
           label: Summons
@@ -108,7 +108,7 @@ criteria:
         - mail
       official_url: https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=13
       official_label: WA court forms
-      cover_slip_note: Filing timely written Response under Washington CR 4(a)(2) and CR 6(a) (20 days in-state; 60 days out-of-state) to prevent entry of default.
+      cover_slip_note: Filing timely written Response under Washington CR 4(a)(2), CR 4.1, CR 6(a), CR 12(a)(3), and RCW 4.28.180 (20 days in-state; 60 days out-of-state) to prevent entry of default.
 
   - id: wa_family_served_gr34_yes
     authority_layer: court_order
@@ -141,7 +141,7 @@ criteria:
         amount_usd: 0
         waiver_eligible: true
         cite: Wash. GR 34(a)(3)(A)
-        effective_from: "2010-12-07"
+        effective_from: "2010-12-28"
       channels:
         - in_person
         - online
@@ -161,7 +161,7 @@ criteria:
       legally_sufficient: GR 34(a)(3)(B) also mandates waiving seminar and surcharge fees if household income is <= 125% FPL without benefits.
       proof_required: []
       common_oververification: null
-      rule_guardrail: County Family Law Facilitators (RCW 26.12.240) review pro se forms before filing.
+      rule_guardrail: County Family Law Facilitators (RCW 26.12.240) review self-represented forms before filing.
     when:
       and:
         - "==": [{ var: "family_issue" }, "served_papers"]
@@ -176,7 +176,7 @@ criteria:
         amount_usd: 0
         waiver_eligible: true
         cite: Wash. GR 34(a)(3)(B)
-        effective_from: "2010-12-07"
+        effective_from: "2010-12-28"
       channels:
         - in_person
       official_url: https://www.courts.wa.gov/court_dir/?fa=court_dir.facils
@@ -185,20 +185,20 @@ criteria:
 
   - id: wa_family_start_90d_waiting
     authority_layer: statute
-    cite: RCW 26.09.030; RCW 36.18.020(2)(a)
+    cite: RCW 26.09.030; RCW 36.18.020(2)(a), (5)(c), (6); RCW 36.18.016(2)(b), (15); Wash. GR 34
     source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=26.09.030
     source_retrieved: "2026-12-04"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: parentage_or_orientation_record
-      legally_sufficient: Mandatory Washington pattern Petition (FL Divorce 201 or FL Parentage) filed in Superior Court; final divorce decree requires at least 90 days after BOTH filing and service (RCW 26.09.030).
+      legally_sufficient: WA pattern Petition filed in Superior Court ($344–$364 dissolution; $290–$310 parentage, waivable via GR 34); decree requires 90 days after filing and service (RCW 26.09.030).
       proof_required:
         - id: wa_fl_petition
           label: WA pattern petition
           icon: scale
       common_oververification: Clerks cannot demand months-long residency proof before filing; Washington residency on filing day suffices under RCW 26.09.030.
-      rule_guardrail: Most counties require a parenting seminar for minor children and waive DV mediation upon request. Limited License Legal Technicians (LLLTs) can also assist in family cases.
+      rule_guardrail: Most counties require a parenting seminar for minor kids and waive DV mediation. Existing LLLTs (~70 active; new licensing sunset in 2023) can assist in family cases.
     when:
       "==": [{ var: "family_issue" }, "start_case"]
     clocks:
@@ -214,18 +214,19 @@ criteria:
     action_step:
       order: 1
       label: File WA pattern petition and track 90-day period
-      fee_label: ~$314 (or $0 GR 34)
+      fee_label: $344–$364 (or $0 GR 34)
       fee:
-        amount_usd: 314
+        amount_usd: 344
+        max_amount_usd: 364
         waiver_eligible: true
-        cite: RCW 36.18.020(2)(a); Wash. GR 34
-        effective_from: "2024-01-01"
+        cite: RCW 36.18.020(2)(a), (5)(c), (6); RCW 36.18.016(2)(b), (15); Wash. GR 34
+        effective_from: "2025-07-27"
       channels:
         - in_person
         - online
       official_url: https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=13
       official_label: WA divorce forms
-      cover_slip_note: Filing Superior Court domestic relations petition under RCW 26.09.030 (90-day waiting period runs from filing and service of summons).
+      cover_slip_note: Filing Superior Court petition under RCW 26.09.030 ($344–$364 dissolution; $290–$310 parentage per RCW 36.18.020(2)(a), (5)(c), (6) and RCW 36.18.016(2)(b), (15); GR 34 waivable; 90-day waiting period runs from filing and service).
 
   - id: wa_family_start_gr34_yes
     authority_layer: court_order
@@ -236,7 +237,7 @@ criteria:
     discretion: null
     verification:
       fact_ref: active_means_tested_benefit
-      legally_sufficient: Active Apple Health, Basic Food, TANF, or SSI letter with Form GR 34.0100 mandates waiving the ~$314 civil filing fee and surcharges.
+      legally_sufficient: Active Apple Health, Basic Food, TANF, or SSI letter with Form GR 34.0100 mandates waiving the $344 to $364 dissolution ($290 to $310 parentage) filing fee and surcharges.
       proof_required:
         - id: benefit_letter
           label: Benefit letter
@@ -258,7 +259,7 @@ criteria:
         amount_usd: 0
         waiver_eligible: true
         cite: Wash. GR 34(a)(3)(A)
-        effective_from: "2010-12-07"
+        effective_from: "2010-12-28"
       channels:
         - in_person
         - online
@@ -290,10 +291,11 @@ criteria:
       label: Submit Form GR 34.0100 if <=125% FPL (mandatory) or hardship
       fee_label: $0 if <=125% FPL
       fee:
-        amount_usd: 314
+        amount_usd: 344
+        max_amount_usd: 364
         waiver_eligible: true
         cite: Wash. GR 34(a)(3)(B)
-        effective_from: "2010-12-07"
+        effective_from: "2010-12-28"
       channels:
         - in_person
         - online
@@ -302,6 +304,7 @@ criteria:
       cover_slip_note: null
 
   - id: wa_child_support_dcs_reserve
+    effective_from: "2026-01-01"
     authority_layer: statute
     cite: RCW 26.19.065(2); RCW 74.20.040
     source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=26.19.065
@@ -310,7 +313,7 @@ criteria:
     discretion: null
     verification:
       fact_ref: family_financial_declaration
-      legally_sufficient: WA Child Support Worksheets applying the 125% FPL self-support reserve ($50/mo presumptive floor, RCW 26.19.065(2)) and excluding SSI, TANF, ABD, and SNAP (RCW 26.19.071(4)).
+      legally_sufficient: WA Child Support Worksheets applying 180% FPL ($2,394/mo in 2026) self-support reserve ($50/mo per child floor, RCW 26.19.065(2)), excluding SSI/TANF/ABD/SNAP (RCW 26.19.071(4)).
       proof_required:
         - id: support_worksheets
           label: WA support worksheets
@@ -323,23 +326,23 @@ criteria:
     unlocks_bridges: []
     action_step:
       order: 1
-      label: Apply with DSHS Division of Child Support ($0 upfront) & check 125% FPL reserve
+      label: Apply free with WA Child Support (DCS); check 180% FPL reserve
       fee_label: $0 upfront
       fee:
         amount_usd: 0
         cite: RCW 26.19.065(2); RCW 74.20.040
-        effective_from: "2024-01-01"
+        effective_from: "2026-01-01"
       channels:
         - online
         - phone_711
       official_url: https://www.dshs.wa.gov/family-food-and-housing-services/child-support
       official_label: Open WA Child Support
-      cover_slip_note: Requesting child support calculation applying the RCW 26.19.065(2) 125% FPL self-support reserve and excluding SSI, TANF, ABD, and SNAP under RCW 26.19.071(4).
+      cover_slip_note: Requesting child support calculation applying the RCW 26.19.065(2) 180% FPL ($2,394/mo in 2026) self-support reserve ($50/mo per child presumptive floor) and excluding SSI, TANF, ABD, and SNAP under RCW 26.19.071(4).
 
   - id: wa_family_modify_enforce
     authority_layer: statute
-    cite: RCW 26.09.260; RCW 26.09.160; RCW 36.18.016(2)(b)
-    source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=26.09.030
+    cite: RCW 26.09.260; RCW 26.09.160; RCW 36.18.016(2)(a), (15)
+    source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=26.09.260
     source_retrieved: "2026-12-04"
     decision_mode: judgment_bound
     discretion:
@@ -348,12 +351,12 @@ criteria:
       required_record: Petition to Change a Parenting Plan (FL Modify 601) with adequate-cause declaration, or Motion for Contempt (FL All Family 165)
     verification:
       fact_ref: parentage_or_orientation_record
-      legally_sufficient: Petition to Modify ($56 modification filing fee in same county, RCW 36.18.016(2)(b)) plus Motion for Adequate Cause, or Motion for Contempt to enforce residential time.
+      legally_sufficient: Petition to Modify ($36–$56 same-case fee in same county, RCW 36.18.016(2)(a), (15)) + Adequate Cause motion, or Contempt motion to enforce residential time ($0 fee).
       proof_required:
         - id: existing_parenting_plan
           label: Current parenting plan
           icon: calendar
-      common_oververification: Enforcing an existing parenting plan by contempt motion in the same case does not require a $314 new-case filing fee.
+      common_oververification: Enforcing an existing parenting plan by contempt motion in the same case does not require a $344–$364 new-case filing fee.
       rule_guardrail: Relocation with children requires 60 days' advance Notice of Intent to Move with Children (RCW 26.09.440) unless safety-exempt.
     when:
       "==": [{ var: "family_issue" }, "modify_enforce"]
@@ -362,11 +365,12 @@ criteria:
     action_step:
       order: 1
       label: File FL Modify 601 (with Adequate Cause) or Contempt enforcement motion
-      fee_label: $56 modify / $0 motion
+      fee_label: $36 to $56 modify / $0 motion
       fee:
-        amount_usd: 56
+        amount_usd: 36
+        max_amount_usd: 56
         waiver_eligible: true
-        cite: RCW 36.18.016(2)(b); Wash. GR 34
+        cite: RCW 36.18.016(2)(a), (15); Wash. GR 34
         effective_from: "2024-01-01"
       channels:
         - in_person
@@ -384,7 +388,7 @@ criteria:
     discretion: null
     verification:
       fact_ref: active_means_tested_benefit
-      legally_sufficient: Active Apple Health, Basic Food, TANF, or SSI letter mandates waiving the $56 modification fee under GR 34(a)(3)(A).
+      legally_sufficient: Active Apple Health, Basic Food, TANF, or SSI letter mandates waiving the $36 to $56 modification fee under GR 34(a)(3)(A).
       proof_required:
         - id: benefit_letter
           label: Benefit letter
@@ -400,13 +404,13 @@ criteria:
       - wa-gr34-fee-waiver
     action_step:
       order: 2
-      label: Attach Form GR 34.0100 + benefit letter to waive the $56 fee
+      label: Attach Form GR 34.0100 + benefit letter to waive the $36–$56 fee
       fee_label: $0 mandatory waiver
       fee:
         amount_usd: 0
         waiver_eligible: true
         cite: Wash. GR 34(a)(3)(A)
-        effective_from: "2010-12-07"
+        effective_from: "2010-12-28"
       channels:
         - in_person
         - online
@@ -423,7 +427,7 @@ criteria:
     discretion: null
     verification:
       fact_ref: family_financial_declaration
-      legally_sufficient: Household income <= 125% FPL mandates waiving the $56 modification fee under GR 34(a)(3)(B).
+      legally_sufficient: Household income <= 125% FPL mandates waiving the $36 to $56 modification fee under GR 34(a)(3)(B).
       proof_required: []
       common_oververification: null
       rule_guardrail: null
@@ -438,10 +442,11 @@ criteria:
       label: Submit Form GR 34.0100 if <=125% FPL to waive modification fees
       fee_label: $0 if <=125% FPL
       fee:
-        amount_usd: 56
+        amount_usd: 36
+        max_amount_usd: 56
         waiver_eligible: true
         cite: Wash. GR 34(a)(3)(B)
-        effective_from: "2010-12-07"
+        effective_from: "2010-12-28"
       channels:
         - in_person
       official_url: https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=87
