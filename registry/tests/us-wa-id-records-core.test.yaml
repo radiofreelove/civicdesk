@@ -2,9 +2,9 @@ suite_id: us-wa-id-records-core-conformance
 workflow_id: us-wa-id-records-core
 cases:
   - id: WA-ID-01
-    description: Court name change with benefit letter surfaces Superior Court RCW 4.24.130(5) sealing, mandatory GR 34 waiver, and SSA -> DOL sequence
+    description: Court name change with benefit letter surfaces Superior Court RCW 4.24.130(5) sealing, mandatory GR 34 waiver, SSA -> DOL sequence, and federal passport warning
     origin: baseline
-    as_of: "2026-12-05"
+    as_of: "2026-12-06"
     inputs:
       id_goal: court_order
       has_benefit_letter: "yes"
@@ -13,19 +13,21 @@ cases:
         - wa_court_name_change_petition
         - wa_id_gr34_waiver_yes
         - wa_ssa_and_dol_sequence
+        - fed_passport_ssa_sex_marker_litigation
       step_decision_modes:
         - rule_bound
         - rule_bound
         - rule_bound
+        - in_court
       unlocked_bridge_ids:
         - wa-gr34-fee-waiver
       has_oververification_warning: true
       safety_sensitive: true
 
   - id: WA-ID-02
-    description: Court name change without benefit letter surfaces <=125% FPL GR 34 option without unlocking benefit bridge
+    description: Court name change without benefit letter surfaces <=125% FPL GR 34 option and passport warning without unlocking benefit bridge
     origin: baseline
-    as_of: "2026-12-05"
+    as_of: "2026-12-06"
     inputs:
       id_goal: court_order
       has_benefit_letter: "no"
@@ -34,32 +36,35 @@ cases:
         - wa_court_name_change_petition
         - wa_id_gr34_waiver_no
         - wa_ssa_and_dol_sequence
+        - fed_passport_ssa_sex_marker_litigation
       unlocked_bridge_ids: []
       safety_sensitive: true
 
   - id: WA-ID-03
-    description: DOL sex-marker-only update surfaces self-attested M/F/X rule under WAC 308-104-0140 ($0 gender-only, no court/doctor note)
+    description: DOL sex-marker-only update surfaces self-attested M/F/X rule under WAC 308-104-0140 ($0 gender-only) plus in_court passport warning
     origin: algedonic_report
-    as_of: "2026-12-05"
+    as_of: "2026-12-06"
     inputs:
       id_goal: dol_update
     expect:
       matched_criteria_ids:
         - wa_dol_sex_marker_only
+        - fed_passport_ssa_sex_marker_litigation
       fee_amounts_usd:
         - 0
       has_oververification_warning: true
       safety_sensitive: true
 
   - id: WA-ID-04
-    description: Washington birth-certificate sex designation path surfaces $0 administrative DOH amendment under WAC 246-490-075
+    description: Washington birth-certificate sex designation path surfaces $0 administrative DOH amendment under WAC 246-490-075 plus in_court passport warning
     origin: baseline
-    as_of: "2026-12-05"
+    as_of: "2026-12-06"
     inputs:
       id_goal: birth_record
     expect:
       matched_criteria_ids:
         - wa_doh_birth_sex_designation
+        - fed_passport_ssa_sex_marker_litigation
       fee_amounts_usd:
         - 0
       has_oververification_warning: true

@@ -11,13 +11,13 @@ bridge_ids:
   - or-court-fee-waiver
 cite: ORS 21.682; ORS 21.685
 source_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
-source_retrieved: "2026-12-03"
-form_revision_date: "2026-08"
+source_retrieved: "2026-12-06"
+form_revision_date: "2022-02"
 official_pdf_url: https://www.courts.oregon.gov/forms/Documents/Gen-FeeWaiver-Applic-Decl.pdf
 bundled_pdf_asset: /assets/forms/Gen-FeeWaiver-Applic-Decl.pdf
 bundled_pdf_sha256: da6483363ee0e4f116cfbf1fb6bcb66d44d9c9364301f823477f374d49886bc8
 safety_sensitive: false
-deeming_summary: "Active OHP, SNAP, TANF, SSI, or WIC proof establishes inability to pay under ORS 21.682; detailed wage and bank lines are withheld."
+deeming_summary: null
 shared_computer_warning: null
 required_fields:
   - applicant_full_name
@@ -50,49 +50,37 @@ fields:
     sensitive: false
     placeholder: New petition or case number
   - field_id: benefit_program_enrolled
-    label: Active benefit program proof
-    portal_field_label: Public Assistance Program (OHP/SNAP/TANF/SSI)
+    label: Active benefit program (Section 3 or 7)
+    portal_field_label: Section 3 (OHP/SNAP/TANF/SSI) or Section 7 (WIC)
     input_type: text
     fact_ref: active_means_tested_benefit
     optional: true
     sensitive: false
-    placeholder: OHP, SNAP, TANF, SSI, or WIC
+    placeholder: Check OHP/SNAP/TANF/SSI in Sec. 3; list WIC in Sec. 7
+    help_note: Section 3 checkboxes cover OHP, SNAP, TANF, and SSI; list WIC in Section 7. You still fill out Sections 4–6 sworn totals on the OJD form.
   - field_id: monthly_gross_wages
-    label: Monthly household gross wages
-    portal_field_label: Monthly Gross Income
+    label: Section 4 monthly household income total
+    portal_field_label: Section 4 - Monthly Household Income Total
     input_type: currency
     fact_ref: active_means_tested_benefit
     optional: true
     sensitive: true
-    placeholder: Optional when benefit letter absent
-    deemed_not_required_when:
-      "==":
-        - var: active_means_tested_benefit
-        - true
-    deeming_reason: Not required - withheld under ORS 21.682 benefit deeming
+    placeholder: Sworn total required on OJD form (even with Sec. 3 benefits)
+    help_note: Fill in your sworn Section 4 total on the form; clerks should not demand extra pay stubs when a benefit letter is attached.
   - field_id: bank_account_balances
-    label: Cash and bank account balances
-    portal_field_label: Checking and Savings Balance
+    label: Section 5 cash and bank balance total
+    portal_field_label: Section 5 - Cash and Bank Balances Total
     input_type: currency
     fact_ref: active_means_tested_benefit
     optional: true
     sensitive: true
-    placeholder: Optional when benefit letter absent
-    deemed_not_required_when:
-      "==":
-        - var: active_means_tested_benefit
-        - true
-    deeming_reason: Not required - withheld under ORS 21.682 benefit deeming
+    placeholder: Sworn total required on OJD form (even with Sec. 3 benefits)
+    help_note: Fill in your sworn Section 5 total on the form; clerks should not demand extra bank statements when a benefit letter is attached.
   - field_id: monthly_household_expenses
-    label: Monthly housing and living costs
-    portal_field_label: Monthly Household Expenses
+    label: Section 6 monthly living expenses total
+    portal_field_label: Section 6 - Monthly Living Expenses Total
     input_type: currency
     fact_ref: active_means_tested_benefit
     optional: true
     sensitive: true
-    placeholder: Optional when benefit letter absent
-    deemed_not_required_when:
-      "==":
-        - var: active_means_tested_benefit
-        - true
-    deeming_reason: Not required - withheld under ORS 21.682 benefit deeming
+    placeholder: Sworn total required on OJD form (even with Sec. 3 benefits)

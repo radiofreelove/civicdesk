@@ -10,5 +10,5 @@ volatility: point_in_time
 typical_validity_days: 90
 correction_process:
   summary: File and serve an updated financial declaration or child support worksheet if household income, childcare, or insurance costs change substantially.
-  url: https://www.acf.hhs.gov/css/parents
-last_verified: "2026-12-05"
+  url: https://acf.gov/css/parents
+last_verified: "2026-12-06"

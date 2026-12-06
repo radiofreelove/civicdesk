@@ -19,7 +19,7 @@ support_line:
   text_note: or text START to 88788
 effective_from: "2024-01-01"
 effective_to: null
-last_verified: "2026-12-05"
+last_verified: "2026-12-06"
 notice_matcher: null
 triage_questions:
   - id: safety_goal
@@ -48,9 +48,9 @@ triage_questions:
 criteria:
   - id: or_fapa_petition_2yr
     authority_layer: statute
-    cite: ORS 107.710; ORS 107.718(1), (3), (8); ORS 107.725 (2023 c.140)
+    cite: ORS 107.710; ORS 107.718(1), (3), (8)(a)–(c); ORS 107.725 (2023 c.140)
     source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors107.html
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-06"
     decision_mode: judgment_bound
     discretion:
       authority_holder: Oregon Circuit Court Judge
@@ -76,7 +76,7 @@ criteria:
       fee_label: $0 filing & sheriff service
       fee:
         amount_usd: 0
-        cite: ORS 107.718(8)(c)
+        cite: ORS 107.718(8)(a)–(c)
         effective_from: "2024-01-01"
       channels:
         - in_person
@@ -84,7 +84,7 @@ criteria:
         - phone_711
       official_url: https://www.courts.oregon.gov/programs/family/domestic-violence/Pages/restraining.aspx
       official_label: Get $0 Oregon FAPA forms
-      cover_slip_note: Requesting FAPA restraining order under ORS 107.710 & 107.718. Filing, hearing, sheriff service, and certified copies are $0 under ORS 107.718(8)(b)–(c). Orders and renewals last 2 years (2023 c.140), and mediation is barred (ORS 107.755(2)).
+      cover_slip_note: Requesting FAPA restraining order under ORS 107.710 & 107.718. Filing, hearing, sheriff service, and certified copies are $0 under ORS 107.718(8)(a)–(c). Orders and renewals last 2 years (2023 c.140), and mediation is barred (ORS 107.755(2)).
 
   - id: or_fapa_hearing_clocks
     authority_layer: statute
@@ -117,7 +117,7 @@ criteria:
       fee_label: $0 hearing
       fee:
         amount_usd: 0
-        cite: ORS 107.718(8)(c)
+        cite: ORS 107.718(8)(a)–(c)
         effective_from: "2024-01-01"
       channels:
         - in_person
@@ -238,7 +238,7 @@ criteria:
     authority_layer: statute
     cite: ORS 163.760–163.777; ORS 30.866; ORS 163.738
     source_url: https://www.courts.oregon.gov/programs/family/domestic-violence/Pages/sexual-abuse.aspx
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-06"
     decision_mode: judgment_bound
     discretion:
       authority_holder: Oregon Circuit Court Judge
@@ -271,20 +271,20 @@ criteria:
       fee_label: $0 filing & service
       fee:
         amount_usd: 0
-        cite: ORS 163.763(7); ORS 30.866(7)
+        cite: ORS 163.777(1)(a); ORS 30.866(9)
         effective_from: "2024-01-01"
       channels:
         - in_person
         - online
       official_url: https://www.courts.oregon.gov/programs/family/domestic-violence/Pages/default.aspx
       official_label: Choose $0 OJD order form
-      cover_slip_note: Requesting Sexual Abuse Protective Order (ORS 163.760) or civil Stalking Protective Order (ORS 30.866). Under ORS 163.763(7) and ORS 30.866(7), no filing, service, or hearing fees apply.
+      cover_slip_note: Requesting Sexual Abuse Protective Order (ORS 163.760) or civil Stalking Protective Order (ORS 30.866). Under ORS 163.777(1)(a) and ORS 30.866(9), no filing, service, or hearing fees apply.
 
   - id: or_eppdapa_elder_disability_order
     authority_layer: statute
     cite: ORS 124.005–124.040
     source_url: https://www.courts.oregon.gov/programs/family/domestic-violence/Pages/elderly-abuse.aspx
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-06"
     decision_mode: judgment_bound
     discretion:
       authority_holder: Oregon Circuit Court Judge
@@ -294,7 +294,7 @@ criteria:
       fact_ref: domestic_safety_verification
       legally_sufficient: Sworn EPPDAPA petition showing physical, verbal, neglect, or financial abuse within 180 days against an adult 65+ or person with a disability (ORS 124.010).
       proof_required: []
-      common_oververification: No filing or sheriff service fee applies (ORS 124.010(8)), and caregiver or financial abuse qualifies without a family relationship.
+      common_oververification: No filing or sheriff service fee applies (ORS 124.020(7)(d)), and caregiver or financial abuse qualifies without a family relationship.
       rule_guardrail: Respondent has 30 days after service to request a hearing (ORS 124.020(9)).
     when:
       "==": [{ var: "safety_goal" }, "other_order"]
@@ -306,20 +306,20 @@ criteria:
       fee_label: $0 filing & service
       fee:
         amount_usd: 0
-        cite: ORS 124.010(8)
+        cite: ORS 124.020(7)(d)
         effective_from: "2024-01-01"
       channels:
         - in_person
         - online
       official_url: https://www.courts.oregon.gov/programs/family/domestic-violence/Pages/elderly-abuse.aspx
       official_label: Get $0 EPPDAPA forms
-      cover_slip_note: Requesting Elderly Persons and Persons with Disabilities Abuse Prevention Act (EPPDAPA) restraining order under ORS 124.010 ($0 filing and service under ORS 124.010(8)).
+      cover_slip_note: Requesting Elderly Persons and Persons with Disabilities Abuse Prevention Act (EPPDAPA) restraining order under ORS 124.010 ($0 filing and service under ORS 124.020(7)(d)).
 
   - id: or_doj_acp_substitute_address
     authority_layer: statute
     cite: ORS 192.820–192.868
-    source_url: https://www.doj.state.or.us/crime-victims/victims-resources/victims-services/address-confidentiality-program-acp/
-    source_retrieved: "2026-12-04"
+    source_url: https://www.doj.state.or.us/crime-victims/victims-services/address-confidentiality-program-acp/
+    source_retrieved: "2026-12-06"
     decision_mode: rule_bound
     discretion: null
     verification:
@@ -346,7 +346,7 @@ criteria:
       channels:
         - phone_711
         - in_person
-      official_url: https://www.doj.state.or.us/crime-victims/victims-resources/victims-services/address-confidentiality-program-acp/
+      official_url: https://www.doj.state.or.us/crime-victims/victims-services/address-confidentiality-program-acp/
       official_label: Find Oregon ACP advocate
       cover_slip_note: Presenting Oregon DOJ Address Confidentiality Program (ACP) authorization card under ORS 192.836 and ORS 192.846 requiring acceptance of the designated substitute address.
 
@@ -355,14 +355,14 @@ criteria:
     authority_layer: statute
     cite: Or Laws 2026, ch 61 (HB 4123); ORS 90.453(6)
     source_url: https://www.oregonlegislature.gov/bills_laws/lawsstatutes/2026orLaw0061.pdf
-    source_retrieved: "2026-12-04"
+    source_retrieved: "2026-12-06"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: domestic_safety_verification
-      legally_sufficient: Effective June 5, 2026 (91st day post-sine-die), landlords cannot disclose survivor (ORS 90.449/453/459/VAWA), contact, ID, benefit, or immigration records without written consent or judicial warrant.
+      legally_sufficient: Since June 5, 2026, landlords cannot share survivor (ORS 90.449/453/459/VAWA), contact, ID, benefit, or immigration records without written consent or a judge-signed court warrant.
       proof_required: []
-      common_oververification: Administrative warrants or subpoenas do NOT permit landlord disclosure under Or Laws 2026, ch 61 § 2(2)(b); a court order or judicial warrant is required.
+      common_oververification: Administrative warrants or subpoenas do NOT allow landlord disclosure under Or Laws 2026, ch 61 § 2(2)(b); a court order or judge-signed warrant is required.
       rule_guardrail: Knowing landlord disclosure of protected survivor, benefit, disability, or immigration records owes twice the monthly rent (2x rent, 2026 c.61 § 2(3)).
     when:
       "==": [{ var: "safety_goal" }, "address_privacy"]
@@ -381,4 +381,4 @@ criteria:
         - in_person
       official_url: https://www.oregonlegislature.gov/bills_laws/lawsstatutes/2026orLaw0061.pdf
       official_label: Read 2026 HB 4123
-      cover_slip_note: Under ORS 90.453(6) and Oregon Laws 2026, chapter 61 (HB 4123, eff. June 5, 2026), survivor, contact, benefit, disability, and immigration records are confidential and may not be disclosed without separate written consent or a judicial warrant (2x monthly rent damages).
+      cover_slip_note: Under ORS 90.453(6) and Or. Laws 2026, ch. 61 (HB 4123, eff. June 5, 2026), survivor, contact, benefit, disability, and immigration records are confidential and may not be disclosed without separate written consent or a judge-signed court warrant (2x monthly rent damages).

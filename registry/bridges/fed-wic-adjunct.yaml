@@ -15,7 +15,7 @@ discretion: null
 cite: 7 C.F.R. § 246.7(d)(2)(vi)
 source_url: https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-A/part-246/subpart-C/section-246.7
 also_requires: Pregnant, postpartum, breastfeeding, or child under age 5 living in the state.
-official_url: https://www.fns.usda.gov/wic
+official_url: https://www.fna.usda.gov/wic
 official_label: Find local WIC clinic
 friction_bypassed: Counts as income proof so you skip pay stubs and separate income math.
 cover_slip_text: Attached is current proof of Medicaid, SNAP, or TANF enrollment. Under 7 C.F.R. § 246.7(d)(2)(vi), the applicant is automatically income-eligible for WIC through adjunct eligibility; separate pay stubs or income calculations are not required.
@@ -23,7 +23,7 @@ oververification_warning: WIC clinics must not ask for pay stubs when active Med
 status_note: State residency, categorical status (pregnant/postpartum or child under 5), and nutrition screening still apply. SSI recipients qualify using linked Medicaid coverage.
 effective_from: "1989-11-10"
 effective_to: null
-last_verified: "2026-12-05"
+last_verified: "2026-12-06"
 state_overrides:
   us-or:
     from_label: OHP (Medicaid), SNAP, or TANF

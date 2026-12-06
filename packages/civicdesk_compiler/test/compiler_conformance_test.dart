@@ -604,7 +604,7 @@ void main() {
           ]..sort();
           expect(
             deemingFormIds,
-            equals(['or-ojd-fee-waiver', 'or-wic-adjunct-transfer']),
+            equals(['or-wic-adjunct-transfer']),
           );
           final duplicateCiteRe = RegExp(
             r'\((?:[^()]|\([^()]*\))*(?:ORS|OAR|RCW|WAC|Utah Code|GR|C\.F\.R\.|U\.S\.C\.)(?:[^()]|\([^()]*\))*\)\s*\(',

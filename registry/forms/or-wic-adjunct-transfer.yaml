@@ -1,6 +1,6 @@
 form_id: or-wic-adjunct-transfer
-title: Oregon WIC Adjunctive Eligibility Transfer Sheet
-short_title: WIC adjunct sheet
+title: Oregon WIC Automatic Income Eligibility Transfer Sheet
+short_title: WIC income-skip sheet
 target_type: portal_transfer_sheet
 jurisdiction: us-or
 workflow_ids:
@@ -11,9 +11,9 @@ bridge_ids:
   - fed-wic-adjunct
 cite: 7 C.F.R. § 246.7(d)(2)(vi)
 source_url: https://www.oregon.gov/oha/ph/healthypeoplefamilies/wic/pages/interest-form.aspx
-source_retrieved: "2026-12-03"
+source_retrieved: "2026-12-06"
 safety_sensitive: false
-deeming_summary: Active OHP, SNAP, or TANF confers automatic WIC income eligibility under 7 C.F.R. § 246.7(d)(2)(vi); paystubs and tax returns are withheld.
+deeming_summary: Active OHP, SNAP, or TANF gives automatic WIC income eligibility under 7 C.F.R. § 246.7(d)(2)(vi); pay stubs and tax returns are withheld.
 required_fields:
   - applicant_or_parent_name
   - county_or_zip_code
@@ -46,7 +46,7 @@ fields:
     placeholder: Phone for local WIC clinic scheduling
   - field_id: adjunctive_program_type
     label: Active qualifying program (OHP / SNAP / TANF)
-    portal_field_label: WIC Intake 4 - Adjunctive Program Proof (7 C.F.R. § 246.7)
+    portal_field_label: WIC Intake 4 - Qualifying Benefit Proof (7 C.F.R. § 246.7)
     input_type: text
     fact_ref: active_means_tested_benefit
     optional: false
@@ -61,8 +61,8 @@ fields:
     sensitive: false
     placeholder: Utility bill, lease, or self-attestation if unhoused
   - field_id: paystubs_and_tax_returns
-    label: Household paystubs or federal tax returns
-    portal_field_label: Paystubs and Tax Returns
+    label: Household pay stubs or federal tax returns
+    portal_field_label: Pay Stubs and Tax Returns
     input_type: text
     fact_ref: active_means_tested_benefit
     optional: true
@@ -71,7 +71,7 @@ fields:
       "==":
         - var: active_means_tested_benefit
         - true
-    deeming_reason: Not required - withheld under 7 C.F.R. § 246.7(d)(2)(vi) adjunctive WIC eligibility
+    deeming_reason: Not required - withheld under 7 C.F.R. § 246.7(d)(2)(vi) automatic WIC income rule
   - field_id: employer_wage_verification
     label: Employer wage letter or gross monthly earnings
     portal_field_label: Employer Wage Letter
@@ -83,4 +83,4 @@ fields:
       "==":
         - var: active_means_tested_benefit
         - true
-    deeming_reason: Not required - withheld under 7 C.F.R. § 246.7(d)(2)(vi) adjunctive WIC eligibility
+    deeming_reason: Not required - withheld under 7 C.F.R. § 246.7(d)(2)(vi) automatic WIC income rule

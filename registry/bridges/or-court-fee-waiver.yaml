@@ -16,16 +16,16 @@ decision_mode: judgment_bound
 discretion:
   authority_holder: Oregon Circuit Court Judge or Trial Court Administrator
   bounds: Under ORS 21.682(1)–(4), a judge or court administrator may waive or defer filing and sheriff service fees (ORS 21.300(1)(a)) on inability to pay; ORS 3.425(6)(b) bars excluding indigent parents from mandatory parenting classes.
-  required_record: Free OJD Fee Deferral or Waiver Application with benefit letter or income declaration
+  required_record: Free OJD Fee Deferral or Waiver Application (Sec. 3 OHP/SNAP/TANF/SSI or Sec. 7 WIC, plus sworn Sec. 4–6 totals)
 cite: ORS 21.682; ORS 21.300(1)(a); ORS 3.425(6)(b)
 source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors021.html
 also_requires: Filing or answering an Oregon eviction ($88), family ($301/$167/$56), small-claims ($57/$102), or name-change ($124) case.
 official_url: https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx
 official_label: Get court fee waiver forms
-friction_bypassed: Supports waiving or deferring civil filing fees, sheriff service fees, and mandatory parenting-class fees without extra bank statements.
-cover_slip_text: Attached is active OHP/Medicaid, SNAP, TANF, SSI, or WIC proof with the $0 Fee Deferral or Waiver Application (ORS 21.685). Under ORS 21.682 and ORS 21.300(1)(a), I request waiver (or deferral) of filing and sheriff service fees based on inability to pay, and indigent parenting-class access under ORS 3.425(6)(b).
-oververification_warning: Clerks should not ask for medical diagnoses or full bank statements when an active benefit letter is attached, and parenting-class providers cannot exclude indigent parents.
-status_note: The court may waive ($0) or defer (pay later) fees; you have a statutory right to judge review if an administrator denies your request (ORS 21.682(2)). Income-only applications are also $0.
+friction_bypassed: Supports waiving or deferring filing, sheriff service, and class fees; fill sworn form totals without extra bank statements.
+cover_slip_text: Attached is active OHP/Medicaid, SNAP, TANF, SSI, or WIC proof with my completed $0 OJD Fee Deferral or Waiver Application (ORS 21.685; Sec. 3 covers OHP/SNAP/TANF/SSI, Sec. 7 covers WIC, with sworn Sec. 4–6 totals completed). I request waiver or deferral of filing and sheriff fees (ORS 21.682; 21.300(1)(a)) and class access (ORS 3.425(6)(b)).
+oververification_warning: Complete sworn Sections 4–6 totals on the OJD form, but clerks should not demand extra pay stubs, full bank statements, or medical records beyond the form.
+status_note: Check OHP/SNAP/TANF/SSI in Section 3 (list WIC in Section 7) and complete sworn Sections 4–6 totals; you have a right to judge review if denied (ORS 21.682(2)).
 effective_from: "2007-09-01"
 effective_to: null
-last_verified: "2026-12-05"
+last_verified: "2026-12-06"

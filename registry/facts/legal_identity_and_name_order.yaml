@@ -1,14 +1,14 @@
 fact_id: legal_identity_and_name_order
-label: Court name order
-plain_description: Certified Oregon circuit court general judgment changing a legal name or sex designation.
+label: Court name or ID order
+plain_description: Certified state court name or sex-designation judgment, vital record amendment, or official homelessness ID fee-waiver form.
 authoritative_source:
-  agency: Oregon Judicial Department (Circuit Court)
-  system: General Judgment of Name or Sex Change (ORS 33.410)
-  url: https://www.courts.oregon.gov/programs/family/forms/pages/name-sex-change.aspx
+  agency: State Trial Court, Vital Records, or Driver Licensing Agency
+  system: Certified Court Judgment, Vital Record, or State ID Record
+  url: https://www.ssa.gov/life-events/change-name
 verification_mechanism: court_order
 volatility: permanent
 typical_validity_days: null
 correction_process:
-  summary: File a motion to correct a clerical error with the circuit court clerk that issued the judgment.
-  url: https://www.courts.oregon.gov/programs/family/forms/pages/name-sex-change.aspx
-last_verified: "2026-12-01"
+  summary: File a motion to correct clerical errors with the issuing court clerk, or submit an amendment or provider verification to your state vital records or licensing agency.
+  url: https://www.ssa.gov/life-events/change-name
+last_verified: "2026-12-06"

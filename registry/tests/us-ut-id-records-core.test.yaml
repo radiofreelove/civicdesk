@@ -2,9 +2,9 @@ suite_id: us-ut-id-records-core-conformance
 workflow_id: us-ut-id-records-core
 cases:
   - id: UT-ID-01
-    description: Utah District Court adult name change with benefit letter surfaces DOC Offender Registry prerequisite, § 78A-2-302 waiver, and SSA ($0) -> Utah DLD ($23) sequence
+    description: Utah District Court adult name change with benefit letter surfaces DOC Offender Registry prerequisite, § 78A-2-302 waiver, SSA ($0) -> Utah DLD ($23) sequence, and passport warning
     origin: baseline
-    as_of: "2026-12-05"
+    as_of: "2026-12-06"
     inputs:
       id_goal: court_name
       has_benefit_letter: "yes"
@@ -13,9 +13,11 @@ cases:
         - ut_court_name_change_42_1_1
         - ut_id_waiver_yes
         - ut_ssa_and_dld_sequence
+        - fed_passport_ssa_sex_marker_litigation
       decision_modes:
         - judgment_bound
         - rule_bound
+        - in_court
       fee_amounts_usd:
         - 375
         - 0
@@ -26,9 +28,9 @@ cases:
       safety_sensitive: true
 
   - id: UT-ID-02
-    description: Utah District Court adult name change without benefit letter surfaces <=150% FPL § 78A-2-302 option without unlocking benefit bridge
+    description: Utah District Court adult name change without benefit letter surfaces <=150% FPL § 78A-2-302 option and passport warning without unlocking benefit bridge
     origin: baseline
-    as_of: "2026-12-05"
+    as_of: "2026-12-06"
     inputs:
       id_goal: court_name
       has_benefit_letter: "no"
@@ -37,13 +39,14 @@ cases:
         - ut_court_name_change_42_1_1
         - ut_id_waiver_no
         - ut_ssa_and_dld_sequence
+        - fed_passport_ssa_sex_marker_litigation
       unlocked_bridge_ids: []
       safety_sensitive: true
 
   - id: UT-ID-03
-    description: Utah § 26B-8-111 sex-designation petition with benefit letter discloses clinical-evidence + 6-month requirement and birth-record amendment history note
+    description: Utah § 26B-8-111 sex-designation petition with benefit letter discloses clinical-evidence + 6-month requirement, birth-record amendment history note, and passport warning
     origin: algedonic_report
-    as_of: "2026-12-05"
+    as_of: "2026-12-06"
     inputs:
       id_goal: sex_designation
       has_benefit_letter: "yes"
@@ -51,17 +54,19 @@ cases:
       matched_criteria_ids:
         - ut_sex_designation_26b_8_111
         - ut_id_waiver_yes
+        - fed_passport_ssa_sex_marker_litigation
       decision_modes:
         - judgment_bound
+        - in_court
       unlocked_bridge_ids:
         - ut-court-fee-waiver
       has_oververification_warning: true
       safety_sensitive: true
 
   - id: UT-ID-04
-    description: Utah § 26B-8-111 sex-designation petition without benefit letter omits benefit bridge
+    description: Utah § 26B-8-111 sex-designation petition without benefit letter omits benefit bridge and preserves passport warning
     origin: baseline
-    as_of: "2026-12-05"
+    as_of: "2026-12-06"
     inputs:
       id_goal: sex_designation
       has_benefit_letter: "no"
@@ -69,6 +74,7 @@ cases:
       matched_criteria_ids:
         - ut_sex_designation_26b_8_111
         - ut_id_waiver_no
+        - fed_passport_ssa_sex_marker_litigation
       unlocked_bridge_ids: []
       safety_sensitive: true
 

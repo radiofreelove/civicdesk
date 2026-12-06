@@ -5,9 +5,9 @@ observed_date: "2026-10-30"
 actor_type: federal_litigation
 actor_label: CMS Medicaid Interim Rule (42 C.F.R. § 435.554)
 observed_practice: Interim final rule added an extra requirement that medical frailty must significantly impair ability to work for expansion exemption eligibility.
-legal_requirement: On Oct. 29, 2026 in Commonwealth of Massachusetts v. Oz (No. 1:26-cv-12962, D. Mass.), the court vacated 42 C.F.R. § 435.554(c)(5)(i) while leaving five frailty categories and 12-month claims lookback intact.
-cite: Commonwealth of Massachusetts v. Oz, No. 1:26-cv-12962 (D. Mass. Oct. 29, 2026); 42 C.F.R. § 435.554
+legal_requirement: Mass. v. Oz (1:26-cv-12962, Oct. 29, 2026) vacated § 435.554(c)(5)(i) but upheld the Jan. 1, 2028 self-attestation cap; CMS SMD #26-006 gave a 6-month hold-harmless; OR/WA/MN/NM filed Oregon v. Oz (6:26-cv-02435, Nov. 5, 2026).
+cite: Commonwealth of Massachusetts v. Oz, No. 1:26-cv-12962 (D. Mass. Oct. 29, 2026); State of Oregon v. Oz, No. 6:26-cv-02435 (D. Or., filed Nov. 5, 2026); CMS SMD #26-006 (Nov. 13, 2026); 42 C.F.R. § 435.554
 source_url: https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-F/subject-group-ECFRae6babdeed513af/section-435.554
 resolution_status: monitoring_in_court
-resolution_summary: Marked community-engagement criterion Rule in court with Mass. v. Oz vacatur details, plus automated CourtListener docket 1:26-cv-12962 tracking.
+resolution_summary: Marked community-engagement criterion Rule in court with Mass. v. Oz vacatur + upheld Jan. 1, 2028 self-attestation cap, CMS SMD #26-006 hold-harmless, and CourtListener tracking for 1:26-cv-12962 & 6:26-cv-02435.
 conformance_test_case: OR-BEN-11
