@@ -577,7 +577,23 @@ var container=btn.closest(".cd-details-body");
 var slip=container?container.querySelector(".cd-cover-slip"):null;
 var statusEl=container?container.querySelector("[data-cd-copy-status]"):null;
 if(!slip)return;
-var parts=Array.prototype.slice.call(slip.querySelectorAll("p:not(.cd-slip-blanks):not(.cd-slip-heading)")).map(function(p){return (p.textContent||"").trim();}).filter(Boolean);
+var isBi=slip.getAttribute("data-cd-bilingual")==="true";
+var parts=[];
+Array.prototype.slice.call(slip.querySelectorAll("p:not(.cd-slip-blanks):not(.cd-slip-heading)")).forEach(function(p){
+var enEl=p.querySelector(".cd-slip-en"),esEl=p.querySelector(".cd-slip-es");
+if(enEl||esEl){
+var enTxt=(enEl?enEl.textContent:"").trim(),esTxt=(esEl?esEl.textContent:"").trim();
+if(isBi&&esTxt){
+parts.push(esTxt);
+if(enTxt)parts.push("English: "+enTxt);
+}else if(enTxt){
+parts.push(enTxt);
+}
+}else{
+var txt=(p.textContent||"").trim();
+if(txt)parts.push(txt);
+}
+});
 copyTextLocal(parts.join("\n\n")).then(function(){if(statusEl)statusEl.textContent="Copied cover slip text.";}).catch(function(){if(statusEl)statusEl.textContent="Select and copy the text above.";});
 });
 });
@@ -586,30 +602,10 @@ btn.addEventListener("click",function(){
 var container=btn.closest(".cd-details-body");
 var slip=container?container.querySelector(".cd-cover-slip"):null;
 if(!slip)return;
-var headEl=slip.querySelector(".cd-slip-heading strong");
-var blanksEl=slip.querySelector(".cd-slip-blanks");
-var bodyEls=slip.querySelectorAll("p:not(.cd-slip-blanks):not(.cd-slip-heading)");
-var bodyEl=bodyEls[0];
-if(!bodyEl||!headEl||!blanksEl)return;
-if(!slip.hasAttribute("data-orig-head")){
-var enEl=bodyEl.querySelector(".cd-slip-en");
-slip.setAttribute("data-orig-head",headEl.textContent||"");
-slip.setAttribute("data-orig-body",bodyEl.textContent||"");
-slip.setAttribute("data-orig-en",enEl?(enEl.textContent||""):(bodyEl.textContent||""));
-slip.setAttribute("data-orig-blanks",blanksEl.textContent||"");
-}
 var nextOn=btn.getAttribute("aria-pressed")!=="true";
 btn.setAttribute("aria-pressed",nextOn?"true":"false");
-if(nextOn){
-var cites=slip.getAttribute("data-cd-slip-cites")||"applicable law";
-headEl.textContent="Hoja de portada legal biling\u00FCe / Bilingual legal cover slip:";
-bodyEl.textContent="Espa\u00F1ol (resumen para usted): Presento esta solicitud o constancia escrita conforme a "+cites+"; solicito confirmaci\u00F3n escrita y aviso de mis derechos de apelaci\u00F3n o audiencia. / English (for clerk or agency): "+(slip.getAttribute("data-orig-en")||"");
-blanksEl.textContent="Nombre / Name: __________________ \u00A0 Fecha / Date: ____________ \u00A0 Caso / Case #: ______________";
-}else{
-headEl.textContent=slip.getAttribute("data-orig-head")||"";
-bodyEl.textContent=slip.getAttribute("data-orig-body")||"";
-blanksEl.textContent=slip.getAttribute("data-orig-blanks")||"";
-}
+if(nextOn)slip.setAttribute("data-cd-bilingual","true");
+else slip.removeAttribute("data-cd-bilingual");
 });
 });
 document.querySelectorAll("[data-cd-branch-group]").forEach(function(group,gIdx){

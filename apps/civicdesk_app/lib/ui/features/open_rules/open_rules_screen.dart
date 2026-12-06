@@ -111,7 +111,7 @@ class OpenRulesScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    '${fact.plainDescription} (${fact.verificationMechanism})',
+                    '${fact.plainDescription} (${_formatVerificationMechanism(fact.verificationMechanism)})',
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                   const SizedBox(height: 6),
@@ -270,4 +270,24 @@ class OpenRulesScreen extends StatelessWidget {
       ],
     );
   }
+
+  static String _formatVerificationMechanism(String raw) => switch (raw) {
+    'electronic_data_match' => 'Electronic agency match',
+    'official_award_letter' => 'Official award letter',
+    'certified_copy' => 'Certified copy',
+    'court_order' => 'Court order',
+    'self_attestation' => 'Self-attestation',
+    'signed_credential' => 'Signed credential',
+    'written_notice' => 'Written notice',
+    _ => raw
+        .split('_')
+        .where((part) => part.isNotEmpty)
+        .map(
+          (part) =>
+              part == raw.split('_').firstWhere((p) => p.isNotEmpty, orElse: () => '')
+              ? '${part[0].toUpperCase()}${part.substring(1)}'
+              : part,
+        )
+        .join(' '),
+  };
 }

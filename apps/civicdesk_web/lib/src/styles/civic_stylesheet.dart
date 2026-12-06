@@ -1470,6 +1470,26 @@ abstract final class CivicStylesheet {
         ('border-top', '1px solid var(--border-subtle)'),
         ('font-size', 'var(--text-sm)'),
       ]).render(),
+      const _CssBlock('.cd-slip-es,.cd-slip-bilingual-only', [
+        ('display', 'none'),
+      ]).render(),
+      const _CssBlock(
+        '.cd-cover-slip[data-cd-bilingual="true"] .cd-slip-es,:root:not([data-cd-js="true"]) .cd-slip-es',
+        [('display', 'block'), ('margin-block-end', '0.45rem')],
+      ).render(),
+      const _CssBlock(
+        '.cd-cover-slip[data-cd-bilingual="true"] .cd-slip-bilingual-only,:root:not([data-cd-js="true"]) .cd-slip-bilingual-only',
+        [('display', 'inline')],
+      ).render(),
+      const _CssBlock(
+        '.cd-cover-slip[data-cd-bilingual="true"] .cd-slip-en-only,:root:not([data-cd-js="true"]) .cd-slip-en-only',
+        [('display', 'none')],
+      ).render(),
+      const _CssBlock('[data-cd-slip-bilingual][aria-pressed="true"]', [
+        ('background', 'var(--accent-soft)'),
+        ('color', 'var(--rule-ink)'),
+        ('border', '2px solid var(--accent-primary)'),
+      ]).render(),
 
       // Bridges static filter nav
       const _CssBlock('.cd-filter-nav', [
@@ -1860,7 +1880,7 @@ abstract final class CivicStylesheet {
         ]),
         _CssBlock('.cd-auth-mixed', [('border', '2px solid ButtonText')]),
         _CssBlock(
-          '.cd-nav a[aria-current="page"],.cd-seg-btn[aria-checked="true"],.cd-seg-btn[aria-current="page"],.cd-theme-option[aria-pressed="true"],.cd-card[id]:target',
+          '.cd-nav a[aria-current="page"],.cd-seg-btn[aria-checked="true"],.cd-seg-btn[aria-current="page"],.cd-theme-option[aria-pressed="true"],[data-cd-slip-bilingual][aria-pressed="true"],.cd-card[id]:target',
           [('border', '2px solid Highlight')],
         ),
         _CssBlock(':focus-visible', [('outline', '3px solid Highlight')]),

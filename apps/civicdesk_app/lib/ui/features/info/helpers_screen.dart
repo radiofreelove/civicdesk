@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/civic_theme.dart';
 import '../../core/widgets/civic_icon.dart';
 import '../../core/widgets/external_link_launcher.dart';
+import '../../core/widgets/state_switcher_bar.dart';
 
 /// Helper, Librarian & Caseworker Guide with scannable ISO/IEC 18004 QR Code
 /// generated directly from [QrEncoder] in `packages/civicdesk_core`.
@@ -16,16 +17,19 @@ class HelpersScreen extends StatelessWidget {
     required this.bundle,
     required this.launcher,
     this.jurisdiction = JurisdictionRegistry.defaultJurisdiction,
+    this.onSelectJurisdiction,
     super.key,
   });
 
   final CivicRegistryBundle bundle;
   final CivicExternalLauncher launcher;
   final JurisdictionConfig jurisdiction;
+  final ValueChanged<JurisdictionConfig>? onSelectJurisdiction;
 
   @override
   Widget build(BuildContext context) {
     final palette = CivicPaletteExtension.of(context);
+    final activeStates = bundle.activeJurisdictions;
     const steward = JurisdictionRegistry.steward;
     final qrSvg = QrEncoder.renderSvg(
       steward.siteOrigin,
@@ -53,6 +57,14 @@ class HelpersScreen extends StatelessWidget {
           style: Theme.of(context).textTheme.bodyMedium
               ?.copyWith(color: palette.inkSecondary),
         ),
+        if (activeStates.length > 1 && onSelectJurisdiction != null) ...[
+          const SizedBox(height: 14),
+          StateSwitcherBar(
+            activeStates: activeStates,
+            selectedCode: jurisdiction.code,
+            onSelectJurisdiction: onSelectJurisdiction,
+          ),
+        ],
         const SizedBox(height: 16),
         Card(
           child: Padding(
@@ -85,9 +97,10 @@ class HelpersScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 10),
                       OutlinedButton.icon(
+                        key: const Key('open-flyer-btn'),
                         onPressed: () => launcher.openUrl(
                           context,
-                          '${steward.siteOrigin}/helpers/flyer/',
+                          '${steward.siteOrigin}/${jurisdiction.slugPrefix}/helpers/flyer/',
                         ),
                         icon: CivicIcon(
                           'printer',
@@ -246,7 +259,7 @@ class _FlyerPreviewCard extends StatelessWidget {
       jurisdiction.code,
     );
     final bridgesSummary =
-        'Use an active $medicaidLabel, SNAP, TANF, SSI, WIC, LIHEAP, MSP, or $poLabel record to skip repeat checks or waive court fees.';
+        'Use an active $medicaidLabel, SNAP, TANF, SSI, WIC, LIHEAP, MSP, or $poLabel record to skip repeat checks or ask to waive court fees.';
 
     Widget buildItem(
       String iconName,

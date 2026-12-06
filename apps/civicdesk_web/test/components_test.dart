@@ -53,6 +53,17 @@ void main() {
       expect(css, contains('.cd-qr-box{'));
       expect(css, contains('.cd-flyer{color-scheme:only light;'));
       expect(css, contains('background:#FFFFFF'));
+      expect(css, contains('.cd-slip-es,.cd-slip-bilingual-only{display:none}'));
+      expect(
+        css,
+        contains(
+          '.cd-cover-slip[data-cd-bilingual="true"] .cd-slip-es,:root:not([data-cd-js="true"]) .cd-slip-es{display:block;margin-block-end:0.45rem}',
+        ),
+      );
+      expect(
+        css,
+        contains('[data-cd-slip-bilingual][aria-pressed="true"]'),
+      );
     });
 
     test(
@@ -625,6 +636,275 @@ void main() {
             throwsArgumentError,
           );
         }
+      },
+    );
+
+    test(
+      'Bilingual cover slips preserve lang="es", unify landlord/bridge Spanish fallback, enforce passport stay safety guard, and preserve DOM in JS',
+      () async {
+        const landlordCriterion = RuleCriterion(
+          id: 'or_landlord_notice',
+          authorityLayer: AuthorityLayer.statute,
+          cite: 'ORS 90.394',
+          sourceUrl: 'https://www.oregonlegislature.gov/bills_laws/ors/ors090.html',
+          sourceRetrieved: '2026-12-01',
+          decisionMode: DecisionMode.ruleBound,
+          discretion: null,
+          verification: CriterionVerification(
+            factRef: 'landlord_written_notice',
+            legallySufficient: 'Written cure tender',
+            proofRequired: [],
+            commonOververification: null,
+          ),
+          when: <String, Object?>{},
+          actionStep: ActionStep(
+            order: 1,
+            label: 'Pay rent before notice deadline',
+            feeLabel: 'Rent owed',
+            channels: [ChannelId.inPerson],
+            coverSlipNote: 'Tenant tenders full unpaid rent under ORS 90.394.',
+          ),
+        );
+
+        const landlordWorkflow = RuleWorkflow(
+          workflowId: 'us-or-renters-sample',
+          homeOrder: 1,
+          domain: DomainId.rentersHousing,
+          jurisdiction: 'us-or',
+          jurisdictionLabel: 'Oregon',
+          slug: 'or/renters',
+          title: 'Oregon Renters Sample',
+          shortTitle: 'Renters',
+          homeCue: 'Eviction, deposits',
+          summaryLine: 'Summary',
+          icon: IconName.home,
+          safetySensitive: false,
+          effectiveFrom: '2026-01-01',
+          effectiveTo: null,
+          lastVerified: '2026-12-01',
+          triageQuestions: [],
+          criteria: [landlordCriterion],
+        );
+
+        final landlordHtml = await JasprStaticRenderer.renderDocument(
+          ActionPassPage(
+            workflow: landlordWorkflow,
+            evaluation: evaluateWorkflow(
+              landlordWorkflow,
+              const <String, String>{},
+              '2026-12-03',
+              const <String, LegalBridge>{},
+            ),
+            chips: const [],
+            passId: 'landlord',
+            routePath: '/or/renters/',
+            assets: assets,
+          ),
+        );
+        expect(landlordHtml, contains('<span lang="es">Español</span> / Bilingual'));
+        expect(
+          landlordHtml,
+          contains(
+            '<span lang="es">Hoja de presentación legal bilingüe</span> / Bilingual legal cover slip:',
+          ),
+        );
+        expect(
+          landlordHtml,
+          contains(
+            'Español (resumen): Presento este aviso o solicitud por escrito conforme a ORS 90.394. Solicito confirmación por escrito de recibo y de los próximos pasos.',
+          ),
+        );
+        expect(landlordHtml, isNot(contains('apelación o audiencia')));
+        expect(
+          landlordHtml,
+          contains('<span lang="es">N.º de caso o ID</span> / Case or ID #: ______________'),
+        );
+
+        // BridgesPage parity
+        const sampleBridge = LegalBridge(
+          bridgeId: 'or-sample-bridge',
+          displayOrder: 1,
+          rung: 5,
+          jurisdiction: 'us-or',
+          fromProofs: [ProofToken.medicaid],
+          fromLabel: 'OHP / Medicaid',
+          toProgram: 'OJD Fee Waiver',
+          toLabel: 'Court fee waiver',
+          unlockChip: 'Ask for court fee waiver',
+          decisionMode: DecisionMode.ruleBound,
+          cite: 'ORS 21.682',
+          sourceUrl: 'https://www.oregonlegislature.gov/bills_laws/ors/ors021.html',
+          alsoRequires: 'Fee waiver form',
+          officialUrl: 'https://www.courts.oregon.gov/forms/Pages/fee-waiver.aspx',
+          officialLabel: 'Oregon Courts',
+          frictionBypassed: 'Proves inability to pay',
+          coverSlipText: 'Applicant receives OHP under ORS 21.682.',
+          effectiveFrom: '2026-01-01',
+          effectiveTo: null,
+          lastVerified: '2026-12-01',
+        );
+        final bridgesHtml = await JasprStaticRenderer.renderDocument(
+          const BridgesPage(
+            allBridges: [sampleBridge],
+            displayedBridges: [sampleBridge],
+            activeProof: null,
+            availableProofs: [ProofToken.medicaid],
+            routePath: '/or/bridges/',
+            assets: assets,
+          ),
+        );
+        expect(bridgesHtml, contains('<span lang="es">Español</span> / Bilingual'));
+        expect(
+          bridgesHtml,
+          contains(
+            'Español (resumen): Presento este aviso o solicitud por escrito conforme a ORS 21.682. Solicito confirmación por escrito de recibo y de los próximos pasos.',
+          ),
+        );
+        expect(bridgesHtml, isNot(contains('apelación o audiencia')));
+
+        // Passport stay safety guard (fed_passport_orr_stay and fed_passport_ssa_sex_marker_litigation)
+        for (final passportId in const [
+          'fed_passport_orr_stay',
+          'fed_passport_ssa_sex_marker_litigation',
+        ]) {
+          final passportCrit = RuleCriterion(
+            id: passportId,
+            authorityLayer: AuthorityLayer.courtOrder,
+            cite:
+                'EO 14168; Trump v. Orr, No. 25A319 (U.S. Nov. 6, 2025); Orr v. Trump, No. 1:25-cv-10313 (D. Mass.)',
+            sourceUrl:
+                'https://travel.state.gov/en/passports/renew-replace/change-correct-passport.html',
+            sourceRetrieved: '2026-12-04',
+            decisionMode: DecisionMode.inCourt,
+            discretion: null,
+            verification: const CriterionVerification(
+              factRef: 'ssa_identity_record',
+              legallySufficient: 'Use Form SS-5.',
+              proofRequired: [],
+              commonOververification: null,
+            ),
+            when: const <String, Object?>{},
+            actionStep: const ActionStep(
+              order: 1,
+              label: 'Existing updated/X passports stay valid until expiration',
+              feeLabel: 'Rule in court',
+              channels: [ChannelId.online],
+              coverSlipNote:
+                  'Under EO 14168 and Trump v. Orr, do not mail unexpired passports.',
+            ),
+          );
+          const courtCrit = RuleCriterion(
+            id: 'or_name_order',
+            authorityLayer: AuthorityLayer.statute,
+            cite: 'ORS 33.410',
+            sourceUrl: 'https://www.oregonlegislature.gov/bills_laws/ors/ors033.html',
+            sourceRetrieved: '2026-12-01',
+            decisionMode: DecisionMode.ruleBound,
+            discretion: null,
+            verification: CriterionVerification(
+              factRef: 'legal_identity_and_name_order',
+              legallySufficient: 'Circuit court judgment',
+              proofRequired: [],
+              commonOververification: null,
+            ),
+            when: <String, Object?>{},
+            actionStep: ActionStep(
+              order: 2,
+              label: 'File name change petition',
+              feeLabel: '\$124 or waiver',
+              channels: [ChannelId.inPerson],
+              coverSlipNote: 'Name change judgment under ORS 33.410.',
+            ),
+          );
+
+          final soloWf = RuleWorkflow(
+            workflowId: 'us-or-passport-solo-$passportId',
+            homeOrder: 1,
+            domain: DomainId.courtsAndRecords,
+            jurisdiction: 'us-or',
+            jurisdictionLabel: 'Oregon',
+            slug: 'or/id-records',
+            title: 'ID Roadmap',
+            shortTitle: 'Name & ID',
+            homeCue: 'Orders',
+            summaryLine: 'Summary',
+            icon: IconName.idCard,
+            safetySensitive: true,
+            effectiveFrom: '2026-01-01',
+            effectiveTo: null,
+            lastVerified: '2026-12-04',
+            triageQuestions: [],
+            criteria: [passportCrit],
+          );
+          final soloHtml = await JasprStaticRenderer.renderDocument(
+            ActionPassPage(
+              workflow: soloWf,
+              evaluation: evaluateWorkflow(
+                soloWf,
+                const <String, String>{},
+                '2026-12-04',
+                const <String, LegalBridge>{},
+              ),
+              chips: const [],
+              passId: 'passport-solo',
+              routePath: '/or/id-records/',
+              assets: assets,
+            ),
+          );
+          expect(
+            soloHtml,
+            contains(
+              'Español (resumen): Aviso sobre pasaportes: No envíe por correo un pasaporte vigente con marcador de sexo actualizado o marcador X; los pasaportes existentes siguen siendo válidos hasta su vencimiento.',
+            ),
+          );
+          expect(soloHtml, isNot(contains('conforme a EO 14168')));
+
+          final comboWf = RuleWorkflow(
+            workflowId: 'us-or-passport-combo-$passportId',
+            homeOrder: 1,
+            domain: DomainId.courtsAndRecords,
+            jurisdiction: 'us-or',
+            jurisdictionLabel: 'Oregon',
+            slug: 'or/id-records',
+            title: 'ID Roadmap',
+            shortTitle: 'Name & ID',
+            homeCue: 'Orders',
+            summaryLine: 'Summary',
+            icon: IconName.idCard,
+            safetySensitive: true,
+            effectiveFrom: '2026-01-01',
+            effectiveTo: null,
+            lastVerified: '2026-12-04',
+            triageQuestions: [],
+            criteria: [courtCrit, passportCrit],
+          );
+          final comboHtml = await JasprStaticRenderer.renderDocument(
+            ActionPassPage(
+              workflow: comboWf,
+              evaluation: evaluateWorkflow(
+                comboWf,
+                const <String, String>{},
+                '2026-12-04',
+                const <String, LegalBridge>{},
+              ),
+              chips: const [],
+              passId: 'passport-combo',
+              routePath: '/or/id-records/',
+              assets: assets,
+            ),
+          );
+          expect(
+            comboHtml,
+            contains(
+              'Español (resumen): Presento este aviso o solicitud por escrito conforme a ORS 33.410. Solicito confirmación por escrito de recibo y de los próximos pasos. Aviso sobre pasaportes: No envíe por correo un pasaporte vigente con marcador de sexo actualizado o marcador X; los pasaportes existentes siguen siendo válidos hasta su vencimiento.',
+            ),
+          );
+          expect(comboHtml, isNot(contains('conforme a ORS 33.410; EO 14168')));
+        }
+
+        // progressiveClientJs toggles data-cd-bilingual without overwriting bodyEl.textContent
+        expect(progressiveClientJs, contains('data-cd-bilingual'));
+        expect(progressiveClientJs, isNot(contains('bodyEl.textContent=')));
       },
     );
   });

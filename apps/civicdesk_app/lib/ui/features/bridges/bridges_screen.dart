@@ -6,6 +6,7 @@ import '../../core/theme/civic_theme.dart';
 import '../../core/widgets/authority_pill.dart';
 import '../../core/widgets/civic_icon.dart';
 import '../../core/widgets/external_link_launcher.dart';
+import '../../core/widgets/state_switcher_bar.dart';
 
 /// Filterable Rung 5 (proof reuse) and Rung 6 (automatic data match) Legal
 /// Bridges screen powered directly by [findUnlockedBridgesByProofs].
@@ -14,6 +15,7 @@ class BridgesScreen extends StatefulWidget {
     required this.bundle,
     required this.launcher,
     this.jurisdiction = JurisdictionRegistry.defaultJurisdiction,
+    this.onSelectJurisdiction,
     this.highlightedBridgeId,
     this.asOfOverride,
     super.key,
@@ -22,6 +24,7 @@ class BridgesScreen extends StatefulWidget {
   final CivicRegistryBundle bundle;
   final CivicExternalLauncher launcher;
   final JurisdictionConfig jurisdiction;
+  final ValueChanged<JurisdictionConfig>? onSelectJurisdiction;
   final String? highlightedBridgeId;
   final String? asOfOverride;
 
@@ -76,6 +79,7 @@ class _BridgesScreenState extends State<BridgesScreen> {
   @override
   Widget build(BuildContext context) {
     final palette = CivicPaletteExtension.of(context);
+    final activeStates = widget.bundle.activeJurisdictions;
     final jurCode = widget.jurisdiction.code;
     final asOf =
         widget.asOfOverride ??
@@ -116,6 +120,14 @@ class _BridgesScreenState extends State<BridgesScreen> {
           style: Theme.of(context).textTheme.bodyMedium
               ?.copyWith(color: palette.inkSecondary),
         ),
+        if (activeStates.length > 1 && widget.onSelectJurisdiction != null) ...[
+          const SizedBox(height: 14),
+          StateSwitcherBar(
+            activeStates: activeStates,
+            selectedCode: jurCode,
+            onSelectJurisdiction: widget.onSelectJurisdiction,
+          ),
+        ],
         const SizedBox(height: 14),
         DecoratedBox(
           decoration: BoxDecoration(
@@ -356,88 +368,108 @@ class _BridgesScreenState extends State<BridgesScreen> {
               ),
             ],
             const SizedBox(height: 10),
-            ExpansionTile(
-              key: Key('bridge-cover-slip-${bridge.bridgeId}'),
-              tilePadding: EdgeInsets.zero,
-              shape: const Border(),
-              collapsedShape: const Border(),
-              title: const Text(
-                'Legal cover slip',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-              ),
-              childrenPadding: const EdgeInsets.only(bottom: 8),
-              expandedCrossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (bridge.discretion case final disc?) ...[
-                  Text(
-                    'Decision maker (${disc.authorityHolder}): ${disc.bounds}',
-                    style: Theme.of(context).textTheme.bodySmall,
+            Builder(
+              builder: (context) {
+                final isBilingual = _bilingualBridgeIds.contains(bridge.bridgeId);
+                final headingText = isBilingual
+                    ? 'Hoja de presentaci\u00F3n legal biling\u00FCe / Bilingual legal cover slip:'
+                    : 'Cover slip (printed law-citation sheet to attach to your form or notice):';
+                final blanksText = isBilingual
+                    ? 'Nombre / Name: __________________   Fecha / Date: ____________   N.\u00BA de caso o ID / Case or ID #: ______________'
+                    : 'Name: ________________________   Date: ______________   Case / ID #: __________________';
+                final spanishSummary =
+                    'Espa\u00F1ol (resumen): Presento este aviso o solicitud por escrito conforme a ${bridge.cite}. Solicito confirmaci\u00F3n por escrito de recibo y de los pr\u00F3ximos pasos.';
+                final slipBody = isBilingual
+                    ? '$spanishSummary\n\nEnglish: ${bridge.coverSlipText}'
+                    : bridge.coverSlipText;
+
+                return ExpansionTile(
+                  key: Key('bridge-cover-slip-${bridge.bridgeId}'),
+                  tilePadding: EdgeInsets.zero,
+                  shape: const Border(),
+                  collapsedShape: const Border(),
+                  title: const Text(
+                    'Legal cover slip',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                   ),
-                  const SizedBox(height: 8),
-                ],
-                Text(
-                  _bilingualBridgeIds.contains(bridge.bridgeId)
-                      ? 'Español (resumen para usted): Presento esta constancia '
-                            'escrita conforme a ${bridge.cite}; solicito '
-                            'confirmación escrita y aviso de mis derechos.\n\n'
-                            'English (for clerk or agency): ${bridge.coverSlipText}'
-                      : bridge.coverSlipText,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  childrenPadding: const EdgeInsets.only(bottom: 8),
+                  expandedCrossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    OutlinedButton.icon(
-                      key: Key('copy-bridge-slip-${bridge.bridgeId}'),
-                      onPressed: () async {
-                        final textToCopy =
-                            _bilingualBridgeIds.contains(bridge.bridgeId)
-                            ? 'Español (resumen para usted): Presento esta constancia '
-                                  'escrita conforme a ${bridge.cite}; solicito '
-                                  'confirmación escrita y aviso de mis derechos.\n\n'
-                                  'English (for clerk or agency): ${bridge.coverSlipText}'
-                            : bridge.coverSlipText;
-                        await Clipboard.setData(
-                          ClipboardData(text: textToCopy),
-                        );
-                        if (!context.mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Copied cover slip text.'),
-                          ),
-                        );
-                      },
-                      icon: CivicIcon(
-                        'copy',
-                        size: 17,
-                        color: palette.inkPrimary,
+                    if (bridge.discretion case final disc?) ...[
+                      Text(
+                        'Decision maker (${disc.authorityHolder}): ${disc.bounds}',
+                        style: Theme.of(context).textTheme.bodySmall,
                       ),
-                      label: const Text('Copy cover slip'),
+                      const SizedBox(height: 8),
+                    ],
+                    Text(
+                      headingText,
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(fontWeight: FontWeight.w700),
                     ),
-                    Semantics(
-                      toggled: _bilingualBridgeIds.contains(bridge.bridgeId),
-                      child: OutlinedButton.icon(
-                        key: Key('toggle-bilingual-bridge-slip-${bridge.bridgeId}'),
-                        onPressed: () => setState(() {
-                          if (!_bilingualBridgeIds.remove(bridge.bridgeId)) {
-                            _bilingualBridgeIds.add(bridge.bridgeId);
-                          }
-                        }),
-                        icon: CivicIcon(
-                          'globe',
-                          size: 17,
-                          color: _bilingualBridgeIds.contains(bridge.bridgeId)
-                              ? palette.ruleInk
-                              : palette.inkPrimary,
+                    const SizedBox(height: 6),
+                    Text(
+                      blanksText,
+                      semanticsLabel:
+                          'Blank lines for your name, date, and case or ID number',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      slipBody,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        OutlinedButton.icon(
+                          key: Key('copy-bridge-slip-${bridge.bridgeId}'),
+                          onPressed: () async {
+                            await Clipboard.setData(
+                              ClipboardData(text: slipBody),
+                            );
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Copied cover slip text.'),
+                              ),
+                            );
+                          },
+                          icon: CivicIcon(
+                            'copy',
+                            size: 17,
+                            color: palette.inkPrimary,
+                          ),
+                          label: const Text('Copy cover slip'),
                         ),
-                        label: const Text('Español / Bilingual'),
-                      ),
+                        Semantics(
+                          toggled: isBilingual,
+                          child: OutlinedButton.icon(
+                            key: Key(
+                              'toggle-bilingual-bridge-slip-${bridge.bridgeId}',
+                            ),
+                            onPressed: () => setState(() {
+                              if (!_bilingualBridgeIds.remove(bridge.bridgeId)) {
+                                _bilingualBridgeIds.add(bridge.bridgeId);
+                              }
+                            }),
+                            icon: CivicIcon(
+                              'globe',
+                              size: 17,
+                              color: isBilingual
+                                  ? palette.ruleInk
+                                  : palette.inkPrimary,
+                            ),
+                            label: const Text('Espa\u00F1ol / Bilingual'),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
-                ),
-              ],
+                );
+              },
             ),
             const SizedBox(height: 6),
             Wrap(

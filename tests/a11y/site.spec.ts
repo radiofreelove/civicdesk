@@ -2255,21 +2255,45 @@ test.describe("WCAG 2.2 AA + AAA Contrast, Reflow, Targets, Headers, Privacy & N
       expect(r.headers()["location"], `${fromPath} location`).toBe(expectedLocation);
     }
 
-    // 4. Bilingual (English / Español) printable legal cover slip toggle (preserves 2 body <p> count, zero storage)
+    // 4. Bilingual (English / Español) printable legal cover slip toggle (hidden when OFF, visible when ON, preserves <span lang="es">, zero storage)
     await page.goto("/or/family/served_papers/yes/", { waitUntil: "networkidle" });
     await page.getByText(/Printable legal cover slip/i).click();
     const bilingualBtn = page.locator("[data-cd-slip-bilingual]");
     await expect(bilingualBtn).toHaveAttribute("aria-pressed", "false");
+    await expect(bilingualBtn.locator('span[lang="es"]')).toHaveText("Español");
+    const slipEs = page.locator(".cd-cover-slip .cd-slip-es");
+    await expect(slipEs).toBeHidden();
     await bilingualBtn.click();
     await expect(bilingualBtn).toHaveAttribute("aria-pressed", "true");
     const slipBodyPs = page.locator(".cd-cover-slip p:not(.cd-slip-heading):not(.cd-slip-blanks)");
     await expect(slipBodyPs).toHaveCount(2);
-    await expect(slipBodyPs.first()).toContainText("Español (resumen para usted):");
-    await expect(slipBodyPs.first()).toContainText("English (for clerk or agency):");
-    await expect(page.locator(".cd-slip-blanks")).toContainText("Nombre / Name:");
+    await expect(slipEs).toBeVisible();
+    await expect(slipEs).toHaveAttribute("lang", "es");
+    await expect(slipEs).toContainText("Español (resumen): Presento este aviso o solicitud por escrito conforme a");
+    await expect(slipEs).not.toContainText("apelación o audiencia");
+    await expect(slipBodyPs.first()).toContainText("English:");
+    await expect(page.locator(".cd-slip-heading")).toContainText(
+      "Hoja de presentación legal bilingüe / Bilingual legal cover slip:"
+    );
+    await expect(page.locator(".cd-slip-blanks")).toContainText(
+      "N.º de caso o ID / Case or ID #:"
+    );
     await bilingualBtn.click();
     await expect(bilingualBtn).toHaveAttribute("aria-pressed", "false");
-    await expect(slipBodyPs.first()).not.toContainText("Español (resumen para usted):");
+    await expect(slipEs).toBeHidden();
+    await expect(slipEs).toHaveAttribute("lang", "es");
+
+    // 5. Passport stay guard on /or/id-records/ never tells Spanish readers to submit under EO 14168
+    await page.goto("/or/id-records/", { waitUntil: "networkidle" });
+    const idCoverDetails = page.locator(".cd-branch-details[open] [data-cd-cover-details]");
+    await idCoverDetails.locator("summary").click();
+    await idCoverDetails.locator("[data-cd-slip-bilingual]").click();
+    const idSlipEs = idCoverDetails.locator(".cd-slip-es");
+    await expect(idSlipEs).toBeVisible();
+    await expect(idSlipEs).toContainText(
+      "Aviso sobre pasaportes: No envíe por correo un pasaporte vigente con marcador de sexo actualizado o marcador X; los pasaportes existentes siguen siendo válidos hasta su vencimiento."
+    );
+    await expect(idSlipEs).not.toContainText("conforme a EO 14168");
   });
 
   test("Utah /ut/id-records/ multi-value show_if preserves has_benefit_letter on Sex designation order and reaches $375 fee-waiver pass", async ({
