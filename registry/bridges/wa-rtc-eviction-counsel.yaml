@@ -20,8 +20,8 @@ official_url: https://www.washingtonlawhelp.org/
 official_label: Eviction Defense Screening
 friction_bypassed: Proves statutory indigency for a free court-appointed eviction lawyer and pauses hearings until appointed.
 cover_slip_text: I am an indigent residential tenant receiving means-tested public assistance (Apple Health, Basic Food/SNAP, TANF, or SSI) under RCW 59.18.640(2)(a). I request immediate appointment of counsel at public expense under RCW 59.18.640(1) and a continuance before any unlawful detainer hearing proceeds.
-oververification_warning: Courts must appoint a free lawyer for benefit recipients or <=200% FPL tenants and cannot hold a show-cause hearing before appointment.
+oververification_warning: Courts must appoint a free lawyer for benefit recipients or <=200% FPL after taxes (RCW 59.18.640(2)(b)) and cannot hold a show-cause hearing before appointment.
 status_note: Call 1-855-657-8387 as soon as you receive a 14-day notice or unlawful detainer summons (even before a case number is filed).
 effective_from: "2021-04-22"
 effective_to: null
-last_verified: "2026-12-05"
+last_verified: "2026-12-06"

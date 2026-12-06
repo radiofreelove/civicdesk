@@ -21,6 +21,8 @@ cases:
         - wa-rtc-eviction-counsel
       clock_days:
         - 14
+      clock_mail_extra_days:
+        - 5
       required_proof_ids:
         - landlord_14d_notice
         - benefit_letter
@@ -45,6 +47,8 @@ cases:
         - wa-rtc-eviction-counsel
       clock_days:
         - 14
+      clock_mail_extra_days:
+        - 5
       safety_sensitive: false
 
   - id: WA-RENT-03
@@ -61,6 +65,8 @@ cases:
         - rule_bound
       clock_days:
         - 10
+      clock_mail_extra_days:
+        - 5
       has_oververification_warning: true
 
   - id: WA-RENT-04
@@ -77,6 +83,8 @@ cases:
         - local_varies
       clock_days:
         - 90
+      clock_mail_extra_days:
+        - 5
       has_oververification_warning: true
 
   - id: WA-RENT-05
@@ -152,6 +160,8 @@ cases:
         - wa_rent_cap_2026
       clock_days:
         - 90
+      clock_mail_extra_days:
+        - 5
       has_oververification_warning: true
 
   - id: WA-RENT-10
@@ -165,6 +175,8 @@ cases:
         - wa_rent_cap_2027
       clock_days:
         - 90
+      clock_mail_extra_days:
+        - 5
       has_oververification_warning: true
 
   - id: WA-RENT-11
@@ -197,3 +209,33 @@ cases:
       unlocked_bridge_ids: []
       clock_days:
         - 30
+
+  - id: WA-RENT-13
+    description: Rent increase exact year-end boundary on 2026-12-31 keeps HB 1217 2026 9.683% cap and 90-day notice (+5d mail cushion) active
+    origin: baseline
+    as_of: "2026-12-31"
+    inputs:
+      renter_issue: rent_increase
+    expect:
+      matched_criteria_ids:
+        - wa_rent_cap_2026
+      clock_days:
+        - 90
+      clock_mail_extra_days:
+        - 5
+      has_oververification_warning: true
+
+  - id: WA-RENT-14
+    description: Rent increase exact rollover boundary on 2027-01-01 activates HB 1217 2027 10.0% cap and 90-day notice (+5d mail cushion)
+    origin: baseline
+    as_of: "2027-01-01"
+    inputs:
+      renter_issue: rent_increase
+    expect:
+      matched_criteria_ids:
+        - wa_rent_cap_2027
+      clock_days:
+        - 90
+      clock_mail_extra_days:
+        - 5
+      has_oververification_warning: true

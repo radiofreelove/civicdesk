@@ -14,7 +14,7 @@ icon: home
 safety_sensitive: false
 effective_from: "2026-01-01"
 effective_to: null
-last_verified: "2026-12-05"
+last_verified: "2026-12-06"
 notice_matcher:
   title: Notice date
   highlight_label: Date Served
@@ -73,7 +73,7 @@ triage_questions:
             - "==": [{ var: "notice_type" }, "nonpayment_14d"]
         - in: [{ var: "renter_issue" }, ["eviction_court", "deposit"]]
     scope_note:
-      text: Any of these four proves indigency for a free court-appointed eviction lawyer (RCW 59.18.640) and mandatory GR 34 fee waiver.
+      text: Qualifies you for a free eviction lawyer (RCW 59.18.640) and mandatory GR 34 fee waiver.
     options:
       - value: yes
         label: Have benefit letter
@@ -81,25 +81,25 @@ triage_questions:
         icon: check
       - value: no
         label: No benefit letter
-        cue: Under 200% FPL still gets free lawyer
+        cue: "<=200% FPL after taxes gets free lawyer"
         icon: home
 criteria:
   - id: wa_14d_pay_or_vacate
     authority_layer: statute
-    cite: RCW 59.18.057; RCW 59.12.030(3); RCW 59.12.040
+    cite: RCW 59.18.057; RCW 59.12.030(3); RCW 59.12.040; 15 U.S.C. § 9058(c)
     source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=59.18.057
     source_retrieved: "2026-12-04"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: landlord_written_notice
-      legally_sufficient: Written 14-day pay-or-vacate notice in mandatory RCW 59.18.057 form listing base rent only (no late fees) and 211 / Right-to-Counsel contacts (+1 day if posted & mailed).
+      legally_sufficient: "RCW 59.18.057 14d notice (exact calendar date, base rent, 211/RTC): +5 days before suit when left with a co-resident and mailed or posted and mailed (RCW 59.12.040; mail alone is invalid)."
       proof_required:
         - id: landlord_14d_notice
           label: 14-day notice
           icon: mail
       common_oververification: A 14-day notice cannot demand late fees, utility penalties, or attorney fees to cure nonpayment (RCW 59.18.283).
-      rule_guardrail: Call 1-855-657-8387 (Eviction Defense Screening) and 211 immediately. If posted and mailed rather than handed to you, RCW 59.12.040 adds 1 extra day.
+      rule_guardrail: Call 1-855-657-8387 & 211. Landlord must copy the local Dispute Resolution Center (RCW 59.18.057); federally backed properties require a 30-day CARES Act notice.
     when:
       and:
         - "==": [{ var: "renter_issue" }, "eviction_notice"]
@@ -109,10 +109,10 @@ criteria:
         start_label: Notice served
         deadline_label: 14 calendar days
         after_label: Summons risk
-        consequence: Pay base rent or get aid within 14d.
+        consequence: Pay base rent in 14d (+5d if left/posted & mailed; mail alone invalid).
         days: 14
         unit: calendar
-        mail_extra_days: 1
+        mail_extra_days: 5
         ics_title: Washington 14-day pay-or-vacate deadline
     unlocks_bridges: []
     action_step:
@@ -128,7 +128,7 @@ criteria:
         - online
       official_url: https://www.washingtonlawhelp.org/
       official_label: 14-day defenses
-      cover_slip_note: Under RCW 59.18.057 and RCW 59.18.283, a nonpayment notice must give 14 full days (+1 day if posted and mailed under RCW 59.12.040), use the mandatory statutory form, and demand base rent only without late fees.
+      cover_slip_note: "RCW 59.18.057/.283: 14d notice needs exact calendar date to pay/vacate, base rent only, DRC copy, 30d CARES Act if federally backed, and +5 days before suit when left with a co-resident and mailed or posted and mailed (RCW 59.12.040; mail alone is invalid)."
     sequence_note:
       text: Served an Unlawful Detainer Summons?
       link_label: Eviction summons
@@ -182,7 +182,7 @@ criteria:
     discretion: null
     verification:
       fact_ref: landlord_written_notice
-      legally_sufficient: Tenants with annual income at or below 200% FPL also qualify for a free court-appointed eviction lawyer under RCW 59.18.640(2)(b) without benefits.
+      legally_sufficient: Tenants with annual income at or below 200% FPL after taxes also qualify for a free court-appointed eviction lawyer under RCW 59.18.640(2)(b) without benefits.
       proof_required: []
       common_oververification: null
       rule_guardrail: Call 211 for local rent assistance and 1-855-657-8387 for free eviction defense screening.
@@ -195,7 +195,7 @@ criteria:
     unlocks_bridges: []
     action_step:
       order: 2
-      label: Call 211 for rent aid; income <=200% FPL still gets free lawyer
+      label: Call 211 for rent aid; <=200% FPL after taxes gets free lawyer
       fee_label: $0 free
       fee:
         amount_usd: 0
@@ -209,20 +209,20 @@ criteria:
 
   - id: wa_10d_comply_or_vacate
     authority_layer: statute
-    cite: RCW 59.12.030(4); RCW 59.18.650(2)(b)
+    cite: RCW 59.12.030(4); RCW 59.12.040; RCW 59.18.650(2)(b)
     source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=59.18.650
     source_retrieved: "2026-12-04"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: landlord_written_notice
-      legally_sufficient: Written 10-day notice specifying the exact substantial lease breach and giving 10 full days to cure (+1 day if posted and mailed).
+      legally_sufficient: "10d notice stating breach & exact calendar date to comply/vacate: +5 days before suit when left with a co-resident and mailed or posted and mailed (RCW 59.12.040; mail alone is invalid)."
       proof_required:
         - id: comply_notice
           label: 10-day notice
           icon: mail
       common_oververification: Landlords must give a written notice stating specific facts and cannot demand extra cure fees (RCW 59.18.650(6)).
-      rule_guardrail: Document your cure in writing with photos before day 10; call 1-855-657-8387 if threatened with court.
+      rule_guardrail: Cure in writing with photos before the exact calendar date stated on the notice; call 1-855-657-8387 if threatened with court. Mail-only service is invalid under RCW 59.12.040.
     when:
       and:
         - "==": [{ var: "renter_issue" }, "eviction_notice"]
@@ -232,10 +232,10 @@ criteria:
         start_label: Notice served
         deadline_label: 10 calendar days
         after_label: Cure window ends
-        consequence: Fix the lease violation and notify the landlord in writing within 10 days (+1d posted & mailed).
+        consequence: Cure the lease issue within 10d (+5d if left/posted & mailed; mail alone invalid).
         days: 10
         unit: calendar
-        mail_extra_days: 1
+        mail_extra_days: 5
         ics_title: Washington 10-day comply-or-vacate cure deadline
     unlocks_bridges: []
     action_step:
@@ -251,27 +251,27 @@ criteria:
         - online
       official_url: https://www.washingtonlawhelp.org/
       official_label: 10-day notice guide
-      cover_slip_note: Confirming timely cure within 10 days under RCW 59.12.030(4) and RCW 59.18.650(2)(b), stopping lease termination.
+      cover_slip_note: Confirming cure within 10 days (+5 days before suit when left with a co-resident and mailed or posted and mailed (RCW 59.12.040; mail alone is invalid)) under RCW 59.12.030(4) and RCW 59.18.650(2)(b), stopping lease termination.
 
   - id: wa_good_cause_termination
     authority_layer: statute
-    cite: RCW 59.18.650(1)–(2)
+    cite: RCW 59.18.650(1)–(2), (6)(b); RCW 59.12.040
     source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=59.18.650
     source_retrieved: "2026-12-04"
     decision_mode: local_varies
     discretion:
       authority_holder: Washington Superior Court & City Tenant-Protection Ordinances
-      bounds: RCW 59.18.650 bars no-cause termination for month-to-month tenancies and most renewals, requiring 90 days' sworn notice for owner occupancy or sale and 120 days for demolition/rehab; cities like Seattle, Tacoma, and Bellingham add stricter relocation rules.
-      required_record: Sworn written notice stating an enumerated RCW 59.18.650(2) cause with required 90- or 120-day lead time
+      bounds: RCW 59.18.650 bars no-cause termination, requiring 90d notice for owner occupancy/sale or 120d for rehab/demo. Statewide RCW 59.18.650(6)(b) requires specific written facts/circumstances; cities like Seattle add sworn rules.
+      required_record: Written notice stating RCW 59.18.650(2) cause, specific written facts/circumstances ((6)(b)), exact vacate date, and 90/120d lead time
     verification:
       fact_ref: landlord_written_notice
-      legally_sufficient: Written notice citing a valid RCW 59.18.650(2) cause (90 days for owner move-in or single-family sale; 120 days for substantial rehab or demolition).
+      legally_sufficient: "90/120d RCW 59.18.650(6)(b) written facts & exact vacate date; +5 days before suit when left with a co-resident and mailed or posted and mailed (RCW 59.12.040; mail alone is invalid)."
       proof_required:
         - id: termination_notice
           label: Landlord notice
           icon: mail
-      common_oververification: A "20-day no-cause" paper notice is invalid; RCW 59.18.650 requires a sworn written statement of cause.
-      rule_guardrail: Owner move-in or sale notices must be signed under penalty of perjury; wrongful displacement carries 3x monthly rent damages (RCW 59.18.650(4)).
+      common_oververification: 'No "20-day no-cause" notice; RCW 59.18.650(6)(b) requires specific written facts and circumstances and exact vacate date (cities like Seattle add sworn rules).'
+      rule_guardrail: Statewide (6)(b) requires written facts (Seattle adds sworn rules); +5 days before suit when left/posted & mailed (RCW 59.12.040; mail alone invalid). 3x rent damages ((4)).
     when:
       and:
         - "==": [{ var: "renter_issue" }, "eviction_notice"]
@@ -281,9 +281,10 @@ criteria:
         start_label: Notice served
         deadline_label: 90 or 120 days
         after_label: Move-out date
-        consequence: 90 days minimum for owner move-in or sale; 120 days for rehab, demolition, or change of use.
+        consequence: 90d owner move-in/sale or 120d rehab/demo (+5d left/posted & mailed; mail alone invalid).
         days: 90
         unit: calendar
+        mail_extra_days: 5
         base_option_label: 90-day (owner/sale)
         alternate_days:
           days: 120
@@ -292,7 +293,7 @@ criteria:
     unlocks_bridges: []
     action_step:
       order: 1
-      label: Verify sworn RCW 59.18.650 cause, 90/120 days, and city relocation rules
+      label: Verify written RCW 59.18.650 cause, exact date, 90/120d & city rules
       fee_label: $0
       fee:
         amount_usd: 0
@@ -303,12 +304,12 @@ criteria:
         - online
       official_url: https://www.washingtonlawhelp.org/
       official_label: Check just-cause rules
-      cover_slip_note: Under RCW 59.18.650, ending a covered Washington tenancy requires an enumerated statutory cause, sworn factual notice, and 90- or 120-day advance notice (plus any applicable city relocation assistance).
+      cover_slip_note: "RCW 59.18.650(6)(b) needs written facts (Seattle adds sworn rules), exact calendar vacate date, 90/120d notice, and +5 days before suit when left with a co-resident and mailed or posted and mailed (RCW 59.12.040; mail alone is invalid)."
 
   - id: wa_illegal_lockout_defense
     authority_layer: statute
     cite: RCW 59.18.290; RCW 59.18.300
-    source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=59.18.650
+    source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=59.18.290
     source_retrieved: "2026-12-04"
     decision_mode: rule_bound
     discretion: null
@@ -357,7 +358,7 @@ criteria:
           label: Summons copy
           icon: scale
       common_oververification: You need no lawyer or filing fee to deliver a written response, even when served unfiled summons papers without a case number!
-      rule_guardrail: Indigent tenants (receiving benefits or <= 200% FPL) have a statutory right to a free lawyer under RCW 59.18.640; ask the judge to pause the hearing until counsel is appointed.
+      rule_guardrail: Indigent tenants (benefits or <= 200% FPL after taxes) have a right to a free lawyer under RCW 59.18.640; ask the judge to pause the hearing until appointed.
     when:
       "==": [{ var: "renter_issue" }, "eviction_court"]
     clocks:
@@ -434,9 +435,9 @@ criteria:
     discretion: null
     verification:
       fact_ref: eviction_court_record
-      legally_sufficient: Income at or below 200% FPL qualifies for free eviction counsel under RCW 59.18.640(2)(b); income <= 125% FPL mandates a GR 34 fee waiver.
+      legally_sufficient: Annual income at or below 200% FPL after taxes qualifies for free eviction counsel under RCW 59.18.640(2)(b); income <= 125% FPL mandates a GR 34 fee waiver.
       proof_required: []
-      common_oververification: Screening requires no benefit letter if your household income is at or below 200% FPL.
+      common_oververification: Screening requires no benefit letter if your household annual income is at or below 200% FPL after taxes.
       rule_guardrail: Tell the court clerk and judge on the record that you are requesting appointed counsel under RCW 59.18.640.
     when:
       and:
@@ -446,7 +447,7 @@ criteria:
     unlocks_bridges: []
     action_step:
       order: 2
-      label: Screen by income (<=200% FPL) at 1-855-657-8387 for free counsel
+      label: Screen by income (<=200% FPL after taxes) at 1-855-657-8387
       fee_label: $0
       fee:
         amount_usd: 0
@@ -460,13 +461,13 @@ criteria:
 
   - id: wa_limited_dissemination_sealing
     authority_layer: statute
-    cite: RCW 59.18.367
+    cite: RCW 59.18.367; Wash. GR 15
     source_url: https://app.leg.wa.gov/rcw/default.aspx?cite=59.18.367
     source_retrieved: "2026-12-04"
     decision_mode: judgment_bound
     discretion:
       authority_holder: Washington Superior Court Judge or Commissioner
-      bounds: Under RCW 59.18.367(1), a court may enter an Order for Limited Dissemination blocking tenant-screening companies from reporting an unlawful detainer filing when plaintiff's case lacked basis, tenancy was reinstated, or good cause exists.
+      bounds: Under RCW 59.18.367(1), a court may bar tenant-screening reports when plaintiff lacked basis, tenancy reinstated, or good cause exists; Limited Dissemination hides screening reports only, while court dockets stay public unless sealed under GR 15.
       required_record: Motion and Declaration for Order for Limited Dissemination filed in Superior Court
     verification:
       fact_ref: eviction_court_record
@@ -476,7 +477,7 @@ criteria:
           label: Eviction case number
           icon: shield
       common_oververification: Tenant-screening agencies cannot report a case once served with an Order for Limited Dissemination (RCW 59.18.367(3)).
-      rule_guardrail: Filing the motion in an existing unlawful detainer case carries $0 new case filing fee; send signed copies to screening companies.
+      rule_guardrail: Filing in an existing eviction case has $0 fee; send signed order to screeners. Limited Dissemination hides screening reports only—dockets stay public unless sealed under GR 15.
     when:
       "==": [{ var: "renter_issue" }, "eviction_sealing"]
     clocks: []
@@ -494,20 +495,20 @@ criteria:
         - online
       official_url: https://www.washingtonlawhelp.org/
       official_label: Eviction sealing packet
-      cover_slip_note: Requesting an Order for Limited Dissemination under RCW 59.18.367 barring tenant-screening agencies from disclosing this unlawful detainer record.
+      cover_slip_note: Requesting an Order for Limited Dissemination under RCW 59.18.367 barring tenant-screening agencies from disclosing this unlawful detainer record (blocks tenant screening reports; public court dockets require separate sealing under Wash. GR 15).
 
   - id: wa_rent_cap_2026
     effective_from: "2026-01-01"
     effective_to: "2026-12-31"
     authority_layer: statute
-    cite: RCW 59.18.700; RCW 59.18.720; RCW 59.18.140 (Laws of 2025, ch. 209 / HB 1217)
+    cite: RCW 59.18.700; RCW 59.18.720; RCW 59.18.140 (Laws of 2025, ch. 209 / HB 1217); RCW 59.12.040
     source_url: https://www.commerce.wa.gov/housing-policy/hb1217-landlord-resource-center/
     source_retrieved: "2026-12-04"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: landlord_written_notice
-      legally_sufficient: Written 90-day rent-increase notice in mandatory RCW 59.18.720 form, after the first 12 months of tenancy, capped at 9.683% in 2026 (10.0% in 2027; 5.0% for manufactured home lots).
+      legally_sufficient: "90d RCW 59.18.720 notice after 12m, <=9.683% in 2026 (5% lots): +5 days before suit when left with a co-resident and mailed or posted and mailed (RCW 59.12.040; mail alone is invalid)."
       proof_required:
         - id: rent_increase_notice
           label: 90-day written notice
@@ -521,9 +522,10 @@ criteria:
         start_label: Notice delivered
         deadline_label: "Earliest: 90 days"
         after_label: New rent starts
-        consequence: Rent cannot rise before 90 days (180 days in Seattle) or during your first 12 months.
+        consequence: Rent cannot rise before 90d (180d Seattle; +5d left/posted & mailed; mail alone invalid) or first 12m.
         days: 90
         unit: calendar
+        mail_extra_days: 5
         ics_title: Washington 90-day rent increase notice check
     unlocks_bridges: []
     action_step:
@@ -539,20 +541,20 @@ criteria:
         - online
       official_url: https://www.commerce.wa.gov/housing-policy/hb1217-landlord-resource-center/
       official_label: WA Commerce HB 1217 cap
-      cover_slip_note: Under RCW 59.18.700 and 59.18.720 (HB 1217), covered Washington rent increases require 90 days' statutory written notice, zero increase in the first 12 months, and cannot exceed 9.683% in 2026 (10.0% in 2027; 5.0% for RCW 59.20 lots).
+      cover_slip_note: "HB 1217 (RCW 59.18.700/.720): 90d written notice, 0% in first 12m, <=9.683% in 2026 (5% RCW 59.20 lots); +5 days before suit when left with a co-resident and mailed or posted and mailed (RCW 59.12.040; mail alone is invalid)."
 
   - id: wa_rent_cap_2027
     effective_from: "2027-01-01"
     effective_to: "2027-12-31"
     authority_layer: statute
-    cite: RCW 59.18.700; RCW 59.18.720; RCW 59.18.140 (Laws of 2025, ch. 209 / HB 1217)
+    cite: RCW 59.18.700; RCW 59.18.720; RCW 59.18.140 (Laws of 2025, ch. 209 / HB 1217); RCW 59.12.040
     source_url: https://www.commerce.wa.gov/housing-policy/hb1217-landlord-resource-center/
     source_retrieved: "2026-12-04"
     decision_mode: rule_bound
     discretion: null
     verification:
       fact_ref: landlord_written_notice
-      legally_sufficient: Written 90-day rent-increase notice in mandatory RCW 59.18.720 form, after the first 12 months of tenancy, capped at 10.0% in calendar year 2027 (5.0% for manufactured home lots).
+      legally_sufficient: "90d RCW 59.18.720 notice after 12m, <=10.0% in 2027 (5% lots): +5 days before suit when left with a co-resident and mailed or posted and mailed (RCW 59.12.040; mail alone is invalid)."
       proof_required:
         - id: rent_increase_notice
           label: 90-day written notice
@@ -566,9 +568,10 @@ criteria:
         start_label: Notice delivered
         deadline_label: "Earliest: 90 days"
         after_label: New rent starts
-        consequence: Rent cannot rise before 90 days (180 days in Seattle) or during your first 12 months.
+        consequence: Rent cannot rise before 90d (180d Seattle; +5d left/posted & mailed; mail alone invalid) or first 12m.
         days: 90
         unit: calendar
+        mail_extra_days: 5
         ics_title: Washington 90-day rent increase notice check
     unlocks_bridges: []
     action_step:
@@ -584,7 +587,7 @@ criteria:
         - online
       official_url: https://www.commerce.wa.gov/housing-policy/hb1217-landlord-resource-center/
       official_label: WA Commerce HB 1217 cap
-      cover_slip_note: Under RCW 59.18.700 and 59.18.720 (HB 1217), covered 2027 Washington rent increases require 90 days' statutory written notice, zero increase in the first 12 months, and cannot exceed 10.0% (5.0% for RCW 59.20 manufactured home lots).
+      cover_slip_note: "HB 1217 (RCW 59.18.700/.720): 90d written notice, 0% in first 12m, <=10.0% in 2027 (5% RCW 59.20 lots); +5 days before suit when left with a co-resident and mailed or posted and mailed (RCW 59.12.040; mail alone is invalid)."
 
   - id: wa_security_deposit_30d
     authority_layer: statute
@@ -609,7 +612,7 @@ criteria:
         start_label: Keys returned
         deadline_label: 30 calendar days
         after_label: Full refund owed (up to 2x)
-        consequence: Landlord must postmark/deliver refund and repair invoices within 30 days of surrender.
+        consequence: Landlord must mail or deliver refund and repair invoices within 30 days after move-out.
         days: 30
         unit: calendar
         past_deadline_note: Over 30 days passed? Send a written demand and file in District Court Small Claims (up to 2x deposit).
@@ -631,7 +634,7 @@ criteria:
         - in_person
       official_url: https://www.washingtonlawhelp.org/
       official_label: Deposit demand packet
-      cover_slip_note: Under RCW 59.18.260 and 59.18.280, deposits require a signed move-in checklist and delivery of the refund or itemized statement with documentation within 30 days of surrender (up to 2x damages for intentional refusal).
+      cover_slip_note: Under RCW 59.18.260 and 59.18.280, deposits require a signed move-in checklist and delivery of the refund or itemized statement with documentation within 30 days after move-out (up to 2x damages for intentional refusal).
 
   - id: wa_deposit_gr34_waiver
     authority_layer: court_order
@@ -664,7 +667,7 @@ criteria:
         amount_usd: 0
         waiver_eligible: true
         cite: Wash. GR 34(a)(3)(A)
-        effective_from: "2010-12-07"
+        effective_from: "2010-12-28"
       channels:
         - in_person
       official_url: https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=87
@@ -699,7 +702,7 @@ criteria:
         max_amount_usd: 50
         waiver_eligible: true
         cite: Wash. GR 34(a)(3)(B)
-        effective_from: "2010-12-07"
+        effective_from: "2010-12-28"
       channels:
         - in_person
       official_url: https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=87

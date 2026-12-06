@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
-  "registry_digest": "041e9833",
-  "commit_sha": "c999353c",
-  "conformance_cases_passed": 138,
+  "registry_digest": "ee6f9b49",
+  "commit_sha": "f1080322",
+  "conformance_cases_passed": 145,
   "workflows": [
     {
       "workflow_id": "us-or-benefits-core",
@@ -4953,7 +4953,7 @@
       "safety_sensitive": false,
       "effective_from": "2026-01-01",
       "effective_to": null,
-      "last_verified": "2026-12-05",
+      "last_verified": "2026-12-06",
       "notice_matcher": {
         "title": "Notice date",
         "highlight_label": "Notice Date",
@@ -4964,7 +4964,7 @@
           "id": "situation",
           "prompt": "What do you need help with?",
           "scope_note": {
-            "text": "Reuse one benefit letter to skip checks and fees. Basic Food portal:",
+            "text": "Manage Basic Food online:",
             "link_label": "Washington Connection",
             "url": "https://www.washingtonconnection.org/home/"
           },
@@ -5110,7 +5110,7 @@
           ],
           "action_step": {
             "order": 1,
-            "label": "Check automatic renewal in Washington Healthplanfinder",
+            "label": "Check auto-renewal",
             "fee_label": "$0 free",
             "fee": {
               "amount_usd": 0,
@@ -5146,7 +5146,7 @@
             "legally_sufficient": "State must check electronic 12-month claims and exemption data first across all 5 statutory frailty categories before requesting activity forms.",
             "proof_required": [],
             "common_oververification": "Mass. v. Oz (Oct. 29, 2026) vacated CMS's extra 42 C.F.R. § 435.554(c)(5)(i) \"significantly impairs ability to work\" demand for medical frailty.",
-            "rule_guardrail": "On Nov. 17, 2026, WA HCA elected CMS hold-harmless: no Apple Health closures for work rules through June 30, 2027, and frailty is self-attested through 2027."
+            "rule_guardrail": "WA HCA CMS hold-harmless pauses work-rule closures through June 30, 2027; frailty is self-attested through 2027."
           },
           "when": {
             "and": [
@@ -5193,6 +5193,8 @@
         },
         {
           "id": "wa_hca_renewal_channel",
+          "effective_from": "2026-01-01",
+          "effective_to": "2027-06-30",
           "authority_layer": "regulation",
           "cite": "WAC 182-504-0035; P.L. 119-21 §§ 71107, 71119",
           "source_url": "https://app.leg.wa.gov/wac/default.aspx?cite=182-504-0035",
@@ -5204,7 +5206,7 @@
             "legally_sufficient": "Healthplanfinder update or phone confirmation. Apple Health for Adults shifts to 6-month renewals starting Jan. 1, 2027 (Tribal/AI/AN members keep 12 months).",
             "proof_required": [],
             "common_oververification": null,
-            "rule_guardrail": "WA HCA hold-harmless protects adults from work-rule denials through June 30, 2027. Earning $580/mo, 80 monthly hours, or half-time school meets 2027 rules."
+            "rule_guardrail": "Hold-harmless pauses denials through June 30, 2027. $580/mo, 80 hrs/mo, or half-time school meets 2027 rules."
           },
           "when": {
             "and": [
@@ -5232,8 +5234,8 @@
           ],
           "action_step": {
             "order": 3,
-            "label": "Confirm address and contact info in Healthplanfinder",
-            "fee_label": "$0 free",
+            "label": "Confirm contact info",
+            "fee_label": "$0",
             "fee": {
               "amount_usd": 0,
               "cite": "WAC 182-504-0035",
@@ -5244,11 +5246,74 @@
               "phone_711"
             ],
             "official_url": "https://www.wahealthplanfinder.org/",
-            "official_label": "Update Healthplanfinder"
+            "official_label": "Healthplanfinder"
           },
           "sequence_note": {
-            "text": "Denied or ended?",
-            "link_label": "Appeal denial",
+            "text": "Denied?",
+            "link_label": "Appeal",
+            "url": "/wa/benefits/denial/"
+          }
+        },
+        {
+          "id": "wa_hca_renewal_channel_post_pause",
+          "effective_from": "2027-07-01",
+          "effective_to": null,
+          "authority_layer": "regulation",
+          "cite": "WAC 182-504-0035; P.L. 119-21 §§ 71107, 71119",
+          "source_url": "https://app.leg.wa.gov/wac/default.aspx?cite=182-504-0035",
+          "source_retrieved": "2026-12-06",
+          "decision_mode": "rule_bound",
+          "discretion": null,
+          "verification": {
+            "fact_ref": "active_means_tested_benefit",
+            "legally_sufficient": "Healthplanfinder renewal verifying 80 monthly hours, $580/mo earnings, half-time school, or an exemption; Adults run on 6-month renewals (Tribal/AI/AN keep 12 months).",
+            "proof_required": [],
+            "common_oververification": null,
+            "rule_guardrail": "Hold-harmless ended June 30, 2027; report 80 hrs/mo, $580/mo, half-time school, or an exemption (frailty self-attested in 2027)."
+          },
+          "when": {
+            "and": [
+              {
+                "==": [
+                  {
+                    "var": "situation"
+                  },
+                  "renewal"
+                ]
+              },
+              {
+                "==": [
+                  {
+                    "var": "renewal_group"
+                  },
+                  "expansion_19_64"
+                ]
+              }
+            ]
+          },
+          "clocks": [],
+          "unlocks_bridges": [
+            "fed-medicaid-ex-parte"
+          ],
+          "action_step": {
+            "order": 3,
+            "label": "Verify hours, income, or exemption",
+            "fee_label": "$0",
+            "fee": {
+              "amount_usd": 0,
+              "cite": "WAC 182-504-0035",
+              "effective_from": "2027-07-01"
+            },
+            "channels": [
+              "online",
+              "phone_711"
+            ],
+            "official_url": "https://www.wahealthplanfinder.org/",
+            "official_label": "Healthplanfinder"
+          },
+          "sequence_note": {
+            "text": "Denied?",
+            "link_label": "Appeal",
             "url": "/wa/benefits/denial/"
           }
         },
@@ -5311,11 +5376,167 @@
           }
         },
         {
+          "id": "wa_apple_health_retro_2026",
+          "effective_from": "2026-01-01",
+          "effective_to": "2026-12-31",
+          "authority_layer": "statute",
+          "cite": "42 U.S.C. § 1396a(a)(34); WAC 182-504-0005; P.L. 119-21 § 71112(a)",
+          "source_url": "https://app.leg.wa.gov/wac/default.aspx?cite=182-504-0005",
+          "source_retrieved": "2026-12-06",
+          "decision_mode": "rule_bound",
+          "discretion": null,
+          "verification": {
+            "fact_ref": "active_means_tested_benefit",
+            "legally_sufficient": "Through Dec. 31, 2026, retroactive Apple Health covers 3 months before applying (WAC 182-504-0005); Jan. 1, 2027 cuts this to 1 month (expansion) or 2 months (others).",
+            "proof_required": [],
+            "common_oververification": null,
+            "rule_guardrail": "Jan. 1, 2027: retroactive coverage drops from 3m to 1m (expansion) / 2m (others)."
+          },
+          "when": {
+            "==": [
+              {
+                "var": "situation"
+              },
+              "renewal"
+            ]
+          },
+          "clocks": [],
+          "unlocks_bridges": [],
+          "action_step": {
+            "order": 4,
+            "label": "3-month retro care",
+            "fee_label": "$0",
+            "fee": {
+              "amount_usd": 0,
+              "cite": "WAC 182-504-0005",
+              "effective_from": "2026-01-01"
+            },
+            "channels": [
+              "online"
+            ],
+            "official_url": "https://app.leg.wa.gov/wac/default.aspx?cite=182-504-0005",
+            "official_label": "Rules",
+            "cover_slip_note": "Requesting up to 3 months of retroactive Apple Health coverage under WAC 182-504-0005 prior to the Jan. 1, 2027 P.L. 119-21 § 71112(a) reduction."
+          }
+        },
+        {
+          "id": "wa_apple_health_retro_expansion_2027",
+          "effective_from": "2027-01-01",
+          "effective_to": null,
+          "authority_layer": "statute",
+          "cite": "P.L. 119-21 § 71112(a); 42 U.S.C. § 1396a(a)(34); WAC 182-504-0005",
+          "source_url": "https://app.leg.wa.gov/wac/default.aspx?cite=182-504-0005",
+          "source_retrieved": "2026-12-06",
+          "decision_mode": "rule_bound",
+          "discretion": null,
+          "verification": {
+            "fact_ref": "active_means_tested_benefit",
+            "legally_sufficient": "Starting Jan. 1, 2027, P.L. 119-21 § 71112(a) limits retroactive Apple Health to 1 month before application for expansion adults (down from 3 months; other groups receive 2 months).",
+            "proof_required": [],
+            "common_oververification": null,
+            "rule_guardrail": "Jan. 1, 2027: expansion adults get 1 month retroactive coverage (down from 3m)."
+          },
+          "when": {
+            "and": [
+              {
+                "==": [
+                  {
+                    "var": "situation"
+                  },
+                  "renewal"
+                ]
+              },
+              {
+                "==": [
+                  {
+                    "var": "renewal_group"
+                  },
+                  "expansion_19_64"
+                ]
+              }
+            ]
+          },
+          "clocks": [],
+          "unlocks_bridges": [],
+          "action_step": {
+            "order": 4,
+            "label": "1-month retro limit",
+            "fee_label": "$0",
+            "fee": {
+              "amount_usd": 0,
+              "cite": "P.L. 119-21 § 71112(a); WAC 182-504-0005",
+              "effective_from": "2027-01-01"
+            },
+            "channels": [
+              "online"
+            ],
+            "official_url": "https://app.leg.wa.gov/wac/default.aspx?cite=182-504-0005",
+            "official_label": "Rules",
+            "cover_slip_note": "Requesting retroactive Apple Health coverage under P.L. 119-21 § 71112(a) and WAC 182-504-0005 (1-month limit for expansion adults starting Jan. 1, 2027)."
+          }
+        },
+        {
+          "id": "wa_apple_health_retro_other_2027",
+          "effective_from": "2027-01-01",
+          "effective_to": null,
+          "authority_layer": "statute",
+          "cite": "P.L. 119-21 § 71112(a); 42 U.S.C. § 1396a(a)(34); WAC 182-504-0005",
+          "source_url": "https://app.leg.wa.gov/wac/default.aspx?cite=182-504-0005",
+          "source_retrieved": "2026-12-06",
+          "decision_mode": "rule_bound",
+          "discretion": null,
+          "verification": {
+            "fact_ref": "active_means_tested_benefit",
+            "legally_sufficient": "Starting Jan. 1, 2027, P.L. 119-21 § 71112(a) caps retroactive Apple Health at 2 months for parents, pregnant, 65+, blind, disabled, and non-expansion groups (1 month for expansion).",
+            "proof_required": [],
+            "common_oververification": null,
+            "rule_guardrail": "Jan. 1, 2027: non-expansion groups get 2 months retroactive coverage (down from 3m)."
+          },
+          "when": {
+            "and": [
+              {
+                "==": [
+                  {
+                    "var": "situation"
+                  },
+                  "renewal"
+                ]
+              },
+              {
+                "==": [
+                  {
+                    "var": "renewal_group"
+                  },
+                  "exempt_or_other"
+                ]
+              }
+            ]
+          },
+          "clocks": [],
+          "unlocks_bridges": [],
+          "action_step": {
+            "order": 3,
+            "label": "2-month retro limit",
+            "fee_label": "$0",
+            "fee": {
+              "amount_usd": 0,
+              "cite": "P.L. 119-21 § 71112(a); WAC 182-504-0005",
+              "effective_from": "2027-01-01"
+            },
+            "channels": [
+              "online"
+            ],
+            "official_url": "https://app.leg.wa.gov/wac/default.aspx?cite=182-504-0005",
+            "official_label": "Rules",
+            "cover_slip_note": "Requesting retroactive Apple Health coverage under P.L. 119-21 § 71112(a) and WAC 182-504-0005 (2-month limit for non-expansion groups starting Jan. 1, 2027)."
+          }
+        },
+        {
           "id": "wa_oah_hearing_route",
           "replaces": "fed_fair_hearing_aid_pending",
           "authority_layer": "regulation",
-          "cite": "WAC 182-526-0200; WAC 388-458-0040; 42 C.F.R. § 431.230",
-          "source_url": "https://app.leg.wa.gov/wac/default.aspx?cite=182-526-0200",
+          "cite": "RCW 74.09.741(5)(c); WAC 182-526-0095; WAC 182-504-0130; WAC 388-458-0040; 42 C.F.R. § 431.230",
+          "source_url": "https://app.leg.wa.gov/wac/default.aspx?cite=182-526-0095",
           "source_retrieved": "2026-12-04",
           "decision_mode": "rule_bound",
           "discretion": null,
@@ -5354,7 +5575,7 @@
               "after_label": "Coverage may pause",
               "consequence": "Ask within 10 days (or before termination date) for continued coverage during your appeal.",
               "days": 10,
-              "unit": "calendar",
+              "unit": "calendar_court",
               "ics_title": "Washington 10-day continued benefits deadline"
             },
             {
@@ -5364,7 +5585,7 @@
               "after_label": "Appeal window closes",
               "consequence": "Request an OAH administrative hearing within 90 calendar days of the notice date.",
               "days": 90,
-              "unit": "calendar",
+              "unit": "calendar_court",
               "ics_title": "Washington 90-day administrative hearing deadline"
             }
           ],
@@ -5375,7 +5596,7 @@
             "fee_label": "$0 free",
             "fee": {
               "amount_usd": 0,
-              "cite": "WAC 182-526-0200",
+              "cite": "RCW 74.09.741(5)(c); WAC 182-526-0095; WAC 182-504-0130",
               "effective_from": "2024-01-01"
             },
             "channels": [
@@ -5383,9 +5604,9 @@
               "online",
               "mail"
             ],
-            "official_url": "https://app.leg.wa.gov/wac/default.aspx?cite=182-526-0200",
-            "official_label": "Read WAC 182-526-0200",
-            "cover_slip_note": "Requesting an administrative hearing under WAC 182-526-0200 / WAC 388-458-0040 and continued benefits pending hearing decision under 42 C.F.R. §§ 431.230–431.231."
+            "official_url": "https://app.leg.wa.gov/wac/default.aspx?cite=182-526-0095",
+            "official_label": "Read WAC 182-526-0095",
+            "cover_slip_note": "Requesting an administrative hearing under RCW 74.09.741(5)(c), WAC 182-526-0095, and WAC 388-458-0040, and continued benefits pending hearing decision under WAC 182-504-0130 and 42 C.F.R. §§ 431.230–431.231."
           }
         },
         {
@@ -5413,7 +5634,7 @@
               }
             ],
             "common_oververification": "DSHS must issue 7-day Basic Food with identity proof alone; other documents can be postponed.",
-            "rule_guardrail": "Apply on Washington Connection or call 1-877-501-2233 today to start the 7-day clock. Screen for ABAWD exemptions (child under 14, pregnancy, unfitness for work)."
+            "rule_guardrail": "Apply on Washington Connection or call 1-877-501-2233 today to start the 7-day clock. Screen for work-rule exemptions (child under 14, pregnancy, or health barrier)."
           },
           "when": {
             "==": [
@@ -5512,7 +5733,7 @@
             "fee": {
               "amount_usd": 0,
               "cite": "Wash. GR 34(a)(3)(A)",
-              "effective_from": "2010-12-07"
+              "effective_from": "2010-12-28"
             },
             "channels": [
               "online",
@@ -5527,7 +5748,7 @@
           "id": "wa_benefit_letter_unlock_no",
           "authority_layer": "regulation",
           "cite": "WAC 182-503-0005; WAC 388-406-0005; Wash. GR 34(a)(3)(B)",
-          "source_url": "https://app.leg.wa.gov/wac/default.aspx?cite=182-504-0035",
+          "source_url": "https://app.leg.wa.gov/wac/default.aspx?cite=182-503-0005",
           "source_retrieved": "2026-12-04",
           "decision_mode": "rule_bound",
           "discretion": null,
@@ -5567,7 +5788,7 @@
             "fee": {
               "amount_usd": 0,
               "cite": "Wash. GR 34(a)(3)(B)",
-              "effective_from": "2010-12-07"
+              "effective_from": "2010-12-28"
             },
             "channels": [
               "online",
@@ -5585,14 +5806,14 @@
           "cite": "42 C.F.R. § 435.916; WAC 182-504-0035",
           "source_url": "https://app.leg.wa.gov/wac/default.aspx?cite=182-504-0035",
           "source_retrieved": "2026-12-04",
-          "label": "Check automatic renewal in Washington Healthplanfinder",
+          "label": "Check auto-renewal",
           "official_url": "https://www.wahealthplanfinder.org/",
           "official_label": "Healthplanfinder",
           "cover_slip_note": "Requesting ex parte Apple Health renewal review using electronic state wage and tax data first under 42 C.F.R. § 435.916 and WAC 182-504-0035."
         },
         {
           "id": "fed_2027_community_engagement_litigation",
-          "rule_guardrail": "On Nov. 17, 2026, WA HCA elected CMS hold-harmless: no Apple Health closures for work rules through June 30, 2027, and frailty is self-attested through 2027."
+          "rule_guardrail": "WA HCA CMS hold-harmless pauses work-rule closures through June 30, 2027; frailty is self-attested through 2027."
         }
       ]
     },
@@ -5613,7 +5834,7 @@
       "safety_sensitive": false,
       "effective_from": "2026-01-01",
       "effective_to": null,
-      "last_verified": "2026-12-05",
+      "last_verified": "2026-12-06",
       "notice_matcher": {
         "title": "Notice date",
         "highlight_label": "Date Served",
@@ -5733,7 +5954,7 @@
             ]
           },
           "scope_note": {
-            "text": "Any of these four proves indigency for a free court-appointed eviction lawyer (RCW 59.18.640) and mandatory GR 34 fee waiver."
+            "text": "Qualifies you for a free eviction lawyer (RCW 59.18.640) and mandatory GR 34 fee waiver."
           },
           "options": [
             {
@@ -5745,7 +5966,7 @@
             {
               "value": "no",
               "label": "No benefit letter",
-              "cue": "Under 200% FPL still gets free lawyer",
+              "cue": "<=200% FPL after taxes gets free lawyer",
               "icon": "home"
             }
           ]
@@ -5755,14 +5976,14 @@
         {
           "id": "wa_14d_pay_or_vacate",
           "authority_layer": "statute",
-          "cite": "RCW 59.18.057; RCW 59.12.030(3); RCW 59.12.040",
+          "cite": "RCW 59.18.057; RCW 59.12.030(3); RCW 59.12.040; 15 U.S.C. § 9058(c)",
           "source_url": "https://app.leg.wa.gov/rcw/default.aspx?cite=59.18.057",
           "source_retrieved": "2026-12-04",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "landlord_written_notice",
-            "legally_sufficient": "Written 14-day pay-or-vacate notice in mandatory RCW 59.18.057 form listing base rent only (no late fees) and 211 / Right-to-Counsel contacts (+1 day if posted & mailed).",
+            "legally_sufficient": "RCW 59.18.057 14d notice (exact calendar date, base rent, 211/RTC): +5 days before suit when left with a co-resident and mailed or posted and mailed (RCW 59.12.040; mail alone is invalid).",
             "proof_required": [
               {
                 "id": "landlord_14d_notice",
@@ -5771,7 +5992,7 @@
               }
             ],
             "common_oververification": "A 14-day notice cannot demand late fees, utility penalties, or attorney fees to cure nonpayment (RCW 59.18.283).",
-            "rule_guardrail": "Call 1-855-657-8387 (Eviction Defense Screening) and 211 immediately. If posted and mailed rather than handed to you, RCW 59.12.040 adds 1 extra day."
+            "rule_guardrail": "Call 1-855-657-8387 & 211. Landlord must copy the local Dispute Resolution Center (RCW 59.18.057); federally backed properties require a 30-day CARES Act notice."
           },
           "when": {
             "and": [
@@ -5799,10 +6020,10 @@
               "start_label": "Notice served",
               "deadline_label": "14 calendar days",
               "after_label": "Summons risk",
-              "consequence": "Pay base rent or get aid within 14d.",
+              "consequence": "Pay base rent in 14d (+5d if left/posted & mailed; mail alone invalid).",
               "days": 14,
               "unit": "calendar",
-              "mail_extra_days": 1,
+              "mail_extra_days": 5,
               "ics_title": "Washington 14-day pay-or-vacate deadline"
             }
           ],
@@ -5822,7 +6043,7 @@
             ],
             "official_url": "https://www.washingtonlawhelp.org/",
             "official_label": "14-day defenses",
-            "cover_slip_note": "Under RCW 59.18.057 and RCW 59.18.283, a nonpayment notice must give 14 full days (+1 day if posted and mailed under RCW 59.12.040), use the mandatory statutory form, and demand base rent only without late fees."
+            "cover_slip_note": "RCW 59.18.057/.283: 14d notice needs exact calendar date to pay/vacate, base rent only, DRC copy, 30d CARES Act if federally backed, and +5 days before suit when left with a co-resident and mailed or posted and mailed (RCW 59.12.040; mail alone is invalid)."
           },
           "sequence_note": {
             "text": "Served an Unlawful Detainer Summons?",
@@ -5910,7 +6131,7 @@
           "discretion": null,
           "verification": {
             "fact_ref": "landlord_written_notice",
-            "legally_sufficient": "Tenants with annual income at or below 200% FPL also qualify for a free court-appointed eviction lawyer under RCW 59.18.640(2)(b) without benefits.",
+            "legally_sufficient": "Tenants with annual income at or below 200% FPL after taxes also qualify for a free court-appointed eviction lawyer under RCW 59.18.640(2)(b) without benefits.",
             "proof_required": [],
             "common_oververification": null,
             "rule_guardrail": "Call 211 for local rent assistance and 1-855-657-8387 for free eviction defense screening."
@@ -5947,7 +6168,7 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 2,
-            "label": "Call 211 for rent aid; income <=200% FPL still gets free lawyer",
+            "label": "Call 211 for rent aid; <=200% FPL after taxes gets free lawyer",
             "fee_label": "$0 free",
             "fee": {
               "amount_usd": 0,
@@ -5964,14 +6185,14 @@
         {
           "id": "wa_10d_comply_or_vacate",
           "authority_layer": "statute",
-          "cite": "RCW 59.12.030(4); RCW 59.18.650(2)(b)",
+          "cite": "RCW 59.12.030(4); RCW 59.12.040; RCW 59.18.650(2)(b)",
           "source_url": "https://app.leg.wa.gov/rcw/default.aspx?cite=59.18.650",
           "source_retrieved": "2026-12-04",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "landlord_written_notice",
-            "legally_sufficient": "Written 10-day notice specifying the exact substantial lease breach and giving 10 full days to cure (+1 day if posted and mailed).",
+            "legally_sufficient": "10d notice stating breach & exact calendar date to comply/vacate: +5 days before suit when left with a co-resident and mailed or posted and mailed (RCW 59.12.040; mail alone is invalid).",
             "proof_required": [
               {
                 "id": "comply_notice",
@@ -5980,7 +6201,7 @@
               }
             ],
             "common_oververification": "Landlords must give a written notice stating specific facts and cannot demand extra cure fees (RCW 59.18.650(6)).",
-            "rule_guardrail": "Document your cure in writing with photos before day 10; call 1-855-657-8387 if threatened with court."
+            "rule_guardrail": "Cure in writing with photos before the exact calendar date stated on the notice; call 1-855-657-8387 if threatened with court. Mail-only service is invalid under RCW 59.12.040."
           },
           "when": {
             "and": [
@@ -6008,10 +6229,10 @@
               "start_label": "Notice served",
               "deadline_label": "10 calendar days",
               "after_label": "Cure window ends",
-              "consequence": "Fix the lease violation and notify the landlord in writing within 10 days (+1d posted & mailed).",
+              "consequence": "Cure the lease issue within 10d (+5d if left/posted & mailed; mail alone invalid).",
               "days": 10,
               "unit": "calendar",
-              "mail_extra_days": 1,
+              "mail_extra_days": 5,
               "ics_title": "Washington 10-day comply-or-vacate cure deadline"
             }
           ],
@@ -6031,24 +6252,24 @@
             ],
             "official_url": "https://www.washingtonlawhelp.org/",
             "official_label": "10-day notice guide",
-            "cover_slip_note": "Confirming timely cure within 10 days under RCW 59.12.030(4) and RCW 59.18.650(2)(b), stopping lease termination."
+            "cover_slip_note": "Confirming cure within 10 days (+5 days before suit when left with a co-resident and mailed or posted and mailed (RCW 59.12.040; mail alone is invalid)) under RCW 59.12.030(4) and RCW 59.18.650(2)(b), stopping lease termination."
           }
         },
         {
           "id": "wa_good_cause_termination",
           "authority_layer": "statute",
-          "cite": "RCW 59.18.650(1)–(2)",
+          "cite": "RCW 59.18.650(1)–(2), (6)(b); RCW 59.12.040",
           "source_url": "https://app.leg.wa.gov/rcw/default.aspx?cite=59.18.650",
           "source_retrieved": "2026-12-04",
           "decision_mode": "local_varies",
           "discretion": {
             "authority_holder": "Washington Superior Court & City Tenant-Protection Ordinances",
-            "bounds": "RCW 59.18.650 bars no-cause termination for month-to-month tenancies and most renewals, requiring 90 days' sworn notice for owner occupancy or sale and 120 days for demolition/rehab; cities like Seattle, Tacoma, and Bellingham add stricter relocation rules.",
-            "required_record": "Sworn written notice stating an enumerated RCW 59.18.650(2) cause with required 90- or 120-day lead time"
+            "bounds": "RCW 59.18.650 bars no-cause termination, requiring 90d notice for owner occupancy/sale or 120d for rehab/demo. Statewide RCW 59.18.650(6)(b) requires specific written facts/circumstances; cities like Seattle add sworn rules.",
+            "required_record": "Written notice stating RCW 59.18.650(2) cause, specific written facts/circumstances ((6)(b)), exact vacate date, and 90/120d lead time"
           },
           "verification": {
             "fact_ref": "landlord_written_notice",
-            "legally_sufficient": "Written notice citing a valid RCW 59.18.650(2) cause (90 days for owner move-in or single-family sale; 120 days for substantial rehab or demolition).",
+            "legally_sufficient": "90/120d RCW 59.18.650(6)(b) written facts & exact vacate date; +5 days before suit when left with a co-resident and mailed or posted and mailed (RCW 59.12.040; mail alone is invalid).",
             "proof_required": [
               {
                 "id": "termination_notice",
@@ -6056,8 +6277,8 @@
                 "icon": "mail"
               }
             ],
-            "common_oververification": "A \"20-day no-cause\" paper notice is invalid; RCW 59.18.650 requires a sworn written statement of cause.",
-            "rule_guardrail": "Owner move-in or sale notices must be signed under penalty of perjury; wrongful displacement carries 3x monthly rent damages (RCW 59.18.650(4))."
+            "common_oververification": "No \"20-day no-cause\" notice; RCW 59.18.650(6)(b) requires specific written facts and circumstances and exact vacate date (cities like Seattle add sworn rules).",
+            "rule_guardrail": "Statewide (6)(b) requires written facts (Seattle adds sworn rules); +5 days before suit when left/posted & mailed (RCW 59.12.040; mail alone invalid). 3x rent damages ((4))."
           },
           "when": {
             "and": [
@@ -6085,9 +6306,10 @@
               "start_label": "Notice served",
               "deadline_label": "90 or 120 days",
               "after_label": "Move-out date",
-              "consequence": "90 days minimum for owner move-in or sale; 120 days for rehab, demolition, or change of use.",
+              "consequence": "90d owner move-in/sale or 120d rehab/demo (+5d left/posted & mailed; mail alone invalid).",
               "days": 90,
               "unit": "calendar",
+              "mail_extra_days": 5,
               "base_option_label": "90-day (owner/sale)",
               "alternate_days": {
                 "days": 120,
@@ -6099,7 +6321,7 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "Verify sworn RCW 59.18.650 cause, 90/120 days, and city relocation rules",
+            "label": "Verify written RCW 59.18.650 cause, exact date, 90/120d & city rules",
             "fee_label": "$0",
             "fee": {
               "amount_usd": 0,
@@ -6112,14 +6334,14 @@
             ],
             "official_url": "https://www.washingtonlawhelp.org/",
             "official_label": "Check just-cause rules",
-            "cover_slip_note": "Under RCW 59.18.650, ending a covered Washington tenancy requires an enumerated statutory cause, sworn factual notice, and 90- or 120-day advance notice (plus any applicable city relocation assistance)."
+            "cover_slip_note": "RCW 59.18.650(6)(b) needs written facts (Seattle adds sworn rules), exact calendar vacate date, 90/120d notice, and +5 days before suit when left with a co-resident and mailed or posted and mailed (RCW 59.12.040; mail alone is invalid)."
           }
         },
         {
           "id": "wa_illegal_lockout_defense",
           "authority_layer": "statute",
           "cite": "RCW 59.18.290; RCW 59.18.300",
-          "source_url": "https://app.leg.wa.gov/rcw/default.aspx?cite=59.18.650",
+          "source_url": "https://app.leg.wa.gov/rcw/default.aspx?cite=59.18.290",
           "source_retrieved": "2026-12-04",
           "decision_mode": "rule_bound",
           "discretion": null,
@@ -6195,7 +6417,7 @@
               }
             ],
             "common_oververification": "You need no lawyer or filing fee to deliver a written response, even when served unfiled summons papers without a case number!",
-            "rule_guardrail": "Indigent tenants (receiving benefits or <= 200% FPL) have a statutory right to a free lawyer under RCW 59.18.640; ask the judge to pause the hearing until counsel is appointed."
+            "rule_guardrail": "Indigent tenants (benefits or <= 200% FPL after taxes) have a right to a free lawyer under RCW 59.18.640; ask the judge to pause the hearing until appointed."
           },
           "when": {
             "==": [
@@ -6310,9 +6532,9 @@
           "discretion": null,
           "verification": {
             "fact_ref": "eviction_court_record",
-            "legally_sufficient": "Income at or below 200% FPL qualifies for free eviction counsel under RCW 59.18.640(2)(b); income <= 125% FPL mandates a GR 34 fee waiver.",
+            "legally_sufficient": "Annual income at or below 200% FPL after taxes qualifies for free eviction counsel under RCW 59.18.640(2)(b); income <= 125% FPL mandates a GR 34 fee waiver.",
             "proof_required": [],
-            "common_oververification": "Screening requires no benefit letter if your household income is at or below 200% FPL.",
+            "common_oververification": "Screening requires no benefit letter if your household annual income is at or below 200% FPL after taxes.",
             "rule_guardrail": "Tell the court clerk and judge on the record that you are requesting appointed counsel under RCW 59.18.640."
           },
           "when": {
@@ -6339,7 +6561,7 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 2,
-            "label": "Screen by income (<=200% FPL) at 1-855-657-8387 for free counsel",
+            "label": "Screen by income (<=200% FPL after taxes) at 1-855-657-8387",
             "fee_label": "$0",
             "fee": {
               "amount_usd": 0,
@@ -6356,13 +6578,13 @@
         {
           "id": "wa_limited_dissemination_sealing",
           "authority_layer": "statute",
-          "cite": "RCW 59.18.367",
+          "cite": "RCW 59.18.367; Wash. GR 15",
           "source_url": "https://app.leg.wa.gov/rcw/default.aspx?cite=59.18.367",
           "source_retrieved": "2026-12-04",
           "decision_mode": "judgment_bound",
           "discretion": {
             "authority_holder": "Washington Superior Court Judge or Commissioner",
-            "bounds": "Under RCW 59.18.367(1), a court may enter an Order for Limited Dissemination blocking tenant-screening companies from reporting an unlawful detainer filing when plaintiff's case lacked basis, tenancy was reinstated, or good cause exists.",
+            "bounds": "Under RCW 59.18.367(1), a court may bar tenant-screening reports when plaintiff lacked basis, tenancy reinstated, or good cause exists; Limited Dissemination hides screening reports only, while court dockets stay public unless sealed under GR 15.",
             "required_record": "Motion and Declaration for Order for Limited Dissemination filed in Superior Court"
           },
           "verification": {
@@ -6376,7 +6598,7 @@
               }
             ],
             "common_oververification": "Tenant-screening agencies cannot report a case once served with an Order for Limited Dissemination (RCW 59.18.367(3)).",
-            "rule_guardrail": "Filing the motion in an existing unlawful detainer case carries $0 new case filing fee; send signed copies to screening companies."
+            "rule_guardrail": "Filing in an existing eviction case has $0 fee; send signed order to screeners. Limited Dissemination hides screening reports only—dockets stay public unless sealed under GR 15."
           },
           "when": {
             "==": [
@@ -6403,7 +6625,7 @@
             ],
             "official_url": "https://www.washingtonlawhelp.org/",
             "official_label": "Eviction sealing packet",
-            "cover_slip_note": "Requesting an Order for Limited Dissemination under RCW 59.18.367 barring tenant-screening agencies from disclosing this unlawful detainer record."
+            "cover_slip_note": "Requesting an Order for Limited Dissemination under RCW 59.18.367 barring tenant-screening agencies from disclosing this unlawful detainer record (blocks tenant screening reports; public court dockets require separate sealing under Wash. GR 15)."
           }
         },
         {
@@ -6411,14 +6633,14 @@
           "effective_from": "2026-01-01",
           "effective_to": "2026-12-31",
           "authority_layer": "statute",
-          "cite": "RCW 59.18.700; RCW 59.18.720; RCW 59.18.140 (Laws of 2025, ch. 209 / HB 1217)",
+          "cite": "RCW 59.18.700; RCW 59.18.720; RCW 59.18.140 (Laws of 2025, ch. 209 / HB 1217); RCW 59.12.040",
           "source_url": "https://www.commerce.wa.gov/housing-policy/hb1217-landlord-resource-center/",
           "source_retrieved": "2026-12-04",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "landlord_written_notice",
-            "legally_sufficient": "Written 90-day rent-increase notice in mandatory RCW 59.18.720 form, after the first 12 months of tenancy, capped at 9.683% in 2026 (10.0% in 2027; 5.0% for manufactured home lots).",
+            "legally_sufficient": "90d RCW 59.18.720 notice after 12m, <=9.683% in 2026 (5% lots): +5 days before suit when left with a co-resident and mailed or posted and mailed (RCW 59.12.040; mail alone is invalid).",
             "proof_required": [
               {
                 "id": "rent_increase_notice",
@@ -6443,9 +6665,10 @@
               "start_label": "Notice delivered",
               "deadline_label": "Earliest: 90 days",
               "after_label": "New rent starts",
-              "consequence": "Rent cannot rise before 90 days (180 days in Seattle) or during your first 12 months.",
+              "consequence": "Rent cannot rise before 90d (180d Seattle; +5d left/posted & mailed; mail alone invalid) or first 12m.",
               "days": 90,
               "unit": "calendar",
+              "mail_extra_days": 5,
               "ics_title": "Washington 90-day rent increase notice check"
             }
           ],
@@ -6465,7 +6688,7 @@
             ],
             "official_url": "https://www.commerce.wa.gov/housing-policy/hb1217-landlord-resource-center/",
             "official_label": "WA Commerce HB 1217 cap",
-            "cover_slip_note": "Under RCW 59.18.700 and 59.18.720 (HB 1217), covered Washington rent increases require 90 days' statutory written notice, zero increase in the first 12 months, and cannot exceed 9.683% in 2026 (10.0% in 2027; 5.0% for RCW 59.20 lots)."
+            "cover_slip_note": "HB 1217 (RCW 59.18.700/.720): 90d written notice, 0% in first 12m, <=9.683% in 2026 (5% RCW 59.20 lots); +5 days before suit when left with a co-resident and mailed or posted and mailed (RCW 59.12.040; mail alone is invalid)."
           }
         },
         {
@@ -6473,14 +6696,14 @@
           "effective_from": "2027-01-01",
           "effective_to": "2027-12-31",
           "authority_layer": "statute",
-          "cite": "RCW 59.18.700; RCW 59.18.720; RCW 59.18.140 (Laws of 2025, ch. 209 / HB 1217)",
+          "cite": "RCW 59.18.700; RCW 59.18.720; RCW 59.18.140 (Laws of 2025, ch. 209 / HB 1217); RCW 59.12.040",
           "source_url": "https://www.commerce.wa.gov/housing-policy/hb1217-landlord-resource-center/",
           "source_retrieved": "2026-12-04",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "landlord_written_notice",
-            "legally_sufficient": "Written 90-day rent-increase notice in mandatory RCW 59.18.720 form, after the first 12 months of tenancy, capped at 10.0% in calendar year 2027 (5.0% for manufactured home lots).",
+            "legally_sufficient": "90d RCW 59.18.720 notice after 12m, <=10.0% in 2027 (5% lots): +5 days before suit when left with a co-resident and mailed or posted and mailed (RCW 59.12.040; mail alone is invalid).",
             "proof_required": [
               {
                 "id": "rent_increase_notice",
@@ -6505,9 +6728,10 @@
               "start_label": "Notice delivered",
               "deadline_label": "Earliest: 90 days",
               "after_label": "New rent starts",
-              "consequence": "Rent cannot rise before 90 days (180 days in Seattle) or during your first 12 months.",
+              "consequence": "Rent cannot rise before 90d (180d Seattle; +5d left/posted & mailed; mail alone invalid) or first 12m.",
               "days": 90,
               "unit": "calendar",
+              "mail_extra_days": 5,
               "ics_title": "Washington 90-day rent increase notice check"
             }
           ],
@@ -6527,7 +6751,7 @@
             ],
             "official_url": "https://www.commerce.wa.gov/housing-policy/hb1217-landlord-resource-center/",
             "official_label": "WA Commerce HB 1217 cap",
-            "cover_slip_note": "Under RCW 59.18.700 and 59.18.720 (HB 1217), covered 2027 Washington rent increases require 90 days' statutory written notice, zero increase in the first 12 months, and cannot exceed 10.0% (5.0% for RCW 59.20 manufactured home lots)."
+            "cover_slip_note": "HB 1217 (RCW 59.18.700/.720): 90d written notice, 0% in first 12m, <=10.0% in 2027 (5% RCW 59.20 lots); +5 days before suit when left with a co-resident and mailed or posted and mailed (RCW 59.12.040; mail alone is invalid)."
           }
         },
         {
@@ -6565,7 +6789,7 @@
               "start_label": "Keys returned",
               "deadline_label": "30 calendar days",
               "after_label": "Full refund owed (up to 2x)",
-              "consequence": "Landlord must postmark/deliver refund and repair invoices within 30 days of surrender.",
+              "consequence": "Landlord must mail or deliver refund and repair invoices within 30 days after move-out.",
               "days": 30,
               "unit": "calendar",
               "past_deadline_note": "Over 30 days passed? Send a written demand and file in District Court Small Claims (up to 2x deposit).",
@@ -6591,7 +6815,7 @@
             ],
             "official_url": "https://www.washingtonlawhelp.org/",
             "official_label": "Deposit demand packet",
-            "cover_slip_note": "Under RCW 59.18.260 and 59.18.280, deposits require a signed move-in checklist and delivery of the refund or itemized statement with documentation within 30 days of surrender (up to 2x damages for intentional refusal)."
+            "cover_slip_note": "Under RCW 59.18.260 and 59.18.280, deposits require a signed move-in checklist and delivery of the refund or itemized statement with documentation within 30 days after move-out (up to 2x damages for intentional refusal)."
           }
         },
         {
@@ -6646,7 +6870,7 @@
               "amount_usd": 0,
               "waiver_eligible": true,
               "cite": "Wash. GR 34(a)(3)(A)",
-              "effective_from": "2010-12-07"
+              "effective_from": "2010-12-28"
             },
             "channels": [
               "in_person"
@@ -6701,7 +6925,7 @@
               "max_amount_usd": 50,
               "waiver_eligible": true,
               "cite": "Wash. GR 34(a)(3)(B)",
-              "effective_from": "2010-12-07"
+              "effective_from": "2010-12-28"
             },
             "channels": [
               "in_person"
@@ -6729,7 +6953,7 @@
       "safety_sensitive": false,
       "effective_from": "2026-01-01",
       "effective_to": null,
-      "last_verified": "2026-12-05",
+      "last_verified": "2026-12-06",
       "notice_matcher": {
         "title": "Date served",
         "highlight_label": "Date Served",
@@ -6760,7 +6984,7 @@
             {
               "value": "child_support",
               "label": "Child support",
-              "cue": "DSHS DCS & 125% FPL reserve",
+              "cue": "DSHS DCS & 180% FPL reserve",
               "icon": "document"
             },
             {
@@ -6787,7 +7011,7 @@
             ]
           },
           "scope_note": {
-            "text": "Any of these four guarantees a mandatory $0 GR 34 court fee waiver (saving ~$314 filing fees)."
+            "text": "Any of these four guarantees a mandatory $0 GR 34 court fee waiver (saving $344–$364 filing fees)."
           },
           "options": [
             {
@@ -6809,14 +7033,14 @@
         {
           "id": "wa_family_20d_60d_response",
           "authority_layer": "regulation",
-          "cite": "Wash. CR 4(a)(2); Wash. CR 6(a); RCW 26.09.030",
+          "cite": "Wash. CR 4(a)(2); Wash. CR 4.1; Wash. CR 6(a); Wash. CR 12(a)(3); RCW 4.28.180; RCW 26.09.030",
           "source_url": "https://app.leg.wa.gov/rcw/default.aspx?cite=26.09.030",
           "source_retrieved": "2026-12-04",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "family_financial_declaration",
-            "legally_sufficient": "Written Response to Petition (Form FL Divorce 211 / FL Parentage) filed and served within 20 calendar days if served in Washington (60 days if served outside Washington).",
+            "legally_sufficient": "Written Response (FL Divorce 211 / FL Parentage) filed and served in 20 days if served in WA (CR 4(a)(2), CR 4.1) or 60 days if served outside WA (CR 12(a)(3); RCW 4.28.180).",
             "proof_required": [
               {
                 "id": "summons_petition",
@@ -6874,7 +7098,7 @@
             ],
             "official_url": "https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=13",
             "official_label": "WA court forms",
-            "cover_slip_note": "Filing timely written Response under Washington CR 4(a)(2) and CR 6(a) (20 days in-state; 60 days out-of-state) to prevent entry of default."
+            "cover_slip_note": "Filing timely written Response under Washington CR 4(a)(2), CR 4.1, CR 6(a), CR 12(a)(3), and RCW 4.28.180 (20 days in-state; 60 days out-of-state) to prevent entry of default."
           }
         },
         {
@@ -6929,7 +7153,7 @@
               "amount_usd": 0,
               "waiver_eligible": true,
               "cite": "Wash. GR 34(a)(3)(A)",
-              "effective_from": "2010-12-07"
+              "effective_from": "2010-12-28"
             },
             "channels": [
               "in_person",
@@ -6952,7 +7176,7 @@
             "legally_sufficient": "GR 34(a)(3)(B) also mandates waiving seminar and surcharge fees if household income is <= 125% FPL without benefits.",
             "proof_required": [],
             "common_oververification": null,
-            "rule_guardrail": "County Family Law Facilitators (RCW 26.12.240) review pro se forms before filing."
+            "rule_guardrail": "County Family Law Facilitators (RCW 26.12.240) review self-represented forms before filing."
           },
           "when": {
             "and": [
@@ -6984,7 +7208,7 @@
               "amount_usd": 0,
               "waiver_eligible": true,
               "cite": "Wash. GR 34(a)(3)(B)",
-              "effective_from": "2010-12-07"
+              "effective_from": "2010-12-28"
             },
             "channels": [
               "in_person"
@@ -6996,14 +7220,14 @@
         {
           "id": "wa_family_start_90d_waiting",
           "authority_layer": "statute",
-          "cite": "RCW 26.09.030; RCW 36.18.020(2)(a)",
+          "cite": "RCW 26.09.030; RCW 36.18.020(2)(a), (5)(c), (6); RCW 36.18.016(2)(b), (15); Wash. GR 34",
           "source_url": "https://app.leg.wa.gov/rcw/default.aspx?cite=26.09.030",
           "source_retrieved": "2026-12-04",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "parentage_or_orientation_record",
-            "legally_sufficient": "Mandatory Washington pattern Petition (FL Divorce 201 or FL Parentage) filed in Superior Court; final divorce decree requires at least 90 days after BOTH filing and service (RCW 26.09.030).",
+            "legally_sufficient": "WA pattern Petition filed in Superior Court ($344–$364 dissolution; $290–$310 parentage, waivable via GR 34); decree requires 90 days after filing and service (RCW 26.09.030).",
             "proof_required": [
               {
                 "id": "wa_fl_petition",
@@ -7012,7 +7236,7 @@
               }
             ],
             "common_oververification": "Clerks cannot demand months-long residency proof before filing; Washington residency on filing day suffices under RCW 26.09.030.",
-            "rule_guardrail": "Most counties require a parenting seminar for minor children and waive DV mediation upon request. Limited License Legal Technicians (LLLTs) can also assist in family cases."
+            "rule_guardrail": "Most counties require a parenting seminar for minor kids and waive DV mediation. Existing LLLTs (~70 active; new licensing sunset in 2023) can assist in family cases."
           },
           "when": {
             "==": [
@@ -7038,12 +7262,13 @@
           "action_step": {
             "order": 1,
             "label": "File WA pattern petition and track 90-day period",
-            "fee_label": "~$314 (or $0 GR 34)",
+            "fee_label": "$344–$364 (or $0 GR 34)",
             "fee": {
-              "amount_usd": 314,
+              "amount_usd": 344,
+              "max_amount_usd": 364,
               "waiver_eligible": true,
-              "cite": "RCW 36.18.020(2)(a); Wash. GR 34",
-              "effective_from": "2024-01-01"
+              "cite": "RCW 36.18.020(2)(a), (5)(c), (6); RCW 36.18.016(2)(b), (15); Wash. GR 34",
+              "effective_from": "2025-07-27"
             },
             "channels": [
               "in_person",
@@ -7051,7 +7276,7 @@
             ],
             "official_url": "https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=13",
             "official_label": "WA divorce forms",
-            "cover_slip_note": "Filing Superior Court domestic relations petition under RCW 26.09.030 (90-day waiting period runs from filing and service of summons)."
+            "cover_slip_note": "Filing Superior Court petition under RCW 26.09.030 ($344–$364 dissolution; $290–$310 parentage per RCW 36.18.020(2)(a), (5)(c), (6) and RCW 36.18.016(2)(b), (15); GR 34 waivable; 90-day waiting period runs from filing and service)."
           }
         },
         {
@@ -7064,7 +7289,7 @@
           "discretion": null,
           "verification": {
             "fact_ref": "active_means_tested_benefit",
-            "legally_sufficient": "Active Apple Health, Basic Food, TANF, or SSI letter with Form GR 34.0100 mandates waiving the ~$314 civil filing fee and surcharges.",
+            "legally_sufficient": "Active Apple Health, Basic Food, TANF, or SSI letter with Form GR 34.0100 mandates waiving the $344 to $364 dissolution ($290 to $310 parentage) filing fee and surcharges.",
             "proof_required": [
               {
                 "id": "benefit_letter",
@@ -7106,7 +7331,7 @@
               "amount_usd": 0,
               "waiver_eligible": true,
               "cite": "Wash. GR 34(a)(3)(A)",
-              "effective_from": "2010-12-07"
+              "effective_from": "2010-12-28"
             },
             "channels": [
               "in_person",
@@ -7159,10 +7384,11 @@
             "label": "Submit Form GR 34.0100 if <=125% FPL (mandatory) or hardship",
             "fee_label": "$0 if <=125% FPL",
             "fee": {
-              "amount_usd": 314,
+              "amount_usd": 344,
+              "max_amount_usd": 364,
               "waiver_eligible": true,
               "cite": "Wash. GR 34(a)(3)(B)",
-              "effective_from": "2010-12-07"
+              "effective_from": "2010-12-28"
             },
             "channels": [
               "in_person",
@@ -7174,6 +7400,7 @@
         },
         {
           "id": "wa_child_support_dcs_reserve",
+          "effective_from": "2026-01-01",
           "authority_layer": "statute",
           "cite": "RCW 26.19.065(2); RCW 74.20.040",
           "source_url": "https://app.leg.wa.gov/rcw/default.aspx?cite=26.19.065",
@@ -7182,7 +7409,7 @@
           "discretion": null,
           "verification": {
             "fact_ref": "family_financial_declaration",
-            "legally_sufficient": "WA Child Support Worksheets applying the 125% FPL self-support reserve ($50/mo presumptive floor, RCW 26.19.065(2)) and excluding SSI, TANF, ABD, and SNAP (RCW 26.19.071(4)).",
+            "legally_sufficient": "WA Child Support Worksheets applying 180% FPL ($2,394/mo in 2026) self-support reserve ($50/mo per child floor, RCW 26.19.065(2)), excluding SSI/TANF/ABD/SNAP (RCW 26.19.071(4)).",
             "proof_required": [
               {
                 "id": "support_worksheets",
@@ -7205,12 +7432,12 @@
           "unlocks_bridges": [],
           "action_step": {
             "order": 1,
-            "label": "Apply with DSHS Division of Child Support ($0 upfront) & check 125% FPL reserve",
+            "label": "Apply free with WA Child Support (DCS); check 180% FPL reserve",
             "fee_label": "$0 upfront",
             "fee": {
               "amount_usd": 0,
               "cite": "RCW 26.19.065(2); RCW 74.20.040",
-              "effective_from": "2024-01-01"
+              "effective_from": "2026-01-01"
             },
             "channels": [
               "online",
@@ -7218,14 +7445,14 @@
             ],
             "official_url": "https://www.dshs.wa.gov/family-food-and-housing-services/child-support",
             "official_label": "Open WA Child Support",
-            "cover_slip_note": "Requesting child support calculation applying the RCW 26.19.065(2) 125% FPL self-support reserve and excluding SSI, TANF, ABD, and SNAP under RCW 26.19.071(4)."
+            "cover_slip_note": "Requesting child support calculation applying the RCW 26.19.065(2) 180% FPL ($2,394/mo in 2026) self-support reserve ($50/mo per child presumptive floor) and excluding SSI, TANF, ABD, and SNAP under RCW 26.19.071(4)."
           }
         },
         {
           "id": "wa_family_modify_enforce",
           "authority_layer": "statute",
-          "cite": "RCW 26.09.260; RCW 26.09.160; RCW 36.18.016(2)(b)",
-          "source_url": "https://app.leg.wa.gov/rcw/default.aspx?cite=26.09.030",
+          "cite": "RCW 26.09.260; RCW 26.09.160; RCW 36.18.016(2)(a), (15)",
+          "source_url": "https://app.leg.wa.gov/rcw/default.aspx?cite=26.09.260",
           "source_retrieved": "2026-12-04",
           "decision_mode": "judgment_bound",
           "discretion": {
@@ -7235,7 +7462,7 @@
           },
           "verification": {
             "fact_ref": "parentage_or_orientation_record",
-            "legally_sufficient": "Petition to Modify ($56 modification filing fee in same county, RCW 36.18.016(2)(b)) plus Motion for Adequate Cause, or Motion for Contempt to enforce residential time.",
+            "legally_sufficient": "Petition to Modify ($36–$56 same-case fee in same county, RCW 36.18.016(2)(a), (15)) + Adequate Cause motion, or Contempt motion to enforce residential time ($0 fee).",
             "proof_required": [
               {
                 "id": "existing_parenting_plan",
@@ -7243,7 +7470,7 @@
                 "icon": "calendar"
               }
             ],
-            "common_oververification": "Enforcing an existing parenting plan by contempt motion in the same case does not require a $314 new-case filing fee.",
+            "common_oververification": "Enforcing an existing parenting plan by contempt motion in the same case does not require a $344–$364 new-case filing fee.",
             "rule_guardrail": "Relocation with children requires 60 days' advance Notice of Intent to Move with Children (RCW 26.09.440) unless safety-exempt."
           },
           "when": {
@@ -7259,11 +7486,12 @@
           "action_step": {
             "order": 1,
             "label": "File FL Modify 601 (with Adequate Cause) or Contempt enforcement motion",
-            "fee_label": "$56 modify / $0 motion",
+            "fee_label": "$36 to $56 modify / $0 motion",
             "fee": {
-              "amount_usd": 56,
+              "amount_usd": 36,
+              "max_amount_usd": 56,
               "waiver_eligible": true,
-              "cite": "RCW 36.18.016(2)(b); Wash. GR 34",
+              "cite": "RCW 36.18.016(2)(a), (15); Wash. GR 34",
               "effective_from": "2024-01-01"
             },
             "channels": [
@@ -7284,7 +7512,7 @@
           "discretion": null,
           "verification": {
             "fact_ref": "active_means_tested_benefit",
-            "legally_sufficient": "Active Apple Health, Basic Food, TANF, or SSI letter mandates waiving the $56 modification fee under GR 34(a)(3)(A).",
+            "legally_sufficient": "Active Apple Health, Basic Food, TANF, or SSI letter mandates waiving the $36 to $56 modification fee under GR 34(a)(3)(A).",
             "proof_required": [
               {
                 "id": "benefit_letter",
@@ -7320,13 +7548,13 @@
           ],
           "action_step": {
             "order": 2,
-            "label": "Attach Form GR 34.0100 + benefit letter to waive the $56 fee",
+            "label": "Attach Form GR 34.0100 + benefit letter to waive the $36–$56 fee",
             "fee_label": "$0 mandatory waiver",
             "fee": {
               "amount_usd": 0,
               "waiver_eligible": true,
               "cite": "Wash. GR 34(a)(3)(A)",
-              "effective_from": "2010-12-07"
+              "effective_from": "2010-12-28"
             },
             "channels": [
               "in_person",
@@ -7346,7 +7574,7 @@
           "discretion": null,
           "verification": {
             "fact_ref": "family_financial_declaration",
-            "legally_sufficient": "Household income <= 125% FPL mandates waiving the $56 modification fee under GR 34(a)(3)(B).",
+            "legally_sufficient": "Household income <= 125% FPL mandates waiving the $36 to $56 modification fee under GR 34(a)(3)(B).",
             "proof_required": [],
             "common_oververification": null
           },
@@ -7377,10 +7605,11 @@
             "label": "Submit Form GR 34.0100 if <=125% FPL to waive modification fees",
             "fee_label": "$0 if <=125% FPL",
             "fee": {
-              "amount_usd": 56,
+              "amount_usd": 36,
+              "max_amount_usd": 56,
               "waiver_eligible": true,
               "cite": "Wash. GR 34(a)(3)(B)",
-              "effective_from": "2010-12-07"
+              "effective_from": "2010-12-28"
             },
             "channels": [
               "in_person"
@@ -7408,7 +7637,7 @@
       "safety_sensitive": true,
       "effective_from": "2026-01-01",
       "effective_to": null,
-      "last_verified": "2026-12-05",
+      "last_verified": "2026-12-06",
       "notice_matcher": null,
       "triage_questions": [
         {
@@ -7476,14 +7705,14 @@
         {
           "id": "wa_court_name_change_petition",
           "authority_layer": "statute",
-          "cite": "RCW 4.24.130(1), (4), (5)",
+          "cite": "RCW 4.24.130(1), (4), (5); RCW 36.18.020(2)(a), (6)",
           "source_url": "https://app.leg.wa.gov/rcw/default.aspx?cite=4.24.130",
           "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "legal_identity_and_name_order",
-            "legally_sufficient": "District Court petition (public, Auditor-recorded) OR Superior Court sealed petition under RCW 4.24.130(5) for DV or gender identity ($0 Auditor fee).",
+            "legally_sufficient": "Superior Court sealed petition under RCW 4.24.130(5) for DV or gender identity ($290 filing fee, $0 Auditor fee) OR public District Court petition (~$286 to $302 including Auditor recording).",
             "proof_required": [
               {
                 "id": "wa_name_petition",
@@ -7497,7 +7726,7 @@
               }
             ],
             "common_oververification": "WA requires no newspaper notice or doctor letter, and Superior Court must seal gender-identity or DV petitions under RCW 4.24.130(5) without ACP enrollment.",
-            "rule_guardrail": "Need privacy? File in Superior Court under RCW 4.24.130(5) instead of District Court so the order is sealed and NEVER recorded with the County Auditor ($0 recording fee)."
+            "rule_guardrail": "Need privacy? File in Superior Court under RCW 4.24.130(5) ($290, $0 Auditor fee) vs. District Court (~$286–$302 w/ Auditor recording) so the order stays sealed."
           },
           "when": {
             "==": [
@@ -7512,13 +7741,13 @@
           "action_step": {
             "order": 1,
             "label": "File in District Court (public) or Superior Court (sealed under RCW 4.24.130(5))",
-            "fee_label": "~$200–$314 (or $0 GR 34)",
+            "fee_label": "$290–$302 (or $0 GR 34)",
             "fee": {
-              "amount_usd": 200,
-              "max_amount_usd": 314,
+              "amount_usd": 290,
+              "max_amount_usd": 302,
               "waiver_eligible": true,
-              "cite": "RCW 4.24.130; Wash. GR 34",
-              "effective_from": "2023-07-23"
+              "cite": "RCW 4.24.130; RCW 36.18.020(2)(a), (6); Wash. GR 34",
+              "effective_from": "2025-07-27"
             },
             "channels": [
               "in_person",
@@ -7526,7 +7755,7 @@
             ],
             "official_url": "https://www.courts.wa.gov/forms/?fa=forms.static&staticID=13",
             "official_label": "WA name change forms",
-            "cover_slip_note": "Petitioning for adult legal name change under RCW 4.24.130 (Superior Court mandatory sealing applies under RCW 4.24.130(5) when related to gender expression/identity or domestic violence safety, with $0 Auditor recording fee)."
+            "cover_slip_note": "Petitioning for adult legal name change under RCW 4.24.130 ($290 sealed Superior Court filing fee under RCW 4.24.130(5) with $0 Auditor fee vs. ~$286 to $302 District Court including Auditor recording; waivable under Wash. GR 34)."
           }
         },
         {
@@ -7582,7 +7811,7 @@
               "amount_usd": 0,
               "waiver_eligible": true,
               "cite": "Wash. GR 34(a)(3)(A); RCW 4.24.130(4)",
-              "effective_from": "2010-12-07"
+              "effective_from": "2010-12-28"
             },
             "channels": [
               "in_person"
@@ -7633,11 +7862,11 @@
             "label": "File Form GR 34.0100 if <=125% FPL (mandatory) or financial hardship",
             "fee_label": "$0 if <=125% FPL",
             "fee": {
-              "amount_usd": 200,
-              "max_amount_usd": 314,
+              "amount_usd": 290,
+              "max_amount_usd": 302,
               "waiver_eligible": true,
               "cite": "Wash. GR 34(a)(3)(B); RCW 4.24.130(4)",
-              "effective_from": "2010-12-07"
+              "effective_from": "2010-12-28"
             },
             "channels": [
               "in_person"
@@ -7752,7 +7981,7 @@
           "discretion": null,
           "verification": {
             "fact_ref": "legal_identity_and_name_order",
-            "legally_sufficient": "Notarized WA DOH Request to Change Sex Designation (M, F, or X) for any Washington-born adult (or parent with minor attestation), with $0 amendment fee ($25 per certified copy).",
+            "legally_sufficient": "Notarized DOH Sex Designation form (M/F/X) for WA-born adults; minors need Form DOH 422-144 signed by BOTH parent/guardian AND licensed health/mental health provider ($0 amend; $25 copy).",
             "proof_required": [
               {
                 "id": "notarized_doh_form",
@@ -7765,8 +7994,8 @@
                 "icon": "id_card"
               }
             ],
-            "common_oververification": "Adults need no court order or medical letter for a WA birth-record sex designation change, and DOH charges $0 to process the amendment itself.",
-            "rule_guardrail": "Note that changing your legal NAME on a WA birth certificate still requires a court name-change order (unlike sex designation, which is administrative)."
+            "common_oververification": "Adults need no court order or medical note for WA birth-record sex changes ($0 DOH fee); minors need Form DOH 422-144 signed by parent/guardian AND health/mental health provider.",
+            "rule_guardrail": "Minor Form DOH 422-144 (WAC 246-490-075) requires BOTH a parent/guardian signature AND a licensed health or mental health provider signature. Name changes require a court order."
           },
           "when": {
             "==": [
@@ -7793,20 +8022,21 @@
             ],
             "official_url": "https://app.leg.wa.gov/wac/default.aspx?cite=246-490-075",
             "official_label": "Read WAC 246-490-075",
-            "cover_slip_note": "Submitting notarized adult Request to Change Sex Designation (M, F, or X) on a Washington birth record under WAC 246-490-075 ($0 amendment processing fee; no court or medical proof required for adults)."
+            "cover_slip_note": "Submitting Request to Change Sex Designation (M/F/X) on a WA birth record under WAC 246-490-075 ($0 amendment; no court/medical proof for adults; minors submit Form DOH 422-144 with both parent/guardian and licensed health/mental health provider signatures)."
           }
         },
         {
           "id": "wa_homeless_identicard_and_birth_waiver",
+          "effective_from": "2025-10-01",
           "authority_layer": "statute",
-          "cite": "RCW 46.20.117(1)(c); RCW 46.20.049; RCW 70.58A.560",
+          "cite": "RCW 46.20.195; RCW 46.20.117(1)(c); RCW 70.58A.560",
           "source_url": "https://app.leg.wa.gov/rcw/default.aspx?cite=46.20.117",
           "source_retrieved": "2026-12-05",
           "decision_mode": "rule_bound",
           "discretion": null,
           "verification": {
             "fact_ref": "legal_identity_and_name_order",
-            "legally_sufficient": "Provider verification gets $0 WA birth copy (RCW 70.58A.560) & $0 (<25, RCW 46.20.117(1)(c)(ii)) or $5 at-cost Identicard (vs. $61 6-yr / $81 8-yr incl. $1 tech fee, $20 replacement).",
+            "legally_sufficient": "Any age unhoused: one-per-lifetime $0 Identicard (RCW 46.20.195, subject to appropriated funds) OR $5 at-cost Identicard (RCW 46.20.117(1)(c), unhoused/DSHS; no letter <25) + $0 birth.",
             "proof_required": [
               {
                 "id": "homeless_provider_letter",
@@ -7814,8 +8044,8 @@
                 "icon": "key"
               }
             ],
-            "common_oververification": "WA DOL cannot demand utility bills or lease proof from unhoused applicants using a shelter or provider mailing address under RCW 46.20.117.",
-            "rule_guardrail": "Youth <25 get $0 Identicard (RCW 46.20.117(1)(c)(ii)); eligible adults/DSHS/WIC pay $5 at-cost (vs. $61 6-yr / $81 8-yr) and $0 for a WA birth certificate."
+            "common_oververification": "DOL cannot demand utility bills or leases from unhoused applicants using a shelter address (RCW 46.20.117); <25 applicants need no letter for the $5 ID (RCW 46.20.117(1)(c)(ii)).",
+            "rule_guardrail": "One-per-lifetime $0 ID (RCW 46.20.195, any age, subject to appropriated funds) OR $5 at-cost ID (RCW 46.20.117(1)(c), unhoused or DSHS cash/food; no letter <25) vs $61/$81."
           },
           "when": {
             "==": [
@@ -7834,8 +8064,8 @@
             "fee": {
               "amount_usd": 0,
               "max_amount_usd": 5,
-              "cite": "RCW 46.20.117(1)(c); RCW 70.58A.560",
-              "effective_from": "2023-01-01"
+              "cite": "RCW 46.20.195; RCW 46.20.117(1)(c); RCW 70.58A.560",
+              "effective_from": "2025-10-01"
             },
             "channels": [
               "in_person",
@@ -7843,7 +8073,7 @@
             ],
             "official_url": "https://app.leg.wa.gov/rcw/default.aspx?cite=46.20.117",
             "official_label": "RCW 46.20.117 rules",
-            "cover_slip_note": "Requesting homelessness fee exemption for a certified Washington birth record ($0 under RCW 70.58A.560) and $0 (under 25, RCW 46.20.117(1)(c)(ii)) or $5 at-cost Washington Identicard under RCW 46.20.117(1)(c) (standard $61 6-yr / $81 8-yr)."
+            "cover_slip_note": "Requesting $0 WA birth copy (RCW 70.58A.560) and either a one-per-lifetime $0 Identicard (RCW 46.20.195, any age, subject to appropriated funds) or $5 at-cost ID (RCW 46.20.117(1)(c), unhoused or DSHS cash/food; no verification letter if under 25 per (1)(c)(ii))."
           }
         }
       ]
@@ -7871,7 +8101,7 @@
       },
       "effective_from": "2026-01-01",
       "effective_to": null,
-      "last_verified": "2026-12-05",
+      "last_verified": "2026-12-06",
       "notice_matcher": null,
       "triage_questions": [
         {
@@ -7945,7 +8175,7 @@
               "start_label": "Temporary order issued",
               "deadline_label": "Full hearing: 14 days",
               "after_label": "1-year+ / permanent order",
-              "consequence": "Courts schedule the full protection-order hearing within 14 days of issuing a temporary ex parte order (RCW 7.105.200).",
+              "consequence": "Courts schedule the full protection-order hearing within 14 days of issuing a temporary order (RCW 7.105.200).",
               "days": 14,
               "unit": "calendar_court",
               "ics_title": "Washington RCW 7.105 14-day full protection order hearing"
@@ -7976,7 +8206,7 @@
         {
           "id": "wa_rcw_59_18_575_release",
           "authority_layer": "statute",
-          "cite": "RCW 59.18.575(1)–(3); RCW 59.18.580",
+          "cite": "RCW 59.18.575(1)–(2), (6); RCW 59.18.580(1)",
           "source_url": "https://app.leg.wa.gov/rcw/default.aspx?cite=59.18.575",
           "source_retrieved": "2026-12-04",
           "decision_mode": "rule_bound",
@@ -8003,7 +8233,7 @@
                 "icon": "check"
               }
             ],
-            "common_oververification": "Landlords cannot charge lease-break fees, forfeit your deposit for leaving early, or disclose your verification record (RCW 59.18.575(2)–(4)).",
+            "common_oververification": "Landlords cannot charge lease-break fees, forfeit your deposit for leaving early, or disclose your verification record (RCW 59.18.575(1)–(2), (6); RCW 59.18.580(1)).",
             "rule_guardrail": "Rent is owed only through the end of the month in which you vacate, and your deposit must be accounted for within 30 days after move-out (RCW 59.18.280)."
           },
           "when": {
@@ -8053,7 +8283,7 @@
         {
           "id": "wa_rcw_59_18_585_locks",
           "authority_layer": "statute",
-          "cite": "RCW 59.18.585",
+          "cite": "RCW 59.18.585(1)",
           "source_url": "https://app.leg.wa.gov/rcw/default.aspx?cite=59.18.585",
           "source_retrieved": "2026-12-04",
           "decision_mode": "rule_bound",
@@ -8085,11 +8315,6 @@
             "order": 1,
             "label": "Give landlord your court exclusion order to rekey locks immediately",
             "fee_label": "Actual rekey cost",
-            "fee": {
-              "amount_usd": 0,
-              "cite": "RCW 59.18.585(1)",
-              "effective_from": "2022-07-01"
-            },
             "channels": [
               "in_person",
               "mail"
@@ -11290,12 +11515,12 @@
       "official_url": "https://www.courts.wa.gov/forms/?fa=forms.contribute&formID=87",
       "official_label": "Get Washington GR 34 forms",
       "friction_bypassed": "Mandates waiving civil filing fees and surcharges automatically upon showing active means-tested benefits.",
-      "cover_slip_text": "Attached is active proof of means-tested benefits (Apple Health, Basic Food/SNAP, TANF, or SSI) with Form GR 34.0100. Under Washington General Rule 34(a)(3)(A), an applicant receiving a means-tested state or federal benefit is indigent as a matter of law and civil filing fees and surcharges must be waived.",
+      "cover_slip_text": "Attached is active benefit proof with Form GR 34.0100. Under Wash. GR 34(a)(3)(A) (expressly listing TANF, ABD/HEN, SSI, poverty-related VA, and SNAP, with Apple Health under its \"such as\" means-tested clause), an applicant receiving means-tested aid is indigent as a matter of law and fees must be waived.",
       "oververification_warning": "Clerks cannot charge a fee to file a GR 34 motion or demand bank statements or pay stubs when active benefit proof is attached.",
-      "status_note": "Unlike discretionary fee-waiver states, GR 34(a)(3)(A)–(B) makes waiver mandatory for means-tested benefit recipients and households at or below 125% FPL.",
-      "effective_from": "2010-12-07",
+      "status_note": "GR 34(a)(3)(A) expressly lists TANF, ABD/HEN, SSI, poverty-related VA, and SNAP; Apple Health qualifies under its \"such as\" means-tested clause. GR 34(a)(3)(B) also mandates <=125% FPL waiver.",
+      "effective_from": "2010-12-28",
       "effective_to": null,
-      "last_verified": "2026-12-05"
+      "last_verified": "2026-12-06"
     },
     {
       "bridge_id": "fed-school-meals-summer-ebt",
@@ -11566,11 +11791,11 @@
       "official_label": "Eviction Defense Screening",
       "friction_bypassed": "Proves statutory indigency for a free court-appointed eviction lawyer and pauses hearings until appointed.",
       "cover_slip_text": "I am an indigent residential tenant receiving means-tested public assistance (Apple Health, Basic Food/SNAP, TANF, or SSI) under RCW 59.18.640(2)(a). I request immediate appointment of counsel at public expense under RCW 59.18.640(1) and a continuance before any unlawful detainer hearing proceeds.",
-      "oververification_warning": "Courts must appoint a free lawyer for benefit recipients or <=200% FPL tenants and cannot hold a show-cause hearing before appointment.",
+      "oververification_warning": "Courts must appoint a free lawyer for benefit recipients or <=200% FPL after taxes (RCW 59.18.640(2)(b)) and cannot hold a show-cause hearing before appointment.",
       "status_note": "Call 1-855-657-8387 as soon as you receive a 14-day notice or unlawful detainer summons (even before a case number is filed).",
       "effective_from": "2021-04-22",
       "effective_to": null,
-      "last_verified": "2026-12-05"
+      "last_verified": "2026-12-06"
     },
     {
       "bridge_id": "or-benefits-child-support-relief",

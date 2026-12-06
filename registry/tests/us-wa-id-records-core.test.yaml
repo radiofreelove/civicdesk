@@ -19,6 +19,10 @@ cases:
         - rule_bound
       unlocked_bridge_ids:
         - wa-gr34-fee-waiver
+      fee_amounts_usd:
+        - 290
+        - 0
+        - 20
       has_oververification_warning: true
       safety_sensitive: true
 
@@ -35,6 +39,10 @@ cases:
         - wa_id_gr34_waiver_no
         - wa_ssa_and_dol_sequence
       unlocked_bridge_ids: []
+      fee_amounts_usd:
+        - 290
+        - 290
+        - 20
       safety_sensitive: true
 
   - id: WA-ID-03
@@ -66,7 +74,7 @@ cases:
       safety_sensitive: true
 
   - id: WA-ID-05
-    description: Unhoused Washington ID path surfaces $0 birth certificate (RCW 70.58A.560) and $0/$5 Identicard (RCW 46.20.117)
+    description: Unhoused Washington ID path surfaces $0 birth certificate (RCW 70.58A.560), one-per-lifetime $0 Identicard any age (RCW 46.20.195), and $5 at-cost Identicard (RCW 46.20.117(1)(c))
     origin: baseline
     as_of: "2026-12-05"
     inputs:
