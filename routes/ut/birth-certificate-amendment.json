@@ -1,0 +1,60 @@
+{
+  "id": "ut_birth_certificate_amendment",
+  "slug": "birth-certificate-amendment",
+  "state": "ut",
+  "service": "birth_certificate",
+  "status": "verified",
+  "last_checked": "2026-12-17",
+  "title": "Update your Utah birth certificate",
+  "summary": "Send your signed court order and application to Utah Vital Records if you were born in Utah.",
+  "office": "Utah Office of Vital Records and Statistics",
+  "fee_summary": "$30 amendment fee plus $22 for one certified copy",
+  "typical_timeline": "2 to 4 weeks by mail",
+  "cta_label": "Open Utah Vital Records page",
+  "official_url": "https://vitalrecords.utah.gov/",
+  "official_domain": "vitalrecords.utah.gov",
+  "what_happens_next": "Vital Records reviews your court order and payment. They mail your updated certified birth certificate back within 2 to 4 weeks.",
+  "fee_waiver_guidance": "Vital Records fees are separate from court fee waivers. You can keep costs low by ordering one certified copy first ($52 total with the amendment fee).",
+  "privacy_and_safety_guidance": "Utah Vital Records seals the earlier record when updating a birth certificate by court order. Only people named on the record or authorized family members can request copies.",
+  "before_you_start_items": [
+    "Court-certified copy of your signed name-change order",
+    "Signed Utah vital records amendment application form",
+    "Clear photocopy of your current photo ID"
+  ],
+  "contact_channels": [
+    {
+      "type": "mail",
+      "label": "Utah Office of Vital Records mail-in desk",
+      "value": "PO Box 141012, Salt Lake City, UT 84114"
+    },
+    {
+      "type": "voice",
+      "label": "Utah Vital Records phone help",
+      "value": "1-801-538-6105"
+    },
+    {
+      "type": "webchat",
+      "label": "Utah Vital Records online contact page",
+      "value": "https://vitalrecords.utah.gov/"
+    }
+  ],
+  "allowed_official_terms": [],
+  "prerequisites": [
+    "court_order"
+  ],
+  "assertions": [
+    {
+      "id": "ut_birth_court_order",
+      "question": "Does Utah Vital Records still accept a signed court order to amend a Utah birth certificate?",
+      "expected_answer": true,
+      "min_confidence": 0.85
+    }
+  ],
+  "sources": [
+    {
+      "label": "Utah Office of Vital Records and Statistics",
+      "url": "https://vitalrecords.utah.gov/",
+      "kind": "official_html"
+    }
+  ]
+}

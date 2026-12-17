@@ -1,0 +1,36 @@
+{
+  "fonts": [
+    {
+      "family": "Plus Jakarta Sans",
+      "weight": 600,
+      "style": "normal",
+      "file": "plus-jakarta-sans-latin-600-normal.woff2",
+      "license": "SIL Open Font License 1.1",
+      "sha256": "8872bb5c9111df9bd3162c2394aee6354d782b13408a4dd5bbf65c48207206e6"
+    },
+    {
+      "family": "Plus Jakarta Sans",
+      "weight": 700,
+      "style": "normal",
+      "file": "plus-jakarta-sans-latin-700-normal.woff2",
+      "license": "SIL Open Font License 1.1",
+      "sha256": "2050755bf475817c96ac7d914c7f07cc3c2d11ff4b3fb4747b8d41de584aad17"
+    },
+    {
+      "family": "Open Sans",
+      "weight": 400,
+      "style": "normal",
+      "file": "open-sans-latin-400-normal.woff2",
+      "license": "SIL Open Font License 1.1",
+      "sha256": "0e44026ad31376af1b56593cd4acb4f353f8e8789c51759e18f64578e4ef296a"
+    },
+    {
+      "family": "Open Sans",
+      "weight": 600,
+      "style": "normal",
+      "file": "open-sans-latin-600-normal.woff2",
+      "license": "SIL Open Font License 1.1",
+      "sha256": "a97a6ed7ef9f75c495e9224f5c59b2271d826e4a4345b738b390b0c76cc9f412"
+    }
+  ]
+}

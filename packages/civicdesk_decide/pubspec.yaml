@@ -1,0 +1,16 @@
+name: civicdesk_decide
+description: Gemini Decision 2 client, PII scrubber, integer micro-dollar spend guard, and deterministic Route Pass assembler.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  civicdesk_model: any
+  http: ^1.7.0
+  meta: ^1.19.0
+
+dev_dependencies:
+  lints: ^6.1.0
+  test: ^1.32.0

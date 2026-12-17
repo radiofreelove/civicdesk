@@ -1,0 +1,25 @@
+name: civicdesk_site
+description: Zero-JS Jaspr static site builder for civicdesk.net.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+executables:
+  build:
+
+dependencies:
+  args: ^2.7.0
+  civicdesk_decide: any
+  civicdesk_model: any
+  civicdesk_ui: any
+  crypto: ^3.0.8
+  jaspr: ^0.23.5
+  path: ^1.9.1
+
+dev_dependencies:
+  civicdesk_rules: any
+  html: ^0.15.8
+  lints: ^6.1.0
+  test: ^1.32.0

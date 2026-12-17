@@ -1,0 +1,22 @@
+name: civicdesk_watch
+description: Weekly .gov page and court PDF drift watcher powered by SHA-256 fingerprinting and Gemini Decision 2.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+executables:
+  watch:
+
+dependencies:
+  args: ^2.7.0
+  civicdesk_decide: any
+  civicdesk_model: any
+  crypto: ^3.0.8
+  http: ^1.7.0
+  path: ^1.9.1
+
+dev_dependencies:
+  lints: ^6.1.0
+  test: ^1.32.0

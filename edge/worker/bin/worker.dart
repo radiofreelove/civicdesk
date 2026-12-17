@@ -1,0 +1,296 @@
+import 'dart:convert';
+import 'dart:js_interop';
+
+import 'package:civicdesk_decide/civicdesk_decide.dart';
+import 'package:civicdesk_match/civicdesk_match.dart';
+import 'package:civicdesk_model/civicdesk_model.dart';
+import 'package:civicdesk_ui/civicdesk_ui.dart';
+
+import 'package:civicdesk_worker/src/embedded_bundle.g.dart';
+import 'package:civicdesk_worker/src/fetch_http_client.dart';
+
+@JS('__civicdeskSetHandler')
+external void _setJsHandler(JSFunction fn);
+
+@JS('__civicdeskReadSpend')
+external JSPromise<JSString> _readSpend(JSString monthKey, JSString dayKey);
+
+@JS('__civicdeskRecordSpend')
+external JSPromise<JSAny?> _recordSpend(
+  JSString monthKey,
+  JSString dayKey,
+  JSNumber micros,
+  JSBoolean isFallback,
+);
+
+void main() {
+  _setJsHandler(_handleRequest.toJS);
+}
+
+JSPromise<JSString> _handleRequest(
+  JSString method,
+  JSString path,
+  JSString body,
+  JSString apiKey,
+  JSString utcDateIso,
+) {
+  return _routeAsync(
+    method.toDart,
+    path.toDart,
+    body.toDart,
+    apiKey.toDart,
+    utcDateIso.toDart,
+  ).then((res) => res.toJS).toJS;
+}
+
+Future<String> _routeAsync(
+  String method,
+  String path,
+  String body,
+  String apiKey,
+  String utcDateIso,
+) async {
+  final cardsById = _loadEmbeddedCards();
+  final spendConfig = _loadEmbeddedSpendConfig();
+  final guard = SpendGuard(config: spendConfig);
+
+  if (method == 'GET' && path == '/healthz') {
+    final monthKey = 'month:${utcDateIso.substring(0, 7)}';
+    final dayKey = 'day:${utcDateIso.substring(0, 10)}';
+    final spend = await _queryD1Spend(monthKey, dayKey);
+    final verdict = guard.check(
+      purpose: CallPurpose.frontDoorAsk,
+      monthSpentMicros: spend.monthMicros,
+      daySpentMicros: spend.dayMicros,
+      estimatedCallMicros: 200,
+    );
+    final aiActive = apiKey.trim().isNotEmpty && verdict.allowed;
+    return jsonEncode({
+      'status': 200,
+      'contentType': 'application/json; charset=utf-8',
+      'body': jsonEncode({
+        'ok': true,
+        'mode': aiActive ? 'decision2' : 'fallback_matcher',
+        'month_spent_micros': spend.monthMicros,
+        'day_spent_micros': spend.dayMicros,
+      }),
+    });
+  }
+
+  if (method == 'POST' && path == '/ask') {
+    if (utf8.encode(body).length > 4096) {
+      return _htmlResponse(
+        413,
+        CivicPages.buildFrontDoorDocument(
+          stylesheetHref: embeddedStylesheetPath,
+          errorNotice: 'Your note was longer than allowed. Please shorten it to a few sentences.',
+        ),
+      );
+    }
+
+    final form = Uri.splitQueryString(body);
+    final theme = CivicThemeMode.parse(form['theme']);
+    final rawQuestion = form['question'] ?? '';
+    final scrubbed = PiiScrubber.scrub(rawQuestion);
+    if (scrubbed.isEmpty) {
+      return _htmlResponse(
+        400,
+        CivicPages.buildFrontDoorDocument(
+          stylesheetHref: embeddedStylesheetPath,
+          theme: theme,
+          errorNotice: 'Type a short sentence about what you need, or browse the plain directory.',
+        ),
+      );
+    }
+
+    final monthKey = 'month:${utcDateIso.substring(0, 7)}';
+    final dayKey = 'day:${utcDateIso.substring(0, 10)}';
+    final spend = await _queryD1Spend(monthKey, dayKey);
+
+    final reqPreviewJson = jsonEncode(
+      Decision2Schemas.buildFrontDoorRequest(scrubbed),
+    );
+    final worstTokens = SpendGuard.estimateWorstCaseTokens(reqPreviewJson);
+    final estMicros = guard.estimateDecisionCostMicros(
+      inputTokens: worstTokens,
+    );
+
+    final verdict = guard.check(
+      purpose: CallPurpose.frontDoorAsk,
+      monthSpentMicros: spend.monthMicros,
+      daySpentMicros: spend.dayMicros,
+      estimatedCallMicros: estMicros,
+    );
+
+    late final DecisionVector vector;
+    if (apiKey.trim().isNotEmpty && verdict.allowed) {
+      try {
+        final client = Decision2Client(
+          apiKey: apiKey.trim(),
+          httpClient: WorkerFetchHttpClient(),
+        );
+        final res = await client.evaluateFrontDoor(scrubbed);
+        final actualMicros = res.inputTokens > 0
+            ? guard.estimateDecisionCostMicros(inputTokens: res.inputTokens)
+            : estMicros;
+        await _recordSpend(
+          monthKey.toJS,
+          dayKey.toJS,
+          actualMicros.toJS,
+          false.toJS,
+        ).toDart;
+        vector = res.vector;
+      } on Object {
+        await _recordSpend(
+          monthKey.toJS,
+          dayKey.toJS,
+          0.toJS,
+          true.toJS,
+        ).toDart;
+        vector = PlainDartMatcher.evaluate(scrubbed);
+      }
+    } else {
+      await _recordSpend(monthKey.toJS, dayKey.toJS, 0.toJS, true.toJS).toDart;
+      vector = PlainDartMatcher.evaluate(scrubbed);
+    }
+
+    final resolution = RouteAssembler.resolve(
+      vector: vector,
+      cardsById: cardsById,
+    );
+    return _resolutionResponse(resolution, theme);
+  }
+
+  if (method == 'POST' && path == '/resolve') {
+    final form = Uri.splitQueryString(body);
+    final theme = CivicThemeMode.parse(form['theme']);
+    final token = form['vec'] ?? '';
+    if (token.isEmpty) {
+      return _htmlResponse(
+        400,
+        CivicPages.buildFrontDoorDocument(
+          stylesheetHref: embeddedStylesheetPath,
+          theme: theme,
+          errorNotice: 'Session details were missing. Please ask again.',
+        ),
+      );
+    }
+    final DecisionVector vector;
+    try {
+      vector = DecisionVector.fromCompactToken(token);
+    } on Object {
+      return _htmlResponse(
+        400,
+        CivicPages.buildFrontDoorDocument(
+          stylesheetHref: embeddedStylesheetPath,
+          theme: theme,
+          errorNotice: 'Please type your question again.',
+        ),
+      );
+    }
+
+    final stateOverride = CivicState.tryParse(form['state'] ?? '');
+    final courtAnswer = switch (form['court_done']) {
+      'yes' => CourtDoneAnswer.yes,
+      'no' => CourtDoneAnswer.no,
+      'unsure' => CourtDoneAnswer.unsure,
+      _ => null,
+    };
+
+    final resolution = RouteAssembler.resolve(
+      vector: vector,
+      cardsById: cardsById,
+      stateOverride: stateOverride,
+      courtDoneOverride: courtAnswer,
+    );
+    return _resolutionResponse(resolution, theme);
+  }
+
+  return _htmlResponse(
+    404,
+    CivicPages.buildNotFoundDocument(stylesheetHref: embeddedStylesheetPath),
+  );
+}
+
+String _resolutionResponse(RouteResolution resolution, CivicThemeMode theme) {
+  switch (resolution) {
+    case SafetyResolution(:final card):
+      return _htmlResponse(
+        200,
+        CivicPages.buildSafetyDocument(
+          stylesheetHref: embeddedStylesheetPath,
+          card: card,
+          theme: theme,
+        ),
+      );
+    case StateChoiceResolution():
+      return _htmlResponse(
+        200,
+        CivicPages.buildStateChoiceDocument(
+          stylesheetHref: embeddedStylesheetPath,
+          resolution: resolution,
+          theme: theme,
+        ),
+      );
+    case TiebreakResolution():
+      return _htmlResponse(
+        200,
+        CivicPages.buildTiebreakDocument(
+          stylesheetHref: embeddedStylesheetPath,
+          resolution: resolution,
+          theme: theme,
+        ),
+      );
+    case RoutePassResolution():
+      return _htmlResponse(
+        200,
+        CivicPages.buildRoutePassDocument(
+          stylesheetHref: embeddedStylesheetPath,
+          resolution: resolution,
+          theme: theme,
+        ),
+      );
+  }
+}
+
+String _htmlResponse(int status, UiElement doc) {
+  return jsonEncode({
+    'status': status,
+    'contentType': 'text/html; charset=utf-8',
+    'body': renderHtmlDocument(doc),
+  });
+}
+
+Future<({int monthMicros, int dayMicros})> _queryD1Spend(
+  String monthKey,
+  String dayKey,
+) async {
+  try {
+    final raw = await _readSpend(monthKey.toJS, dayKey.toJS).toDart;
+    final map = jsonDecode(raw.toDart) as Map<String, Object?>;
+    return (
+      monthMicros: (map['monthMicros'] as num?)?.toInt() ?? 0,
+      dayMicros: (map['dayMicros'] as num?)?.toInt() ?? 0,
+    );
+  } on Object {
+    return (monthMicros: 0, dayMicros: 0);
+  }
+}
+
+Map<String, RouteCard> _loadEmbeddedCards() {
+  final out = <String, RouteCard>{};
+  for (final raw in embeddedRoutesJson.values) {
+    final decoded = jsonDecode(raw) as Map<String, Object?>;
+    final card = RouteCard.fromJson(decoded);
+    out[card.id] = card;
+  }
+  return out;
+}
+
+SpendConfig _loadEmbeddedSpendConfig() {
+  if (embeddedModelsJson == '{}') {
+    return SpendConfig.defaults;
+  }
+  final decoded = jsonDecode(embeddedModelsJson) as Map<String, Object?>;
+  return SpendConfig.fromJson(decoded);
+}

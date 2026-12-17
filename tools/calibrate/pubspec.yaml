@@ -1,0 +1,22 @@
+name: civicdesk_calibrate
+description: Offline and Decision 2 calibration benchmark harness for CivicDesk routing cutoffs.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+executables:
+  calibrate:
+
+dependencies:
+  args: ^2.7.0
+  civicdesk_decide: any
+  civicdesk_match: any
+  civicdesk_model: any
+  meta: ^1.19.0
+  path: ^1.9.1
+
+dev_dependencies:
+  lints: ^6.1.0
+  test: ^1.32.0

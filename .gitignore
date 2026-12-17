@@ -1,0 +1,28 @@
+# Dart
+.dart_tool/
+.packages
+build/
+coverage/
+*.iml
+
+# Built outputs
+site/build/
+edge/build/
+
+# Editors and operating systems
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Secrets never belong in git
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Node tooling and local Wrangler state
+node_modules/
+.wrangler/

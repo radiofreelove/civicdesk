@@ -1,0 +1,17 @@
+name: civicdesk_ui
+description: Pure-Dart zero-JS UI components shared by the Jaspr static site and Cloudflare Worker.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  civicdesk_decide: any
+  civicdesk_model: any
+  meta: ^1.19.0
+
+dev_dependencies:
+  civicdesk_rules: any
+  lints: ^6.1.0
+  test: ^1.32.0

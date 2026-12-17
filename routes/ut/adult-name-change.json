@@ -1,0 +1,70 @@
+{
+  "id": "ut_adult_name_change",
+  "slug": "adult-name-change",
+  "state": "ut",
+  "service": "legal_name",
+  "status": "verified",
+  "last_checked": "2026-12-17",
+  "title": "Ask the Utah district court for a name change order",
+  "summary": "File your adult name change forms with the district court clerk in the Utah county where you have lived for at least 1 year.",
+  "office": "Utah District Court (county where you live)",
+  "fee_summary": "$375 filing fee ($0 if fee waiver approved)",
+  "typical_timeline": "4 to 8 weeks",
+  "cta_label": "Open Utah Courts name change guide",
+  "official_url": "https://www.utcourts.gov/en/self-help/case-categories/family/name-change.html",
+  "official_domain": "www.utcourts.gov",
+  "what_happens_next": "After you file your forms and background check letter, the court schedules a short hearing within 4 to 8 weeks. Once the judge signs your order, buy 2 or 3 certified copies from the clerk before leaving.",
+  "fee_waiver_guidance": "If you cannot afford the $375 filing fee, include the Utah Motion to Waive Fees form when you file. The court reviews your income or public benefits before asking for payment.",
+  "privacy_and_safety_guidance": "Utah does not ask adults to publish a name change notice in a newspaper. If safety is a concern, ask the court clerk about Utah Safe at Home to keep your street address private.",
+  "before_you_start_items": [
+    "Completed name change petition made with the free Utah Courts online form tool",
+    "Utah BCI criminal background clearance letter ($15 fee, also eligible for a fee waiver)",
+    "Current photo ID, even if it still shows your former name",
+    "Proof that you have lived in your county for at least 1 year"
+  ],
+  "contact_channels": [
+    {
+      "type": "online_filing",
+      "label": "Utah Courts online form preparation tool",
+      "value": "https://www.utcourts.gov/en/self-help/services/ocap.html"
+    },
+    {
+      "type": "voice",
+      "label": "Utah State Law Library help desk",
+      "value": "1-801-238-7990"
+    },
+    {
+      "type": "webchat",
+      "label": "Utah Courts email and online question form",
+      "value": "https://www.utcourts.gov/en/self-help.html"
+    }
+  ],
+  "allowed_official_terms": [],
+  "prerequisites": [],
+  "assertions": [
+    {
+      "id": "ut_filing_fee_375",
+      "question": "Does the Utah Courts district court page still list a $375 filing fee (with a fee waiver option) for an adult name change?",
+      "expected_answer": true,
+      "min_confidence": 0.85
+    },
+    {
+      "id": "ut_no_newspaper_notice",
+      "question": "Does Utah still handle adult name changes through a district court petition without requiring a newspaper notice?",
+      "expected_answer": true,
+      "min_confidence": 0.85
+    }
+  ],
+  "sources": [
+    {
+      "label": "Utah State Courts Adult Name Change",
+      "url": "https://www.utcourts.gov/en/self-help/case-categories/family/name-change.html",
+      "kind": "official_html"
+    },
+    {
+      "label": "Utah Courts Fee Waiver Forms",
+      "url": "https://www.utcourts.gov/en/self-help/services/fee-waiver.html",
+      "kind": "official_html"
+    }
+  ]
+}

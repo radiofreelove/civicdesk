@@ -1,0 +1,72 @@
+name: Wiki sync
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'wiki/**'
+      - 'tools/repo_check/**'
+      - '.github/workflows/wiki-sync.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wiki-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Publish wiki/ to GitHub wiki
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Dart 3.14 (via Flutter 3.50.3)
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
+
+      - name: Export wiki pages
+        env:
+          REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          dart pub get
+          dart run tools/repo_check/bin/wiki_export.dart \
+            --out "$RUNNER_TEMP/wiki-pages" \
+            --repository-url "$REPOSITORY_URL"
+
+      - name: Push to GitHub wiki
+        env:
+          TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SERVER: ${{ github.server_url }}
+          SHA: ${{ github.sha }}
+        run: |
+          host="${SERVER#https://}"
+          remote="https://x-access-token:${TOKEN}@${host}/${REPOSITORY}.wiki.git"
+          if ! git clone --quiet --depth 1 "$remote" "$RUNNER_TEMP/wiki-repo" 2> "$RUNNER_TEMP/clone.err"; then
+            echo "::notice title=Wiki not initialized::Create one starter page in the GitHub Wiki tab once, then re-run this workflow."
+            exit 0
+          fi
+          cd "$RUNNER_TEMP/wiki-repo"
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp "$RUNNER_TEMP"/wiki-pages/*.md .
+          git add --all
+          if git diff --cached --quiet; then
+            echo "Wiki already matches wiki/ at ${SHA}."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit --quiet -m "Publish wiki/ from ${SHA}"
+          git push --quiet origin HEAD

@@ -1,0 +1,17 @@
+name: civicdesk_worker
+description: Compiled-Dart Cloudflare Worker entrypoint for /ask, /resolve, and /healthz.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  civicdesk_decide: any
+  civicdesk_match: any
+  civicdesk_model: any
+  civicdesk_ui: any
+  http: ^1.7.0
+
+dev_dependencies:
+  lints: ^6.1.0

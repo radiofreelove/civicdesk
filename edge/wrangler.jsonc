@@ -1,0 +1,40 @@
+// Cloudflare Worker configuration for preview.civicdesk.net (and civicdesk.net once approved).
+// Static files are served free and unlimited by Workers Static Assets;
+// dynamic /ask, /resolve, and /healthz requests run the compiled Dart Worker first.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "civicdesk-site",
+  "account_id": "92589f29386406d94475e596ed8c09b8",
+  "main": "build/worker.mjs",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": false
+    },
+    "traces": {
+      "enabled": true
+    }
+  },
+  "assets": {
+    "directory": "../site/build/site",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/ask", "/resolve", "/healthz"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "civicdesk-ledger",
+      "database_id": "df3d02d6-5bec-488a-b34a-845babb8d63a"
+    }
+  ],
+  "routes": [
+    { "pattern": "preview.civicdesk.net", "custom_domain": true }
+  ]
+}

@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Format, analyze, test, build, and Worker runtime checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Dart 3.14 (via Flutter 3.50.3)
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
+
+      - name: Get workspace packages
+        run: dart pub get
+
+      - name: Check formatting
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Analyze workspace
+        run: dart analyze --fatal-infos
+
+      - name: Test core packages and tools
+        run: |
+          (cd packages/civicdesk_model && dart test)
+          (cd packages/civicdesk_rules && dart test)
+          (cd packages/civicdesk_decide && dart test)
+          (cd packages/civicdesk_match && dart test)
+          (cd packages/civicdesk_ui && dart test)
+          (cd site && dart test)
+          (cd tools/watch && dart test)
+          (cd tools/calibrate && dart test)
+          (cd tools/repo_check && dart test)
+
+      - name: Validate route cards with UK Home Office rules
+        run: dart run packages/civicdesk_rules/bin/check_copy.dart --cards routes
+
+      - name: Run repository hygiene and security checks
+        run: dart run tools/repo_check/bin/repo_check.dart
+
+      - name: Build static site and confirm zero scripts
+        run: |
+          dart run civicdesk_site:build
+          if grep -rli '<script' site/build/site; then
+            echo "Found unexpected script tag in built site." >&2
+            exit 1
+          fi
+
+      - name: Build compiled Dart Worker and run Node 22 runtime tests
+        run: |
+          dart run edge/tool/build_worker.dart
+          node edge/test/worker_runtime_test.mjs

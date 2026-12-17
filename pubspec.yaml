@@ -1,0 +1,24 @@
+name: civicdesk_workspace
+description: Workspace root for CivicDesk public site, Cloudflare Worker, plain-language rules, Decision 2 client, and verification tools.
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+workspace:
+  - packages/civicdesk_model
+  - packages/civicdesk_rules
+  - packages/civicdesk_decide
+  - packages/civicdesk_match
+  - packages/civicdesk_ui
+  - site
+  - edge/worker
+  - tools/watch
+  - tools/calibrate
+  - tools/repo_check
+
+dependencies:
+  path: ^1.9.1
+
+dev_dependencies:
+  lints: ^6.1.0

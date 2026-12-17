@@ -1,0 +1,55 @@
+name: Site deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and deploy CivicDesk Worker and static site
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Stop if Cloudflare token is missing
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "Missing CLOUDFLARE_API_TOKEN secret. See docs/setup/accounts.md." >&2
+            exit 1
+          fi
+
+      - name: Set up Dart 3.14 (via Flutter 3.50.3)
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
+
+      - name: Build site and Worker
+        run: |
+          dart pub get
+          dart run civicdesk_site:build
+          dart run edge/tool/build_worker.dart
+
+      - name: Install pinned Wrangler
+        working-directory: edge
+        run: npm install --no-package-lock --no-audit --no-fund
+
+      - name: Deploy Worker
+        working-directory: edge
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: npx wrangler deploy --config wrangler.jsonc

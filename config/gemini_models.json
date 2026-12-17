@@ -1,0 +1,26 @@
+{
+  "checked_on": "2026-12-17",
+  "verified": true,
+  "currency": "USD",
+  "models": {
+    "gemini-decision-2": {
+      "role": "front_door_and_back_office_decisions",
+      "endpoint": "https://generativelanguage.googleapis.com/v1beta/decisions",
+      "input_micros_per_million": 100000,
+      "output_micros_per_million": 0
+    },
+    "gemini-3.5-flash-lite": {
+      "role": "optional_back_office_card_drafting",
+      "endpoint": "https://generativelanguage.googleapis.com/v1/interactions",
+      "input_micros_per_million": 300000,
+      "output_micros_per_million": 2500000
+    }
+  },
+  "caps_micros": {
+    "daily_front_door_micros": 250000,
+    "monthly_soft_fallback_micros": 3000000,
+    "monthly_hard_stop_micros": 4000000,
+    "google_project_cap_micros": 5000000,
+    "ultra_monthly_pool_micros": 40000000
+  }
+}

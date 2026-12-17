@@ -1,0 +1,62 @@
+{
+  "id": "ut_driver_license_name_update",
+  "slug": "driver-license-name-update",
+  "state": "ut",
+  "service": "license",
+  "status": "verified",
+  "last_checked": "2026-12-17",
+  "title": "Update your Utah driver license or state ID",
+  "summary": "Visit a Utah Driver License Division counter in person after Social Security finishes updating your name.",
+  "office": "Utah Driver License Division (DLD)",
+  "fee_summary": "$23 duplicate card fee ($30 for some commercial cards)",
+  "typical_timeline": "Paper ID same day; plastic card mails in 2 to 3 weeks",
+  "cta_label": "Open Utah DLD name change page",
+  "official_url": "https://dld.utah.gov/name-change/",
+  "official_domain": "dld.utah.gov",
+  "what_happens_next": "The clerk checks Social Security records electronically at the counter and hands you a temporary paper ID the same day. Your plastic card arrives by mail in 2 to 3 weeks.",
+  "fee_waiver_guidance": "Utah DLD charges a $23 replacement card fee. People experiencing homelessness can ask a shelter or social worker for a fee-waiver letter.",
+  "privacy_and_safety_guidance": "Wait 24 to 48 hours after updating Social Security so the automated check matches on your first visit. If you are enrolled in Utah Safe at Home, bring your program card to shield your home address.",
+  "before_you_start_items": [
+    "Wait at least 24 to 48 hours after your Social Security update is processed",
+    "Certified copy of your signed court name-change order, marriage certificate, or divorce order",
+    "Your current Utah driver license or state ID",
+    "Two proofs of Utah residence if switching to a Real ID card"
+  ],
+  "contact_channels": [
+    {
+      "type": "online_filing",
+      "label": "Utah DLD online appointment scheduler",
+      "value": "https://dld.utah.gov/"
+    },
+    {
+      "type": "voice",
+      "label": "Utah DLD customer service line",
+      "value": "1-801-965-4437"
+    },
+    {
+      "type": "webchat",
+      "label": "Utah DLD online help chat",
+      "value": "https://dld.utah.gov/contact-us/"
+    }
+  ],
+  "allowed_official_terms": [],
+  "prerequisites": [
+    "court_order",
+    "social_security_updated"
+  ],
+  "assertions": [
+    {
+      "id": "ut_dld_ssn_first",
+      "question": "Does Utah DLD still ask visitors to update Social Security before coming in to change the name on a driver license?",
+      "expected_answer": true,
+      "min_confidence": 0.85
+    }
+  ],
+  "sources": [
+    {
+      "label": "Utah Driver License Division Name Change",
+      "url": "https://dld.utah.gov/name-change/",
+      "kind": "official_html"
+    }
+  ]
+}

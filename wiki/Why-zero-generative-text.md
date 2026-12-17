@@ -1,0 +1,44 @@
+# Why Zero Generative Text
+
+If you show generative LLM output directly to someone dealing with a protective order, a court filing deadline, or a vital records amendment, you have built a hallucination risk into a high-stakes workflow. Asking a chat model to "only cite verified links" or wrapping a prompt in disclaimers does not stop invented phone numbers, wrong filing fees, or subtle unauthorized legal advice.
+
+CivicDesk removes text generation from the visitor path completely.
+
+## What `gemini-decision-2` actually returns
+
+When a visitor submits a question on `POST /ask`, the Cloudflare Worker sends one request to Google's Decisions API (`POST /v1beta/decisions`) using model `gemini-decision-2` (config pinned in [gemini_models.json](../config/gemini_models.json)).
+
+Unlike `generateContent`, the Decisions API has **no text output decoder** on the hot path:
+
+- **Input:** a fixed prompt framing the visitor's scrubbed text plus 18 pre-declared classification questions.
+- **Output:** 18 typed numerical answers (`noul`, `choice`, or `score`) with calibrated confidence scores.
+- **Generated tokens:** `0`.
+- **Unit cost:** `$0.10` per 1,000,000 input tokens, `$0.00` output.
+
+Every single sentence, fee estimate, address, phone number, TTY line, form number, and `https://` official link on the resulting Route Pass comes strictly from static JSON files under `routes/` that passed schema validation, SHA-256 link checks, and the 9 UK Home Office rules in [civicdesk_rules](../packages/civicdesk_rules/lib/src/rules.dart).
+
+## Why parallel numerical questions beat a top-1 intent classifier
+
+Visitors rarely arrive with one clean keyword. Real questions look like:
+
+> "I live in Salt Lake, was born in Idaho, already have my divorce decree, and feel overwhelmed fixing my driver license and birth certificate with no money for fees."
+
+A traditional single-label classifier has to pick one winner (`driver_license` OR `birth_certificate`) and throws away context. Evaluating 18 questions in one Decision 2 call yields simultaneous scores for:
+
+1. **Geography split:** `residence_state` (`UT` -> `0.94`) separate from `birth_state` (`ID` -> `0.91`).
+2. **Parallel goals:** `goal_license_id`, `goal_birth_cert`, `goal_ssn`, `goal_passport` each scored independently on `[0.0, 1.0]`.
+3. **Already finished work:** `done_court_order`, `done_divorce_decree`, `done_ssn_update` skip steps you do not need to repeat, or trigger a one-tap confirmation question when uncertain (`0.20 <= done_court_order < 0.70`).
+4. **Friction triggers:** `fee_barrier`, `privacy_pub_fear`, `missing_docs_barrier` automatically open the matching `<details>` guidance drawer in the static HTML card.
+5. **Emotional load:** `overwhelm_signal` (`score` criteria `0`, `1`, `2`) displays the calm reassurance strip (`Take this one step at a time`) without injecting patronizing AI chat filler.
+
+## What happens when Gemini is off, capped, or unavailable
+
+Because routing depends only on the 18 numerical signals in `DecisionVector`, CivicDesk does not break when the API key is missing, a network request fails, or `SpendGuard` pauses Gemini at `$0.25/day` or `$3.00/month`.
+
+The Worker swaps in `PlainDartMatcher` (`packages/civicdesk_match/lib/src/matcher.dart`), a zero-cost deterministic scorer using normalized tokenization and bounded Levenshtein edit distance to populate the exact same `DecisionVector` struct and hand it to `RouteAssembler`.
+
+## Where AI helps off the visitor path (optional)
+
+Even in the back-office [watch pipeline](../docs/back-office-watch.md), the primary checks use `gemini-decision-2` binary/calibrated assertions against fetched `.gov` pages and PDFs when their SHA-256 hash changes. Optional `gemini-3.5-flash-lite` draft hints can exist only in CI pull request diffs reviewed by a human, never served unreviewed to visitors.
+
+See [Architecture at a glance](Architecture-at-a-glance.md) and [Decisions API and budget](../docs/decisions-api-and-budget.md) for field-by-field mappings.

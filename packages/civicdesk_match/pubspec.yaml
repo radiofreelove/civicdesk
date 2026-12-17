@@ -1,0 +1,15 @@
+name: civicdesk_match
+description: Zero-AI, typo-tolerant deterministic fallback matcher producing DecisionVector for CivicDesk.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  civicdesk_decide: any
+  meta: ^1.19.0
+
+dev_dependencies:
+  lints: ^6.1.0
+  test: ^1.32.0

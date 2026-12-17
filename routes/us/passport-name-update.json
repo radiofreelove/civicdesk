@@ -1,0 +1,61 @@
+{
+  "id": "us_passport_name_update",
+  "slug": "passport-name-update",
+  "state": "us",
+  "service": "passport",
+  "status": "verified",
+  "last_checked": "2026-12-17",
+  "title": "Update the name on your United States passport",
+  "summary": "Mail or submit the official passport name-change form with your certified court order and current passport.",
+  "office": "United States Department of State Passport Services",
+  "fee_summary": "$0 within 1 year of issue; $130 adult renewal after 1 year",
+  "typical_timeline": "4 to 6 weeks routine (2 to 3 weeks expedited)",
+  "cta_label": "Open State Department passport name page",
+  "official_url": "https://travel.state.gov/content/travel/en/passports/have-passport/change-correct.html",
+  "official_domain": "travel.state.gov",
+  "what_happens_next": "Passport Services prints your updated passport within 4 to 6 weeks after you mail your packet. They mail your certified court order back separately.",
+  "fee_waiver_guidance": "If your passport was issued less than 1 year ago, Form DS-5504 updates your name for $0. Older passports use Form DS-82 by mail or Form DS-11 at an acceptance counter.",
+  "privacy_and_safety_guidance": "You must mail your certified court order and old passport with your application. Get extra certified court copies so you can update your state ID first.",
+  "before_you_start_items": [
+    "Correct passport form (DS-5504, DS-82, or DS-11 depending on when your passport was issued)",
+    "Original or court-certified copy of your name-change order or marriage certificate",
+    "One new color passport photo stapled per the form instructions",
+    "Your current valid or expired passport book"
+  ],
+  "contact_channels": [
+    {
+      "type": "online_filing",
+      "label": "Passport form filler tool",
+      "value": "https://pptform.state.gov/"
+    },
+    {
+      "type": "voice",
+      "label": "National Passport Information Center",
+      "value": "1-877-487-2778"
+    },
+    {
+      "type": "tty",
+      "label": "Passport Information Center TTY",
+      "value": "1-888-874-7793"
+    }
+  ],
+  "allowed_official_terms": [],
+  "prerequisites": [
+    "court_order"
+  ],
+  "assertions": [
+    {
+      "id": "passport_ds5504_free",
+      "question": "Does travel.state.gov still list Form DS-5504 as free when updating a name within 1 year of passport issue?",
+      "expected_answer": true,
+      "min_confidence": 0.85
+    }
+  ],
+  "sources": [
+    {
+      "label": "US Department of State Change or Correct a Passport",
+      "url": "https://travel.state.gov/content/travel/en/passports/have-passport/change-correct.html",
+      "kind": "official_html"
+    }
+  ]
+}

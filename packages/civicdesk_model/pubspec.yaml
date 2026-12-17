@@ -1,0 +1,15 @@
+name: civicdesk_model
+description: Core models, design tokens, WCAG contrast math, states, and route cards for CivicDesk.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  crypto: ^3.0.8
+  meta: ^1.19.0
+
+dev_dependencies:
+  lints: ^6.1.0
+  test: ^1.32.0
