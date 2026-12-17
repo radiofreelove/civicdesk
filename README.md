@@ -52,9 +52,9 @@ You do not need an API key, cloud account, or Node framework to inspect the clai
   dart run edge/tool/build_worker.dart
   node edge/test/worker_runtime_test.mjs
   ```
-- **Verify live preview headers once deployed (`preview.civicdesk.net`):**
+- **Verify live production headers (`civicdesk.net`):**
   ```sh
-  curl -sI https://preview.civicdesk.net | grep -iE 'content-security-policy|x-robots-tag|referrer-policy'
+  curl -sI https://civicdesk.net | grep -iE 'content-security-policy|referrer-policy|strict-transport-security'
   ```
 
 ## Cost and budget guardrails

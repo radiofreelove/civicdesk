@@ -1,4 +1,4 @@
-// Cloudflare Worker configuration for preview.civicdesk.net (and civicdesk.net once approved).
+// Cloudflare Worker configuration for civicdesk.net and preview.civicdesk.net.
 // Static files are served free and unlimited by Workers Static Assets;
 // dynamic /ask, /resolve, and /healthz requests run the compiled Dart Worker first.
 {
@@ -35,6 +35,7 @@
     }
   ],
   "routes": [
+    { "pattern": "civicdesk.net", "custom_domain": true },
     { "pattern": "preview.civicdesk.net", "custom_domain": true }
   ]
 }

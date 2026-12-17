@@ -24,6 +24,6 @@ Read [packages/civicdesk_decide/lib/src/pii_scrubber.dart](../packages/civicdesk
 
 Using `dart compile js -O2` lets `civicdesk_model`, `civicdesk_decide`, `civicdesk_match`, and `civicdesk_ui` run identically in native CLI tests, the Jaspr static build, and the Cloudflare Worker. There is no second language re-implementation of `RouteAssembler` or `SpendGuard` to drift out of sync.
 
-### Why is `preview.civicdesk.net` up while apex `civicdesk.net` waits?
+### How do `civicdesk.net` and `preview.civicdesk.net` differ?
 
-The owner checks every state card and calibration benchmark before opening apex `civicdesk.net` to the public. Until then, `preview.civicdesk.net` serves `X-Robots-Tag: noindex, nofollow` and stays out of search engines.
+`civicdesk.net` is the public production domain. `preview.civicdesk.net` points to the staging hostname on the same zone and serves `X-Robots-Tag: noindex, nofollow` so staging checks stay out of search engines.

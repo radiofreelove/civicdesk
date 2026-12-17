@@ -52,9 +52,9 @@ done
 Inspect headers and confirm `script-src 'none'` is enforced on static assets and dynamic routes:
 
 ```sh
-curl -sI https://preview.civicdesk.net/
-curl -sI https://preview.civicdesk.net/healthz
-curl -sS -X POST -d "question=need+to+update+Utah+driver+license" https://preview.civicdesk.net/ask | grep -i "<script" || echo "Zero script tags confirmed"
+curl -sI https://civicdesk.net/
+curl -sI https://civicdesk.net/healthz
+curl -sS -X POST -d "question=need+to+update+Utah+driver+license" https://civicdesk.net/ask | grep -i "<script" || echo "Zero script tags confirmed"
 ```
 
 See [Development docs](../docs/development.md) and [Roadmap](../docs/roadmap.md).

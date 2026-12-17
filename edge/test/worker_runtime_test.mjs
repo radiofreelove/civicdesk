@@ -56,6 +56,14 @@ function makeMockD1(initialMonthMicros = 0, initialDayMicros = 0) {
   assert.equal(body.mode, 'fallback_matcher');
   assert.equal(res.headers.get('X-Robots-Tag'), 'noindex, nofollow');
   assert.match(res.headers.get('Content-Security-Policy'), /script-src 'none'/);
+
+  const apexRes = await worker.fetch(
+    new Request('https://civicdesk.net/healthz'),
+    { DB: db },
+    {},
+  );
+  assert.equal(apexRes.status, 200);
+  assert.equal(apexRes.headers.get('X-Robots-Tag'), null);
 }
 
 // 2. POST /ask multi-step Utah + Idaho birth cert + fee waiver via fallback matcher
