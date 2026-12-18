@@ -4,12 +4,13 @@ CivicDesk treats accessibility as core architecture rather than post-hoc polish,
 
 ## Built-in accessibility guarantees
 
-- **Screen readers and keyboard:** Semantic HTML5 landmarks (`header`, `main#main-content`, `footer`, `nav`), skip-to-main-content link, one `<h1>` per page, non-heading `<summary>` elements with `aria-hidden="true"` inline SVGs, explicit `<label for="...">` associations, and `fieldset`/`legend` radio groups.
-- **Low vision:** Linear single-column layout (`max-width: 50rem`), `rem` typography, minimum `44px`/`48px` touch targets, and WCAG 2.2 AA/AAA verified palettes.
-- **Dyslexia and cognitive fatigue:** Left-aligned prose only, no italics, no underlined body text, no `ALL CAPS` words, typo-tolerant fallback matching in `civicdesk_match`, and the "One step today / Parked for later" split.
-- **Deaf and hard-of-hearing visitors:** Voice hotlines always appear alongside non-voice options (SMS text codes, TTY lines, or online forms).
-- **Motion sensitivity:** `@media (prefers-reduced-motion: reduce)` collapses all transitions and animations to near-zero duration.
+- **Screen readers and keyboard:** Semantic HTML5 landmarks (`header`, `main#main-content`, `footer`, `nav`), skip-to-main-content link, one `<h1>` per page, non-heading `<summary>` elements with `aria-hidden="true"` inline SVGs, explicit `<label for="...">` and `aria-describedby` associations, and un-preselected `fieldset`/`legend` radio groups.
+- **Low vision & high contrast:** Linear editorial column (`max-width: 760px`), minimum `44px`/`48px` interactive targets, `@media (forced-colors: active)` border fallbacks, and WCAG 2.2 AA/AAA verified Editorial Light and Dark palettes.
+- **Dyslexia and cognitive fatigue:** Left-aligned prose only, no italics, no underlined body text, no `ALL CAPS` words, Gelasio + Lato + tabular Red Hat Mono readability, typo-tolerant fallback matching in `civicdesk_match`, and the "One step today / Parked for later" split.
+- **Deaf and hard-of-hearing visitors:** Voice hotlines always appear alongside non-voice options (`sms`, `tty`, `webchat`, `web`, `email`, or `online_filing`), rendered as tappable `tel:`, `sms:`, `mailto:`, and `https://` links.
+- **Motion sensitivity:** `@media (prefers-reduced-motion: reduce)` collapses all transitions to near-zero duration.
 - **No timeouts:** Nothing on CivicDesk expires or auto-advances while a visitor reads or types.
+- **Safety transparency:** Safety pages put `tel:911` first and state clearly that `"Leave this site fast"` redirects to `weather.gov` without clearing browser history.
 
 ## Automated checks in CI
 

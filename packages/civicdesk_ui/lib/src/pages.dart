@@ -4,35 +4,56 @@ import 'package:civicdesk_model/civicdesk_model.dart';
 import 'theme.dart';
 import 'ui_node.dart';
 
-/// Shared zero-JavaScript page builders using Stitch tokens and UK Home Office rules.
+/// Pure-HTML, zero-JavaScript Editorial System page builders.
 final class CivicPages {
   const CivicPages._();
 
   static const String _brandMarkSvg =
       '<svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">'
-      '<rect x="2" y="2" width="28" height="28" rx="8" fill="var(--cd-porcelain)" stroke="var(--cd-hairline-strong)" stroke-width="1.5"/>'
-      '<path d="M11 9.5C11 8.67 11.67 8 12.5 8H18.2C18.64 8 19.06 8.19 19.34 8.53L21.5 11V17H11V9.5Z" fill="var(--cd-cobalt-top)"/>'
-      '<path d="M13.5 11.5H17.5" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>'
-      '<path d="M7 17H25" stroke="var(--cd-ink)" stroke-width="1.8" stroke-linecap="round"/>'
-      '<path d="M9.5 17V24M22.5 17V24" stroke="var(--cd-ink)" stroke-width="1.7" stroke-linecap="round"/>'
-      '<path d="M13 20H19" stroke="var(--cd-slate)" stroke-width="1.5" stroke-linecap="round"/>'
+      '<rect x="2" y="2" width="28" height="28" rx="6" class="brand-mark__bg" stroke-width="1.5"/>'
+      '<path d="M11 9.5C11 8.67 11.67 8 12.5 8H18.2C18.64 8 19.06 8.19 19.34 8.53L21.5 11V17H11V9.5Z" class="brand-mark__doc"/>'
+      '<path d="M13.5 11.5H17.5" class="brand-mark__doc-line" stroke-width="1.4" stroke-linecap="round"/>'
+      '<path d="M7 17H25" class="brand-mark__ink" stroke-width="1.8" stroke-linecap="round"/>'
+      '<path d="M9.5 17V24M22.5 17V24" class="brand-mark__ink" stroke-width="1.7" stroke-linecap="round"/>'
+      '<path d="M13 20H19" class="brand-mark__muted" stroke-width="1.5" stroke-linecap="round"/>'
       '</svg>';
 
-  static const String _topoWatermarkSvg =
-      '<svg class="topo-watermark" viewBox="0 0 800 220" preserveAspectRatio="none" aria-hidden="true">'
-      '<path d="M-20 42 C 160 15, 290 85, 470 42 C 620 6, 710 60, 820 28" fill="none" stroke="currentColor" stroke-width="1.5"/>'
-      '<path d="M-20 82 C 140 52, 310 118, 490 74 C 635 38, 720 96, 820 64" fill="none" stroke="currentColor" stroke-width="1.5"/>'
-      '<path d="M-20 124 C 155 96, 330 152, 515 108 C 655 74, 735 128, 820 100" fill="none" stroke="currentColor" stroke-width="1.5"/>'
+  static const String _logoutIconSvg =
+      '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+      '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>'
+      '<polyline points="16 17 21 12 16 7"/>'
+      '<line x1="21" y1="12" x2="9" y2="12"/>'
+      '</svg>';
+
+  static const String _arrowForwardSvg =
+      '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+      '<line x1="5" y1="12" x2="19" y2="12"/>'
+      '<polyline points="12 5 19 12 12 19"/>'
+      '</svg>';
+
+  static const String _arrowBackSvg =
+      '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+      '<line x1="19" y1="12" x2="5" y2="12"/>'
+      '<polyline points="12 19 5 12 12 5"/>'
+      '</svg>';
+
+  static const String _shieldLockSvg =
+      '<svg class="icon privacy-strip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+      '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'
+      '<rect x="9" y="11" width="6" height="5" rx="1"/>'
+      '<path d="M10 11V9a2 2 0 0 1 4 0v2"/>'
       '</svg>';
 
   static const String _chevronSvg =
-      '<svg class="chev-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">'
-      '<path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+      '<svg class="icon drawer__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+      '<polyline points="6 9 12 15 18 9"/>'
       '</svg>';
 
   static const String _externalIconSvg =
-      '<svg class="btn-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">'
-      '<path d="M7 13L13.5 6.5M13.5 6.5H8.5M13.5 6.5V11.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+      '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+      '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>'
+      '<polyline points="15 3 21 3 21 9"/>'
+      '<line x1="10" y1="14" x2="21" y2="3"/>'
       '</svg>';
 
   static UiElement _el(
@@ -53,13 +74,14 @@ final class CivicPages {
 
   static UiText _t(String text) => UiText(text);
 
-  /// Wraps [mainChildren] in the common HTML document shell with auto night mode.
+  /// Wraps [mainChildren] in the Editorial System shell with zero JS.
   static UiElement buildShell({
     required String title,
     required String description,
     required String stylesheetHref,
     required List<UiNode> mainChildren,
     CivicThemeMode theme = CivicThemeMode.auto,
+    bool centerMain = false,
     String? activeFormId,
   }) {
     UiElement themeOption(CivicThemeMode opt, String labelText) {
@@ -71,14 +93,12 @@ final class CivicPages {
         'form': ?activeFormId,
       };
       return _el(
-        'span',
+        'label',
+        cls: 'theme-option',
+        attrs: {'for': 'theme-${opt.value}'},
         children: [
           _el('input', id: 'theme-${opt.value}', attrs: radioAttrs),
-          _el(
-            'label',
-            attrs: {'for': 'theme-${opt.value}'},
-            children: [_t(labelText)],
-          ),
+          _el('span', children: [_t(labelText)]),
         ],
       );
     }
@@ -98,12 +118,16 @@ final class CivicPages {
                 'content': 'width=device-width, initial-scale=1',
               },
             ),
-            _el('title', children: [_t(title)]),
             _el(
               'meta',
               attrs: {'name': 'color-scheme', 'content': 'light dark'},
             ),
+            _el(
+              'meta',
+              attrs: {'name': 'format-detection', 'content': 'telephone=no'},
+            ),
             _el('meta', attrs: {'name': 'description', 'content': description}),
+            _el('title', children: [_t(title)]),
             _el(
               'link',
               attrs: {
@@ -119,95 +143,135 @@ final class CivicPages {
           'body',
           children: [
             _el(
-              'a',
-              cls: 'skip-link',
-              attrs: {'href': '#main-content'},
-              children: [_t('Skip to main content')],
-            ),
-            _el(
-              'header',
-              cls: 'site-header',
+              'div',
+              cls: 'page-shell',
               children: [
                 _el(
                   'a',
-                  cls: 'brand-link',
-                  attrs: {'href': '/', 'aria-label': 'CivicDesk home'},
-                  children: [
-                    const UiRawSvg(_brandMarkSvg),
-                    _el('span', children: [_t('CivicDesk')]),
-                  ],
+                  cls: 'skip-link',
+                  attrs: {'href': '#main-content'},
+                  children: [_t('Skip to main content')],
                 ),
                 _el(
-                  'div',
-                  cls: 'header-controls',
+                  'header',
+                  cls: 'site-header',
                   children: [
                     _el(
-                      'fieldset',
-                      cls: 'theme-pill',
+                      'div',
+                      cls: 'frame header-inner',
                       children: [
                         _el(
-                          'legend',
-                          cls: 'sr-only',
-                          children: [_t('Color theme preference')],
+                          'a',
+                          cls: 'brand-link',
+                          attrs: {'href': '/'},
+                          children: [
+                            const UiRawSvg(_brandMarkSvg),
+                            _el(
+                              'span',
+                              cls: 'brand-name',
+                              children: [_t('CivicDesk')],
+                            ),
+                            _el(
+                              'span',
+                              cls: 'brand-tagline',
+                              children: [
+                                _t('Independent public-interest rules'),
+                              ],
+                            ),
+                          ],
                         ),
-                        themeOption(CivicThemeMode.auto, 'Auto'),
-                        themeOption(CivicThemeMode.day, 'Day'),
-                        themeOption(CivicThemeMode.night, 'Night'),
+                        _el(
+                          'a',
+                          cls: 'quick-exit-btn',
+                          attrs: {
+                            'href': 'https://www.weather.gov/',
+                            'rel': 'noopener noreferrer',
+                            'referrerpolicy': 'no-referrer',
+                          },
+                          children: [
+                            const UiRawSvg(_logoutIconSvg),
+                            _el('span', children: [_t('Leave this site fast')]),
+                          ],
+                        ),
                       ],
                     ),
-                    _el(
-                      'a',
-                      cls: 'escape-link',
-                      attrs: {
-                        'href': 'https://www.weather.gov',
-                        'rel': 'noreferrer noopener',
-                      },
-                      children: [_t('Leave this site fast')],
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            _el(
-              'main',
-              cls: 'page-main',
-              id: 'main-content',
-              children: mainChildren,
-            ),
-            _el(
-              'footer',
-              cls: 'site-footer',
-              children: [
-                _el(
-                  'span',
-                  children: [
-                    _t(
-                      'CivicDesk is not a law office. Humans write and review every guide card.',
-                    ),
                   ],
                 ),
                 _el(
-                  'nav',
-                  cls: 'footer-links',
-                  attrs: {'aria-label': 'Site links'},
+                  'main',
+                  id: 'main-content',
+                  cls: centerMain
+                      ? 'editorial-main editorial-main--centered'
+                      : 'editorial-main',
+                  children: [
+                    _el('div', cls: 'editorial-col', children: mainChildren),
+                  ],
+                ),
+                _el(
+                  'footer',
+                  cls: 'site-footer',
                   children: [
                     _el(
-                      'a',
-                      cls: 'text-link',
-                      attrs: {'href': '/directory/'},
-                      children: [_t('Plain directory')],
-                    ),
-                    _el(
-                      'a',
-                      cls: 'text-link',
-                      attrs: {'href': '/safety/'},
-                      children: [_t('Safety help')],
-                    ),
-                    _el(
-                      'a',
-                      cls: 'text-link',
-                      attrs: {'href': '/how-it-works/'},
-                      children: [_t('How CivicDesk works')],
+                      'div',
+                      cls: 'frame footer-inner',
+                      children: [
+                        _el(
+                          'div',
+                          cls: 'footer-copy',
+                          children: [
+                            _el(
+                              'p',
+                              cls: 'body-sm',
+                              children: [
+                                _t(
+                                  'CivicDesk is not a law office. Humans write and review every guide card.',
+                                ),
+                              ],
+                            ),
+                            _el(
+                              'nav',
+                              cls: 'footer-nav',
+                              attrs: {'aria-label': 'Footer navigation'},
+                              children: [
+                                _el(
+                                  'a',
+                                  cls: 'text-link text-link--md',
+                                  attrs: {'href': '/directory/'},
+                                  children: [_t('Plain directory')],
+                                ),
+                                _el(
+                                  'a',
+                                  cls: 'text-link text-link--md',
+                                  attrs: {'href': '/safety/'},
+                                  children: [_t('Safety help')],
+                                ),
+                                _el(
+                                  'a',
+                                  cls: 'text-link text-link--md',
+                                  attrs: {'href': '/how-it-works/'},
+                                  children: [_t('How CivicDesk works')],
+                                ),
+                                _el(
+                                  'a',
+                                  cls: 'text-link text-link--md',
+                                  attrs: {'href': '/privacy/'},
+                                  children: [_t('Privacy details')],
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                        _el(
+                          'div',
+                          cls: 'theme-switcher',
+                          attrs: {'role': 'group', 'aria-label': 'Appearance'},
+                          children: [
+                            themeOption(CivicThemeMode.auto, 'Auto'),
+                            themeOption(CivicThemeMode.day, 'Day'),
+                            themeOption(CivicThemeMode.night, 'Night'),
+                          ],
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -219,7 +283,7 @@ final class CivicPages {
     );
   }
 
-  /// Screen 1: One calm box front door.
+  /// Screen 1: One calm Editorial box front door.
   static UiElement buildFrontDoorDocument({
     required String stylesheetHref,
     CivicThemeMode theme = CivicThemeMode.auto,
@@ -228,240 +292,135 @@ final class CivicPages {
   }) {
     return buildShell(
       title: 'CivicDesk - How can we help?',
-      description: 'Write what you need in your own words. CivicDesk points you to the one government office to start with and parks later steps in order.',
+      description: 'Plain-language starting steps for Utah, Idaho birth record preview, and federal identity and safety guides.',
       stylesheetHref: stylesheetHref,
       theme: theme,
+      centerMain: true,
       activeFormId: 'ask-form',
       mainChildren: [
         _el(
-          'article',
-          cls: 'porcelain-sheet',
+          'div',
+          cls: 'page-intro',
           children: [
+            _el('h1', cls: 'display-title', children: [_t('How can we help?')]),
             _el(
-              'div',
-              cls: 'sheet-pad',
+              'p',
+              cls: 'lead-copy',
               children: [
-                _el('h1', children: [_t('How can we help?')]),
-                _el(
-                  'p',
-                  cls: 'prose-muted',
-                  children: [
-                    _t(
-                      'Write what you need in your own words, however messy. We pick the one office to start with and park the rest for later.',
-                    ),
-                  ],
+                _t(
+                  'Write what you need in your own words, however messy. We pick the one office to start with and park the rest for later.',
                 ),
-                if (errorNotice != null)
-                  _el(
-                    'p',
-                    cls: 'fallback-notice',
-                    attrs: {'role': 'status'},
-                    children: [_t(errorNotice)],
-                  ),
-                _el(
-                  'form',
-                  id: 'ask-form',
-                  cls: 'input-block',
-                  attrs: {'action': '/ask', 'method': 'post'},
-                  children: [
-                    _el(
-                      'label',
-                      cls: 'sr-only',
-                      attrs: {'for': 'question-input'},
-                      children: [
-                        _t(
-                          'Describe what government service or ID change you need',
-                        ),
-                      ],
-                    ),
-                    _el(
-                      'textarea',
-                      cls: 'recessed-well',
-                      id: 'question-input',
-                      attrs: {
-                        'name': 'question',
-                        'rows': '4',
-                        'maxlength': '600',
-                        'required': '',
-                        'placeholder': 'Example: I live in Salt Lake City, was born in Boise, and need to update my license and birth certificate.',
-                      },
-                      children: [
-                        if (initialQuestion.isNotEmpty) _t(initialQuestion),
-                      ],
-                    ),
-                    _el(
-                      'div',
-                      cls: 'action-row',
-                      children: [
-                        _el(
-                          'button',
-                          cls: 'tactile-cobalt',
-                          attrs: {'type': 'submit'},
-                          children: [_t('Show my next step')],
-                        ),
-                        _el(
-                          'a',
-                          cls: 'text-link',
-                          attrs: {'href': '/directory/'},
-                          children: [_t('Browse plain directory')],
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                _el(
-                  'p',
-                  cls: 'privacy-foot',
-                  children: [
-                    _t(
-                      'Sent only to Google Gemini Decision 2 after removing emails, phone numbers, addresses, and long numbers. CivicDesk keeps nothing.',
-                    ),
-                  ],
+              ],
+            ),
+            _el(
+              'p',
+              cls: 'body-copy muted-copy',
+              children: [
+                _t(
+                  'Covers Utah guides, Idaho birth record preview, national safety contacts, Social Security, and passports.',
                 ),
               ],
             ),
           ],
         ),
-      ],
-    );
-  }
-
-  /// Screen 2a: One-tap tiebreaker when court-order status is ambiguous.
-  static UiElement buildTiebreakDocument({
-    required String stylesheetHref,
-    required TiebreakResolution resolution,
-    CivicThemeMode theme = CivicThemeMode.auto,
-  }) {
-    final stateName = resolution.resolvedState.name;
-    final token = resolution.vector.toCompactToken();
-
-    UiElement radioOption(
-      String value,
-      String titleText,
-      String subText,
-      bool checked,
-    ) {
-      return _el(
-        'label',
-        cls: 'choice-row',
-        children: [
+        if (errorNotice != null && errorNotice.isNotEmpty)
           _el(
-            'input',
-            attrs: {
-              'type': 'radio',
-              'name': 'court_done',
-              'value': value,
-              if (checked) 'checked': '',
-            },
-          ),
-          _el(
-            'span',
+            'div',
+            cls: 'notice-banner notice-banner--error',
+            attrs: {'role': 'alert'},
             children: [
-              _el('span', cls: 'choice-title', children: [_t(titleText)]),
-              _el('span', cls: 'choice-sub', children: [_t(subText)]),
+              _el(
+                'p',
+                cls: 'notice-banner__title',
+                children: [_t('Please add a few details first')],
+              ),
+              _el('p', cls: 'notice-banner__body', children: [_t(errorNotice)]),
             ],
           ),
-        ],
-      );
-    }
-
-    return buildShell(
-      title: 'CivicDesk - One quick question',
-      description:
-          'Answer one question so CivicDesk can point to your first office.',
-      stylesheetHref: stylesheetHref,
-      theme: theme,
-      activeFormId: 'resolve-form',
-      mainChildren: [
         _el(
-          'article',
-          cls: 'porcelain-sheet',
+          'form',
+          id: 'ask-form',
+          cls: 'intake-form',
+          attrs: {'method': 'post', 'action': '/ask'},
           children: [
             _el(
               'div',
-              cls: 'sheet-pad',
+              cls: 'field-group',
               children: [
-                _el('h1', children: [_t('One quick question')]),
+                _el(
+                  'label',
+                  cls: 'field-label',
+                  attrs: {'for': 'question-input'},
+                  children: [_t('Describe your situation')],
+                ),
                 _el(
                   'p',
-                  cls: 'prose-muted',
+                  id: 'question-hint',
+                  cls: 'field-hint',
                   children: [
                     _t(
-                      'Has a court already signed an order changing your legal name? Your answer sets which office you visit first.',
+                      'Share your state and what you need to update. Do not enter your full name, birthday, address, or phone number.',
                     ),
                   ],
                 ),
                 _el(
-                  'form',
-                  id: 'resolve-form',
-                  attrs: {'action': '/resolve', 'method': 'post'},
+                  'textarea',
+                  id: 'question-input',
+                  cls: 'textarea-input',
+                  attrs: {
+                    'name': 'question',
+                    'rows': '4',
+                    'maxlength': '400',
+                    'required': '',
+                    'aria-describedby': 'question-hint',
+                    'placeholder': 'Example: I live in Salt Lake City, was born in Boise, and need to update my license and birth certificate.',
+                  },
                   children: [
-                    _el(
-                      'input',
-                      attrs: {'type': 'hidden', 'name': 'vec', 'value': token},
-                    ),
-                    _el(
-                      'input',
-                      attrs: {
-                        'type': 'hidden',
-                        'name': 'state',
-                        'value': resolution.resolvedState.code,
-                      },
-                    ),
-                    _el(
-                      'fieldset',
-                      cls: 'choice-fieldset',
-                      children: [
-                        _el(
-                          'legend',
-                          cls: 'sr-only',
-                          children: [_t('Court order status')],
-                        ),
-                        _el(
-                          'div',
-                          cls: 'choice-list',
-                          children: [
-                            radioOption(
-                              'no',
-                              'Not yet',
-                              'Start with the $stateName district court name-change step.',
-                              true,
-                            ),
-                            radioOption(
-                              'yes',
-                              'Yes, I already have a signed court order',
-                              'Skip the court step and start with Social Security and your $stateName ID.',
-                              false,
-                            ),
-                            radioOption(
-                              'unsure',
-                              'I am not sure',
-                              'See what a signed order looks like and keep both starting links handy.',
-                              false,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    _el(
-                      'div',
-                      cls: 'action-row',
-                      children: [
-                        _el(
-                          'button',
-                          cls: 'tactile-cobalt',
-                          attrs: {'type': 'submit'},
-                          children: [_t('Show my starting office')],
-                        ),
-                        _el(
-                          'a',
-                          cls: 'text-link',
-                          attrs: {'href': '/'},
-                          children: [_t('Start over with a new question')],
-                        ),
-                      ],
-                    ),
+                    if (initialQuestion.isNotEmpty) _t(initialQuestion),
                   ],
+                ),
+              ],
+            ),
+            _el(
+              'div',
+              cls: 'form-actions',
+              children: [
+                _el(
+                  'button',
+                  cls: 'btn-primary',
+                  attrs: {'type': 'submit'},
+                  children: [_t('Show my next step')],
+                ),
+                _el(
+                  'a',
+                  cls: 'text-link text-link--lg',
+                  attrs: {'href': '/directory/'},
+                  children: [
+                    _el('span', children: [_t('Browse plain directory')]),
+                    const UiRawSvg(_arrowForwardSvg),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        ),
+        _el(
+          'div',
+          cls: 'privacy-strip',
+          children: [
+            const UiRawSvg(_shieldLockSvg),
+            _el(
+              'p',
+              cls: 'body-sm',
+              children: [
+                _t(
+                  'We scrub personal details before calling Google Gemini Decision 2, and CivicDesk stores no questions. Google may briefly log API requests to stop abuse. ',
+                ),
+                _el(
+                  'a',
+                  cls: 'text-link text-link--md',
+                  attrs: {'href': '/privacy/'},
+                  children: [_t('Read privacy details')],
                 ),
               ],
             ),
@@ -471,130 +430,106 @@ final class CivicPages {
     );
   }
 
-  /// Screen 2b: Large tactile state picker when state confidence is below 0.80.
+  /// Screen 2b: Explicit state choice when residence_state is unclear or low confidence.
   static UiElement buildStateChoiceDocument({
     required String stylesheetHref,
     required StateChoiceResolution resolution,
     CivicThemeMode theme = CivicThemeMode.auto,
+    String? errorNotice,
   }) {
     final token = resolution.vector.toCompactToken();
-
-    UiElement stateRow(CivicState st, String note, bool checked) {
-      return _el(
-        'label',
-        cls: 'choice-row',
-        children: [
-          _el(
-            'input',
-            attrs: {
-              'type': 'radio',
-              'name': 'state',
-              'value': st.code,
-              if (checked) 'checked': '',
-            },
-          ),
-          _el(
-            'span',
-            children: [
-              _el('span', cls: 'choice-title', children: [_t(st.name)]),
-              _el('span', cls: 'choice-sub', children: [_t(note)]),
-            ],
-          ),
-        ],
-      );
-    }
-
     return buildShell(
-      title: 'CivicDesk - Which state do you need?',
-      description:
-          'Choose the state where you live or need a government record.',
+      title: 'CivicDesk - Pick your state first',
+      description: 'Tell CivicDesk which state applies before loading your official guide.',
       stylesheetHref: stylesheetHref,
       theme: theme,
       activeFormId: 'resolve-form',
       mainChildren: [
+        _backLink('/', 'Back to the one-box front door'),
         _el(
-          'article',
-          cls: 'porcelain-sheet',
+          'div',
+          cls: 'page-intro',
           children: [
             _el(
-              'div',
-              cls: 'sheet-pad',
+              'h1',
+              cls: 'headline-lg',
+              children: [_t('Where should we start?')],
+            ),
+            _el(
+              'p',
+              cls: 'lead-copy',
               children: [
-                _el('h1', children: [_t('Which state do you live in?')]),
+                _t(
+                  'Your question did not name a state clearly. Pick the state that fits this step so we do not show the wrong office.',
+                ),
+              ],
+            ),
+          ],
+        ),
+        if (errorNotice != null && errorNotice.isNotEmpty)
+          _noticeBanner(
+            title: 'Choose one option below',
+            body: errorNotice,
+            isError: true,
+          ),
+        _el(
+          'form',
+          id: 'resolve-form',
+          cls: 'intake-form',
+          attrs: {'method': 'post', 'action': '/resolve'},
+          children: [
+            _el(
+              'input',
+              attrs: {'type': 'hidden', 'name': 'vec', 'value': token},
+            ),
+            _el(
+              'fieldset',
+              cls: 'radio-fieldset',
+              children: [
                 _el(
-                  'p',
-                  cls: 'prose-muted',
-                  children: [
-                    _t(
-                      'Your note did not clearly name a state. Pick one below and we will assemble your starting step with no extra typing.',
-                    ),
-                  ],
+                  'legend',
+                  cls: 'radio-legend',
+                  children: [_t('Pick the state for this step')],
+                ),
+                _radioCard(
+                  id: 'state-ut',
+                  name: 'state',
+                  value: 'ut',
+                  title: 'Utah',
+                  description: 'Living in Utah, or updating a Utah court order, driver license, or birth record.',
+                  required: true,
+                ),
+                _radioCard(
+                  id: 'state-id',
+                  name: 'state',
+                  value: 'id',
+                  title: 'Idaho (preview)',
+                  description: 'Updating an Idaho birth certificate after a court name change.',
+                ),
+                _radioCard(
+                  id: 'state-other',
+                  name: 'state',
+                  value: 'other',
+                  title: 'My state is not listed',
+                  description: 'You live outside Utah, or want federal United States guides first.',
+                ),
+              ],
+            ),
+            _el(
+              'div',
+              cls: 'form-actions',
+              children: [
+                _el(
+                  'button',
+                  cls: 'btn-primary',
+                  attrs: {'type': 'submit'},
+                  children: [_t('Show my next step')],
                 ),
                 _el(
-                  'form',
-                  id: 'resolve-form',
-                  attrs: {'action': '/resolve', 'method': 'post'},
-                  children: [
-                    _el(
-                      'input',
-                      attrs: {'type': 'hidden', 'name': 'vec', 'value': token},
-                    ),
-                    _el(
-                      'fieldset',
-                      cls: 'choice-fieldset',
-                      children: [
-                        _el(
-                          'legend',
-                          cls: 'sr-only',
-                          children: [_t('State where you live')],
-                        ),
-                        _el(
-                          'div',
-                          cls: 'choice-list',
-                          children: [
-                            stateRow(
-                              CivicState.ut,
-                              'Pilot live with verified Utah guides.',
-                              true,
-                            ),
-                            stateRow(
-                              CivicState.id,
-                              'Shows available preview guides and Utah comparison.',
-                              false,
-                            ),
-                            stateRow(
-                              CivicState.mt,
-                              'Shows federal and preview guides.',
-                              false,
-                            ),
-                            stateRow(
-                              CivicState.wy,
-                              'Shows federal and preview guides.',
-                              false,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    _el(
-                      'div',
-                      cls: 'action-row',
-                      children: [
-                        _el(
-                          'button',
-                          cls: 'tactile-cobalt',
-                          attrs: {'type': 'submit'},
-                          children: [_t('Show my starting office')],
-                        ),
-                        _el(
-                          'a',
-                          cls: 'text-link',
-                          attrs: {'href': '/'},
-                          children: [_t('Start over with a new question')],
-                        ),
-                      ],
-                    ),
-                  ],
+                  'a',
+                  cls: 'text-link text-link--md',
+                  attrs: {'href': '/directory/'},
+                  children: [_t('Browse plain directory instead')],
                 ),
               ],
             ),
@@ -604,611 +539,583 @@ final class CivicPages {
     );
   }
 
-  /// Screen 3: Neurodivergent-friendly 1 to 3 Step Route Pass.
+  /// Screen 2a: One-tap tiebreaker when court-order completion is uncertain.
+  static UiElement buildTiebreakDocument({
+    required String stylesheetHref,
+    required TiebreakResolution resolution,
+    CivicThemeMode theme = CivicThemeMode.auto,
+    String? errorNotice,
+  }) {
+    final stateName = resolution.resolvedState.name;
+    final token = resolution.vector.toCompactToken();
+    return buildShell(
+      title: 'CivicDesk - One quick question',
+      description:
+          'Confirm whether a judge has already signed your court order.',
+      stylesheetHref: stylesheetHref,
+      theme: theme,
+      activeFormId: 'resolve-form',
+      mainChildren: [
+        _backLink('/', 'Back to the one-box front door'),
+        _el(
+          'div',
+          cls: 'page-intro',
+          children: [
+            _el(
+              'h1',
+              cls: 'headline-lg',
+              children: [_t('One quick question before showing your guide')],
+            ),
+            _el(
+              'p',
+              cls: 'lead-copy',
+              children: [
+                _t(
+                  'Before picking between a court filing or Social Security for $stateName, tell us if a judge already signed your order.',
+                ),
+              ],
+            ),
+          ],
+        ),
+        if (errorNotice != null && errorNotice.isNotEmpty)
+          _noticeBanner(
+            title: 'Choose one option below',
+            body: errorNotice,
+            isError: true,
+          ),
+        _el(
+          'form',
+          id: 'resolve-form',
+          cls: 'intake-form',
+          attrs: {'method': 'post', 'action': '/resolve'},
+          children: [
+            _el(
+              'input',
+              attrs: {'type': 'hidden', 'name': 'vec', 'value': token},
+            ),
+            _el(
+              'input',
+              attrs: {
+                'type': 'hidden',
+                'name': 'state',
+                'value': resolution.resolvedState.code,
+              },
+            ),
+            _el(
+              'fieldset',
+              cls: 'radio-fieldset',
+              children: [
+                _el(
+                  'legend',
+                  cls: 'radio-legend',
+                  children: [_t('Have you finished the court order step?')],
+                ),
+                _radioCard(
+                  id: 'court-yes',
+                  name: 'court_done',
+                  value: 'yes',
+                  title: 'Yes, I already have a signed court order or divorce decree',
+                  description:
+                      'Go straight to Social Security and then agency updates.',
+                  required: true,
+                ),
+                _radioCard(
+                  id: 'court-no',
+                  name: 'court_done',
+                  value: 'no',
+                  title: 'No, I have not asked a court yet',
+                  description: 'Start with the district court petition and fee waiver guide.',
+                ),
+                _radioCard(
+                  id: 'court-unsure',
+                  name: 'court_done',
+                  value: 'unsure',
+                  title: 'I am not sure',
+                  description: 'Show the court guide first with a quick check on existing orders.',
+                ),
+              ],
+            ),
+            _el(
+              'div',
+              cls: 'form-actions',
+              children: [
+                _el(
+                  'button',
+                  cls: 'btn-primary',
+                  attrs: {'type': 'submit'},
+                  children: [_t('Show my next step')],
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// Screen for visitors outside Utah and Idaho preview coverage.
+  static UiElement buildOutOfScopeDocument({
+    required String stylesheetHref,
+    required OutOfScopeResolution resolution,
+    CivicThemeMode theme = CivicThemeMode.auto,
+  }) {
+    final optionalBirth = resolution.optionalBirthCard;
+    return buildShell(
+      title: 'CivicDesk - Guides outside your state',
+      description: 'CivicDesk currently covers Utah and Idaho birth records, plus United States federal guides.',
+      stylesheetHref: stylesheetHref,
+      theme: theme,
+      mainChildren: [
+        _backLink('/', 'Back to the one-box front door'),
+        _el(
+          'div',
+          cls: 'page-intro page-intro--ruled',
+          children: [
+            _el(
+              'h1',
+              cls: 'headline-lg',
+              children: [_t('State rules outside Utah and Idaho')],
+            ),
+            _el(
+              'p',
+              cls: 'lead-copy',
+              children: [
+                _t(
+                  'State courts, driver licenses, and birth records follow rules set by each state. CivicDesk only maintains local steps for Utah and Idaho birth certificates right now.',
+                ),
+              ],
+            ),
+            if (resolution.unclearBirthState)
+              _el(
+                'p',
+                cls: 'body-copy muted-copy',
+                children: [
+                  _t(
+                    'If you were born in another state, contact that vital records office after finishing your local court order.',
+                  ),
+                ],
+              ),
+          ],
+        ),
+        if (resolution.vector.usedFallback) _fallbackNotice(resolution.vector),
+        if (optionalBirth != null)
+          _el(
+            'section',
+            cls: 'section-block',
+            children: [
+              _el(
+                'h2',
+                cls: 'headline-md',
+                children: [_t('Guide for your birth state')],
+              ),
+              _el(
+                'p',
+                cls: 'body-copy',
+                children: [
+                  _t(
+                    'Once you hold a signed court order or divorce decree from your home state, you can still use this birth certificate guide.',
+                  ),
+                ],
+              ),
+              _el(
+                'ul',
+                cls: 'directory-list',
+                children: [_directoryItem(optionalBirth)],
+              ),
+            ],
+          ),
+        if (resolution.federalCards.isNotEmpty)
+          _directorySection(
+            'United States federal guides you can use anywhere',
+            'out-of-scope-federal',
+            resolution.federalCards,
+          ),
+        _el(
+          'div',
+          cls: 'panel panel--tinted',
+          children: [
+            _el(
+              'h2',
+              cls: 'title-md',
+              children: [_t('Find official contacts in your state')],
+            ),
+            _el(
+              'p',
+              cls: 'body-copy',
+              children: [
+                _t(
+                  'Look up your state court or vital records office in the official United States government directory.',
+                ),
+              ],
+            ),
+            _el(
+              'p',
+              cls: 'body-copy',
+              children: [
+                _el(
+                  'a',
+                  cls: 'text-link text-link--lg',
+                  attrs: {
+                    'href': 'https://www.usa.gov/states-and-territories',
+                    'rel': 'noopener noreferrer',
+                  },
+                  children: [_t('Open official state government finder')],
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// Screen 3: One-step guide card plus optional parked steps in order.
   static UiElement buildRoutePassDocument({
     required String stylesheetHref,
     required RoutePassResolution resolution,
     CivicThemeMode theme = CivicThemeMode.auto,
+    bool isStaticGuide = false,
   }) {
-    final step1 = resolution.stepToday;
-    final parked = resolution.parkedSteps;
-    final fallbackNotice = resolution.vector.usedFallback
-        ? 'Our automated AI router is paused under our budget cap, so our offline matcher picked this starting guide. Check the plain directory anytime.'
-        : null;
-    final pilotNotice = !resolution.residenceState.isPilotOpen
-        ? '${resolution.residenceState.name} full state cards are still in review. Here is the closest verified starting guide.'
-        : null;
-
+    final card = resolution.stepToday;
     return buildShell(
-      title: 'CivicDesk - ${step1.title}',
-      description: step1.summary,
-      stylesheetHref: stylesheetHref,
-      theme: theme,
-      mainChildren: [
-        _el(
-          'article',
-          cls: 'porcelain-sheet',
-          children: [
-            if (resolution.showCalmBanner)
-              _el(
-                'div',
-                cls: 'calm-strip',
-                children: [
-                  _t(
-                    parked.isEmpty
-                        ? 'You only need to focus on this single step today.'
-                        : 'You only need to do Step 1 today. We parked the remaining ${parked.length} ${parked.length == 1 ? 'step' : 'steps'} below in order so you do not have to hold them in your head.',
-                  ),
-                ],
-              ),
-            _el(
-              'div',
-              cls: 'topo-zone',
-              children: [
-                const UiRawSvg(_topoWatermarkSvg),
-                _el(
-                  'div',
-                  cls: 'topo-content',
-                  children: [
-                    _el('h1', children: [_t(step1.title)]),
-                    _el('p', cls: 'prose-muted', children: [_t(step1.summary)]),
-                    _factGrid(step1),
-                    if (fallbackNotice != null)
-                      _el(
-                        'p',
-                        cls: 'fallback-notice',
-                        children: [_t(fallbackNotice)],
-                      ),
-                    if (pilotNotice != null)
-                      _el(
-                        'p',
-                        cls: 'fallback-notice',
-                        children: [_t(pilotNotice)],
-                      ),
-                    if (resolution.aboutChild)
-                      _el(
-                        'p',
-                        cls: 'fallback-notice',
-                        children: [
-                          _t(
-                            'Adult parent or guardian note: CivicDesk is built for adults asking on behalf of a child. Check parent signature rules on the official page.',
-                          ),
-                        ],
-                      ),
-                    if (resolution.unclearCourtNote)
-                      _el(
-                        'p',
-                        cls: 'fallback-notice',
-                        children: [
-                          _t(
-                            'Look at home for a court paper stamped by a judge. If you already have one, jump down to Step 2.',
-                          ),
-                        ],
-                      ),
-                    _el(
-                      'div',
-                      cls: 'cta-block',
-                      children: [
-                        _el(
-                          'a',
-                          cls: 'tactile-cobalt',
-                          attrs: {
-                            'href': step1.officialUrl,
-                            'target': '_blank',
-                            'rel': 'noopener noreferrer',
-                          },
-                          children: [
-                            _t(step1.ctaLabel),
-                            const UiRawSvg(_externalIconSvg),
-                          ],
-                        ),
-                        _el(
-                          'p',
-                          cls: 'meta-sm',
-                          children: [
-                            _t(
-                              'Opens official ${step1.officialDomain} page in a new tab. Every word on this card was reviewed by a person.',
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    _el(
-                      'div',
-                      cls: 'next-box',
-                      children: [
-                        _el(
-                          'h2',
-                          children: [
-                            _t('What happens after you finish Step 1'),
-                          ],
-                        ),
-                        _el(
-                          'p',
-                          cls: 'prose-muted',
-                          children: [_t(step1.whatHappensNext)],
-                        ),
-                      ],
-                    ),
-                    _el(
-                      'div',
-                      cls: 'drawers',
-                      children: [
-                        _drawer(
-                          summary:
-                              'How to ask for a fee waiver${resolution.openFeeWaiver ? ' (opened because cost came up)' : ''}',
-                          open: resolution.openFeeWaiver,
-                          highlighted: resolution.openFeeWaiver,
-                          bodyChildren: [
-                            _el('p', children: [_t(step1.feeWaiverGuidance)]),
-                          ],
-                        ),
-                        _drawer(
-                          summary:
-                              'Safety and public-record privacy${resolution.openPrivacySafety ? ' (opened because privacy came up)' : ''}',
-                          open: resolution.openPrivacySafety,
-                          highlighted: resolution.openPrivacySafety,
-                          bodyChildren: [
-                            _el(
-                              'p',
-                              children: [_t(step1.privacyAndSafetyGuidance)],
-                            ),
-                          ],
-                        ),
-                        _drawer(
-                          summary:
-                              'What you need before starting (${step1.beforeYouStartItems.length} items)',
-                          open: resolution.openBeforeYouStart,
-                          highlighted: resolution.openBeforeYouStart,
-                          bodyChildren: [
-                            _el(
-                              'ul',
-                              children: [
-                                for (final item in step1.beforeYouStartItems)
-                                  _el('li', children: [_t(item)]),
-                              ],
-                            ),
-                          ],
-                        ),
-                        if (step1.contactChannels.isNotEmpty)
-                          _drawer(
-                            summary: 'Ways to reach this office (phone, text, and online)',
-                            open: false,
-                            highlighted: false,
-                            bodyChildren: [
-                              _el(
-                                'ul',
-                                cls: 'channel-list',
-                                children: [
-                                  for (final ch in step1.contactChannels)
-                                    _el(
-                                      'li',
-                                      children: [
-                                        _el('span', children: [_t(ch.label)]),
-                                        _el(
-                                          'span',
-                                          cls: 'tnum',
-                                          children: [_t(ch.value)],
-                                        ),
-                                      ],
-                                    ),
-                                ],
-                              ),
-                            ],
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            if (parked.isNotEmpty) ...[
-              _el(
-                'div',
-                cls: 'perforation-seam',
-                attrs: {'aria-hidden': 'true'},
-                children: [_el('span', cls: 'perforation-line')],
-              ),
-              _el(
-                'section',
-                cls: 'parked-zone',
-                attrs: {'aria-labelledby': 'parked-heading'},
-                children: [
-                  _el(
-                    'div',
-                    cls: 'parked-head',
-                    children: [
-                      _el(
-                        'h2',
-                        id: 'parked-heading',
-                        children: [_t('Parked for later, in exact order')],
-                      ),
-                      _el(
-                        'p',
-                        cls: 'meta-sm',
-                        children: [
-                          _t('Leave these alone until Step 1 is done.'),
-                        ],
-                      ),
-                    ],
-                  ),
-                  _el(
-                    'div',
-                    cls: 'drawers',
-                    children: [
-                      for (var i = 0; i < parked.length; i++)
-                        _drawer(
-                          summary:
-                              'Step ${i + 2}: ${parked[i].title} (${parked[i].feeSummary})',
-                          open: false,
-                          highlighted: false,
-                          bodyChildren: [
-                            _el('p', children: [_t(parked[i].summary)]),
-                            _el(
-                              'p',
-                              cls: 'meta-sm tnum',
-                              children: [
-                                _t(
-                                  'Office: ${parked[i].office}. Typical time: ${parked[i].typicalTimeline}.',
-                                ),
-                              ],
-                            ),
-                            _el(
-                              'p',
-                              children: [
-                                _el(
-                                  'a',
-                                  cls: 'text-link',
-                                  attrs: {'href': parked[i].routePath},
-                                  children: [
-                                    _t('Open Step ${i + 2} guide page'),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            ],
-            _el(
-              'div',
-              cls: 'sheet-pad',
-              attrs: {'style': 'padding-top: 1.1rem; padding-bottom: 1.35rem;'},
-              children: [
-                _el(
-                  'a',
-                  cls: 'text-link',
-                  attrs: {'href': '/'},
-                  children: [_t('Start over with a new question')],
-                ),
-              ],
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  /// Screen 4: Immediate safety and protective-order screen.
-  static UiElement buildSafetyDocument({
-    required String stylesheetHref,
-    required RouteCard card,
-    CivicThemeMode theme = CivicThemeMode.auto,
-  }) {
-    return buildShell(
-      title: 'CivicDesk - Get safe support right now',
+      title: 'CivicDesk - ${card.title}',
       description: card.summary,
       stylesheetHref: stylesheetHref,
       theme: theme,
       mainChildren: [
+        _backLink(
+          isStaticGuide ? '/directory/' : '/',
+          isStaticGuide
+              ? 'Back to plain directory'
+              : 'Back to the one-box front door',
+        ),
+        if (!isStaticGuide && resolution.vector.usedFallback)
+          _fallbackNotice(resolution.vector),
+        if (resolution.showCalmBanner)
+          _noticeBanner(
+            title: 'Take one step at a time',
+            body: 'You do not have to finish everything today. Start with the one office below and park later errands for after this step completes.',
+          ),
+        if (resolution.unmappedBirthState)
+          _noticeBanner(
+            title: 'Birth state outside Utah and Idaho',
+            body: 'Birth certificates follow the rules of the state where you were born. Finish your local step first, then contact that state vital records office.',
+          ),
+        if (resolution.aboutChild)
+          _noticeBanner(
+            title: 'Updating records for a child',
+            body: 'Requests for minors under 18 usually need parent or guardian signatures and court notice rules. Check the court eligibility note first.',
+          ),
+        if (resolution.unclearCourtNote)
+          _noticeBanner(
+            title: 'Check whether you already hold a signed court order',
+            body: 'If a judge already signed your name change or divorce decree, take that certified copy straight to Social Security instead of filing a new case.',
+          ),
+        _renderCardPanel(
+          card: card,
+          openFeeWaiver: resolution.openFeeWaiver,
+          openPrivacySafety: resolution.openPrivacySafety,
+          openBeforeYouStart: resolution.openBeforeYouStart,
+          kicker: 'Step 1 - ${card.office}',
+        ),
+        if (resolution.parkedSteps.isNotEmpty)
+          _el(
+            'section',
+            cls: 'section-block',
+            attrs: {'aria-labelledby': 'parked-steps-heading'},
+            children: [
+              _el(
+                'h2',
+                id: 'parked-steps-heading',
+                cls: 'headline-md',
+                children: [_t('Parked for later, in exact order')],
+              ),
+              _el(
+                'p',
+                cls: 'body-copy muted-copy',
+                children: [
+                  _t(
+                    'Wait until Step 1 finishes before sending paperwork to these offices.',
+                  ),
+                ],
+              ),
+              _el(
+                'ul',
+                cls: 'directory-list',
+                children: [
+                  for (final parked in resolution.parkedSteps)
+                    _directoryItem(parked),
+                ],
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+
+  /// Immediate safety or crisis support page.
+  static UiElement buildSafetyDocument({
+    required String stylesheetHref,
+    required RouteCard card,
+    RouteCard? secondaryCard,
+    bool isSelfHarmCrisis = false,
+    CivicState? resolvedState,
+    bool isStaticHub = false,
+    CivicThemeMode theme = CivicThemeMode.auto,
+  }) {
+    final headline = isSelfHarmCrisis
+        ? 'Free confidential support right now'
+        : 'Your safety comes first';
+
+    return buildShell(
+      title: 'CivicDesk - ${card.title}',
+      description: card.summary,
+      stylesheetHref: stylesheetHref,
+      theme: theme,
+      mainChildren: [
+        _backLink(
+          isStaticHub ? '/directory/' : '/',
+          isStaticHub
+              ? 'Back to plain directory'
+              : 'Back to the one-box front door',
+        ),
         _el(
-          'article',
-          cls: 'porcelain-sheet',
+          'section',
+          cls: 'panel panel--urgent',
+          attrs: {'aria-labelledby': 'urgent-safety-heading'},
           children: [
             _el(
-              'div',
-              cls: 'crisis-strip',
+              'h1',
+              id: 'urgent-safety-heading',
+              cls: 'headline-lg',
+              children: [_t(headline)],
+            ),
+            _el(
+              'p',
+              cls: 'body-copy',
               children: [
                 _t(
-                  'Your safety comes first. You do not need your driver license or birth certificate to ask for shelter or a protective order.',
+                  'If you or someone near you is in immediate physical danger, contact emergency services right away.',
                 ),
               ],
             ),
             _el(
               'div',
-              cls: 'sheet-pad',
+              cls: 'form-actions',
               children: [
-                _el('h1', children: [_t(card.title)]),
-                _el('p', cls: 'prose-muted', children: [_t(card.summary)]),
                 _el(
-                  'dl',
-                  cls: 'fact-grid tnum',
-                  children: [
-                    _factItem(
-                      'Emergency',
-                      '911 (call or text where available)',
-                    ),
-                    for (final ch in card.contactChannels.take(3))
-                      _factItem(ch.label, ch.value),
-                  ],
+                  'a',
+                  cls: 'btn-danger',
+                  attrs: {'href': 'tel:911'},
+                  children: [_t('Call 911 right now')],
+                ),
+                if (isSelfHarmCrisis)
+                  _el(
+                    'a',
+                    cls: 'btn-primary',
+                    attrs: {'href': 'tel:988'},
+                    children: [_t('Call 988 Lifeline')],
+                  ),
+              ],
+            ),
+            _el(
+              'p',
+              cls: 'body-sm',
+              children: [
+                _t(
+                  'The Leave this site fast button opens weather.gov, but it does not erase pages in your browser history. ',
                 ),
                 _el(
-                  'div',
-                  cls: 'cta-block',
-                  children: [
-                    _el(
-                      'a',
-                      cls: 'tactile-crisis',
-                      attrs: {
-                        'href': card.officialUrl,
-                        'target': '_blank',
-                        'rel': 'noopener noreferrer',
-                      },
-                      children: [
-                        _t(card.ctaLabel),
-                        const UiRawSvg(_externalIconSvg),
-                      ],
-                    ),
-                    _el(
-                      'p',
-                      cls: 'meta-sm tnum',
-                      children: [
-                        _t(
-                          'Opens official ${card.officialDomain} page. ${card.feeSummary}.',
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                _el(
-                  'div',
-                  cls: 'next-box',
-                  children: [
-                    _el('h2', children: [_t('What happens next')]),
-                    _el(
-                      'p',
-                      cls: 'prose-muted',
-                      children: [_t(card.whatHappensNext)],
-                    ),
-                  ],
-                ),
-                _el(
-                  'div',
-                  cls: 'drawers',
-                  children: [
-                    _drawer(
-                      summary:
-                          'What if my ID or birth papers are locked inside?',
-                      open: true,
-                      highlighted: false,
-                      bodyChildren: [
-                        _el(
-                          'ul',
-                          children: [
-                            for (final item in card.beforeYouStartItems)
-                              _el('li', children: [_t(item)]),
-                          ],
-                        ),
-                      ],
-                    ),
-                    _drawer(
-                      summary:
-                          'How court protection keeps your address private',
-                      open: false,
-                      highlighted: false,
-                      bodyChildren: [
-                        _el('p', children: [_t(card.privacyAndSafetyGuidance)]),
-                      ],
-                    ),
-                  ],
-                ),
-                _el(
-                  'div',
-                  cls: 'action-row',
-                  children: [
-                    _el(
-                      'a',
-                      cls: 'text-link',
-                      attrs: {'href': '/'},
-                      children: [_t('Start over with a new question')],
-                    ),
-                    _el(
-                      'a',
-                      cls: 'text-link',
-                      attrs: {
-                        'href': 'https://www.weather.gov',
-                        'rel': 'noreferrer noopener',
-                      },
-                      children: [_t('Leave this site fast')],
-                    ),
-                  ],
+                  'a',
+                  cls: 'text-link text-link--md',
+                  attrs: {
+                    'href': 'https://www.thehotline.org/plan-for-safety/internet-and-computer-safety/',
+                    'rel': 'noopener noreferrer',
+                  },
+                  children: [_t('Read digital safety tips')],
                 ),
               ],
             ),
           ],
         ),
+        _renderCardPanel(
+          card: card,
+          openFeeWaiver: false,
+          openPrivacySafety: true,
+          openBeforeYouStart: false,
+          kicker: 'Immediate support - ${card.office}',
+          headingAsH2: true,
+        ),
+        if (secondaryCard != null)
+          _renderCardPanel(
+            card: secondaryCard,
+            openFeeWaiver: false,
+            openPrivacySafety: true,
+            openBeforeYouStart: false,
+            kicker:
+                'State court option (${resolvedState?.name ?? secondaryCard.state.name}) - ${secondaryCard.office}',
+            headingAsH2: true,
+          ),
+        if (isStaticHub)
+          _el(
+            'section',
+            cls: 'section-block',
+            children: [
+              _el(
+                'h2',
+                cls: 'headline-md',
+                children: [_t('More urgent safety guides')],
+              ),
+              _el(
+                'ul',
+                cls: 'directory-list',
+                children: [
+                  _safetyHubItem(
+                    '/us/crisis-lifeline-988/',
+                    'Call or text 988 Suicide and Crisis Lifeline',
+                    'Free, confidential, 24/7 support by phone, text, or chat.',
+                  ),
+                  _safetyHubItem(
+                    '/ut/protective-order-safety/',
+                    'Get safe support and a free protective order right now',
+                    r'$0 filing fee in Utah district courts.',
+                  ),
+                ],
+              ),
+            ],
+          ),
       ],
     );
   }
 
-  /// Plain static directory page (zero AI cost, always available).
+  /// Plain directory listing all pre-written cards grouped by jurisdiction.
   static UiElement buildDirectoryDocument({
     required String stylesheetHref,
     required List<RouteCard> cards,
     CivicThemeMode theme = CivicThemeMode.auto,
   }) {
-    final grouped = <CivicState, List<RouteCard>>{};
-    for (final card in cards) {
-      grouped.putIfAbsent(card.state, () => []).add(card);
-    }
+    final utah = cards.where((c) => c.state == CivicState.ut).toList();
+    final federal = cards.where((c) => c.state == CivicState.us).toList();
+    final idaho = cards.where((c) => c.state == CivicState.id).toList();
+    final other = cards
+        .where(
+          (c) =>
+              c.state != CivicState.ut &&
+              c.state != CivicState.us &&
+              c.state != CivicState.id,
+        )
+        .toList();
 
     return buildShell(
-      title: 'CivicDesk - Plain directory of guides',
-      description:
-          'Browse every verified CivicDesk government guide without using AI.',
+      title: 'CivicDesk - Plain directory of official guides',
+      description: 'Browse every human-written CivicDesk guide by jurisdiction without calling AI.',
       stylesheetHref: stylesheetHref,
       theme: theme,
       mainChildren: [
+        _backLink('/', 'Back to the one-box front door'),
         _el(
-          'article',
-          cls: 'porcelain-sheet',
+          'div',
+          cls: 'page-intro page-intro--ruled',
           children: [
             _el(
-              'div',
-              cls: 'sheet-pad',
+              'h1',
+              cls: 'display-title',
+              children: [_t('Plain directory of official guides')],
+            ),
+            _el(
+              'p',
+              cls: 'lead-copy',
               children: [
-                _el('h1', children: [_t('Plain directory of official guides')]),
-                _el(
-                  'p',
-                  cls: 'prose-muted',
-                  children: [
-                    _t(
-                      'Pick any pre-written guide below. These pages are static HTML and always stay online with zero AI cost.',
-                    ),
-                  ],
-                ),
-                for (final state in [
-                  CivicState.ut,
-                  CivicState.us,
-                  CivicState.id,
-                  CivicState.mt,
-                  CivicState.wy,
-                ])
-                  if (grouped[state] != null && grouped[state]!.isNotEmpty) ...[
-                    _el(
-                      'h2',
-                      attrs: {'style': 'margin-top: 1.5rem;'},
-                      children: [
-                        _t(
-                          '${state.name}${state.isPilotOpen ? '' : ' (preview)'}',
-                        ),
-                      ],
-                    ),
-                    _el(
-                      'ul',
-                      cls: 'directory-list',
-                      children: [
-                        for (final card in grouped[state]!)
-                          _el(
-                            'li',
-                            children: [
-                              _el(
-                                'a',
-                                cls: 'text-link',
-                                attrs: {'href': card.routePath},
-                                children: [_t(card.title)],
-                              ),
-                              _el(
-                                'span',
-                                cls: 'meta-sm tnum',
-                                children: [_t(card.feeSummary)],
-                              ),
-                            ],
-                          ),
-                      ],
-                    ),
-                  ],
-                _el(
-                  'div',
-                  cls: 'action-row',
-                  children: [
-                    _el(
-                      'a',
-                      cls: 'tactile-cobalt',
-                      attrs: {'href': '/'},
-                      children: [_t('Back to the one-box front door')],
-                    ),
-                  ],
+                _t(
+                  'Pick any pre-written guide below. These pages are static HTML and always stay online with zero AI cost.',
                 ),
               ],
             ),
           ],
         ),
+        if (utah.isNotEmpty)
+          _directorySection('Utah', 'jurisdiction-utah', utah),
+        if (federal.isNotEmpty)
+          _directorySection('United States', 'jurisdiction-us', federal),
+        if (idaho.isNotEmpty)
+          _directorySection('Idaho (preview)', 'jurisdiction-idaho', idaho),
+        if (other.isNotEmpty)
+          _directorySection('Other guides', 'jurisdiction-other', other),
       ],
     );
   }
 
-  /// Plain explanation of how CivicDesk works and stays transparent.
+  /// Architecture and accuracy transparency page.
   static UiElement buildHowItWorksDocument({
     required String stylesheetHref,
     CivicThemeMode theme = CivicThemeMode.auto,
   }) {
     return buildShell(
-      title: 'CivicDesk - How it works',
-      description: 'How CivicDesk uses Gemini Decision 2 for routing while people write every word.',
+      title: 'CivicDesk - How CivicDesk works',
+      description: 'How CivicDesk routes messy questions without generative text, cookies, or JavaScript.',
       stylesheetHref: stylesheetHref,
       theme: theme,
       mainChildren: [
+        _backLink('/', 'Back to the one-box front door'),
         _el(
-          'article',
-          cls: 'porcelain-sheet',
+          'div',
+          cls: 'page-intro page-intro--ruled',
           children: [
             _el(
-              'div',
-              cls: 'sheet-pad',
+              'h1',
+              cls: 'display-title',
+              children: [_t('How CivicDesk works')],
+            ),
+            _el(
+              'p',
+              cls: 'lead-copy',
               children: [
-                _el('h1', children: [_t('How CivicDesk works')]),
-                _el(
-                  'p',
-                  cls: 'prose-muted',
-                  children: [
-                    _t(
-                      'An AI router reads your words and returns probabilities only. It never writes a single word that a visitor reads.',
-                    ),
-                  ],
+                _t(
+                  'Humans write every word you read on this site. A small model only scores 18 fixed questions to pick which human guide card to show.',
                 ),
-                _el(
-                  'h2',
-                  attrs: {'style': 'margin-top: 1.35rem;'},
-                  children: [_t('What crosses the network')],
+              ],
+            ),
+          ],
+        ),
+        _howSection(
+          '1. Personal details are stripped before any routing happens',
+          'Your question is capped at 400 characters and scrubbed in our worker before any external API request. We remove emails, phone numbers, Social Security numbers, birth dates, court case numbers, street addresses, and Utah grid coordinates.',
+        ),
+        _howSection(
+          '2. Decision 2 returns calibrated numbers with zero generated prose',
+          'Google Gemini Decision 2 evaluates 18 fixed yes-or-no and choice questions with zero output tokens. Deterministic Dart code reads those probabilities and picks the first safe official step.',
+        ),
+        _howSection(
+          '3. Hard spend caps switch smoothly to built-in rules',
+          'If front-door API usage hits its monthly cap, or if the API is unreachable, CivicDesk switches smoothly to a built-in typo-tolerant matcher. The plain directory and safety pages always stay online.',
+        ),
+        _el(
+          'div',
+          cls: 'panel panel--tinted',
+          children: [
+            _el(
+              'h2',
+              cls: 'title-md',
+              children: [_t('Read full privacy details')],
+            ),
+            _el(
+              'p',
+              cls: 'body-copy',
+              children: [
+                _t(
+                  'See what CivicDesk avoids collecting and what third-party API rules apply.',
                 ),
+              ],
+            ),
+            _el(
+              'p',
+              cls: 'body-copy',
+              children: [
                 _el(
-                  'p',
-                  cls: 'prose-muted',
-                  children: [
-                    _t(
-                      'Before your question leaves our Cloudflare Worker, code strips email addresses, phone numbers, street addresses, dates, and long case numbers. Your text is never saved to a database or log.',
-                    ),
-                  ],
-                ),
-                _el(
-                  'h2',
-                  attrs: {'style': 'margin-top: 1.35rem;'},
-                  children: [_t('Why there is no JavaScript or tracking')],
-                ),
-                _el(
-                  'p',
-                  cls: 'prose-muted',
-                  children: [
-                    _t(
-                      'Every public page ships with a strict security header that blocks scripts, cookies, and analytics. Even Auto, Day, and Night mode runs in pure CSS.',
-                    ),
-                  ],
-                ),
-                _el(
-                  'div',
-                  cls: 'action-row',
-                  children: [
-                    _el(
-                      'a',
-                      cls: 'tactile-cobalt',
-                      attrs: {'href': '/'},
-                      children: [_t('Back to the one-box front door')],
-                    ),
-                    _el(
-                      'a',
-                      cls: 'text-link',
-                      attrs: {
-                        'href': 'https://github.com/radiofreelove/civicdesk',
-                        'target': '_blank',
-                        'rel': 'noopener noreferrer',
-                      },
-                      children: [_t('Read the source code on GitHub')],
-                    ),
-                  ],
+                  'a',
+                  cls: 'text-link text-link--lg',
+                  attrs: {'href': '/privacy/'},
+                  children: [_t('Open privacy details page')],
                 ),
               ],
             ),
@@ -1218,53 +1125,172 @@ final class CivicPages {
     );
   }
 
-  /// Friendly 404 page.
+  /// Dedicated privacy and retention disclosure page.
+  static UiElement buildPrivacyDocument({
+    required String stylesheetHref,
+    CivicThemeMode theme = CivicThemeMode.auto,
+  }) {
+    return buildShell(
+      title: 'CivicDesk - Privacy details',
+      description: 'How CivicDesk handles questions, scrubs personal data, avoids cookies and JavaScript, and limits retention.',
+      stylesheetHref: stylesheetHref,
+      theme: theme,
+      mainChildren: [
+        _backLink('/', 'Back to the one-box front door'),
+        _el(
+          'div',
+          cls: 'page-intro page-intro--ruled',
+          children: [
+            _el('h1', cls: 'display-title', children: [_t('Privacy details')]),
+            _el(
+              'p',
+              cls: 'lead-copy',
+              children: [
+                _t(
+                  'CivicDesk does not ask for logins, does not set cookies, and runs zero JavaScript on every public page.',
+                ),
+              ],
+            ),
+          ],
+        ),
+        _howSection(
+          'What we never store or run',
+          'Public pages enforce strict Content-Security-Policy headers and load self-hosted fonts only. We never save your typed questions, never set cookies, and disable request tracing on our edge worker.',
+        ),
+        _howSection(
+          'What our database records',
+          'Our D1 spend ledger stores only daily and monthly aggregate spend totals and call counts. No address, browser fingerprint, or question text is ever written to storage.',
+        ),
+        _howSection(
+          'What goes to Google Gemini Decision 2',
+          'Only your scrubbed summary (capped at 400 characters after removing emails, phone numbers, dates, case numbers, and street addresses) is sent when you submit the front-door form. Google may briefly log API requests for abuse monitoring.',
+        ),
+        _howSection(
+          'Browser history safety on shared devices',
+          'The Leave this site fast button opens weather.gov right away, but it cannot clear pages from your browser history. Use private browsing or visit the safety page for device safety steps.',
+        ),
+        _el(
+          'div',
+          cls: 'form-actions',
+          children: [
+            _el(
+              'a',
+              cls: 'btn-primary',
+              attrs: {'href': '/directory/'},
+              children: [_t('Browse plain directory with zero AI')],
+            ),
+            _el(
+              'a',
+              cls: 'btn-secondary',
+              attrs: {'href': '/safety/'},
+              children: [_t('Open safety help')],
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// Rate limit notice page returned with HTTP 429 and Retry-After.
+  static UiElement buildRateLimitedDocument({
+    required String stylesheetHref,
+    CivicThemeMode theme = CivicThemeMode.auto,
+  }) {
+    return buildShell(
+      title: 'CivicDesk - Wait one minute and try again',
+      description: 'Rate limit reached for front-door routing requests.',
+      stylesheetHref: stylesheetHref,
+      theme: theme,
+      mainChildren: [
+        _backLink('/', 'Back to the one-box front door'),
+        _el(
+          'div',
+          cls: 'notice-banner notice-banner--error',
+          attrs: {'role': 'alert'},
+          children: [
+            _el(
+              'h1',
+              cls: 'headline-lg',
+              children: [_t('Wait one minute and try again')],
+            ),
+            _el(
+              'p',
+              cls: 'body-copy',
+              children: [
+                _t(
+                  'Too many questions came from this connection. Static guides in the directory and safety pages still work right now with no wait.',
+                ),
+              ],
+            ),
+          ],
+        ),
+        _el(
+          'div',
+          cls: 'form-actions',
+          children: [
+            _el(
+              'a',
+              cls: 'btn-primary',
+              attrs: {'href': '/directory/'},
+              children: [_t('Browse plain directory')],
+            ),
+            _el(
+              'a',
+              cls: 'btn-secondary',
+              attrs: {'href': '/safety/'},
+              children: [_t('Open safety help')],
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// Clean 404 page matching the Editorial System.
   static UiElement buildNotFoundDocument({
     required String stylesheetHref,
     CivicThemeMode theme = CivicThemeMode.auto,
   }) {
     return buildShell(
       title: 'CivicDesk - Page not found',
-      description: 'That page is not here. Go back to the CivicDesk front door or plain directory.',
+      description: 'That page could not be found on CivicDesk.',
       stylesheetHref: stylesheetHref,
       theme: theme,
+      centerMain: true,
       mainChildren: [
         _el(
-          'article',
-          cls: 'porcelain-sheet',
+          'div',
+          cls: 'page-intro',
+          children: [
+            _el('h1', cls: 'headline-lg', children: [_t('Page not found')]),
+            _el(
+              'p',
+              cls: 'lead-copy',
+              children: [
+                _t(
+                  'We could not find that page. Return to the front door or pick a guide from the plain directory.',
+                ),
+              ],
+            ),
+          ],
+        ),
+        _el(
+          'div',
+          cls: 'form-actions',
           children: [
             _el(
-              'div',
-              cls: 'sheet-pad',
+              'a',
+              cls: 'btn-primary',
+              attrs: {'href': '/'},
+              children: [_t('Open one-box front door')],
+            ),
+            _el(
+              'a',
+              cls: 'text-link text-link--lg',
+              attrs: {'href': '/directory/'},
               children: [
-                _el('h1', children: [_t('That page is not here')]),
-                _el(
-                  'p',
-                  cls: 'prose-muted',
-                  children: [
-                    _t(
-                      'You can type what you need on the front door or browse the full list of guides.',
-                    ),
-                  ],
-                ),
-                _el(
-                  'div',
-                  cls: 'action-row',
-                  children: [
-                    _el(
-                      'a',
-                      cls: 'tactile-cobalt',
-                      attrs: {'href': '/'},
-                      children: [_t('Back to the one-box front door')],
-                    ),
-                    _el(
-                      'a',
-                      cls: 'text-link',
-                      attrs: {'href': '/directory/'},
-                      children: [_t('Browse plain directory')],
-                    ),
-                  ],
-                ),
+                _el('span', children: [_t('Browse plain directory')]),
+                const UiRawSvg(_arrowForwardSvg),
               ],
             ),
           ],
@@ -1273,33 +1299,328 @@ final class CivicPages {
     );
   }
 
-  static UiElement _factGrid(RouteCard card) {
+  static UiElement _directorySection(
+    String heading,
+    String headingId,
+    List<RouteCard> cards,
+  ) {
     return _el(
-      'dl',
-      cls: 'fact-grid tnum',
+      'section',
+      cls: 'section-block',
+      attrs: {'aria-labelledby': headingId},
       children: [
-        _factItem('Office', card.office),
-        _factItem('Fee', card.feeSummary),
-        _factItem('Typical wait', card.typicalTimeline),
-        _factItem('Checked', card.lastChecked),
+        _el('h2', id: headingId, cls: 'headline-md', children: [_t(heading)]),
+        _el(
+          'ul',
+          cls: 'directory-list',
+          children: [for (final card in cards) _directoryItem(card)],
+        ),
       ],
     );
   }
 
-  static UiElement _factItem(String label, String value) {
+  static UiElement _directoryItem(RouteCard card) {
     return _el(
-      'div',
+      'li',
+      cls: 'directory-list__item',
       children: [
-        _el('dt', children: [_t(label)]),
-        _el('dd', children: [_t(value)]),
+        _el(
+          'a',
+          cls: 'directory-list__link',
+          attrs: {'href': card.routePath},
+          children: [
+            _el(
+              'span',
+              cls: 'directory-list__title',
+              children: [_t(card.title)],
+            ),
+            _el('span', cls: 'mono-meta', children: [_t(card.feeSummary)]),
+          ],
+        ),
       ],
     );
+  }
+
+  static UiElement _safetyHubItem(String href, String title, String meta) {
+    return _el(
+      'li',
+      cls: 'directory-list__item',
+      children: [
+        _el(
+          'a',
+          cls: 'directory-list__link',
+          attrs: {'href': href},
+          children: [
+            _el('span', cls: 'directory-list__title', children: [_t(title)]),
+            _el('span', cls: 'mono-meta', children: [_t(meta)]),
+          ],
+        ),
+      ],
+    );
+  }
+
+  static UiElement _howSection(String title, String body) {
+    return _el(
+      'section',
+      cls: 'section-block',
+      children: [
+        _el('h2', cls: 'headline-md', children: [_t(title)]),
+        _el('p', cls: 'body-copy', children: [_t(body)]),
+      ],
+    );
+  }
+
+  static UiElement _renderCardPanel({
+    required RouteCard card,
+    required bool openFeeWaiver,
+    required bool openPrivacySafety,
+    required bool openBeforeYouStart,
+    required String kicker,
+    bool headingAsH2 = false,
+  }) {
+    final sourceUrl = card.sources.isNotEmpty
+        ? card.sources.first.url
+        : card.officialUrl;
+    return _el(
+      'article',
+      cls: 'panel',
+      children: [
+        _el('p', cls: 'card-kicker', children: [_t(kicker)]),
+        _el(
+          headingAsH2 ? 'h2' : 'h1',
+          cls: 'headline-lg',
+          children: [_t(card.title)],
+        ),
+        _el('p', cls: 'lead-copy', children: [_t(card.summary)]),
+        _el(
+          'div',
+          cls: 'fact-grid',
+          children: [
+            _el(
+              'div',
+              children: [
+                _el('p', cls: 'fact-item__label', children: [_t('Cost')]),
+                _el(
+                  'p',
+                  cls: 'fact-item__value',
+                  children: [_t(card.feeSummary)],
+                ),
+              ],
+            ),
+            _el(
+              'div',
+              children: [
+                _el(
+                  'p',
+                  cls: 'fact-item__label',
+                  children: [_t('How long it usually takes')],
+                ),
+                _el(
+                  'p',
+                  cls: 'fact-item__value',
+                  children: [_t(card.typicalTimeline)],
+                ),
+              ],
+            ),
+          ],
+        ),
+        if (card.beforeYouStartItems.isNotEmpty)
+          _el(
+            'div',
+            cls: 'section-block',
+            children: [
+              _el('h2', cls: 'title-md', children: [_t('What to prepare')]),
+              _el(
+                'ul',
+                cls: 'prose-list',
+                children: [
+                  for (final item in card.beforeYouStartItems)
+                    _el('li', children: [_t(item)]),
+                ],
+              ),
+            ],
+          ),
+        _el(
+          'div',
+          cls: 'section-block',
+          children: [
+            _el('h2', cls: 'title-md', children: [_t('What happens next')]),
+            _el('p', cls: 'body-copy', children: [_t(card.whatHappensNext)]),
+          ],
+        ),
+        if (card.contactChannels.isNotEmpty)
+          _el(
+            'div',
+            cls: 'section-block',
+            children: [
+              _el(
+                'h2',
+                cls: 'title-md',
+                children: [_t('How to reach this office')],
+              ),
+              _el(
+                'ul',
+                cls: 'channel-list',
+                children: [
+                  for (final channel in card.contactChannels)
+                    _renderChannelRow(channel),
+                ],
+              ),
+            ],
+          ),
+        _el(
+          'div',
+          cls: 'section-block',
+          children: [
+            _el(
+              'a',
+              cls: 'btn-primary',
+              attrs: {'href': card.officialUrl, 'rel': 'noopener noreferrer'},
+              children: [
+                _el('span', children: [_t(card.ctaLabel)]),
+                const UiRawSvg(_externalIconSvg),
+              ],
+            ),
+          ],
+        ),
+        _drawer(
+          summary: 'Can I ask for a fee waiver?',
+          highlighted: openFeeWaiver,
+          open: openFeeWaiver,
+          bodyChildren: [
+            _el('p', cls: 'body-copy', children: [_t(card.feeWaiverGuidance)]),
+          ],
+        ),
+        _drawer(
+          summary: 'Privacy and record safety',
+          highlighted: openPrivacySafety,
+          open: openPrivacySafety,
+          bodyChildren: [
+            _el(
+              'p',
+              cls: 'body-copy',
+              children: [_t(card.privacyAndSafetyGuidance)],
+            ),
+          ],
+        ),
+        if (card.beforeYouStartItems.isNotEmpty)
+          _drawer(
+            summary: 'Before you start checklist',
+            highlighted: openBeforeYouStart,
+            open: openBeforeYouStart,
+            bodyChildren: [
+              _el(
+                'ul',
+                cls: 'prose-list',
+                children: [
+                  for (final item in card.beforeYouStartItems)
+                    _el('li', children: [_t(item)]),
+                ],
+              ),
+            ],
+          ),
+        _el(
+          'div',
+          cls: 'source-meta',
+          children: [
+            _el(
+              'p',
+              cls: 'body-sm',
+              children: [
+                _t('Official source: '),
+                _el(
+                  'a',
+                  cls: 'text-link text-link--md',
+                  attrs: {'href': sourceUrl, 'rel': 'noopener noreferrer'},
+                  children: [_t('${card.office} official page')],
+                ),
+              ],
+            ),
+            _el(
+              'p',
+              cls: 'mono-meta',
+              children: [_t('Last checked ${card.lastChecked}')],
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  static UiElement _renderChannelRow(CardContactChannel channel) {
+    final href = _channelLinkHref(channel);
+    return _el(
+      'li',
+      cls: 'channel-row',
+      children: [
+        _el(
+          'div',
+          children: [
+            _el(
+              'span',
+              cls: 'channel-row__label',
+              children: [_t('${channel.label}: ')],
+            ),
+            if (href != null)
+              _el(
+                'a',
+                cls: 'text-link text-link--md',
+                attrs: {
+                  'href': href,
+                  if (href.startsWith('https://') || href.startsWith('http://'))
+                    'rel': 'noopener noreferrer',
+                },
+                children: [_t(channel.value)],
+              )
+            else
+              _el(
+                'span',
+                cls: 'channel-row__meta',
+                children: [_t(channel.value)],
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  static String? _channelLinkHref(CardContactChannel channel) {
+    final raw = channel.value.trim();
+    switch (channel.type) {
+      case ContactChannelType.voice:
+      case ContactChannelType.tty:
+        final phone = _extractDialNumber(raw);
+        return phone == null ? null : 'tel:$phone';
+      case ContactChannelType.sms:
+        final phone = _extractDialNumber(raw);
+        return phone == null ? null : 'sms:$phone';
+      case ContactChannelType.email:
+        final match = RegExp(
+          r'[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}',
+        ).firstMatch(raw);
+        return match == null ? null : 'mailto:${match.group(0)!}';
+      case ContactChannelType.webchat:
+      case ContactChannelType.web:
+      case ContactChannelType.onlineFiling:
+      case ContactChannelType.inPerson:
+      case ContactChannelType.mail:
+        if (raw.startsWith('https://') || raw.startsWith('http://')) {
+          return raw;
+        }
+        final urlMatch = RegExp(r'https?://\S+').firstMatch(raw);
+        return urlMatch?.group(0);
+    }
+  }
+
+  static String? _extractDialNumber(String text) {
+    final match = RegExp(r'\+?\d[\d\-]{1,}\d|\b988\b|\b911\b').firstMatch(text);
+    return match?.group(0)!.replaceAll('-', '');
   }
 
   static UiElement _drawer({
     required String summary,
-    required bool open,
     required bool highlighted,
+    required bool open,
     required List<UiNode> bodyChildren,
   }) {
     return _el(
@@ -1309,12 +1630,94 @@ final class CivicPages {
       children: [
         _el(
           'summary',
+          cls: 'drawer__summary',
           children: [
-            const UiRawSvg(_chevronSvg),
             _el('span', children: [_t(summary)]),
+            const UiRawSvg(_chevronSvg),
           ],
         ),
-        _el('div', cls: 'drawer-body', children: bodyChildren),
+        _el('div', cls: 'drawer__body', children: bodyChildren),
+      ],
+    );
+  }
+
+  static UiElement _radioCard({
+    required String id,
+    required String name,
+    required String value,
+    required String title,
+    required String description,
+    bool required = false,
+  }) {
+    return _el(
+      'label',
+      cls: 'radio-card',
+      attrs: {'for': id},
+      children: [
+        _el(
+          'input',
+          id: id,
+          attrs: {
+            'type': 'radio',
+            'name': name,
+            'value': value,
+            if (required) 'required': '',
+          },
+        ),
+        _el(
+          'span',
+          children: [
+            _el('span', cls: 'radio-card__title', children: [_t(title)]),
+            _el('span', cls: 'radio-card__desc', children: [_t(description)]),
+          ],
+        ),
+      ],
+    );
+  }
+
+  static UiElement _backLink(String href, String label) {
+    return _el(
+      'div',
+      cls: 'back-bar',
+      children: [
+        _el(
+          'a',
+          cls: 'text-link text-link--md',
+          attrs: {'href': href},
+          children: [
+            const UiRawSvg(_arrowBackSvg),
+            _el('span', children: [_t(label)]),
+          ],
+        ),
+      ],
+    );
+  }
+
+  static UiElement _fallbackNotice(DecisionVector vector) {
+    if (vector.fallbackReason == FallbackReason.budgetCap) {
+      return _noticeBanner(
+        title: 'Built-in rule matcher used',
+        body: 'Monthly AI budget limit was reached, so CivicDesk used its built-in rule matcher. Every word on this page is still human-written.',
+      );
+    }
+    return _noticeBanner(
+      title: 'Built-in rule matcher used',
+      body: 'Decision 2 could not be reached right now, so CivicDesk used its built-in rule matcher. Every word on this page is still human-written.',
+    );
+  }
+
+  static UiElement _noticeBanner({
+    required String title,
+    required String body,
+    bool isError = false,
+  }) {
+    return _el(
+      'div',
+      cls: isError ? 'notice-banner notice-banner--error' : 'notice-banner',
+      attrs: {if (isError) 'role': 'alert'},
+      children: [
+        _el('p', cls: 'notice-banner__title', children: [_t(title)]),
+        _el('p', cls: 'notice-banner__body', children: [_t(body)]),
       ],
     );
   }

@@ -4,7 +4,8 @@ enum CivicState {
   id(code: 'id', name: 'Idaho', isPilotOpen: false),
   mt(code: 'mt', name: 'Montana', isPilotOpen: false),
   wy(code: 'wy', name: 'Wyoming', isPilotOpen: false),
-  us(code: 'us', name: 'United States', isPilotOpen: true);
+  us(code: 'us', name: 'United States', isPilotOpen: true),
+  other(code: 'other', name: 'Another state', isPilotOpen: false);
 
   const CivicState({
     required this.code,
@@ -16,7 +17,7 @@ enum CivicState {
   final String name;
   final bool isPilotOpen;
 
-  /// Looks up a [CivicState] from its two-letter code (`ut`, `id`, `mt`, `wy`, `us`).
+  /// Looks up a [CivicState] from its code (`ut`, `id`, `mt`, `wy`, `us`, `other`).
   static CivicState? tryParse(String raw) {
     final normalized = raw.trim().toLowerCase();
     for (final state in CivicState.values) {
@@ -46,7 +47,8 @@ enum CivicServiceId {
   protectiveOrderSafety(
     id: 'protective_order',
     label: 'Safety and protective order',
-  );
+  ),
+  crisisSupport(id: 'crisis_support', label: 'Mental health crisis support');
 
   const CivicServiceId({required this.id, required this.label});
 
@@ -71,6 +73,8 @@ enum ContactChannelType {
   sms('sms'),
   tty('tty'),
   webchat('webchat'),
+  web('web'),
+  email('email'),
   onlineFiling('online_filing'),
   inPerson('in_person'),
   mail('mail');

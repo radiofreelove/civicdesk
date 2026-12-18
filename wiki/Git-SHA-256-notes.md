@@ -14,7 +14,7 @@ git rev-parse HEAD
 
 ## Why SHA-256 here
 
-1. **Matches the rest of the integrity stack:** Route cards already record 64-hex SHA-256 digests (`RouteCard.sha256Digest`), `tools/watch` fingerprints `.gov` pages and PDFs with SHA-256, and Cloudflare Workers Static Assets keys its upload manifest by truncated SHA-256 hashes.
+1. **Matches the rest of the integrity stack:** Route cards already record 64-hex SHA-256 digests (`RouteCard.contentDigest()`), `tools/watch` fingerprints `.gov` pages and PDFs with SHA-256, and Cloudflare Workers Static Assets keys its upload manifest by truncated SHA-256 hashes.
 2. **Modern GitHub support:** GitHub supports SHA-256 repositories natively, and recent Git versions (`>= 2.42`) interoperate cleanly over HTTPS and SSH.
 
 ## Operational caveats to watch for

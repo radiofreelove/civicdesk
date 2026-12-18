@@ -1,6 +1,6 @@
 # 0003: Center on Gemini Decision 2 and forbid visitor-facing LLM text
 
-Date: 2026-12-17
+Date: 2026-12-18
 Status: Accepted
 
 ## Context
@@ -9,10 +9,10 @@ Sending visitor legal or civic questions to a text-generation model risks halluc
 
 ## Decision
 
-At the front door (`POST /ask`), CivicDesk calls only `gemini-decision-2` (`POST /v1beta/decisions`) with 18 independent questions (`choice`, `noul`, `score`) returning probabilities and zero output tokens. `RouteAssembler` maps those probabilities strictly to pre-written, human-approved cards in `routes/`, presenting Step 1 today and parking dependent steps below a perforation seam.
+At the front door (`POST /ask`), CivicDesk calls only `gemini-decision-2` (`POST /v1beta/decisions`) with 18 structured questions (`choice`, `noul`, `score`), including a 3-way `immediate_danger` classification (`none`, `physical_danger`, `self_harm`), returning calibrated probabilities and zero output tokens. `RouteAssembler` maps those probabilities strictly to pre-written, human-approved cards in `routes/`: routing covered requests to Step 1 on the main panel with dependent steps calmly listed below an Editorial hairline divider, routing urgent danger or crisis signals to national 988 / hotline and optional state support first, and returning an honest `OutOfScopeResolution` when a state sits outside Utah and Idaho preview coverage.
 
 ## Consequences
 
 - Decision 2 requires a paid-tier key (`$0.10 / 1M` input tokens) and `v1beta`.
-- Any ambiguity in court-order status or state renders a one-tap HTML radio follow-up carrying quantized probabilities via `POST /resolve` with zero second AI calls.
-- When `GEMINI_API_KEY` is absent or budget caps pause AI, `PlainDartMatcher` provides seamless offline fallback.
+- Any ambiguity in court-order status or state renders an un-preselected HTML radio follow-up carrying quantized probabilities via `POST /resolve` with zero second AI calls.
+- When `GEMINI_API_KEY` is absent, D1 fails closed, or budget caps pause AI, `PlainDartMatcher` provides seamless offline fallback with transparent notices.

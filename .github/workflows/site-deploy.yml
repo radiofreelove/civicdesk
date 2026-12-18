@@ -45,7 +45,7 @@ jobs:
 
       - name: Install pinned Wrangler
         working-directory: edge
-        run: npm install --no-package-lock --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Deploy Worker
         working-directory: edge

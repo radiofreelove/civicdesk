@@ -4,22 +4,22 @@
   "state": "ut",
   "service": "birth_certificate",
   "status": "verified",
-  "last_checked": "2026-12-17",
+  "last_checked": "2026-12-18",
   "title": "Update your Utah birth certificate",
-  "summary": "Send your signed court order and application to Utah Vital Records if you were born in Utah.",
+  "summary": "Send your signed court order, Form 902, and application to Utah Vital Records if you were born in Utah.",
   "office": "Utah Office of Vital Records and Statistics",
-  "fee_summary": "$30 amendment fee plus $22 for one certified copy",
-  "typical_timeline": "2 to 4 weeks by mail",
+  "fee_summary": "$25 amendment fee plus $25 for one certified copy ($50 total, effective July 1, 2026)",
+  "typical_timeline": "6 to 12 weeks by mail",
   "cta_label": "Open Utah Vital Records page",
-  "official_url": "https://vitalrecords.utah.gov/",
+  "official_url": "https://vitalrecords.utah.gov/amend-a-vital-record",
   "official_domain": "vitalrecords.utah.gov",
-  "what_happens_next": "Vital Records reviews your court order and payment. They mail your updated certified birth certificate back within 2 to 4 weeks.",
-  "fee_waiver_guidance": "Vital Records fees are separate from court fee waivers. You can keep costs low by ordering one certified copy first ($52 total with the amendment fee).",
-  "privacy_and_safety_guidance": "Utah Vital Records seals the earlier record when updating a birth certificate by court order. Only people named on the record or authorized family members can request copies.",
+  "what_happens_next": "Vital Records reviews your Form 902 request, certified court order, and payment. They mail your updated certified birth certificate within 6 to 12 weeks.",
+  "fee_waiver_guidance": "Effective July 1, 2026, a court-order amendment costs $25 plus $25 for one certified copy ($50 total). Extra copies ordered together are $10 each. Vital Records fees are separate from court fee waivers.",
+  "privacy_and_safety_guidance": "Utah Vital Records marks the birth record as amended and attaches an amendment history as a permanent part of the record. Only people named on the record or authorized family members can request copies.",
   "before_you_start_items": [
     "Court-certified copy of your signed name-change order",
-    "Signed Utah vital records amendment application form",
-    "Clear photocopy of your current photo ID"
+    "Completed Utah Form 902 (Amendment of a Record by Court Order) and birth certificate application",
+    "Clear photocopy of your current photo ID and check or money order payable to Vital Records"
   ],
   "contact_channels": [
     {
@@ -33,8 +33,8 @@
       "value": "1-801-538-6105"
     },
     {
-      "type": "webchat",
-      "label": "Utah Vital Records online contact page",
+      "type": "web",
+      "label": "Utah Vital Records website",
       "value": "https://vitalrecords.utah.gov/"
     }
   ],
@@ -44,16 +44,27 @@
   ],
   "assertions": [
     {
-      "id": "ut_birth_court_order",
-      "question": "Does Utah Vital Records still accept a signed court order to amend a Utah birth certificate?",
+      "id": "ut_birth_fee_25_plus_25",
+      "question": "Does the Utah Vital Records fee schedule (effective July 1, 2026) list $25 for a court-order amendment plus $25 for an initial birth certificate copy ($50 total)?",
+      "expected_answer": true,
+      "min_confidence": 0.85
+    },
+    {
+      "id": "ut_birth_amendment_history",
+      "question": "Does the Utah Vital Records amend-a-vital-record page say an amendment changes status to amended and attaches an amendment history to the record?",
       "expected_answer": true,
       "min_confidence": 0.85
     }
   ],
   "sources": [
     {
-      "label": "Utah Office of Vital Records and Statistics",
-      "url": "https://vitalrecords.utah.gov/",
+      "label": "Utah Office of Vital Records Amend a Vital Record",
+      "url": "https://vitalrecords.utah.gov/amend-a-vital-record",
+      "kind": "official_html"
+    },
+    {
+      "label": "Utah Office of Vital Records Fee Schedule (effective July 1, 2026)",
+      "url": "https://vitalrecords.utah.gov/fee-schedule",
       "kind": "official_html"
     }
   ]

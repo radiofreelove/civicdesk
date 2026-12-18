@@ -1,6 +1,6 @@
 # Plain Language and UK Home Office Rules
 
-Stressed people dealing with courts, vital records, or safety orders cannot parse bureaucratic prose. Instead of asking writers or an LLM to "try to keep copy friendly," CivicDesk bakes plain-language and accessibility rules into a deterministic Dart package (`packages/civicdesk_rules`) that breaks CI if violated.
+Stressed people dealing with courts, vital records, crisis support, or safety orders cannot parse bureaucratic prose. Instead of asking writers or an LLM to "try to keep copy friendly," CivicDesk bakes plain-language and accessibility rules into a deterministic Dart package (`packages/civicdesk_rules`) that breaks CI if violated.
 
 ## Rules implemented in code
 
@@ -14,8 +14,8 @@ All nine checks live in [rules.dart](../packages/civicdesk_rules/lib/src/rules.d
 | `sentence_and_density` | Simple sentences, bullets, no walls of text (Autistic spectrum / Dyslexia) | Max 24 words per sentence, max 3 sentences per paragraph, 2 to 6 checklist items per list |
 | `descriptive_actions` | Make buttons and links descriptive (Screen readers / Autistic spectrum) | Bans `Click here`, `Learn more`, `Submit`, `Continue`; requires CTA text of 3 to 9 words starting with an action verb (`Open`, `Start`, `Read`, `Download`, `Check`, `Call`) |
 | `dyslexia_formatting` | Avoid underlines, italics, ALL CAPS, centered/justified prose (Dyslexia) | Bans 4+ letter all-caps words outside a strict agency/accessibility acronym allowlist (`DMV`, `DLD`, `BCI`, `PDF`, `TTY`, `SMS`, `SSN`); bans `<em>`, `<i>`, `<u>`, and centered/justified body styles in rendered HTML |
-| `anxiety_expectations` | Explain clearly what will happen next (Anxiety) | Requires a non-empty `what_happens_next` timeframe, clear `cost_summary`, `YYYY-MM-DD` `last_checked` date, and an `https://` official link matching `official_domain` |
-| `deaf_non_phone_channel` | Never make telephone the only contact option (Deaf or hard of hearing) | If a route card includes any `voice` contact channel, at least one `sms`, `tty`, `webchat`, or `online_filing` channel must sit alongside it |
+| `anxiety_expectations` | Explain clearly what will happen next (Anxiety) | Requires a non-empty `what_happens_next` timeframe, clear `fee_summary`, `YYYY-MM-DD` `last_checked`, and an `https://` official link matching `official_domain` |
+| `deaf_non_phone_channel` | Never make telephone the only contact option (Deaf or hard of hearing) | If a route card includes any `voice` contact channel, at least one `sms`, `tty`, `webchat`, `web`, `email`, or `online_filing` channel must sit alongside it |
 | `no_legal_advice` | Clear informational boundary | Rejects outcome promises or legal directives (`we advise`, `you should`, `guaranteed`, `the judge will approve`) |
 
 ## When legalese cannot be avoided

@@ -1,6 +1,6 @@
 # 0002: Host on Cloudflare Workers Static Assets, D1 Free, and GitHub Actions
 
-Date: 2026-12-17
+Date: 2026-12-18
 Status: Accepted
 
 ## Context
@@ -9,7 +9,7 @@ An earlier draft proposed Firebase Hosting + Cloud Run. Both require Google Clou
 
 ## Decision
 
-Host CivicDesk's static assets and `/ask` + `/resolve` endpoints on Cloudflare Workers Free (`civicdesk-site`), track daily and monthly micro-dollar totals in Cloudflare D1 Free (`civicdesk-ledger`), store reviewed route cards as Git JSON files, and run CI and weekly source watch on public GitHub Actions runners.
+Host CivicDesk's static assets and `/ask`, `/resolve`, and `/healthz` endpoints on Cloudflare Workers Free (`civicdesk-site`), enforce per-IP rate limiting (`ASK_RATE_LIMITER`, 10 requests per 60 seconds), disable Worker request tracing (`traces.enabled: false`), track daily and monthly micro-dollar totals in Cloudflare D1 Free (`civicdesk-ledger`) with fail-closed read handling, store reviewed route cards as Git JSON files, and run CI, reproducible `npm ci` lockfile deploys, and weekly source checks on public GitHub Actions runners.
 
 ## Consequences
 

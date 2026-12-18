@@ -1,0 +1,63 @@
+{
+  "id": "us_crisis_lifeline_988",
+  "slug": "crisis-lifeline-988",
+  "state": "us",
+  "service": "crisis_support",
+  "status": "verified",
+  "last_checked": "2026-12-18",
+  "title": "Reach free 24/7 mental health crisis support",
+  "summary": "Trained counselors at the 988 Suicide and Crisis Lifeline listen free and confidentially any time of day or night by call, text, or chat.",
+  "office": "988 Suicide and Crisis Lifeline",
+  "fee_summary": "$0 (always free and confidential)",
+  "typical_timeline": "Immediate support within minutes, 24 hours a day",
+  "cta_label": "Open 988 Suicide and Crisis Lifeline",
+  "official_url": "https://988lifeline.org/",
+  "official_domain": "988lifeline.org",
+  "what_happens_next": "After you call, text, or start a chat, a trained crisis counselor connects with you within a few minutes. They listen without judgment and share local support options if you want them.",
+  "fee_waiver_guidance": "Calling, texting, or chatting with 988 is free nationwide. Standard mobile carrier messaging rates do not block reaching 988.",
+  "privacy_and_safety_guidance": "Your conversation with 988 is confidential and free. If you are in immediate physical danger right now, call 911 or go to the nearest emergency room.",
+  "before_you_start_items": [
+    "You do not need ID, health insurance, or money to contact 988",
+    "Call or text 988 from anywhere in the United States, or open online chat",
+    "If you are in immediate medical danger, call 911 right away"
+  ],
+  "contact_channels": [
+    {
+      "type": "voice",
+      "label": "988 Suicide and Crisis Lifeline phone (free 24/7)",
+      "value": "988"
+    },
+    {
+      "type": "sms",
+      "label": "988 Suicide and Crisis Lifeline text (free 24/7)",
+      "value": "Text 988"
+    },
+    {
+      "type": "webchat",
+      "label": "988 Lifeline online chat (free 24/7)",
+      "value": "https://988lifeline.org/chat/"
+    },
+    {
+      "type": "web",
+      "label": "988 Lifeline Deaf and hard of hearing support",
+      "value": "https://988lifeline.org/help-yourself/for-deaf-hard-of-hearing/"
+    }
+  ],
+  "allowed_official_terms": [],
+  "prerequisites": [],
+  "assertions": [
+    {
+      "id": "lifeline_988_free_24_7",
+      "question": "Does 988lifeline.org still offer free 24/7 confidential support by calling or texting 988 and online chat?",
+      "expected_answer": true,
+      "min_confidence": 0.90
+    }
+  ],
+  "sources": [
+    {
+      "label": "988 Suicide and Crisis Lifeline",
+      "url": "https://988lifeline.org/",
+      "kind": "official_html"
+    }
+  ]
+}

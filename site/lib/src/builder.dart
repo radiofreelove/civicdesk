@@ -107,7 +107,7 @@ Future<SiteBuildResult> buildSite({
     required String urlPath,
     required UiElement htmlNode,
     bool inSitemap = true,
-    String lastMod = '2026-12-17',
+    String lastMod = '2026-12-18',
   }) async {
     final canonical = urlPath == '/' ? '$siteOrigin/' : '$siteOrigin$urlPath';
     final doc = uiHtmlToJasprDocument(
@@ -141,13 +141,14 @@ Future<SiteBuildResult> buildSite({
     ),
   );
 
-  final safetyCard = cardsById['ut_protective_order_safety'] ?? cards.first;
+  final safetyCard = cardsById['us_national_safety_support'] ?? cards.first;
   await renderPage(
     outFile: 'safety/index.html',
     urlPath: '/safety/',
     htmlNode: CivicPages.buildSafetyDocument(
       stylesheetHref: stylesheetPath,
       card: safetyCard,
+      isStaticHub: true,
     ),
     lastMod: safetyCard.lastChecked,
   );
@@ -158,6 +159,12 @@ Future<SiteBuildResult> buildSite({
     htmlNode: CivicPages.buildHowItWorksDocument(
       stylesheetHref: stylesheetPath,
     ),
+  );
+
+  await renderPage(
+    outFile: 'privacy/index.html',
+    urlPath: '/privacy/',
+    htmlNode: CivicPages.buildPrivacyDocument(stylesheetHref: stylesheetPath),
   );
 
   await renderPage(
@@ -211,6 +218,7 @@ Future<SiteBuildResult> buildSite({
       htmlNode: CivicPages.buildRoutePassDocument(
         stylesheetHref: stylesheetPath,
         resolution: pass,
+        isStaticGuide: true,
       ),
       lastMod: card.lastChecked,
     );
@@ -254,9 +262,6 @@ List<RouteCard> _parkedForCard(
       ?cardsById['us_social_security_name_update'],
       ?cardsById['${card.state.code}_driver_license_name_update'],
     ];
-  }
-  if (card.service == CivicServiceId.socialSecurityUpdate) {
-    return [?cardsById['ut_driver_license_name_update']];
   }
   return const [];
 }

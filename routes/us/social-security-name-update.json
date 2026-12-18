@@ -4,16 +4,16 @@
   "state": "us",
   "service": "social_security",
   "status": "verified",
-  "last_checked": "2026-12-17",
+  "last_checked": "2026-12-18",
   "title": "Update your name with Social Security first",
   "summary": "Submit Form SS-5 with your signed court order or divorce order so state DMV records can match your new name.",
   "office": "Social Security Administration (local office or mail)",
   "fee_summary": "$0 (always free)",
-  "typical_timeline": "24 to 48 hours electronically; new card mails in 10 to 14 days",
+  "typical_timeline": "24 to 48 hours electronically; new card mails in 5 to 10 business days",
   "cta_label": "Open Social Security name change page",
   "official_url": "https://www.ssa.gov/personal-record/change-name",
   "official_domain": "www.ssa.gov",
-  "what_happens_next": "After an office clerk scans your certified order, your Social Security computer record usually updates within 24 to 48 hours. Your new paper card arrives by mail in 10 to 14 days.",
+  "what_happens_next": "After an office clerk scans your certified order, your Social Security computer record usually updates within 24 to 48 hours. Your new paper card arrives by mail in 5 to 10 business days.",
   "fee_waiver_guidance": "Changing the name on your Social Security card and record is always free. Beware of any website that charges money to file Form SS-5.",
   "privacy_and_safety_guidance": "In-person offices hand your original certified court order back across the counter the same day so you do not have to mail it away. Only your name updates; your Social Security number stays the same.",
   "before_you_start_items": [
@@ -45,7 +45,7 @@
   "assertions": [
     {
       "id": "ssa_still_free",
-      "question": "Does ssa.gov still confirm that changing your name on a Social Security card is free with Form SS-5?",
+      "question": "Does ssa.gov still confirm that changing your name on a Social Security card is free with Form SS-5 and mails in 5 to 10 business days?",
       "expected_answer": true,
       "min_confidence": 0.90
     }

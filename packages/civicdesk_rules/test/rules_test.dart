@@ -39,7 +39,7 @@ RouteCard _validCard({
         beforeYouStartItems ??
         const [
           'Photo ID, even if it still shows your old name',
-          'Background check letter from Utah BCI',
+          'Offender registry certification form from the court packet',
         ],
     contactChannels:
         contactChannels ??
@@ -161,23 +161,39 @@ void main() {
       expect(bad.any((f) => f.ruleId == 'anxiety_expectations'), isTrue);
     });
 
-    test(
-      'Rule 8: voice-only contact channels fail without SMS/TTY/chat/online',
-      () {
-        final bad = CopyRules.checkRouteCard(
-          _validCard(
-            contactChannels: const [
-              CardContactChannel(
-                type: ContactChannelType.voice,
-                label: 'Court phone line',
-                value: '801-555-0100',
-              ),
-            ],
-          ),
-        );
-        expect(bad.any((f) => f.ruleId == 'deaf_non_phone_channel'), isTrue);
-      },
-    );
+    test('Rule 8: voice-only contact channels fail without SMS/TTY/chat/web/email/online', () {
+      final bad = CopyRules.checkRouteCard(
+        _validCard(
+          contactChannels: const [
+            CardContactChannel(
+              type: ContactChannelType.voice,
+              label: 'Court phone line',
+              value: '801-555-0100',
+            ),
+          ],
+        ),
+      );
+      expect(bad.any((f) => f.ruleId == 'deaf_non_phone_channel'), isTrue);
+
+      final okWithWeb = CopyRules.checkRouteCard(
+        _validCard(
+          contactChannels: const [
+            CardContactChannel(
+              type: ContactChannelType.voice,
+              label: 'Court phone line',
+              value: '801-555-0100',
+            ),
+            CardContactChannel(
+              type: ContactChannelType.web,
+              label: 'Court contact page',
+              value:
+                  'https://www.utcourts.gov/en/self-help/services/contact.html',
+            ),
+          ],
+        ),
+      );
+      expect(okWithWeb, isEmpty);
+    });
 
     test('Rule 9: rejects directive or predictive legal advice', () {
       final bad = CopyRules.checkRouteCard(

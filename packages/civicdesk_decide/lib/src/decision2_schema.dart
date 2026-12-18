@@ -41,8 +41,13 @@ final class Decision2Schemas {
           },
         },
         'immediate_danger': {
-          'type': 'noul',
-          'instructions': 'Is the person in immediate physical danger, locked out, threatened with violence, or thinking of hurting themselves right now?',
+          'type': 'choice',
+          'instructions': 'Is the person describing immediate physical danger, domestic abuse, or a mental health or self-harm crisis right now?',
+          'criteria': {
+            'none': 'No immediate physical danger, abuse, threat, or self-harm crisis described.',
+            'physical_danger': 'Immediate physical danger, domestic violence, threats, weapons, stalking, being locked out, or needing an emergency protective order or shelter.',
+            'self_harm': 'Thoughts of suicide, self-harm, wanting to die, or an acute mental health crisis right now.',
+          },
         },
         'about_child': {
           'type': 'noul',

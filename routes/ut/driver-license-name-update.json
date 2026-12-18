@@ -4,7 +4,7 @@
   "state": "ut",
   "service": "license",
   "status": "verified",
-  "last_checked": "2026-12-17",
+  "last_checked": "2026-12-18",
   "title": "Update your Utah driver license or state ID",
   "summary": "Visit a Utah Driver License Division counter in person after Social Security finishes updating your name.",
   "office": "Utah Driver License Division (DLD)",
@@ -34,8 +34,8 @@
       "value": "1-801-965-4437"
     },
     {
-      "type": "webchat",
-      "label": "Utah DLD online help chat",
+      "type": "web",
+      "label": "Utah DLD online contact page",
       "value": "https://dld.utah.gov/contact-us/"
     }
   ],
@@ -47,7 +47,7 @@
   "assertions": [
     {
       "id": "ut_dld_ssn_first",
-      "question": "Does Utah DLD still ask visitors to update Social Security before coming in to change the name on a driver license?",
+      "question": "Does Utah DLD still list a $23 duplicate card fee and ask visitors to update Social Security before coming in to change the name on a driver license?",
       "expected_answer": true,
       "min_confidence": 0.85
     }

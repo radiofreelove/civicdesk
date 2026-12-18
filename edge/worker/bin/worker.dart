@@ -13,10 +13,15 @@ import 'package:civicdesk_worker/src/fetch_http_client.dart';
 external void _setJsHandler(JSFunction fn);
 
 @JS('__civicdeskReadSpend')
-external JSPromise<JSString> _readSpend(JSString monthKey, JSString dayKey);
+external JSPromise<JSString> _readSpend(
+  JSNumber reqId,
+  JSString monthKey,
+  JSString dayKey,
+);
 
 @JS('__civicdeskRecordSpend')
 external JSPromise<JSAny?> _recordSpend(
+  JSNumber reqId,
   JSString monthKey,
   JSString dayKey,
   JSNumber micros,
@@ -28,6 +33,7 @@ void main() {
 }
 
 JSPromise<JSString> _handleRequest(
+  JSNumber reqId,
   JSString method,
   JSString path,
   JSString body,
@@ -35,6 +41,7 @@ JSPromise<JSString> _handleRequest(
   JSString utcDateIso,
 ) {
   return _routeAsync(
+    reqId.toDartInt,
     method.toDart,
     path.toDart,
     body.toDart,
@@ -44,6 +51,7 @@ JSPromise<JSString> _handleRequest(
 }
 
 Future<String> _routeAsync(
+  int reqId,
   String method,
   String path,
   String body,
@@ -57,24 +65,42 @@ Future<String> _routeAsync(
   if (method == 'GET' && path == '/healthz') {
     final monthKey = 'month:${utcDateIso.substring(0, 7)}';
     final dayKey = 'day:${utcDateIso.substring(0, 10)}';
-    final spend = await _queryD1Spend(monthKey, dayKey);
+    final spend = await _queryD1Spend(reqId, monthKey, dayKey, spendConfig);
     final verdict = guard.check(
       purpose: CallPurpose.frontDoorAsk,
       monthSpentMicros: spend.monthMicros,
       daySpentMicros: spend.dayMicros,
       estimatedCallMicros: 200,
     );
-    final aiActive = apiKey.trim().isNotEmpty && verdict.allowed;
+    final aiActive = spend.ok && verdict.allowed && apiKey.trim().isNotEmpty;
     return jsonEncode({
       'status': 200,
       'contentType': 'application/json; charset=utf-8',
       'body': jsonEncode({
         'ok': true,
         'mode': aiActive ? 'decision2' : 'fallback_matcher',
-        'month_spent_micros': spend.monthMicros,
-        'day_spent_micros': spend.dayMicros,
       }),
     });
+  }
+
+  if (method == 'POST' && path == '/__rate_limited') {
+    return _htmlResponse(
+      429,
+      CivicPages.buildRateLimitedDocument(
+        stylesheetHref: embeddedStylesheetPath,
+      ),
+      headers: const {'Retry-After': '60'},
+    );
+  }
+
+  if (method == 'POST' && path == '/__oversized') {
+    return _htmlResponse(
+      413,
+      CivicPages.buildFrontDoorDocument(
+        stylesheetHref: embeddedStylesheetPath,
+        errorNotice: 'Your note was longer than allowed. Please shorten it to a few sentences.',
+      ),
+    );
   }
 
   if (method == 'POST' && path == '/ask') {
@@ -105,7 +131,7 @@ Future<String> _routeAsync(
 
     final monthKey = 'month:${utcDateIso.substring(0, 7)}';
     final dayKey = 'day:${utcDateIso.substring(0, 10)}';
-    final spend = await _queryD1Spend(monthKey, dayKey);
+    final spend = await _queryD1Spend(reqId, monthKey, dayKey, spendConfig);
 
     final reqPreviewJson = jsonEncode(
       Decision2Schemas.buildFrontDoorRequest(scrubbed),
@@ -123,7 +149,7 @@ Future<String> _routeAsync(
     );
 
     late final DecisionVector vector;
-    if (apiKey.trim().isNotEmpty && verdict.allowed) {
+    if (spend.ok && verdict.allowed && apiKey.trim().isNotEmpty) {
       try {
         final client = Decision2Client(
           apiKey: apiKey.trim(),
@@ -133,25 +159,28 @@ Future<String> _routeAsync(
         final actualMicros = res.inputTokens > 0
             ? guard.estimateDecisionCostMicros(inputTokens: res.inputTokens)
             : estMicros;
-        await _recordSpend(
-          monthKey.toJS,
-          dayKey.toJS,
-          actualMicros.toJS,
-          false.toJS,
-        ).toDart;
+        await _safeRecordSpend(reqId, monthKey, dayKey, actualMicros, false);
         vector = res.vector;
       } on Object {
-        await _recordSpend(
-          monthKey.toJS,
-          dayKey.toJS,
-          0.toJS,
-          true.toJS,
-        ).toDart;
-        vector = PlainDartMatcher.evaluate(scrubbed);
+        await _safeRecordSpend(reqId, monthKey, dayKey, 0, true);
+        vector = PlainDartMatcher.evaluate(scrubbed).copyWith(
+          usedFallback: true,
+          fallbackReason: FallbackReason.unavailable,
+          sourceNote: 'fallback_unavailable',
+        );
       }
     } else {
-      await _recordSpend(monthKey.toJS, dayKey.toJS, 0.toJS, true.toJS).toDart;
-      vector = PlainDartMatcher.evaluate(scrubbed);
+      await _safeRecordSpend(reqId, monthKey, dayKey, 0, true);
+      final reason = (spend.ok && !verdict.allowed)
+          ? FallbackReason.budgetCap
+          : FallbackReason.unavailable;
+      vector = PlainDartMatcher.evaluate(scrubbed).copyWith(
+        usedFallback: true,
+        fallbackReason: reason,
+        sourceNote: reason == FallbackReason.budgetCap
+            ? 'fallback_budget_cap'
+            : 'fallback_unavailable',
+      );
     }
 
     final resolution = RouteAssembler.resolve(
@@ -197,6 +226,22 @@ Future<String> _routeAsync(
       _ => null,
     };
 
+    if (stateOverride == null && courtAnswer == null) {
+      return _htmlResponse(
+        400,
+        CivicPages.buildStateChoiceDocument(
+          stylesheetHref: embeddedStylesheetPath,
+          resolution: StateChoiceResolution(
+            vector: vector,
+            routingReason: 'Missing state selection.',
+            topGuess: vector.residenceState.top().key,
+          ),
+          theme: theme,
+          errorNotice: 'Pick one option below before continuing.',
+        ),
+      );
+    }
+
     final resolution = RouteAssembler.resolve(
       vector: vector,
       cardsById: cardsById,
@@ -214,12 +259,20 @@ Future<String> _routeAsync(
 
 String _resolutionResponse(RouteResolution resolution, CivicThemeMode theme) {
   switch (resolution) {
-    case SafetyResolution(:final card):
+    case SafetyResolution(
+      :final card,
+      :final secondaryCard,
+      :final isSelfHarmCrisis,
+      :final resolvedState,
+    ):
       return _htmlResponse(
         200,
         CivicPages.buildSafetyDocument(
           stylesheetHref: embeddedStylesheetPath,
           card: card,
+          secondaryCard: secondaryCard,
+          isSelfHarmCrisis: isSelfHarmCrisis,
+          resolvedState: resolvedState,
           theme: theme,
         ),
       );
@@ -241,6 +294,15 @@ String _resolutionResponse(RouteResolution resolution, CivicThemeMode theme) {
           theme: theme,
         ),
       );
+    case OutOfScopeResolution():
+      return _htmlResponse(
+        200,
+        CivicPages.buildOutOfScopeDocument(
+          stylesheetHref: embeddedStylesheetPath,
+          resolution: resolution,
+          theme: theme,
+        ),
+      );
     case RoutePassResolution():
       return _htmlResponse(
         200,
@@ -253,27 +315,66 @@ String _resolutionResponse(RouteResolution resolution, CivicThemeMode theme) {
   }
 }
 
-String _htmlResponse(int status, UiElement doc) {
+String _htmlResponse(
+  int status,
+  UiElement doc, {
+  Map<String, String>? headers,
+}) {
   return jsonEncode({
     'status': status,
     'contentType': 'text/html; charset=utf-8',
     'body': renderHtmlDocument(doc),
+    'headers': ?headers,
   });
 }
 
-Future<({int monthMicros, int dayMicros})> _queryD1Spend(
+Future<({bool ok, int monthMicros, int dayMicros})> _queryD1Spend(
+  int reqId,
   String monthKey,
   String dayKey,
+  SpendConfig spendConfig,
 ) async {
   try {
-    final raw = await _readSpend(monthKey.toJS, dayKey.toJS).toDart;
+    final raw = await _readSpend(reqId.toJS, monthKey.toJS, dayKey.toJS).toDart;
     final map = jsonDecode(raw.toDart) as Map<String, Object?>;
+    if (map['ok'] != true) {
+      return (
+        ok: false,
+        monthMicros: spendConfig.monthlyHardStopMicros,
+        dayMicros: spendConfig.dailyFrontDoorCapMicros,
+      );
+    }
     return (
+      ok: true,
       monthMicros: (map['monthMicros'] as num?)?.toInt() ?? 0,
       dayMicros: (map['dayMicros'] as num?)?.toInt() ?? 0,
     );
   } on Object {
-    return (monthMicros: 0, dayMicros: 0);
+    return (
+      ok: false,
+      monthMicros: spendConfig.monthlyHardStopMicros,
+      dayMicros: spendConfig.dailyFrontDoorCapMicros,
+    );
+  }
+}
+
+Future<void> _safeRecordSpend(
+  int reqId,
+  String monthKey,
+  String dayKey,
+  int micros,
+  bool isFallback,
+) async {
+  try {
+    await _recordSpend(
+      reqId.toJS,
+      monthKey.toJS,
+      dayKey.toJS,
+      micros.toJS,
+      isFallback.toJS,
+    ).toDart;
+  } on Object {
+    // Non-fatal: spend logging errors must never break visitor guidance.
   }
 }
 

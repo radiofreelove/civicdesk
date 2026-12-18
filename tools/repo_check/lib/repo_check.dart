@@ -93,7 +93,8 @@ List<CheckFinding> checkHouseStyle(Repo repo) {
     if (!extensions.contains(p.extension(rel))) {
       continue;
     }
-    if (rel == 'edge/worker/lib/src/embedded_bundle.g.dart') {
+    if (rel == 'edge/worker/lib/src/embedded_bundle.g.dart' ||
+        rel == 'edge/package-lock.json') {
       continue;
     }
     final content = repo.readFile(rel);

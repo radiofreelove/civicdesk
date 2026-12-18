@@ -1,28 +1,28 @@
 # Privacy and Threat Model
 
-People looking up name changes, divorce records, fee waivers, or protective orders often share machines, worry about search history, or cannot risk trackers building an inference profile around their legal situation.
+People looking up name changes, divorce records, fee waivers, crisis support, or protective orders often share machines, worry about search history, or cannot risk trackers building an inference profile around their legal situation.
 
-CivicDesk is architected to leave minimal footprint by default rather than asking users to trust a privacy policy.
+CivicDesk is architected to leave minimal footprint by default rather than asking users to trust a privacy policy, and explains remaining limits clearly on `/privacy/`.
 
 ## Data flow and storage inventory
 
 | Surface | Stored on disk or DB? | Logs / retention | Mechanism |
 | --- | --- | --- | --- |
-| Home page, cards, directory, safety | Static files only | No cookies, no session IDs, no JS analytics | Workers Static Assets + CSP `script-src 'none'` |
-| Visitor question (`POST /ask`) | Not written to D1 or files | Ephemeral Worker memory only; scrubbed before Gemini | `POST` body (never query string); `PiiScrubber` |
+| Home page, cards, directory, safety, privacy | Static files only | No cookies, no session IDs, no JS analytics | Workers Static Assets + CSP `script-src 'none'` |
+| Visitor question (`POST /ask`) | Not written to D1 or files | Ephemeral Worker memory only; scrubbed before Gemini; brief Google API abuse logs possible | Streaming 4 KB cap + `PiiScrubber` + Paid API tier |
 | Tiebreaker follow-up (`POST /resolve`) | Not stored | Stateless base64url `vec` carries numeric probabilities only | [decision_vector.dart](../packages/civicdesk_decide/lib/src/decision_vector.dart) |
 | Cost ledger (`civicdesk-ledger`) | Yes (Cloudflare D1) | Only `month:YYYY-MM` and `day:YYYY-MM-DD` integer micro-dollars | [0001_spend_ledger.sql](../edge/migrations/0001_spend_ledger.sql) |
-| Edge Worker observability | Request/error trace metadata | No request bodies logged; API keys redacted | [wrangler.jsonc](../edge/wrangler.jsonc) |
+| Edge Worker observability | Tracing disabled | `"traces": { "enabled": false }`, `"invocation_logs": false` | [wrangler.jsonc](../edge/wrangler.jsonc) |
 
 ## What `PiiScrubber` removes before Gemini sees input
 
 Implemented in [pii_scrubber.dart](../packages/civicdesk_decide/lib/src/pii_scrubber.dart):
 
 - Truncates input to 400 characters.
-- Replaces email addresses (`[email removed]`), phone numbers (`[phone removed]`), SSNs (`[id removed]`), street addresses (`[address removed]`), calendar dates (`[date removed]`), and remaining 5+ digit numbers (`[number removed]`).
-- Ensures only Paid-tier Gemini (`gemini-decision-2` in an API-billing GCP project) receives the scrubbed string, keeping Google's enterprise/paid API terms rather than free-tier human review prompts.
+- Replaces email addresses (`[email removed]`), phone numbers (`[phone removed]`), SSNs (`[id removed]`), street addresses and Utah grid coordinates (`[address removed]`), numeric/ISO/written calendar dates (`[date removed]`), and labeled case numbers or remaining 5+ digit numbers (`[number removed]`) while preserving legal terms (`circuit court`) and form IDs (`DS-5504`, `SS-5`).
+- Ensures only Paid-tier Gemini (`gemini-decision-2` in an API-billing GCP project, 8-second timeout) receives the scrubbed string, keeping enterprise/paid API terms rather than free-tier human review prompts while disclosing that Google may still keep brief abuse logs.
 
-## HTTP security headers
+## HTTP security headers and edge limits
 
 Enforced both on static responses ([edge/_headers](../edge/_headers)) and dynamic Worker HTML responses:
 
@@ -33,6 +33,7 @@ Enforced both on static responses ([edge/_headers](../edge/_headers)) and dynami
 - `Strict-Transport-Security: max-age=31536000; includeSubDomains`
 - `Permissions-Policy` disabling camera, microphone, geolocation, payment, USB, and motion sensors.
 - `X-Robots-Tag: noindex, nofollow` on `preview.civicdesk.net` so staging stays out of search indexes.
+- `ASK_RATE_LIMITER` enforces 10 `POST /ask` calls per 60 seconds per IP (`429 Retry-After: 60`), and `/healthz` omits all D1 spend figures.
 
 ## Threat boundaries and honest non-goals
 
@@ -44,7 +45,7 @@ What CivicDesk **protects against**:
 
 What CivicDesk **cannot protect against on its own**:
 
-- Malware, keyloggers, or browser-sync profiles already running on a shared computer (why the crisis card includes `Leave this site fast` to `weather.gov` plus a direct note about private browsing/browser history).
+- Browser history, shared browser sync, or device keyloggers on a visitor's computer (`Leave this site fast` opens `weather.gov` right away, and `/safety/` explicitly warns visitors that browser history stays intact and links to `thehotline.org` digital safety planning).
 - Network-level ISP visibility into DNS/SNI connections (`civicdesk.net`).
 
-See [Privacy and security docs](../docs/privacy-and-security.md) for header literals and schema SQL.
+See [Privacy and security docs](../docs/privacy-and-security.md) for full details.

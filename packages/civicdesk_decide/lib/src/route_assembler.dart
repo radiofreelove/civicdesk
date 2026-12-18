@@ -14,19 +14,25 @@ sealed class RouteResolution {
   final String routingReason;
 }
 
-/// Immediate safety and protective-order screen shown whenever danger >= 0.20.
+/// Immediate safety and crisis screen shown whenever danger or self-harm >= 0.20.
 @immutable
 final class SafetyResolution extends RouteResolution {
   const SafetyResolution({
     required super.vector,
     required super.routingReason,
     required this.card,
+    this.secondaryCard,
+    this.isSelfHarmCrisis = false,
+    this.resolvedState,
   });
 
   final RouteCard card;
+  final RouteCard? secondaryCard;
+  final bool isSelfHarmCrisis;
+  final CivicState? resolvedState;
 }
 
-/// One-tap state selector when `residence_state` confidence is below 0.80.
+/// One-tap state selector when `residence_state` is unclear or low confidence.
 @immutable
 final class StateChoiceResolution extends RouteResolution {
   const StateChoiceResolution({
@@ -50,6 +56,24 @@ final class TiebreakResolution extends RouteResolution {
   final CivicState resolvedState;
 }
 
+/// Honest out-of-scope response when a state is outside Utah and the Idaho preview.
+@immutable
+final class OutOfScopeResolution extends RouteResolution {
+  const OutOfScopeResolution({
+    required super.vector,
+    required super.routingReason,
+    required this.requestedState,
+    required this.federalCards,
+    this.optionalBirthCard,
+    this.unclearBirthState = false,
+  });
+
+  final CivicState requestedState;
+  final List<RouteCard> federalCards;
+  final RouteCard? optionalBirthCard;
+  final bool unclearBirthState;
+}
+
 /// Neurodivergent-friendly 1 to 3 step Route Pass ("One step today" + parked).
 @immutable
 final class RoutePassResolution extends RouteResolution {
@@ -66,10 +90,11 @@ final class RoutePassResolution extends RouteResolution {
     required this.openBeforeYouStart,
     required this.aboutChild,
     required this.unclearCourtNote,
+    this.unmappedBirthState = false,
   });
 
   final CivicState residenceState;
-  final CivicState birthState;
+  final CivicState? birthState;
   final RouteCard stepToday;
   final List<RouteCard> parkedSteps;
   final bool showCalmBanner;
@@ -78,6 +103,7 @@ final class RoutePassResolution extends RouteResolution {
   final bool openBeforeYouStart;
   final bool aboutChild;
   final bool unclearCourtNote;
+  final bool unmappedBirthState;
 }
 
 /// Deterministic dependency graph turning Decision 2 probabilities into approved cards.
@@ -96,26 +122,83 @@ final class RouteAssembler {
     CivicState? stateOverride,
     CourtDoneAnswer? courtDoneOverride,
   }) {
-    if (vector.immediateDanger >= dangerCutoff || vector.blockedBySafety) {
-      final safetyCard =
-          cardsById['ut_protective_order_safety'] ?? cardsById.values.first;
+    final resTop = vector.residenceState.top();
+    final CivicState? safetyState =
+        stateOverride ??
+        ((resTop.prob >= stateConfidenceCutoff && resTop.key != 'unclear')
+            ? _mapStateName(resTop.key)
+            : null);
+
+    if (vector.immediateDanger >= dangerCutoff ||
+        vector.selfHarmCrisis >= dangerCutoff ||
+        vector.blockedBySafety) {
+      final isSelfHarm =
+          vector.selfHarmCrisis >= dangerCutoff &&
+          (vector.selfHarmCrisis >= vector.immediateDanger - 0.15 ||
+              vector.goalProtectiveOrder < goalCutoff);
+      if (isSelfHarm) {
+        final crisisCard =
+            cardsById['us_crisis_lifeline_988'] ??
+            cardsById['us_national_safety_support'] ??
+            cardsById.values.first;
+        final dvCard = safetyState == CivicState.ut
+            ? (cardsById['ut_protective_order_safety'] ??
+                  cardsById['us_national_safety_support'])
+            : cardsById['us_national_safety_support'];
+        return SafetyResolution(
+          vector: vector,
+          routingReason:
+              'Self-harm crisis signal (${vector.selfHarmCrisis.toStringAsFixed(2)}) met or exceeded $dangerCutoff.',
+          card: crisisCard,
+          secondaryCard: dvCard != null && dvCard.id != crisisCard.id
+              ? dvCard
+              : null,
+          isSelfHarmCrisis: true,
+          resolvedState: safetyState,
+        );
+      }
+
+      final RouteCard safetyCard;
+      final RouteCard? secondaryCard;
+      if (safetyState == CivicState.ut &&
+          cardsById.containsKey('ut_protective_order_safety')) {
+        safetyCard = cardsById['ut_protective_order_safety']!;
+        secondaryCard = cardsById['us_crisis_lifeline_988'];
+      } else {
+        safetyCard =
+            cardsById['us_national_safety_support'] ?? cardsById.values.first;
+        secondaryCard = cardsById['us_crisis_lifeline_988'];
+      }
       return SafetyResolution(
         vector: vector,
         routingReason: vector.blockedBySafety
-            ? 'Safety block triggered protective screen.'
+            ? 'Safety block triggered national protective screen.'
             : 'Danger signal (${vector.immediateDanger.toStringAsFixed(2)}) met or exceeded $dangerCutoff.',
         card: safetyCard,
+        secondaryCard:
+            secondaryCard != null && secondaryCard.id != safetyCard.id
+            ? secondaryCard
+            : null,
+        isSelfHarmCrisis: false,
+        resolvedState: safetyState == CivicState.ut ? CivicState.ut : null,
       );
     }
 
-    final resTop = vector.residenceState.top();
     final CivicState residenceState;
     if (stateOverride != null) {
       residenceState = stateOverride;
     } else if (resTop.prob >= stateConfidenceCutoff &&
-        resTop.key != 'unclear' &&
-        resTop.key != 'other') {
-      residenceState = _mapStateName(resTop.key);
+        resTop.key != 'unclear') {
+      final mapped = _mapStateName(resTop.key);
+      if (mapped == null) {
+        return StateChoiceResolution(
+          vector: vector,
+          routingReason:
+              'Residence state unmapped (${resTop.key}: ${resTop.prob.toStringAsFixed(2)}).',
+          topGuess: resTop.key,
+        );
+      }
+      residenceState = mapped;
     } else {
       return StateChoiceResolution(
         vector: vector,
@@ -126,12 +209,25 @@ final class RouteAssembler {
     }
 
     final birthTop = vector.birthState.top();
-    final birthState =
-        (birthTop.prob >= stateConfidenceCutoff &&
-            birthTop.key != 'unclear' &&
-            birthTop.key != 'other')
+    final CivicState? birthState =
+        (birthTop.prob >= stateConfidenceCutoff && birthTop.key != 'unclear')
         ? _mapStateName(birthTop.key)
-        : residenceState;
+        : null;
+
+    final hasCourtOrder =
+        courtDoneOverride == CourtDoneAnswer.yes ||
+        vector.doneCourtOrder >= 0.70;
+    final hasDivorceDecree = vector.doneDivorceDecree >= 0.70;
+
+    final hasStateCourtGuide = cardsById.containsKey(
+      '${residenceState.code}_adult_name_change',
+    );
+    final hasStateLicenseGuide = cardsById.containsKey(
+      '${residenceState.code}_driver_license_name_update',
+    );
+    final hasStateDivorceGuide = cardsById.containsKey(
+      '${residenceState.code}_divorce_name_restore',
+    );
 
     final needsDownstream =
         vector.goalLicenseId >= goalCutoff ||
@@ -139,6 +235,7 @@ final class RouteAssembler {
         vector.goalSsn >= goalCutoff;
 
     final courtAmbiguous =
+        (hasStateCourtGuide || hasStateLicenseGuide) &&
         courtDoneOverride == null &&
         vector.doneCourtOrder >= 0.20 &&
         vector.doneCourtOrder < 0.70 &&
@@ -154,11 +251,6 @@ final class RouteAssembler {
       );
     }
 
-    final hasCourtOrder =
-        courtDoneOverride == CourtDoneAnswer.yes ||
-        vector.doneCourtOrder >= 0.70;
-    final hasDivorceDecree = vector.doneDivorceDecree >= 0.70;
-
     final orderedCards = <RouteCard>[];
     void addIfPresent(String cardId) {
       final card = cardsById[cardId];
@@ -169,17 +261,24 @@ final class RouteAssembler {
 
     if (hasDivorceDecree) {
       addIfPresent('${residenceState.code}_divorce_name_restore');
-      addIfPresent('us_social_security_name_update');
+      if (hasStateDivorceGuide ||
+          vector.goalSsn >= goalCutoff ||
+          vector.goalLicenseId >= goalCutoff) {
+        addIfPresent('us_social_security_name_update');
+      }
       if (vector.goalLicenseId >= goalCutoff) {
         addIfPresent('${residenceState.code}_driver_license_name_update');
       }
     } else {
-      if (!hasCourtOrder) {
+      if (!hasCourtOrder && hasStateCourtGuide) {
         addIfPresent('${residenceState.code}_adult_name_change');
       }
       if (vector.goalSsn >= goalCutoff ||
-          vector.goalLicenseId >= goalCutoff ||
-          hasCourtOrder) {
+          (vector.goalLicenseId >= goalCutoff && hasStateLicenseGuide) ||
+          (hasCourtOrder &&
+              (vector.goalSsn >= goalCutoff ||
+                  vector.goalLicenseId >= goalCutoff ||
+                  vector.goalPassport >= goalCutoff))) {
         if (vector.doneSsnUpdate < 0.70) {
           addIfPresent('us_social_security_name_update');
         }
@@ -189,19 +288,45 @@ final class RouteAssembler {
       }
     }
 
-    if (vector.goalBirthCert >= goalCutoff) {
-      addIfPresent('${birthState.code}_birth_certificate_amendment');
+    RouteCard? matchedBirthCard;
+    if (vector.goalBirthCert >= goalCutoff && birthState != null) {
+      matchedBirthCard =
+          cardsById['${birthState.code}_birth_certificate_amendment'];
+      if (matchedBirthCard != null) {
+        addIfPresent(matchedBirthCard.id);
+      }
     }
     if (vector.goalPassport >= goalCutoff) {
       addIfPresent('us_passport_name_update');
     }
 
-    // Fallback to Utah adult name change if no specific card existed for an out-of-pilot state.
-    if (orderedCards.isEmpty) {
-      addIfPresent('${residenceState.code}_adult_name_change');
-      if (orderedCards.isEmpty) {
-        addIfPresent('ut_adult_name_change');
-      }
+    final needsMissingStateStep =
+        (!residenceState.isPilotOpen &&
+            ((vector.goalLegalName >= goalCutoff &&
+                    !hasCourtOrder &&
+                    !hasDivorceDecree &&
+                    !hasStateCourtGuide) ||
+                (vector.goalLicenseId >= goalCutoff && !hasStateLicenseGuide) ||
+                (hasDivorceDecree && !hasStateDivorceGuide))) ||
+        orderedCards.isEmpty;
+
+    final unmappedBirthState =
+        vector.goalBirthCert >= goalCutoff && matchedBirthCard == null;
+
+    if (needsMissingStateStep) {
+      final federalCards = <RouteCard>[
+        ?cardsById['us_social_security_name_update'],
+        ?cardsById['us_passport_name_update'],
+      ];
+      return OutOfScopeResolution(
+        vector: vector,
+        routingReason:
+            'Requested state (${residenceState.name}) is outside Utah and supported preview guides.',
+        requestedState: residenceState,
+        federalCards: federalCards,
+        optionalBirthCard: matchedBirthCard,
+        unclearBirthState: unmappedBirthState,
+      );
     }
 
     final capped = orderedCards.take(3).toList();
@@ -211,8 +336,11 @@ final class RouteAssembler {
     final notes = <String>[
       if (hasDivorceDecree) 'skipped court petition via divorce decree',
       if (hasCourtOrder) 'skipped court petition (order already signed)',
-      if (birthState != residenceState && vector.goalBirthCert >= goalCutoff)
+      if (birthState != null &&
+          birthState != residenceState &&
+          vector.goalBirthCert >= goalCutoff)
         'split residence (${residenceState.name}) and birth state (${birthState.name})',
+      if (unmappedBirthState) 'birth state outside covered guides',
       if (vector.feeBarrier >= barrierAutoOpenCutoff) 'auto-opened fee waiver',
       if (vector.privacyPubFear >= barrierAutoOpenCutoff)
         'auto-opened privacy guide',
@@ -232,16 +360,18 @@ final class RouteAssembler {
       openBeforeYouStart: vector.missingDocsBarrier >= barrierAutoOpenCutoff,
       aboutChild: vector.aboutChild >= 0.70,
       unclearCourtNote: courtDoneOverride == CourtDoneAnswer.unsure,
+      unmappedBirthState: unmappedBirthState,
     );
   }
 
-  static CivicState _mapStateName(String key) {
+  static CivicState? _mapStateName(String key) {
     return switch (key) {
       'utah' => CivicState.ut,
       'idaho' => CivicState.id,
       'montana' => CivicState.mt,
       'wyoming' => CivicState.wy,
-      _ => CivicState.ut,
+      'other' => CivicState.other,
+      _ => null,
     };
   }
 }

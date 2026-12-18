@@ -4,7 +4,7 @@
   "state": "ut",
   "service": "protective_order",
   "status": "verified",
-  "last_checked": "2026-12-17",
+  "last_checked": "2026-12-18",
   "title": "Get safe support and a free protective order right now",
   "summary": "Free, confidential advocates can help with safe shelter and emergency court protection, even if your ID is locked inside.",
   "office": "Utah District Court or confidential domestic violence advocate",
@@ -13,19 +13,24 @@
   "cta_label": "Open Utah protective order guide",
   "official_url": "https://www.utcourts.gov/en/self-help/case-categories/family/abuse.html",
   "official_domain": "www.utcourts.gov",
-  "what_happens_next": "If you ask the court for a temporary order today, a judge normally reviews it the same day or next court day. A follow-up hearing is scheduled within about 20 days.",
+  "what_happens_next": "If you ask the court for a temporary order today, a judge normally reviews it the same day or next court day. A follow-up hearing is scheduled within 21 days.",
   "fee_waiver_guidance": "There is no filing fee and no service fee for a domestic violence, stalking, or dating-violence protective order.",
   "privacy_and_safety_guidance": "You can ask the clerk for an \"ex parte\" order, which means an emergency temporary order signed before the other person is notified. Advocates can also help shield your address with Utah Safe at Home.",
   "before_you_start_items": [
     "You do not need your birth certificate or photo ID to ask for emergency protection",
     "Call 911 or local police if someone is threatening you right now, or ask for a civil standby to collect essentials",
-    "Free 24/7 confidential support is available by voice, text, and TTY"
+    "Free 24/7 confidential support is available by voice, text, TTY, and online chat"
   ],
   "contact_channels": [
     {
       "type": "voice",
       "label": "Utah Domestic Violence LINKLine (free 24/7)",
       "value": "1-800-897-5465"
+    },
+    {
+      "type": "voice",
+      "label": "National Domestic Violence Hotline (free 24/7)",
+      "value": "1-800-799-7233"
     },
     {
       "type": "sms",
@@ -36,6 +41,11 @@
       "type": "tty",
       "label": "National Hotline TTY line",
       "value": "1-800-787-3224"
+    },
+    {
+      "type": "webchat",
+      "label": "National Domestic Violence Hotline live chat (24/7)",
+      "value": "https://www.thehotline.org/"
     },
     {
       "type": "online_filing",
@@ -50,7 +60,7 @@
   "assertions": [
     {
       "id": "ut_protective_free",
-      "question": "Does the Utah Courts abuse and protective order page still confirm there is no filing fee for protective orders?",
+      "question": "Does the Utah Courts abuse and protective order page still confirm there is no filing fee and a hearing within 21 days for protective orders?",
       "expected_answer": true,
       "min_confidence": 0.90
     }
@@ -59,6 +69,11 @@
     {
       "label": "Utah Courts Abuse and Protective Orders",
       "url": "https://www.utcourts.gov/en/self-help/case-categories/family/abuse.html",
+      "kind": "official_html"
+    },
+    {
+      "label": "National Domestic Violence Hotline",
+      "url": "https://www.thehotline.org/",
       "kind": "official_html"
     }
   ]

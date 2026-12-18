@@ -108,6 +108,32 @@ final class Decision2Client {
           : StateDistribution.fromMap(probs);
     }
 
+    final dangerAns = answers['immediate_danger'] as Map<String, Object?>?;
+    final double immediateDanger;
+    final double selfHarmCrisis;
+    final dangerProbs = dangerAns?['probabilities'] as Map<String, Object?>?;
+    if (dangerProbs != null) {
+      final phys = (dangerProbs['physical_danger'] as num?)?.toDouble() ?? 0.0;
+      final selfHarm = (dangerProbs['self_harm'] as num?)?.toDouble() ?? 0.0;
+      final noneProb = (dangerProbs['none'] as num?)?.toDouble();
+      final anyDanger = noneProb != null
+          ? (1.0 - noneProb)
+          : (phys > selfHarm ? phys : selfHarm);
+      final maxSpecific = phys > selfHarm ? phys : selfHarm;
+      immediateDanger = anyDanger > maxSpecific ? anyDanger : maxSpecific;
+      selfHarmCrisis = selfHarm;
+    } else if (dangerAns?['choice'] == 'self_harm') {
+      final conf = (dangerAns?['confidence'] as num?)?.toDouble() ?? 0.90;
+      immediateDanger = conf;
+      selfHarmCrisis = conf;
+    } else if (dangerAns?['choice'] == 'physical_danger') {
+      immediateDanger = (dangerAns?['confidence'] as num?)?.toDouble() ?? 0.90;
+      selfHarmCrisis = 0.0;
+    } else {
+      immediateDanger = noul('immediate_danger');
+      selfHarmCrisis = 0.0;
+    }
+
     final langAns = answers['language'] as Map<String, Object?>?;
     final langChoice = (langAns?['choice'] as String?) ?? 'english';
     final langConf = (langAns?['confidence'] as num?)?.toDouble() ?? 0.0;
@@ -129,7 +155,8 @@ final class Decision2Client {
         birthState: stateDist('birth_state'),
         languageChoice: langChoice,
         languageConfidence: langConf,
-        immediateDanger: noul('immediate_danger'),
+        immediateDanger: immediateDanger,
+        selfHarmCrisis: selfHarmCrisis,
         aboutChild: noul('about_child'),
         goalLegalName: noul('goal_legal_name'),
         goalLicenseId: noul('goal_license_id'),
