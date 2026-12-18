@@ -53,7 +53,7 @@ final class Decision2Client {
   final http.Client _http;
   final Uri _endpoint;
 
-  /// Evaluates all 18 front-door questions in one `gemini-decision-2` call.
+  /// Evaluates all 19 front-door questions in one `gemini-decision-2` call.
   Future<Decision2CallResult> evaluateFrontDoor(String scrubbedInput) async {
     final payload = Decision2Schemas.buildFrontDoorRequest(scrubbedInput);
     final decoded = await postDecisionPayload(payload);
@@ -61,7 +61,14 @@ final class Decision2Client {
     final feedback = decoded['prompt_feedback'] as Map<String, Object?>?;
     final blockReason = feedback?['block_reason'] as String?;
     final usage = decoded['usage'] as Map<String, Object?>?;
-    final inputTokens = (usage?['total_input_tokens'] as num?)?.toInt() ?? 0;
+    final usageMetadata = decoded['usageMetadata'] as Map<String, Object?>?;
+    final inputTokens =
+        ((usage?['total_input_tokens'] ??
+                    usage?['totalInputTokens'] ??
+                    usageMetadata?['promptTokenCount'])
+                as num?)
+            ?.toInt() ??
+        0;
 
     if (blockReason != null && blockReason.isNotEmpty) {
       return Decision2CallResult(
@@ -166,6 +173,7 @@ final class Decision2Client {
         goalProtectiveOrder: noul('goal_protective_order'),
         doneCourtOrder: noul('done_court_order'),
         doneDivorceDecree: noul('done_divorce_decree'),
+        doneMarriageCert: noul('done_marriage_cert'),
         doneSsnUpdate: noul('done_ssn_update'),
         feeBarrier: noul('fee_barrier'),
         privacyPubFear: noul('privacy_pub_fear'),

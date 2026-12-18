@@ -243,7 +243,7 @@ final class CivicPages {
                                   'a',
                                   cls: 'text-link text-link--md',
                                   attrs: {'href': '/safety/'},
-                                  children: [_t('Safety help')],
+                                  children: [_t('Safety and 988 help')],
                                 ),
                                 _el(
                                   'a',
@@ -289,6 +289,8 @@ final class CivicPages {
     CivicThemeMode theme = CivicThemeMode.auto,
     String initialQuestion = '',
     String? errorNotice,
+    String? infoNoticeTitle,
+    String? infoNotice,
   }) {
     return buildShell(
       title: 'CivicDesk - How can we help?',
@@ -323,6 +325,11 @@ final class CivicPages {
             ),
           ],
         ),
+        if (infoNotice != null && infoNotice.isNotEmpty)
+          _noticeBanner(
+            title: infoNoticeTitle ?? 'Start a new question',
+            body: infoNotice,
+          ),
         if (errorNotice != null && errorNotice.isNotEmpty)
           _el(
             'div',
@@ -466,6 +473,7 @@ final class CivicPages {
             ),
           ],
         ),
+        if (resolution.isSpanish) _spanishSupportBanner(),
         if (errorNotice != null && errorNotice.isNotEmpty)
           _noticeBanner(
             title: 'Choose one option below',
@@ -577,6 +585,7 @@ final class CivicPages {
             ),
           ],
         ),
+        if (resolution.isSpanish) _spanishSupportBanner(),
         if (errorNotice != null && errorNotice.isNotEmpty)
           _noticeBanner(
             title: 'Choose one option below',
@@ -600,6 +609,10 @@ final class CivicPages {
                 'name': 'state',
                 'value': resolution.resolvedState.code,
               },
+            ),
+            _el(
+              'input',
+              attrs: {'type': 'hidden', 'name': 'step', 'value': 'tiebreak'},
             ),
             _el(
               'fieldset',
@@ -697,6 +710,7 @@ final class CivicPages {
               ),
           ],
         ),
+        if (resolution.isSpanish) _spanishSupportBanner(),
         if (resolution.vector.usedFallback) _fallbackNotice(resolution.vector),
         if (optionalBirth != null)
           _el(
@@ -756,7 +770,7 @@ final class CivicPages {
                   'a',
                   cls: 'text-link text-link--lg',
                   attrs: {
-                    'href': 'https://www.usa.gov/states-and-territories',
+                    'href': 'https://www.usa.gov/state-governments',
                     'rel': 'noopener noreferrer',
                   },
                   children: [_t('Open official state government finder')],
@@ -789,6 +803,7 @@ final class CivicPages {
               ? 'Back to plain directory'
               : 'Back to the one-box front door',
         ),
+        if (!isStaticGuide && resolution.isSpanish) _spanishSupportBanner(),
         if (!isStaticGuide && resolution.vector.usedFallback)
           _fallbackNotice(resolution.vector),
         if (resolution.showCalmBanner)
@@ -809,7 +824,7 @@ final class CivicPages {
         if (resolution.unclearCourtNote)
           _noticeBanner(
             title: 'Check whether you already hold a signed court order',
-            body: 'If a judge already signed your name change or divorce decree, take that certified copy straight to Social Security instead of filing a new case.',
+            body: 'If a judge already signed your name change or divorce order, take a certified copy straight to Social Security instead.',
           ),
         _renderCardPanel(
           card: card,
@@ -817,6 +832,7 @@ final class CivicPages {
           openPrivacySafety: resolution.openPrivacySafety,
           openBeforeYouStart: resolution.openBeforeYouStart,
           kicker: 'Step 1 - ${card.office}',
+          showDirectLink: !isStaticGuide,
         ),
         if (resolution.parkedSteps.isNotEmpty)
           _el(
@@ -861,6 +877,7 @@ final class CivicPages {
     bool isSelfHarmCrisis = false,
     CivicState? resolvedState,
     bool isStaticHub = false,
+    bool isSpanish = false,
     CivicThemeMode theme = CivicThemeMode.auto,
   }) {
     final headline = isSelfHarmCrisis
@@ -879,6 +896,7 @@ final class CivicPages {
               ? 'Back to plain directory'
               : 'Back to the one-box front door',
         ),
+        if (!isStaticHub && isSpanish) _spanishSupportBanner(),
         _el(
           'section',
           cls: 'panel panel--urgent',
@@ -929,7 +947,7 @@ final class CivicPages {
                   'a',
                   cls: 'text-link text-link--md',
                   attrs: {
-                    'href': 'https://www.thehotline.org/plan-for-safety/internet-and-computer-safety/',
+                    'href': 'https://www.thehotline.org/plan-for-safety/internet-safety/',
                     'rel': 'noopener noreferrer',
                   },
                   children: [_t('Read digital safety tips')],
@@ -952,8 +970,7 @@ final class CivicPages {
             openFeeWaiver: false,
             openPrivacySafety: true,
             openBeforeYouStart: false,
-            kicker:
-                'State court option (${resolvedState?.name ?? secondaryCard.state.name}) - ${secondaryCard.office}',
+            kicker: _safetySecondaryKicker(secondaryCard, resolvedState),
             headingAsH2: true,
           ),
         if (isStaticHub)
@@ -1027,7 +1044,7 @@ final class CivicPages {
               cls: 'lead-copy',
               children: [
                 _t(
-                  'Pick any pre-written guide below. These pages are static HTML and always stay online with zero AI cost.',
+                  'Pick any pre-written guide below. These are simple web pages that always stay online with zero AI cost.',
                 ),
               ],
             ),
@@ -1071,7 +1088,7 @@ final class CivicPages {
               cls: 'lead-copy',
               children: [
                 _t(
-                  'Humans write every word you read on this site. A small model only scores 18 fixed questions to pick which human guide card to show.',
+                  'Humans write every word you read on this site. A small model only scores 19 fixed questions to pick which human guide card to show.',
                 ),
               ],
             ),
@@ -1083,7 +1100,7 @@ final class CivicPages {
         ),
         _howSection(
           '2. Decision 2 returns calibrated numbers with zero generated prose',
-          'Google Gemini Decision 2 evaluates 18 fixed yes-or-no and choice questions with zero output tokens. Deterministic Dart code reads those probabilities and picks the first safe official step.',
+          'Google Gemini Decision 2 evaluates 19 fixed yes-or-no and choice questions with zero output tokens. Deterministic Dart code reads those probabilities and picks the first safe official step.',
         ),
         _howSection(
           '3. Hard spend caps switch smoothly to built-in rules',
@@ -1116,6 +1133,21 @@ final class CivicPages {
                   cls: 'text-link text-link--lg',
                   attrs: {'href': '/privacy/'},
                   children: [_t('Open privacy details page')],
+                ),
+              ],
+            ),
+            _el(
+              'p',
+              cls: 'body-copy',
+              children: [
+                _el(
+                  'a',
+                  cls: 'text-link text-link--md',
+                  attrs: {
+                    'href': 'https://github.com/radiofreelove/civicdesk',
+                    'rel': 'noopener noreferrer',
+                  },
+                  children: [_t('Read the public source code on GitHub')],
                 ),
               ],
             ),
@@ -1155,15 +1187,15 @@ final class CivicPages {
         ),
         _howSection(
           'What we never store or run',
-          'Public pages enforce strict Content-Security-Policy headers and load self-hosted fonts only. We never save your typed questions, never set cookies, and disable request tracing on our edge worker.',
+          'Public pages enforce strict Content-Security-Policy headers and load self-hosted fonts only. We never save your typed questions, never set cookies, and disable Worker logs and tracing.',
         ),
         _howSection(
           'What our database records',
-          'Our D1 spend ledger stores only daily and monthly aggregate spend totals and call counts. No address, browser fingerprint, or question text is ever written to storage.',
+          'Our D1 spend ledger stores only daily and monthly aggregate spend totals and call counts. No address, browser fingerprint, or question text is ever written to storage. Cloudflare handles client IP addresses transiently at the edge for DDoS protection and the 10-per-minute rate limit without saving them to D1.',
         ),
         _howSection(
           'What goes to Google Gemini Decision 2',
-          'Only your scrubbed summary (capped at 400 characters after removing emails, phone numbers, dates, case numbers, and street addresses) is sent when you submit the front-door form. Google may briefly log API requests for abuse monitoring.',
+          'We scrub emails, phone numbers, dates, case numbers, names, and addresses before sending your summary. The front-door cap is 400 characters, and Google may briefly log API requests for abuse checks.',
         ),
         _howSection(
           'Browser history safety on shared devices',
@@ -1171,7 +1203,7 @@ final class CivicPages {
         ),
         _el(
           'div',
-          cls: 'form-actions',
+          cls: 'form-actions section-block',
           children: [
             _el(
               'a',
@@ -1184,6 +1216,21 @@ final class CivicPages {
               cls: 'btn-secondary',
               attrs: {'href': '/safety/'},
               children: [_t('Open safety help')],
+            ),
+          ],
+        ),
+        _el(
+          'p',
+          cls: 'body-copy',
+          children: [
+            _el(
+              'a',
+              cls: 'text-link text-link--md',
+              attrs: {
+                'href': 'https://github.com/radiofreelove/civicdesk',
+                'rel': 'noopener noreferrer',
+              },
+              children: [_t('Read the public source code on GitHub')],
             ),
           ],
         ),
@@ -1377,10 +1424,16 @@ final class CivicPages {
     required bool openBeforeYouStart,
     required String kicker,
     bool headingAsH2 = false,
+    bool showDirectLink = false,
   }) {
     final sourceUrl = card.sources.isNotEmpty
         ? card.sources.first.url
         : card.officialUrl;
+    final sectionTag = headingAsH2 ? 'h3' : 'h2';
+    final isHotlineCard =
+        card.service == CivicServiceId.crisisSupport ||
+        card.id == 'us_national_safety_support';
+    final missingDocs = card.missingDocumentsGuidance?.trim();
     return _el(
       'article',
       cls: 'panel',
@@ -1429,7 +1482,11 @@ final class CivicPages {
             'div',
             cls: 'section-block',
             children: [
-              _el('h2', cls: 'title-md', children: [_t('What to prepare')]),
+              _el(
+                sectionTag,
+                cls: 'title-md',
+                children: [_t('What to prepare')],
+              ),
               _el(
                 'ul',
                 cls: 'prose-list',
@@ -1444,7 +1501,11 @@ final class CivicPages {
           'div',
           cls: 'section-block',
           children: [
-            _el('h2', cls: 'title-md', children: [_t('What happens next')]),
+            _el(
+              sectionTag,
+              cls: 'title-md',
+              children: [_t('What happens next')],
+            ),
             _el('p', cls: 'body-copy', children: [_t(card.whatHappensNext)]),
           ],
         ),
@@ -1454,9 +1515,15 @@ final class CivicPages {
             cls: 'section-block',
             children: [
               _el(
-                'h2',
+                sectionTag,
                 cls: 'title-md',
-                children: [_t('How to reach this office')],
+                children: [
+                  _t(
+                    isHotlineCard
+                        ? 'How to reach support'
+                        : 'How to reach this office',
+                  ),
+                ],
               ),
               _el(
                 'ul',
@@ -1483,14 +1550,19 @@ final class CivicPages {
             ),
           ],
         ),
-        _drawer(
-          summary: 'Can I ask for a fee waiver?',
-          highlighted: openFeeWaiver,
-          open: openFeeWaiver,
-          bodyChildren: [
-            _el('p', cls: 'body-copy', children: [_t(card.feeWaiverGuidance)]),
-          ],
-        ),
+        if (card.showFeeWaiverDrawer)
+          _drawer(
+            summary: 'Can I ask for a fee waiver?',
+            highlighted: openFeeWaiver,
+            open: openFeeWaiver,
+            bodyChildren: [
+              _el(
+                'p',
+                cls: 'body-copy',
+                children: [_t(card.feeWaiverGuidance)],
+              ),
+            ],
+          ),
         _drawer(
           summary: 'Privacy and record safety',
           highlighted: openPrivacySafety,
@@ -1503,26 +1575,32 @@ final class CivicPages {
             ),
           ],
         ),
-        if (card.beforeYouStartItems.isNotEmpty)
+        if (missingDocs != null && missingDocs.isNotEmpty)
           _drawer(
-            summary: 'Before you start checklist',
+            summary: 'Missing your ID or court papers?',
             highlighted: openBeforeYouStart,
             open: openBeforeYouStart,
             bodyChildren: [
-              _el(
-                'ul',
-                cls: 'prose-list',
-                children: [
-                  for (final item in card.beforeYouStartItems)
-                    _el('li', children: [_t(item)]),
-                ],
-              ),
+              _el('p', cls: 'body-copy', children: [_t(missingDocs)]),
             ],
           ),
         _el(
           'div',
           cls: 'source-meta',
           children: [
+            if (showDirectLink)
+              _el(
+                'p',
+                cls: 'body-sm',
+                children: [
+                  _el(
+                    'a',
+                    cls: 'text-link text-link--md',
+                    attrs: {'href': card.routePath},
+                    children: [_t('Direct link to save or share this guide')],
+                  ),
+                ],
+              ),
             _el(
               'p',
               cls: 'body-sm',
@@ -1547,8 +1625,24 @@ final class CivicPages {
     );
   }
 
+  static String _safetySecondaryKicker(
+    RouteCard secondaryCard,
+    CivicState? resolvedState,
+  ) {
+    if (secondaryCard.service == CivicServiceId.crisisSupport) {
+      return '24/7 mental health crisis support - ${secondaryCard.office}';
+    }
+    if (secondaryCard.id == 'us_national_safety_support') {
+      return '24/7 confidential safety advocacy - ${secondaryCard.office}';
+    }
+    return 'State court protective order (${resolvedState?.name ?? secondaryCard.state.name}) - ${secondaryCard.office}';
+  }
+
   static UiElement _renderChannelRow(CardContactChannel channel) {
     final href = _channelLinkHref(channel);
+    final isExternalWeb =
+        href != null &&
+        (href.startsWith('https://') || href.startsWith('http://'));
     return _el(
       'li',
       cls: 'channel-row',
@@ -1556,28 +1650,33 @@ final class CivicPages {
         _el(
           'div',
           children: [
-            _el(
-              'span',
-              cls: 'channel-row__label',
-              children: [_t('${channel.label}: ')],
-            ),
-            if (href != null)
+            if (isExternalWeb)
               _el(
                 'a',
                 cls: 'text-link text-link--md',
-                attrs: {
-                  'href': href,
-                  if (href.startsWith('https://') || href.startsWith('http://'))
-                    'rel': 'noopener noreferrer',
-                },
-                children: [_t(channel.value)],
+                attrs: {'href': href, 'rel': 'noopener noreferrer'},
+                children: [_t(channel.label)],
               )
-            else
+            else ...[
               _el(
                 'span',
-                cls: 'channel-row__meta',
-                children: [_t(channel.value)],
+                cls: 'channel-row__label',
+                children: [_t('${channel.label}: ')],
               ),
+              if (href != null)
+                _el(
+                  'a',
+                  cls: 'text-link text-link--md',
+                  attrs: {'href': href},
+                  children: [_t(channel.value)],
+                )
+              else
+                _el(
+                  'span',
+                  cls: 'channel-row__meta',
+                  children: [_t(channel.value)],
+                ),
+            ],
           ],
         ),
       ],
@@ -1593,7 +1692,14 @@ final class CivicPages {
         return phone == null ? null : 'tel:$phone';
       case ContactChannelType.sms:
         final phone = _extractDialNumber(raw);
-        return phone == null ? null : 'sms:$phone';
+        if (phone == null) {
+          return null;
+        }
+        final smsBody = channel.smsBody?.trim();
+        if (smsBody != null && smsBody.isNotEmpty) {
+          return 'sms:$phone?&body=${Uri.encodeComponent(smsBody)}';
+        }
+        return 'sms:$phone';
       case ContactChannelType.email:
         final match = RegExp(
           r'[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}',
@@ -1687,6 +1793,30 @@ final class CivicPages {
           children: [
             const UiRawSvg(_arrowBackSvg),
             _el('span', children: [_t(label)]),
+          ],
+        ),
+      ],
+    );
+  }
+
+  static UiElement _spanishSupportBanner() {
+    return _el(
+      'div',
+      cls: 'notice-banner',
+      attrs: {'lang': 'es'},
+      children: [
+        _el(
+          'p',
+          cls: 'notice-banner__title',
+          children: [_t('Ayuda en español por teléfono y texto')],
+        ),
+        _el(
+          'p',
+          cls: 'notice-banner__body',
+          children: [
+            _t(
+              'Las guías escritas de CivicDesk están en inglés por ahora. Ayuda de crisis y seguridad: 988 opción 2 o texto AYUDA, y Línea Nacional 1-800-799-7233. Para trámites: Seguro Social 1-800-772-1213 y Utah Courts Self-Help 1-888-683-0009.',
+            ),
           ],
         ),
       ],

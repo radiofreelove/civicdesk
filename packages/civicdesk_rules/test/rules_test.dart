@@ -203,5 +203,49 @@ void main() {
       );
       expect(bad.where((f) => f.ruleId == 'no_legal_advice').length, equals(3));
     });
+
+    test('Rule 7: validates https:// syntax on URL-typed contactChannels and sources', () {
+      final bad = CopyRules.checkRouteCard(
+        const RouteCard(
+          id: 'ut_bad_urls',
+          slug: 'bad-urls',
+          state: CivicState.ut,
+          service: CivicServiceId.courtNameChange,
+          status: CardStatus.verified,
+          lastChecked: '2026-12-18',
+          title: 'Ask the Utah district court for a name change order',
+          summary: 'You can file your name change form in the county where you live.',
+          office: 'Utah District Court',
+          feeSummary: r'$375',
+          typicalTimeline: '4 weeks',
+          ctaLabel: 'Open Utah Courts name change guide',
+          officialUrl: 'https://www.utcourts.gov/',
+          officialDomain: 'www.utcourts.gov',
+          whatHappensNext: 'Hearing happens within 4 weeks.',
+          feeWaiverGuidance: 'Fee waiver available.',
+          privacyAndSafetyGuidance: 'Privacy note.',
+          beforeYouStartItems: ['Photo ID', 'Signed form'],
+          contactChannels: [
+            CardContactChannel(
+              type: ContactChannelType.web,
+              label: 'Insecure court page',
+              value: 'http://www.utcourts.gov/',
+            ),
+          ],
+          sources: [
+            CardSource(
+              label: 'Broken source',
+              url: 'not-a-url',
+              kind: 'official_html',
+            ),
+          ],
+        ),
+      );
+      expect(
+        bad.where((f) => f.field == 'contact_channels[0].value'),
+        isNotEmpty,
+      );
+      expect(bad.where((f) => f.field == 'sources[0].url'), isNotEmpty);
+    });
   });
 }

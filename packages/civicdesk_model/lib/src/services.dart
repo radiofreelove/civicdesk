@@ -115,6 +115,7 @@ enum CardStatus {
 enum PrerequisiteId {
   courtOrder('court_order'),
   divorceDecree('divorce_decree'),
+  marriageCertificate('marriage_certificate'),
   socialSecurityUpdated('social_security_updated');
 
   const PrerequisiteId(this.id);

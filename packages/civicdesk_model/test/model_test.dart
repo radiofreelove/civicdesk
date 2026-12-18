@@ -83,6 +83,80 @@ void main() {
         ContactChannelType.parse('email'),
         equals(ContactChannelType.email),
       );
+      expect(
+        PrerequisiteId.parse('marriage_certificate'),
+        equals(PrerequisiteId.marriageCertificate),
+      );
     });
+
+    test(
+      'round-trips smsBody, missingDocumentsGuidance, and hasFeeWaiver cleanly',
+      () {
+        const hotlineCard = RouteCard(
+          id: 'us_national_safety_support',
+          slug: 'safety-support',
+          state: CivicState.us,
+          service: CivicServiceId.protectiveOrderSafety,
+          status: CardStatus.verified,
+          lastChecked: '2026-12-18',
+          title: 'Get safe support and local emergency help right now',
+          summary: 'Free advocates are available 24/7.',
+          office: 'National Domestic Violence Hotline',
+          feeSummary: r'$0 for hotline support',
+          typicalTimeline: 'Within minutes',
+          ctaLabel: 'Open National Domestic Violence Hotline',
+          officialUrl: 'https://www.thehotline.org/',
+          officialDomain: 'www.thehotline.org',
+          whatHappensNext: 'An advocate answers within minutes.',
+          feeWaiverGuidance: 'Hotline support is always free.',
+          privacyAndSafetyGuidance: 'Advocates do not share your call.',
+          missingDocumentsGuidance:
+              'You do not need photo ID or vital records to call.',
+          hasFeeWaiver: false,
+          beforeYouStartItems: ['You do not need ID', 'Call 911 in danger'],
+          contactChannels: [
+            CardContactChannel(
+              type: ContactChannelType.sms,
+              label: 'Hotline text line',
+              value: 'Text START to 88788',
+              smsBody: 'START',
+            ),
+          ],
+        );
+
+        final parsed = RouteCard.fromJson(hotlineCard.toJson());
+        expect(parsed.contactChannels.single.smsBody, equals('START'));
+        expect(
+          parsed.missingDocumentsGuidance,
+          equals('You do not need photo ID or vital records to call.'),
+        );
+        expect(parsed.hasFeeWaiver, isFalse);
+        expect(parsed.showFeeWaiverDrawer, isFalse);
+        expect(parsed.contentDigest(), equals(hotlineCard.contentDigest()));
+
+        const inferredCrisis = RouteCard(
+          id: 'us_crisis_lifeline_988',
+          slug: 'crisis-lifeline-988',
+          state: CivicState.us,
+          service: CivicServiceId.crisisSupport,
+          status: CardStatus.verified,
+          lastChecked: '2026-12-18',
+          title: 'Reach free 24/7 mental health crisis support',
+          summary: 'Counselors listen free.',
+          office: '988 Lifeline',
+          feeSummary: r'$0',
+          typicalTimeline: 'Within minutes',
+          ctaLabel: 'Open 988 Lifeline',
+          officialUrl: 'https://988lifeline.org/',
+          officialDomain: '988lifeline.org',
+          whatHappensNext: 'A counselor connects within minutes.',
+          feeWaiverGuidance: 'Calling 988 is always free.',
+          privacyAndSafetyGuidance: 'Calls are confidential.',
+          beforeYouStartItems: ['No ID needed', 'Call or text 988'],
+          contactChannels: [],
+        );
+        expect(inferredCrisis.showFeeWaiverDrawer, isFalse);
+      },
+    );
   });
 }

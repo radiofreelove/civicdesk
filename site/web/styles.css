@@ -412,6 +412,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: var(--gutter-sm);
+  min-height: 44px;
   padding: var(--gutter-sm) var(--gutter-md);
   border-radius: var(--radius-md);
   border: 1px solid var(--cd-on-surface);
@@ -574,6 +575,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: var(--gutter-xs);
+  min-height: 24px;
   font-family: var(--font-body);
   font-weight: 700;
   color: var(--cd-primary);
@@ -581,6 +583,14 @@ body {
   text-underline-offset: 4px;
   border-radius: var(--radius-sm);
   transition: opacity var(--duration-state) ease-out;
+}
+
+.footer-nav .text-link,
+.back-bar .text-link,
+.channel-row .text-link,
+.form-actions .text-link {
+  min-height: 44px;
+  padding: 6px 0;
 }
 
 .text-link:hover {
@@ -934,7 +944,7 @@ body {
 
 /* Expandable drawers (<details>) */
 .drawer {
-  border: 1px solid var(--cd-outline-variant);
+  border: 1px solid var(--cd-outline);
   border-radius: var(--radius-md);
   background-color: var(--cd-surface-lowest);
   margin-bottom: var(--gutter-md);
@@ -1092,7 +1102,7 @@ body {
   align-items: center;
   gap: var(--gutter-xs);
   align-self: flex-start;
-  border: 1px solid var(--cd-outline-variant);
+  border: 1px solid var(--cd-outline);
   border-radius: var(--radius-sm);
   background-color: var(--cd-surface-lowest);
   padding: var(--gutter-xs);
@@ -1108,7 +1118,11 @@ body {
   position: relative;
   display: inline-flex;
   align-items: center;
-  padding: var(--gutter-xs) var(--gutter-sm);
+  justify-content: center;
+  min-height: 36px;
+  min-width: 44px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
   font-family: var(--font-body);
   font-size: 12px;
@@ -1137,13 +1151,20 @@ body {
 }
 
 .theme-option:has(input:checked) {
-  background-color: var(--cd-surface-container);
-  color: var(--cd-on-surface);
+  background-color: var(--cd-primary);
+  color: var(--cd-on-primary);
+  border-color: var(--cd-primary);
 }
 
 .theme-option:has(input:focus-visible) {
   outline: 2px solid var(--cd-primary);
   outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .theme-option {
+    min-height: 44px;
+  }
 }
 
 /* Mobile gutter adjustments matching Stitch 884px mobile layout */
@@ -1177,8 +1198,15 @@ body {
   .panel,
   .drawer,
   .radio-card,
-  .notice-banner {
+  .notice-banner,
+  .theme-switcher {
     border: 1px solid ButtonText;
     forced-color-adjust: auto;
+  }
+
+  .theme-option:has(input:checked) {
+    border: 2px solid Highlight;
+    background-color: Highlight;
+    color: HighlightText;
   }
 }

@@ -13,20 +13,21 @@
   "cta_label": "Open Utah Courts name change guide",
   "official_url": "https://www.utcourts.gov/en/self-help/case-categories/family/name-change.html",
   "official_domain": "www.utcourts.gov",
-  "what_happens_next": "After you file your forms and offender registry disclosure, the court schedules a short hearing within 4 to 8 weeks. Once the judge signs your order, buy 2 or 3 certified copies from the clerk before leaving.",
+  "what_happens_next": "After you file your Cover Sheet, Petition, and Order, the court schedules a short hearing within 4 to 8 weeks. Anyone on the Sex and Kidnap Offender Registry sends Notice of Hearing (1703FA) to registry@utah.gov at least 30 days early. Once the judge signs your order, buy 2 or 3 certified copies from the clerk before leaving.",
   "fee_waiver_guidance": "If you cannot afford the $375 filing fee, include the Utah Motion to Waive Fees form when you file. The court reviews your income or public benefits before asking for payment.",
-  "privacy_and_safety_guidance": "Utah does not automatically require newspaper publication, though the judge decides what notice, if any, is needed for your hearing. If safety is a concern, ask the court clerk about Utah Safe at Home to keep your street address private.",
+  "privacy_and_safety_guidance": "Utah does not automatically require newspaper publication, though the judge decides what notice is needed. To shield your address, enroll in Utah Safe at Home before filing through a certified assistant at safeathome.utah.gov or 1-833-747-7233. You can also ask the court to classify your records as safeguarded when safety is at risk.",
+  "missing_documents_guidance": "If your photo ID is lost or expired, ask the Utah Courts Self-Help Center what backup identification your local clerk accepts. You can still start filling out your forms in MyPaperwork while replacing an ID.",
   "before_you_start_items": [
-    "Completed name change request forms from the Utah Courts website",
-    "Sex and kidnap offender registry certification form (included in the Utah Courts packet)",
+    "Utah District Court Probate Cover Sheet, Petition, and Order (online in MyPaperwork or PDF forms 1158XX, 1730FA, and 1731FA)",
+    "Only people on the Sex and Kidnap Offender Registry send Notice of Hearing (1703FA) to registry@utah.gov 30 days before the hearing",
     "Current photo ID, even if it still shows your former name",
     "Proof that you have lived in your county for at least 1 year"
   ],
   "contact_channels": [
     {
       "type": "online_filing",
-      "label": "Utah Courts online form preparation tool",
-      "value": "https://www.utcourts.gov/en/self-help/services/ocap.html"
+      "label": "Utah Courts MyPaperwork online form tool",
+      "value": "https://www.utcourts.gov/en/self-help/services/mycase/mypaperwork.html"
     },
     {
       "type": "voice",
@@ -47,6 +48,11 @@
       "type": "web",
       "label": "Utah Courts Self-Help Center contact page",
       "value": "https://www.utcourts.gov/en/self-help/services/contact.html"
+    },
+    {
+      "type": "web",
+      "label": "Utah Safe at Home address confidentiality program",
+      "value": "https://safeathome.utah.gov/"
     }
   ],
   "allowed_official_terms": [],
@@ -59,8 +65,8 @@
       "min_confidence": 0.85
     },
     {
-      "id": "ut_registry_and_notice_rule",
-      "question": "Does Utah still require a sex offender registry certification (without a statewide BCI background check requirement) and let the judge decide what hearing notice is needed?",
+      "id": "ut_forms_and_registry_rule",
+      "question": "Does Utah Courts list the Probate Cover Sheet (1158XX), Petition (1730FA), and Order (1731FA) for adult name changes, and require Notice of Hearing (1703FA) to registry@utah.gov only for people on the Sex and Kidnap Offender Registry?",
       "expected_answer": true,
       "min_confidence": 0.85
     }
@@ -68,12 +74,17 @@
   "sources": [
     {
       "label": "Utah State Courts Adult Name Change",
-      "url": "https://www.utcourts.gov/en/self-help/case-categories/family/name-change.html",
+      "url": "https://www.utcourts.gov/en/self-help/case-categories/family/name-change/sex-change.html",
       "kind": "official_html"
     },
     {
       "label": "Utah Courts Fee Waiver Forms",
-      "url": "https://www.utcourts.gov/en/self-help/services/fee-waiver.html",
+      "url": "https://www.utcourts.gov/en/self-help/legal-help/procedures/waiver.html",
+      "kind": "official_html"
+    },
+    {
+      "label": "Utah Courts Filing Fees",
+      "url": "https://www.utcourts.gov/en/self-help/legal-help/procedures/fees.html",
       "kind": "official_html"
     },
     {

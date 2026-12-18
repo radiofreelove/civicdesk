@@ -16,10 +16,12 @@
   "what_happens_next": "An advocate answers day or night, usually within minutes, without asking for your name. They can help you plan next steps and find local shelter or emergency court forms in your state.",
   "fee_waiver_guidance": "Hotline calls, texts, and online chat are always free. Most states also charge $0 to file for a domestic violence protective or restraining order.",
   "privacy_and_safety_guidance": "Advocates do not share your call or chat with the other person. If someone may check your device, ask the advocate about safe ways to reach local courts and address confidentiality programs.",
+  "missing_documents_guidance": "You do not need photo ID, money, or vital records to call, text, or chat with an advocate or enter shelter. Advocates can help you replace locked or missing IDs once you are safe.",
+  "has_fee_waiver": false,
   "before_you_start_items": [
     "You do not need your driver license or birth certificate to call a hotline or ask for shelter",
     "Call 911 if someone is threatening you right now, or ask local police for a civil standby to collect essentials",
-    "Free 24/7 confidential support is available by phone, text, TTY, and online chat"
+    "Free 24/7 confidential support is available by phone, text, Deaf videophone, and online chat"
   ],
   "contact_channels": [
     {
@@ -30,12 +32,18 @@
     {
       "type": "sms",
       "label": "National Domestic Violence Hotline text line (free 24/7)",
-      "value": "Text START to 88788"
+      "value": "Text START to 88788",
+      "sms_body": "START"
     },
     {
       "type": "tty",
-      "label": "National Domestic Violence Hotline TTY line",
-      "value": "1-800-787-3224"
+      "label": "The Deaf Hotline 24/7 videophone (ASL)",
+      "value": "1-855-812-1001"
+    },
+    {
+      "type": "web",
+      "label": "The Deaf Hotline and DeafBlind safety resources",
+      "value": "https://www.thehotline.org/resources/deaf-deafblind-hard-of-hearing-services/"
     },
     {
       "type": "webchat",
@@ -45,7 +53,7 @@
     {
       "type": "web",
       "label": "Find your state courts and government directory on USA.gov",
-      "value": "https://www.usa.gov/state-government"
+      "value": "https://www.usa.gov/state-governments"
     }
   ],
   "allowed_official_terms": [],
@@ -66,7 +74,7 @@
     },
     {
       "label": "USA.gov State Governments",
-      "url": "https://www.usa.gov/state-government",
+      "url": "https://www.usa.gov/state-governments",
       "kind": "official_html"
     }
   ]

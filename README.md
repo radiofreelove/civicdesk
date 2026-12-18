@@ -15,18 +15,18 @@ flowchart LR
   Visitor["Visitor browser (zero JS, no cookies)"] -->|"POST /ask (10/min rate limit, 4 KB cap)"| Edge["Cloudflare Worker (compiled Dart)"]
   Edge -->|"1. Strip emails, phones, SSNs, addresses, dates, cases, 400-char cap"| Scrubber["PiiScrubber"]
   Scrubber -->|"2. Fail-closed UTC daily & monthly spend read"| D1["Cloudflare D1 spend_periods"]
-  D1 -->|"Under $3/mo & $0.25/day"| D2["Gemini Decision 2 (18 questions, 0 output tokens)"]
+  D1 -->|"Under $3/mo & $0.25/day"| D2["Gemini Decision 2 (19 questions, 0 output tokens)"]
   D1 -->|"Over cap, key unset, D1 error, or 8s timeout"| Fallback["PlainDartMatcher ($0 deterministic fallback)"]
   D2 -->|"Calibrated probabilities"| Assembler["RouteAssembler (deterministic Dart)"]
   Fallback --> Assembler
   Assembler -->|"Safety/988, Out-of-Scope, State Picker, or Route Pass"| Visitor
   Routes["Human-reviewed JSON cards in routes/"] -->|"Jaspr static build + embedded bundle"| Edge
-  Watch["GitHub Actions weekly Watch CLI"] -->|"SHA-256 diff + PDF assertions"| D2
+  Watch["GitHub Actions weekly Watch CLI"] -->|"SHA-256 diff + combined source assertions"| D2
 ```
 
 1. **Zero generative text in front of visitors.** Every word shown on a card lives in [routes/](routes/ut/adult-name-change.json) and is checked in CI against 9 UK Home Office plain-language rules.
-2. **One Decision 2 call answers 18 structured questions at once.** Rather than forcing mutually exclusive categories that fail when someone needs both a Utah court order and an Idaho birth certificate, one `POST /v1beta/decisions` call evaluates residence state, birth state, 3-way immediate danger (`none`, `physical_danger`, `self_harm`), minor-child context, 6 parallel goals, 3 completed prerequisites, 3 barrier triggers (fees, publication privacy fear, missing documents), and cognitive-stress level in a single pass.
-3. **One step today, rest parked in order.** When a journey spans multiple offices (court -> Social Security -> DLD -> birth state vital records), CivicDesk shows Step 1 on the main editorial panel and lists Step 2 and Step 3 calmly below a hairline divider. When a visitor lives outside covered states, CivicDesk states scope boundaries honestly and links to United States federal guides instead of defaulting to Utah.
+2. **One Decision 2 call answers 19 structured questions at once.** Rather than forcing mutually exclusive categories that fail when someone needs both a Utah court order and an Idaho birth certificate, one `POST /v1beta/decisions` call evaluates residence state, birth state, language, 3-way immediate danger (`none`, `physical_danger`, `self_harm`), minor-child context, 6 parallel goals, 4 completed prerequisites (including `done_marriage_cert`), 3 barrier triggers (fees, publication privacy fear, missing documents), and cognitive-stress level in a single pass.
+3. **One step today, rest parked in order.** When a journey spans multiple offices (court -> Social Security -> DLD -> birth state vital records -> passport), CivicDesk shows Step 1 on the main editorial panel and lists all remaining steps calmly in exact order below a hairline divider. When a visitor lives outside covered states, CivicDesk states scope boundaries honestly and links to United States federal guides instead of defaulting to Utah.
 
 ## What you can verify yourself in 60 seconds
 

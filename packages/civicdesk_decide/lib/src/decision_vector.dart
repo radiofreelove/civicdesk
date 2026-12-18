@@ -34,7 +34,14 @@ final class StateDistribution {
   });
 
   factory StateDistribution.fromMap(Map<String, Object?> raw) {
-    double read(String k) => (raw[k] as num?)?.toDouble() ?? 0.0;
+    double read(String k) {
+      final v = (raw[k] as num?)?.toDouble();
+      if (v == null || !v.isFinite) {
+        return 0.0;
+      }
+      return v.clamp(0.0, 1.0);
+    }
+
     return StateDistribution(
       utah: read('utah'),
       idaho: read('idaho'),
@@ -89,7 +96,7 @@ final class StateDistribution {
   };
 }
 
-/// Complete 18-question signal vector returned by either `gemini-decision-2` or `civicdesk_match`.
+/// Complete 19-question signal vector returned by either `gemini-decision-2` or `civicdesk_match`.
 @immutable
 final class DecisionVector {
   const DecisionVector({
@@ -113,6 +120,7 @@ final class DecisionVector {
     required this.missingDocsBarrier,
     required this.overwhelmScore,
     required this.overwhelmConfidence,
+    this.doneMarriageCert = 0.0,
     this.selfHarmCrisis = 0.0,
     this.blockedBySafety = false,
     this.usedFallback = false,
@@ -126,7 +134,14 @@ final class DecisionVector {
     if (raw is! Map<String, Object?>) {
       throw const FormatException('Invalid decision vector token.');
     }
-    double r(String k) => (raw[k] as num?)?.toDouble() ?? 0.0;
+    double r(String k) {
+      final v = (raw[k] as num?)?.toDouble();
+      if (v == null || !v.isFinite) {
+        return 0.0;
+      }
+      return v.clamp(0.0, 1.0);
+    }
+
     final usedFallback = (raw['fbk'] as bool?) ?? false;
     final rawReason = raw['fbr'] as String?;
     return DecisionVector(
@@ -149,11 +164,12 @@ final class DecisionVector {
       goalProtectiveOrder: r('gpo'),
       doneCourtOrder: r('dco'),
       doneDivorceDecree: r('ddd'),
+      doneMarriageCert: r('dmc'),
       doneSsnUpdate: r('dsu'),
       feeBarrier: r('fb'),
       privacyPubFear: r('pf'),
       missingDocsBarrier: r('md'),
-      overwhelmScore: (raw['os'] as num?)?.toInt() ?? 1,
+      overwhelmScore: ((raw['os'] as num?)?.toInt() ?? 1).clamp(1, 3),
       overwhelmConfidence: r('oc'),
       blockedBySafety: (raw['bsa'] as bool?) ?? false,
       usedFallback: usedFallback,
@@ -179,6 +195,7 @@ final class DecisionVector {
   final double goalProtectiveOrder;
   final double doneCourtOrder;
   final double doneDivorceDecree;
+  final double doneMarriageCert;
   final double doneSsnUpdate;
   final double feeBarrier;
   final double privacyPubFear;
@@ -212,6 +229,7 @@ final class DecisionVector {
       goalProtectiveOrder: goalProtectiveOrder,
       doneCourtOrder: doneCourtOrder,
       doneDivorceDecree: doneDivorceDecree,
+      doneMarriageCert: doneMarriageCert,
       doneSsnUpdate: doneSsnUpdate,
       feeBarrier: feeBarrier,
       privacyPubFear: privacyPubFear,
@@ -253,6 +271,7 @@ final class DecisionVector {
       'gpo': q(goalProtectiveOrder),
       'dco': q(doneCourtOrder),
       'ddd': q(doneDivorceDecree),
+      'dmc': q(doneMarriageCert),
       'dsu': q(doneSsnUpdate),
       'fb': q(feeBarrier),
       'pf': q(privacyPubFear),

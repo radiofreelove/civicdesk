@@ -12,8 +12,8 @@ Every markdown file under `docs/` is listed here; `tools/repo_check` fails CI if
 ## Architecture and AI
 
 - [Architecture](architecture.md): single Dart workspace layout, shared AST across Jaspr and Cloudflare Workers, and data flow.
-- [Decisions API and budget](decisions-api-and-budget.md): the 18-question `gemini-decision-2` call (`noul`, `choice`, `score`), 3-way danger routing, and micro-dollar spend guard math.
-- [Back-office watch and calibration](back-office-watch.md): SHA-256 `.gov` fingerprinting, per-card PDF assertions, and offline calibration benchmarks.
+- [Decisions API and budget](decisions-api-and-budget.md): the 19-question `gemini-decision-2` call (`noul`, `choice`, `score`), 3-way danger routing, and micro-dollar spend guard math.
+- [Back-office watch and calibration](back-office-watch.md): HTTP status checks, SHA-256 `.gov` fingerprinting, combined Decision 2 source assertions, and offline calibration benchmarks.
 
 ## Language, design, and accessibility
 
@@ -26,7 +26,7 @@ Every markdown file under `docs/` is listed here; `tools/repo_check` fails CI if
 - [Privacy and security](privacy-and-security.md): PII scrubbing rules, CSP headers, Worker rate limiting and fail-closed telemetry settings, D1 schema minimalism, and threat boundaries.
 - [Costs](costs.md): unit pricing, D1 row-scan math, and the `$0.00` fail-closed hosting model.
 - [Development](development.md): Dart 3.14 setup, SHA-256 Git repository notes, building the Worker, and running all test suites.
-- [Owner setup checklist](setup/accounts.md): Google AI Studio caps, `GEMINI_API_KEY` Worker secret, GitHub wiki initialization, and apex domain promotion.
+- [Owner setup checklist](setup/accounts.md): Google AI Studio caps, `GEMINI_API_KEY` Worker secret, GitHub wiki initialization, apex domains, and `www.civicdesk.net` 301 redirect.
 
 ## Architecture decision records
 

@@ -12,19 +12,19 @@ CivicDesk is architected to leave minimal footprint by default rather than askin
 | Visitor question (`POST /ask`) | Not written to D1 or files | Ephemeral Worker memory only; scrubbed before Gemini; brief Google API abuse logs possible | Streaming 4 KB cap + `PiiScrubber` + Paid API tier |
 | Tiebreaker follow-up (`POST /resolve`) | Not stored | Stateless base64url `vec` carries numeric probabilities only | [decision_vector.dart](../packages/civicdesk_decide/lib/src/decision_vector.dart) |
 | Cost ledger (`civicdesk-ledger`) | Yes (Cloudflare D1) | Only `month:YYYY-MM` and `day:YYYY-MM-DD` integer micro-dollars | [0001_spend_ledger.sql](../edge/migrations/0001_spend_ledger.sql) |
-| Edge Worker observability | Tracing disabled | `"traces": { "enabled": false }`, `"invocation_logs": false` | [wrangler.jsonc](../edge/wrangler.jsonc) |
+| Edge Worker observability | Disabled | `"observability": { "enabled": false, "logs": { "enabled": false }, "traces": { "enabled": false } }` | [wrangler.jsonc](../edge/wrangler.jsonc) |
 
 ## What `PiiScrubber` removes before Gemini sees input
 
 Implemented in [pii_scrubber.dart](../packages/civicdesk_decide/lib/src/pii_scrubber.dart):
 
-- Truncates input to 400 characters.
-- Replaces email addresses (`[email removed]`), phone numbers (`[phone removed]`), SSNs (`[id removed]`), street addresses and Utah grid coordinates (`[address removed]`), numeric/ISO/written calendar dates (`[date removed]`), and labeled case numbers or remaining 5+ digit numbers (`[number removed]`) while preserving legal terms (`circuit court`) and form IDs (`DS-5504`, `SS-5`).
+- Pre-caps whitespace-normalized input at 400 characters and allows scrubbed placeholders to expand up to 520 characters so trailing context is preserved.
+- Replaces email addresses (`[email removed]`), phone numbers (`[phone removed]`), SSNs (`[id removed]`), PO Boxes, ordinal/named street addresses, and Utah grid coordinates (`[address removed]`), numeric/ISO/written/month-day calendar dates (`[date removed]`), self-introduced names (`my name is [name removed]`), and multi-segment court docket IDs or remaining 5+ digit numbers (`[case number removed]` / `[number removed]`) while preserving legal terms (`circuit court`), `"1 way street"`, and form IDs (`DS-5504`, `SS-5`).
 - Ensures only Paid-tier Gemini (`gemini-decision-2` in an API-billing GCP project, 8-second timeout) receives the scrubbed string, keeping enterprise/paid API terms rather than free-tier human review prompts while disclosing that Google may still keep brief abuse logs.
 
 ## HTTP security headers and edge limits
 
-Enforced both on static responses ([edge/_headers](../edge/_headers)) and dynamic Worker HTML responses:
+Enforced both on static responses ([edge/_headers](../edge/_headers)) and dynamic Worker HTML responses (including the top-level 500 error boundary):
 
 - `Content-Security-Policy: default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests`
 - `Referrer-Policy: no-referrer` (clicking an official `.gov` portal or `Leave this site fast` sends no `Referer` header)
@@ -33,7 +33,7 @@ Enforced both on static responses ([edge/_headers](../edge/_headers)) and dynami
 - `Strict-Transport-Security: max-age=31536000; includeSubDomains`
 - `Permissions-Policy` disabling camera, microphone, geolocation, payment, USB, and motion sensors.
 - `X-Robots-Tag: noindex, nofollow` on `preview.civicdesk.net` so staging stays out of search indexes.
-- `ASK_RATE_LIMITER` enforces 10 `POST /ask` calls per 60 seconds per IP (`429 Retry-After: 60`), and `/healthz` omits all D1 spend figures.
+- `ASK_RATE_LIMITER` enforces 10 `POST /ask` and `POST /resolve` calls per 60 seconds per IP (`429 Retry-After: 60`), fails closed to offline matching on production/preview hosts if missing, and Cloudflare transiently processes client IPs at the edge for DDoS and rate limiting without writing them to D1; `/healthz` omits all D1 spend figures.
 
 ## Threat boundaries and honest non-goals
 

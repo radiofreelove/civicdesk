@@ -8,18 +8,19 @@
   "title": "Update the name on your United States passport",
   "summary": "Mail or submit the official passport name-change form with your certified court order and current passport.",
   "office": "United States Department of State Passport Services",
-  "fee_summary": "$0 within 1 year of issue; $130 adult renewal after 1 year",
-  "typical_timeline": "4 to 6 weeks routine (2 to 3 weeks expedited)",
+  "fee_summary": "$0 with Form DS-5504 (within 1 year of issue); $130 mail renewal (DS-82); $165 in person (DS-11); +$60 expedited",
+  "typical_timeline": "4 to 6 weeks routine or 2 to 3 weeks expedited, excluding mailing time (up to 2 weeks each way)",
   "cta_label": "Open State Department passport name page",
-  "official_url": "https://travel.state.gov/content/travel/en/passports/have-passport/change-correct.html",
+  "official_url": "https://travel.state.gov/en/passports/renew-replace/change-correct-passport.html",
   "official_domain": "travel.state.gov",
-  "what_happens_next": "Passport Services prints your updated passport within 4 to 6 weeks after you mail your packet. They mail your certified court order back separately.",
-  "fee_waiver_guidance": "If your passport was issued less than 1 year ago, Form DS-5504 updates your name for $0. Older passports use Form DS-82 by mail or Form DS-11 at an acceptance counter.",
+  "what_happens_next": "Processing takes 4 to 6 weeks routine or 2 to 3 weeks expedited, excluding up to 2 weeks of mailing each way. Supporting documents return in a separate First-Class envelope up to 4 weeks after the new passport.",
+  "fee_waiver_guidance": "Form DS-5504 is $0 only when your passport is under 1 year old and your name changed after issue. Mail renewal (DS-82) costs $130. In-person filing (DS-11) costs $130 plus a separate $35 acceptance fee ($165 total), and expedited service adds $60.",
   "privacy_and_safety_guidance": "You must mail your certified court order and old passport with your application. Get extra certified court copies so you can update your state ID first.",
+  "missing_documents_guidance": "If your old passport is lost or stolen, report it and apply in person with Form DS-11 instead of by mail. Bring proof of citizenship and photo ID.",
   "before_you_start_items": [
     "Correct passport form (DS-5504, DS-82, or DS-11 depending on when your passport was issued)",
     "Original or court-certified copy of your name-change order or marriage certificate",
-    "One new color passport photo stapled per the form instructions",
+    "One new color passport photo (stapled at the four corners for DS-82 or DS-5504 by mail; leave unstapled if applying in person with DS-11)",
     "Your current valid or expired passport book"
   ],
   "contact_channels": [
@@ -54,7 +55,17 @@
   "sources": [
     {
       "label": "US Department of State Change or Correct a Passport",
-      "url": "https://travel.state.gov/content/travel/en/passports/have-passport/change-correct.html",
+      "url": "https://travel.state.gov/en/passports/renew-replace/change-correct-passport.html",
+      "kind": "official_html"
+    },
+    {
+      "label": "US Department of State Passport Fees",
+      "url": "https://travel.state.gov/en/passports/apply/help/fees.html",
+      "kind": "official_html"
+    },
+    {
+      "label": "US Department of State Passport Processing Times",
+      "url": "https://travel.state.gov/en/passports/apply/help/processing-time.html",
       "kind": "official_html"
     }
   ]

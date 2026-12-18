@@ -95,6 +95,9 @@ Future<SiteBuildResult> buildSite({
 
   final cards = loadRouteCards(routesDir);
   final cardsById = {for (final card in cards) card.id: card};
+  final maxCardLastChecked = cards
+      .map((card) => card.lastChecked)
+      .reduce((a, b) => a.compareTo(b) >= 0 ? a : b);
 
   if (!Jaspr.isInitialized) {
     Jaspr.initializeApp();
@@ -107,7 +110,7 @@ Future<SiteBuildResult> buildSite({
     required String urlPath,
     required UiElement htmlNode,
     bool inSitemap = true,
-    String lastMod = '2026-12-18',
+    String? lastMod,
   }) async {
     final canonical = urlPath == '/' ? '$siteOrigin/' : '$siteOrigin$urlPath';
     final doc = uiHtmlToJasprDocument(
@@ -122,7 +125,7 @@ Future<SiteBuildResult> buildSite({
     }
     writeBytes(outFile, res.body);
     if (inSitemap) {
-      sitemapUrls.add((url: canonical, lastMod: lastMod));
+      sitemapUrls.add((url: canonical, lastMod: lastMod ?? maxCardLastChecked));
     }
   }
 

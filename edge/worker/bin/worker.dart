@@ -103,6 +103,17 @@ Future<String> _routeAsync(
     );
   }
 
+  if (method == 'GET' && (path == '/ask' || path == '/resolve')) {
+    return _htmlResponse(
+      200,
+      CivicPages.buildFrontDoorDocument(
+        stylesheetHref: embeddedStylesheetPath,
+        infoNoticeTitle: 'Previous answers are not saved in the link',
+        infoNotice: 'CivicDesk keeps your question private and never stores it in the URL. Ask again below or browse the plain directory.',
+      ),
+    );
+  }
+
   if (method == 'POST' && path == '/ask') {
     if (utf8.encode(body).length > 4096) {
       return _htmlResponse(
@@ -114,7 +125,16 @@ Future<String> _routeAsync(
       );
     }
 
-    final form = Uri.splitQueryString(body);
+    final form = _tryParseForm(body);
+    if (form == null) {
+      return _htmlResponse(
+        400,
+        CivicPages.buildFrontDoorDocument(
+          stylesheetHref: embeddedStylesheetPath,
+          errorNotice: 'Your request could not be read cleanly. Please type your question again.',
+        ),
+      );
+    }
     final theme = CivicThemeMode.parse(form['theme']);
     final rawQuestion = form['question'] ?? '';
     final scrubbed = PiiScrubber.scrub(rawQuestion);
@@ -191,7 +211,26 @@ Future<String> _routeAsync(
   }
 
   if (method == 'POST' && path == '/resolve') {
-    final form = Uri.splitQueryString(body);
+    if (utf8.encode(body).length > 4096) {
+      return _htmlResponse(
+        413,
+        CivicPages.buildFrontDoorDocument(
+          stylesheetHref: embeddedStylesheetPath,
+          errorNotice: 'Your note was longer than allowed. Please shorten it to a few sentences.',
+        ),
+      );
+    }
+
+    final form = _tryParseForm(body);
+    if (form == null) {
+      return _htmlResponse(
+        400,
+        CivicPages.buildFrontDoorDocument(
+          stylesheetHref: embeddedStylesheetPath,
+          errorNotice: 'Your request could not be read cleanly. Please type your question again.',
+        ),
+      );
+    }
     final theme = CivicThemeMode.parse(form['theme']);
     final token = form['vec'] ?? '';
     if (token.isEmpty) {
@@ -226,6 +265,26 @@ Future<String> _routeAsync(
       _ => null,
     };
 
+    if (form['step'] == 'tiebreak' && courtAnswer == null) {
+      final tieState =
+          stateOverride ??
+          _mapStateKey(vector.residenceState.top().key) ??
+          CivicState.ut;
+      return _htmlResponse(
+        400,
+        CivicPages.buildTiebreakDocument(
+          stylesheetHref: embeddedStylesheetPath,
+          resolution: TiebreakResolution(
+            vector: vector,
+            routingReason: 'Missing court order selection.',
+            resolvedState: tieState,
+          ),
+          theme: theme,
+          errorNotice: 'Pick one option below before continuing.',
+        ),
+      );
+    }
+
     if (stateOverride == null && courtAnswer == null) {
       return _htmlResponse(
         400,
@@ -257,6 +316,25 @@ Future<String> _routeAsync(
   );
 }
 
+Map<String, String>? _tryParseForm(String body) {
+  try {
+    return Uri.splitQueryString(body);
+  } on Object {
+    return null;
+  }
+}
+
+CivicState? _mapStateKey(String key) {
+  return switch (key) {
+    'utah' => CivicState.ut,
+    'idaho' => CivicState.id,
+    'montana' => CivicState.mt,
+    'wyoming' => CivicState.wy,
+    'other' => CivicState.other,
+    _ => null,
+  };
+}
+
 String _resolutionResponse(RouteResolution resolution, CivicThemeMode theme) {
   switch (resolution) {
     case SafetyResolution(
@@ -273,6 +351,7 @@ String _resolutionResponse(RouteResolution resolution, CivicThemeMode theme) {
           secondaryCard: secondaryCard,
           isSelfHarmCrisis: isSelfHarmCrisis,
           resolvedState: resolvedState,
+          isSpanish: resolution.isSpanish,
           theme: theme,
         ),
       );

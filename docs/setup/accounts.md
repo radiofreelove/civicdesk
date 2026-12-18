@@ -25,3 +25,8 @@ GitHub creates a repository's `.wiki.git` remote only after the first page is sa
 
 1. Both `{ "pattern": "civicdesk.net", "custom_domain": true }` and `{ "pattern": "preview.civicdesk.net", "custom_domain": true }` are configured in `edge/wrangler.jsonc` and attached to `civicdesk-site`.
 2. `preview.civicdesk.net` serves `X-Robots-Tag: noindex, nofollow`, while apex `civicdesk.net` omits `X-Robots-Tag` for public indexing.
+
+## 5. Canonical redirect for `www.civicdesk.net` (one-time Cloudflare Dashboard action)
+
+1. In Cloudflare DNS for `civicdesk.net`, add a proxied record for `www` (for example `CNAME www -> civicdesk.net` or proxied `AAAA ::` placeholder if Redirect Rules handle all traffic).
+2. In `Rules -> Redirect Rules`, create a static 301 redirect from `https://www.civicdesk.net/*` to `https://civicdesk.net/${1}` (preserving path and HTTPS) so visitors typing `www.civicdesk.net` reach `civicdesk.net` cleanly.

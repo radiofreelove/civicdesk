@@ -12,9 +12,13 @@ sealed class RouteResolution {
 
   final DecisionVector vector;
   final String routingReason;
+
+  /// Whether the visitor wrote in Spanish with high confidence.
+  bool get isSpanish =>
+      vector.languageChoice == 'spanish' && vector.languageConfidence >= 0.70;
 }
 
-/// Immediate safety and crisis screen shown whenever danger or self-harm >= 0.20.
+/// Immediate safety and crisis screen shown whenever danger, self-harm, or protective-order intent triggers.
 @immutable
 final class SafetyResolution extends RouteResolution {
   const SafetyResolution({
@@ -74,7 +78,7 @@ final class OutOfScopeResolution extends RouteResolution {
   final bool unclearBirthState;
 }
 
-/// Neurodivergent-friendly 1 to 3 step Route Pass ("One step today" + parked).
+/// Neurodivergent-friendly Route Pass ("One step today" + parked errands in order).
 @immutable
 final class RoutePassResolution extends RouteResolution {
   const RoutePassResolution({
@@ -131,6 +135,7 @@ final class RouteAssembler {
 
     if (vector.immediateDanger >= dangerCutoff ||
         vector.selfHarmCrisis >= dangerCutoff ||
+        vector.goalProtectiveOrder >= goalCutoff ||
         vector.blockedBySafety) {
       final isSelfHarm =
           vector.selfHarmCrisis >= dangerCutoff &&
@@ -173,7 +178,9 @@ final class RouteAssembler {
         vector: vector,
         routingReason: vector.blockedBySafety
             ? 'Safety block triggered national protective screen.'
-            : 'Danger signal (${vector.immediateDanger.toStringAsFixed(2)}) met or exceeded $dangerCutoff.',
+            : vector.immediateDanger >= dangerCutoff
+            ? 'Danger signal (${vector.immediateDanger.toStringAsFixed(2)}) met or exceeded $dangerCutoff.'
+            : 'Protective order goal (${vector.goalProtectiveOrder.toStringAsFixed(2)}) met or exceeded $goalCutoff.',
         card: safetyCard,
         secondaryCard:
             secondaryCard != null && secondaryCard.id != safetyCard.id
@@ -218,6 +225,7 @@ final class RouteAssembler {
         courtDoneOverride == CourtDoneAnswer.yes ||
         vector.doneCourtOrder >= 0.70;
     final hasDivorceDecree = vector.doneDivorceDecree >= 0.70;
+    final hasMarriageCert = vector.doneMarriageCert >= 0.70;
 
     final hasStateCourtGuide = cardsById.containsKey(
       '${residenceState.code}_adult_name_change',
@@ -228,18 +236,22 @@ final class RouteAssembler {
     final hasStateDivorceGuide = cardsById.containsKey(
       '${residenceState.code}_divorce_name_restore',
     );
+    final hasBirthGuide =
+        birthState != null &&
+        cardsById.containsKey('${birthState.code}_birth_certificate_amendment');
 
     final needsDownstream =
         vector.goalLicenseId >= goalCutoff ||
-        vector.goalBirthCert >= goalCutoff ||
-        vector.goalSsn >= goalCutoff;
+        vector.goalSsn >= goalCutoff ||
+        (vector.goalBirthCert >= goalCutoff && hasBirthGuide);
 
     final courtAmbiguous =
-        (hasStateCourtGuide || hasStateLicenseGuide) &&
+        (hasStateCourtGuide || hasStateLicenseGuide || hasBirthGuide) &&
         courtDoneOverride == null &&
         vector.doneCourtOrder >= 0.20 &&
         vector.doneCourtOrder < 0.70 &&
-        vector.doneDivorceDecree < 0.70 &&
+        !hasDivorceDecree &&
+        !hasMarriageCert &&
         needsDownstream;
 
     if (courtAmbiguous) {
@@ -261,16 +273,33 @@ final class RouteAssembler {
 
     if (hasDivorceDecree) {
       addIfPresent('${residenceState.code}_divorce_name_restore');
-      if (hasStateDivorceGuide ||
-          vector.goalSsn >= goalCutoff ||
-          vector.goalLicenseId >= goalCutoff) {
+      if (vector.doneSsnUpdate < 0.70 &&
+          (hasStateDivorceGuide ||
+              vector.goalSsn >= goalCutoff ||
+              vector.goalLicenseId >= goalCutoff)) {
+        addIfPresent('us_social_security_name_update');
+      }
+      if (vector.goalLicenseId >= goalCutoff) {
+        addIfPresent('${residenceState.code}_driver_license_name_update');
+      }
+    } else if (hasMarriageCert) {
+      if (vector.doneSsnUpdate < 0.70) {
         addIfPresent('us_social_security_name_update');
       }
       if (vector.goalLicenseId >= goalCutoff) {
         addIfPresent('${residenceState.code}_driver_license_name_update');
       }
     } else {
-      if (!hasCourtOrder && hasStateCourtGuide) {
+      final needsNameUpdateErrand =
+          vector.goalLicenseId >= goalCutoff ||
+          vector.goalSsn >= goalCutoff ||
+          vector.goalPassport >= goalCutoff ||
+          (vector.goalBirthCert >= goalCutoff &&
+              vector.missingDocsBarrier < barrierAutoOpenCutoff);
+      final needsCourtNameChange =
+          vector.goalLegalName >= goalCutoff || needsNameUpdateErrand;
+
+      if (!hasCourtOrder && hasStateCourtGuide && needsCourtNameChange) {
         addIfPresent('${residenceState.code}_adult_name_change');
       }
       if (vector.goalSsn >= goalCutoff ||
@@ -305,6 +334,11 @@ final class RouteAssembler {
             ((vector.goalLegalName >= goalCutoff &&
                     !hasCourtOrder &&
                     !hasDivorceDecree &&
+                    !hasMarriageCert &&
+                    !hasStateCourtGuide) ||
+                (vector.goalBirthCert >= goalCutoff &&
+                    !hasCourtOrder &&
+                    !hasDivorceDecree &&
                     !hasStateCourtGuide) ||
                 (vector.goalLicenseId >= goalCutoff && !hasStateLicenseGuide) ||
                 (hasDivorceDecree && !hasStateDivorceGuide))) ||
@@ -329,12 +363,12 @@ final class RouteAssembler {
       );
     }
 
-    final capped = orderedCards.take(3).toList();
-    final stepToday = capped.first;
-    final parked = capped.skip(1).toList();
+    final stepToday = orderedCards.first;
+    final parked = orderedCards.skip(1).toList();
 
     final notes = <String>[
       if (hasDivorceDecree) 'skipped court petition via divorce decree',
+      if (hasMarriageCert) 'skipped court petition via marriage certificate',
       if (hasCourtOrder) 'skipped court petition (order already signed)',
       if (birthState != null &&
           birthState != residenceState &&
@@ -349,7 +383,7 @@ final class RouteAssembler {
     return RoutePassResolution(
       vector: vector,
       routingReason:
-          'Assembled ${capped.length}-step Route Pass (${notes.isEmpty ? "standard order" : notes.join(", ")}).',
+          'Assembled ${orderedCards.length}-step Route Pass (${notes.isEmpty ? "standard order" : notes.join(", ")}).',
       residenceState: residenceState,
       birthState: birthState,
       stepToday: stepToday,

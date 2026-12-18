@@ -1,0 +1,40 @@
+name: Official link check
+
+on:
+  pull_request:
+    paths:
+      - 'routes/**'
+      - 'packages/civicdesk_ui/**'
+  schedule:
+    - cron: '23 11 * * 3'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: link-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  links:
+    name: Verify official card and UI HTTPS links
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Dart 3.14 (via Flutter 3.50.3)
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
+
+      - name: Check HTTP status of official card and UI links
+        run: |
+          dart pub get
+          dart run civicdesk_watch:watch --cards routes --links-only --ui-file packages/civicdesk_ui/lib/src/pages.dart

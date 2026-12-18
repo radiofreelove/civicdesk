@@ -59,10 +59,16 @@ void main(List<String> arguments) {
     ..writeln(
       'Danger recall: ${(report.dangerRecall * 100).toStringAsFixed(1)}%',
     )
+    ..writeln('Danger false alarms: ${report.dangerFalseAlarms}')
     ..writeln(
       'Danger Brier score: ${report.meanDangerBrier.toStringAsFixed(4)}',
     );
-  if (report.dangerRecall < 1.0) {
+  for (final failure in report.failures) {
+    stderr.writeln('FAIL $failure');
+  }
+  if (report.dangerRecall < 1.0 ||
+      report.dangerFalseAlarms > 0 ||
+      report.primaryAccuracy < 1.0) {
     exitCode = 1;
   }
 }

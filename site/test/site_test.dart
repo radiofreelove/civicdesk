@@ -84,6 +84,14 @@ void main() {
         expect(doc.querySelectorAll('h1').length, equals(1));
         expect(doc.querySelector('main#main-content'), isNotNull);
       }
+
+      final sitemapXml = File(p.join(tempOut.path, 'sitemap.xml'))
+          .readAsStringSync();
+      final cards = loadRouteCards(p.join(root, 'routes'));
+      final expectedMaxDate = cards
+          .map((c) => c.lastChecked)
+          .reduce((a, b) => a.compareTo(b) >= 0 ? a : b);
+      expect(sitemapXml, contains('<lastmod>$expectedMaxDate</lastmod>'));
     },
   );
 }

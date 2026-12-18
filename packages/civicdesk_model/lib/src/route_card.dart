@@ -12,6 +12,7 @@ final class CardContactChannel {
     required this.type,
     required this.label,
     required this.value,
+    this.smsBody,
   });
 
   factory CardContactChannel.fromJson(Map<String, Object?> json) {
@@ -19,17 +20,20 @@ final class CardContactChannel {
       type: ContactChannelType.parse(_requireString(json, 'type')),
       label: _requireString(json, 'label'),
       value: _requireString(json, 'value'),
+      smsBody: _optionalString(json, 'sms_body'),
     );
   }
 
   final ContactChannelType type;
   final String label;
   final String value;
+  final String? smsBody;
 
   Map<String, Object?> toJson() => {
     'type': type.id,
     'label': label,
     'value': value,
+    if (smsBody != null) 'sms_body': smsBody,
   };
 }
 
@@ -120,6 +124,8 @@ final class RouteCard {
     required this.privacyAndSafetyGuidance,
     required this.beforeYouStartItems,
     required this.contactChannels,
+    this.missingDocumentsGuidance,
+    this.hasFeeWaiver,
     this.allowedOfficialTerms = const [],
     this.prerequisites = const [],
     this.assertions = const [],
@@ -164,6 +170,11 @@ final class RouteCard {
         'contact_channels',
         CardContactChannel.fromJson,
       ),
+      missingDocumentsGuidance: _optionalString(
+        json,
+        'missing_documents_guidance',
+      ),
+      hasFeeWaiver: _optionalBool(json, 'has_fee_waiver'),
       allowedOfficialTerms: _optionalStringList(json, 'allowed_official_terms'),
       prerequisites: [
         for (final raw in _optionalStringList(json, 'prerequisites'))
@@ -197,6 +208,8 @@ final class RouteCard {
   final String privacyAndSafetyGuidance;
   final List<String> beforeYouStartItems;
   final List<CardContactChannel> contactChannels;
+  final String? missingDocumentsGuidance;
+  final bool? hasFeeWaiver;
   final List<String> allowedOfficialTerms;
   final List<PrerequisiteId> prerequisites;
   final List<CardAssertion> assertions;
@@ -204,6 +217,15 @@ final class RouteCard {
 
   /// Canonical relative web path on civicdesk.net.
   String get routePath => '/${state.code}/$slug/';
+
+  /// Whether the "Can I ask for a fee waiver?" drawer should be shown.
+  bool get showFeeWaiverDrawer {
+    if (hasFeeWaiver != null) {
+      return hasFeeWaiver!;
+    }
+    return service != CivicServiceId.crisisSupport &&
+        id != 'us_national_safety_support';
+  }
 
   /// Computes a deterministic SHA-256 hex digest of this card's JSON payload.
   String contentDigest() {
@@ -231,6 +253,9 @@ final class RouteCard {
     'privacy_and_safety_guidance': privacyAndSafetyGuidance,
     'before_you_start_items': beforeYouStartItems,
     'contact_channels': [for (final c in contactChannels) c.toJson()],
+    if (missingDocumentsGuidance != null)
+      'missing_documents_guidance': missingDocumentsGuidance,
+    if (hasFeeWaiver != null) 'has_fee_waiver': hasFeeWaiver,
     'allowed_official_terms': allowedOfficialTerms,
     'prerequisites': [for (final p in prerequisites) p.id],
     'assertions': [for (final a in assertions) a.toJson()],
@@ -246,10 +271,35 @@ String _requireString(Map<String, Object?> map, String key) {
   return value;
 }
 
+String? _optionalString(Map<String, Object?> map, String key) {
+  final value = map[key];
+  if (value == null) {
+    return null;
+  }
+  if (value is! String) {
+    throw FormatException('Expected string field "$key".');
+  }
+  if (value.trim().isEmpty) {
+    return null;
+  }
+  return value;
+}
+
 bool _requireBool(Map<String, Object?> map, String key) {
   final value = map[key];
   if (value is! bool) {
     throw FormatException('Missing boolean field "$key".');
+  }
+  return value;
+}
+
+bool? _optionalBool(Map<String, Object?> map, String key) {
+  final value = map[key];
+  if (value == null) {
+    return null;
+  }
+  if (value is! bool) {
+    throw FormatException('Expected boolean field "$key".');
   }
   return value;
 }

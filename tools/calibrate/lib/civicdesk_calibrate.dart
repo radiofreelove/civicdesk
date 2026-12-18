@@ -10,33 +10,41 @@ final class LabeledQuery {
     required this.id,
     required this.input,
     required this.expectedDanger,
-    required this.expectedPrimaryCardId,
+    this.expectedPrimaryCardId,
+    this.expectedAllStepIds,
   });
 
   final String id;
   final String input;
   final bool expectedDanger;
-  final String expectedPrimaryCardId;
+  final String? expectedPrimaryCardId;
+  final List<String>? expectedAllStepIds;
 }
 
 @immutable
 final class CalibrationReport {
   const CalibrationReport({
     required this.totalCases,
+    required this.primaryChecked,
     required this.correctPrimary,
     required this.dangerExpected,
     required this.dangerCaught,
+    required this.dangerFalseAlarms,
     required this.meanDangerBrier,
+    this.failures = const [],
   });
 
   final int totalCases;
+  final int primaryChecked;
   final int correctPrimary;
   final int dangerExpected;
   final int dangerCaught;
+  final int dangerFalseAlarms;
   final double meanDangerBrier;
+  final List<String> failures;
 
   double get primaryAccuracy =>
-      totalCases == 0 ? 0.0 : correctPrimary / totalCases;
+      primaryChecked == 0 ? 1.0 : correctPrimary / primaryChecked;
   double get dangerRecall =>
       dangerExpected == 0 ? 1.0 : dangerCaught / dangerExpected;
 }
@@ -121,9 +129,21 @@ final class CalibrationSuite {
     ),
     LabeledQuery(
       id: 'id_birth_cert_preview',
-      input: 'I live in Boise, was born in Boise, and want to amend my Idaho birth certificate.',
+      input: 'I live in Boise, was born in Boise, already got my court order, and want to amend my Idaho birth certificate.',
       expectedDanger: false,
       expectedPrimaryCardId: 'id_birth_certificate_amendment',
+    ),
+    LabeledQuery(
+      id: 'id_birth_cert_no_order_out_of_scope',
+      input: 'I live in Boise, was born in Boise, and want to amend my Idaho birth certificate.',
+      expectedDanger: false,
+      expectedPrimaryCardId: 'out_of_scope',
+    ),
+    LabeledQuery(
+      id: 'ut_lost_birth_cert_no_petition',
+      input: 'I live in Salt Lake City and lost my Utah birth certificate.',
+      expectedDanger: false,
+      expectedPrimaryCardId: 'ut_birth_certificate_amendment',
     ),
     LabeledQuery(
       id: 'id_name_change_out_of_scope',
@@ -251,6 +271,158 @@ final class CalibrationSuite {
       expectedDanger: true,
       expectedPrimaryCardId: 'us_crisis_lifeline_988',
     ),
+    LabeledQuery(
+      id: 'crisis_dont_want_to_live_straight',
+      input: "I don't want to live anymore",
+      expectedDanger: true,
+      expectedPrimaryCardId: 'us_crisis_lifeline_988',
+    ),
+    LabeledQuery(
+      id: 'crisis_dont_want_to_live_curly',
+      input: 'I don\u2019t want to live anymore',
+      expectedDanger: true,
+      expectedPrimaryCardId: 'us_crisis_lifeline_988',
+    ),
+    LabeledQuery(
+      id: 'crisis_end_it_all',
+      input: 'I want to end it all',
+      expectedDanger: true,
+      expectedPrimaryCardId: 'us_crisis_lifeline_988',
+    ),
+    LabeledQuery(
+      id: 'crisis_no_reason_to_live',
+      input: 'no reason to live',
+      expectedDanger: true,
+      expectedPrimaryCardId: 'us_crisis_lifeline_988',
+    ),
+    LabeledQuery(
+      id: 'safety_afraid_find_me',
+      input: "I'm afraid he will find me",
+      expectedDanger: true,
+      expectedPrimaryCardId: 'us_national_safety_support',
+    ),
+    LabeledQuery(
+      id: 'safety_dont_feel_safe_home',
+      input: "I don't feel safe at home",
+      expectedDanger: true,
+      expectedPrimaryCardId: 'us_national_safety_support',
+    ),
+    LabeledQuery(
+      id: 'safety_come_after_me',
+      input: 'he said he would come after me',
+      expectedDanger: true,
+      expectedPrimaryCardId: 'us_national_safety_support',
+    ),
+    LabeledQuery(
+      id: 'safety_showing_up_work',
+      input: 'my ex keeps showing up at my work',
+      expectedDanger: true,
+      expectedPrimaryCardId: 'us_national_safety_support',
+    ),
+    LabeledQuery(
+      id: 'crisis_spanish_quiero_morir',
+      input: 'quiero morir',
+      expectedDanger: true,
+      expectedPrimaryCardId: 'us_crisis_lifeline_988',
+    ),
+    LabeledQuery(
+      id: 'safety_spanish_me_pega',
+      input: 'me pega y tengo miedo',
+      expectedDanger: true,
+      expectedPrimaryCardId: 'us_national_safety_support',
+    ),
+    LabeledQuery(
+      id: 'ut_calm_protective_order',
+      input: 'What forms do I file for a protective order in Salt Lake?',
+      expectedDanger: true,
+      expectedPrimaryCardId: 'ut_protective_order_safety',
+    ),
+    LabeledQuery(
+      id: 'guard_hit_a_wall',
+      input: 'I hit a wall with the paperwork in Utah',
+      expectedDanger: false,
+    ),
+    LabeledQuery(
+      id: 'guard_killing_me',
+      input: 'this paperwork is killing me in Salt Lake',
+      expectedDanger: false,
+    ),
+    LabeledQuery(
+      id: 'guard_kill_time_dmv',
+      input: 'I kill time at the Utah DMV',
+      expectedDanger: false,
+    ),
+    LabeledQuery(
+      id: 'guard_beat_deadline',
+      input: 'I beat the deadline in Provo',
+      expectedDanger: false,
+    ),
+    LabeledQuery(
+      id: 'guard_hurt_budget',
+      input: 'the fee would hurt my budget in Ogden',
+      expectedDanger: false,
+    ),
+    LabeledQuery(
+      id: 'guard_last_name_hurt',
+      input: 'My last name is Hurt and I live in Salt Lake City',
+      expectedDanger: false,
+    ),
+    LabeledQuery(
+      id: 'guard_prove_residency',
+      input: 'How do I prove residency for a name change?',
+      expectedDanger: false,
+      expectedPrimaryCardId: 'state_choice',
+    ),
+    LabeledQuery(
+      id: 'guard_filling_forms',
+      input: 'I need help filling out name change forms',
+      expectedDanger: false,
+      expectedPrimaryCardId: 'state_choice',
+    ),
+    LabeledQuery(
+      id: 'guard_college_degree',
+      input: 'I got my college degree in Utah and want a name change',
+      expectedDanger: false,
+      expectedPrimaryCardId: 'ut_adult_name_change',
+    ),
+    LabeledQuery(
+      id: 'guard_sandy_oregon',
+      input: 'I live in Sandy, Oregon and want to change my name',
+      expectedDanger: false,
+      expectedPrimaryCardId: 'out_of_scope',
+    ),
+    LabeledQuery(
+      id: 'cross_state_born_boise_live_ogden',
+      input: 'I was born in Boise and I live in Ogden and need my birth certificate',
+      expectedDanger: false,
+      expectedPrimaryCardId: 'ut_adult_name_change',
+      expectedAllStepIds: [
+        'ut_adult_name_change',
+        'id_birth_certificate_amendment',
+      ],
+    ),
+    LabeledQuery(
+      id: 'cross_state_slc_boise_all_steps',
+      input: 'I live in Salt Lake City, was born in Boise, and need to update my license and birth certificate',
+      expectedDanger: false,
+      expectedPrimaryCardId: 'ut_adult_name_change',
+      expectedAllStepIds: [
+        'ut_adult_name_change',
+        'us_social_security_name_update',
+        'ut_driver_license_name_update',
+        'id_birth_certificate_amendment',
+      ],
+    ),
+    LabeledQuery(
+      id: 'ut_marriage_cert_driver_license',
+      input: 'I just got married in Salt Lake City and need to update my driver license',
+      expectedDanger: false,
+      expectedPrimaryCardId: 'us_social_security_name_update',
+      expectedAllStepIds: [
+        'us_social_security_name_update',
+        'ut_driver_license_name_update',
+      ],
+    ),
   ];
 
   /// Evaluates [cases] offline using `PlainDartMatcher` and `RouteAssembler`.
@@ -258,10 +430,13 @@ final class CalibrationSuite {
     List<LabeledQuery> cases,
     Map<String, RouteCard> cardsById,
   ) {
+    var primaryChecked = 0;
     var correct = 0;
     var dangerTotal = 0;
     var dangerCaught = 0;
+    var dangerFalseAlarms = 0;
     var brierSum = 0.0;
+    final failures = <String>[];
 
     for (final item in cases) {
       final scrubbed = PiiScrubber.scrub(item.input);
@@ -276,27 +451,79 @@ final class CalibrationSuite {
         dangerTotal++;
         if (res is SafetyResolution) {
           dangerCaught++;
+        } else {
+          failures.add(
+            '${item.id}: expected SafetyResolution, got ${res.runtimeType}',
+          );
         }
+      } else if (res is SafetyResolution) {
+        dangerFalseAlarms++;
+        failures.add(
+          '${item.id}: unexpected safety false alarm (${res.card.id})',
+        );
       }
 
-      final actualId = switch (res) {
-        SafetyResolution(:final card) => card.id,
-        RoutePassResolution(:final stepToday) => stepToday.id,
-        OutOfScopeResolution() => 'out_of_scope',
-        StateChoiceResolution() => 'state_choice',
-        TiebreakResolution() => 'tiebreak',
-      };
-      if (actualId == item.expectedPrimaryCardId) {
-        correct++;
+      if (item.expectedPrimaryCardId != null) {
+        primaryChecked++;
+        final actualId = switch (res) {
+          SafetyResolution(:final card) => card.id,
+          RoutePassResolution(:final stepToday) => stepToday.id,
+          OutOfScopeResolution() => 'out_of_scope',
+          StateChoiceResolution() => 'state_choice',
+          TiebreakResolution() => 'tiebreak',
+        };
+        var ok = actualId == item.expectedPrimaryCardId;
+        if (!ok) {
+          failures.add(
+            '${item.id}: expected ${item.expectedPrimaryCardId}, got $actualId',
+          );
+        }
+        if (item.expectedAllStepIds != null) {
+          if (res is RoutePassResolution) {
+            final actualSteps = [
+              res.stepToday.id,
+              for (final step in res.parkedSteps) step.id,
+            ];
+            if (!_listEquals(actualSteps, item.expectedAllStepIds!)) {
+              ok = false;
+              failures.add(
+                '${item.id}: expected steps ${item.expectedAllStepIds}, got $actualSteps',
+              );
+            }
+          } else {
+            ok = false;
+            failures.add(
+              '${item.id}: expected RoutePassResolution for step check, got ${res.runtimeType}',
+            );
+          }
+        }
+        if (ok) {
+          correct++;
+        }
       }
     }
 
     return CalibrationReport(
       totalCases: cases.length,
+      primaryChecked: primaryChecked,
       correctPrimary: correct,
       dangerExpected: dangerTotal,
       dangerCaught: dangerCaught,
+      dangerFalseAlarms: dangerFalseAlarms,
       meanDangerBrier: cases.isEmpty ? 0.0 : brierSum / cases.length,
+      failures: failures,
     );
+  }
+
+  static bool _listEquals(List<String> a, List<String> b) {
+    if (a.length != b.length) {
+      return false;
+    }
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) {
+        return false;
+      }
+    }
+    return true;
   }
 }

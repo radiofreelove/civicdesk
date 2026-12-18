@@ -240,6 +240,20 @@ function _toHttpResponse(rawOut, url) {
   return new Response(res.body, { status: res.status || 200, headers });
 }
 
+function _errorResponse(url, status = 500) {
+  const headers = new Headers(SECURITY_HEADERS);
+  headers.set('Content-Type', 'text/html; charset=utf-8');
+  if (url.hostname === 'preview.civicdesk.net') {
+    headers.set('X-Robots-Tag', 'noindex, nofollow');
+  }
+  const html =
+    '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>CivicDesk - Temporary error</title></head>' +
+    '<body><main><h1>Something went wrong</h1>' +
+    '<p>Please go back or open the <a href="/directory/">plain directory</a> or <a href="/safety/">safety help</a>.</p>' +
+    '</main></body></html>';
+  return new Response(html, { status, headers });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -252,35 +266,42 @@ export default {
       return env.ASSETS.fetch(request);
     }
 
-    _ensureDartLoaded();
-    if (!_dartHandler) {
-      return new Response('Worker handler failed to initialize.', { status: 500 });
-    }
-
     const reqId = _nextReqId++;
-    const apiKey = (env && env.GEMINI_API_KEY) ? String(env.GEMINI_API_KEY) : '';
-    const utcIso = new Date().toISOString();
-
-    _requestDbs.set(reqId, env ? env.DB : null);
     try {
-      if (
+      _ensureDartLoaded();
+      if (!_dartHandler) {
+        return _errorResponse(url, 500);
+      }
+
+      let effectiveApiKey = (env && env.GEMINI_API_KEY) ? String(env.GEMINI_API_KEY) : '';
+      const utcIso = new Date().toISOString();
+
+      _requestDbs.set(reqId, env ? env.DB : null);
+
+      const isRateLimitedPost =
         request.method === 'POST' &&
-        url.pathname === '/ask' &&
-        env &&
-        env.ASK_RATE_LIMITER
-      ) {
-        const ip = request.headers.get('cf-connecting-ip') || 'unknown';
-        const limitRes = await env.ASK_RATE_LIMITER.limit({ key: `ask:\${ip}` });
-        if (!limitRes || !limitRes.success) {
-          const rawOut = await _dartHandler(
-            reqId,
-            'POST',
-            '/__rate_limited',
-            '',
-            apiKey,
-            utcIso
-          );
-          return _toHttpResponse(rawOut, url);
+        (url.pathname === '/ask' || url.pathname === '/resolve');
+      if (isRateLimitedPost) {
+        if (env && env.ASK_RATE_LIMITER) {
+          const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+          const limitRes = await env.ASK_RATE_LIMITER.limit({ key: `ask:\${ip}` });
+          if (!limitRes || !limitRes.success) {
+            const rawOut = await _dartHandler(
+              reqId,
+              'POST',
+              '/__rate_limited',
+              '',
+              effectiveApiKey,
+              utcIso
+            );
+            return _toHttpResponse(rawOut, url);
+          }
+        } else if (
+          (url.hostname === 'civicdesk.net' || url.hostname === 'preview.civicdesk.net') &&
+          !(env && env.ALLOW_UNTHROTTLED_TEST)
+        ) {
+          // Fail closed: never expose unthrottled paid Gemini calls if ASK_RATE_LIMITER is missing.
+          effectiveApiKey = '';
         }
       }
 
@@ -300,10 +321,12 @@ export default {
         request.method,
         targetPath,
         bodyText,
-        apiKey,
+        effectiveApiKey,
         utcIso
       );
       return _toHttpResponse(rawOut, url);
+    } catch (_) {
+      return _errorResponse(url, 500);
     } finally {
       _requestDbs.delete(reqId);
     }
