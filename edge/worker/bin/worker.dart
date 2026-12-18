@@ -109,7 +109,7 @@ Future<String> _routeAsync(
       CivicPages.buildFrontDoorDocument(
         stylesheetHref: embeddedStylesheetPath,
         infoNoticeTitle: 'Previous answers are not saved in the link',
-        infoNotice: 'CivicDesk keeps your question private and never stores it in the URL. Ask again below or browse the plain directory.',
+        infoNotice: 'CivicDesk keeps your question private and never stores it in the URL. Ask again below or browse guides by state.',
       ),
     );
   }
@@ -144,7 +144,7 @@ Future<String> _routeAsync(
         CivicPages.buildFrontDoorDocument(
           stylesheetHref: embeddedStylesheetPath,
           theme: theme,
-          errorNotice: 'Type a short sentence about what you need, or browse the plain directory.',
+          errorNotice: 'Type a short sentence about what you need, or browse guides by state.',
         ),
       );
     }

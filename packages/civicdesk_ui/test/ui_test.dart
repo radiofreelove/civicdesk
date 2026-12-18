@@ -91,6 +91,46 @@ void main() {
       expect(frontHtml, contains('form="ask-form"'));
       expect(frontHtml, contains('Leave this site fast'));
       expect(frontHtml, contains('href="/privacy/"'));
+      expect(
+        frontHtml,
+        contains(
+          '<h1 class="display-title"><label for="question-input">How can we help?</label></h1>',
+        ),
+      );
+      expect(
+        frontHtml,
+        contains(
+          'Include your state and what you need to update, in your own words. Leave out names, birthdays, case numbers, and addresses.',
+        ),
+      );
+      expect(
+        frontHtml,
+        contains(
+          'placeholder="Example: I live in Utah, was born in Idaho, and need to update my license and birth certificate."',
+        ),
+      );
+      expect(
+        frontHtml,
+        contains(
+          '<p class="body-sm form-caption">CivicDesk saves nothing. Scrubbed notes go to Google for routing, where brief abuse logs apply.</p>',
+        ),
+      );
+      expect(
+        frontHtml,
+        contains('Not legal advice. Every guide is written by humans.'),
+      );
+      expect(frontHtml, contains('Guides by state'));
+      expect(frontHtml, contains('Safety and 988 help'));
+      expect(frontHtml, contains('How it works'));
+      expect(frontHtml, contains('>Privacy</a>'));
+      expect(frontHtml, isNot(contains('brand-tagline')));
+      expect(frontHtml, isNot(contains('privacy-strip')));
+      expect(frontHtml, isNot(contains('Describe your situation')));
+      expect(frontHtml, isNot(contains('Browse plain directory')));
+      expect(frontHtml, isNot(contains('Covers Utah guides')));
+      expect(frontHtml, isNot(contains('Independent public-interest rules')));
+      expect('href="/directory/"'.allMatches(frontHtml).length, equals(1));
+      expect('href="/privacy/"'.allMatches(frontHtml).length, equals(1));
       expect(CopyRules.checkDyslexiaHtml('front.html', frontHtml), isEmpty);
 
       final passHtml = renderHtmlDocument(

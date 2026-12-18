@@ -249,7 +249,7 @@ function _errorResponse(url, status = 500) {
   const html =
     '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>CivicDesk - Temporary error</title></head>' +
     '<body><main><h1>Something went wrong</h1>' +
-    '<p>Please go back or open the <a href="/directory/">plain directory</a> or <a href="/safety/">safety help</a>.</p>' +
+    '<p>Please go back or open <a href="/directory/">guides by state</a> or <a href="/safety/">safety help</a>.</p>' +
     '</main></body></html>';
   return new Response(html, { status, headers });
 }
