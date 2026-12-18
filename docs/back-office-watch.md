@@ -13,7 +13,7 @@ Runs every Monday via `.github/workflows/watch.yml` (and on PRs/weekly via `.git
 
 ## 2. Calibration lab (`tools/calibrate`)
 
-Fixed cutoffs (`danger >= 0.20`, `state >= 0.80`, `goal >= 0.60`, `done_court_order in [0.20, 0.70)`, `done_marriage_cert >= 0.70`) are tested against 60 labeled edge cases (typos, apostrophe variants, Spanish crisis phrases, false-alarm idioms, fuzzy-collision words, cross-state birth certificates, marriage certificates, and divorce decrees):
+Fixed cutoffs (`danger >= 0.20`, `state >= 0.80`, `goal >= 0.60`, `done_court_order in [0.20, 0.70)`, `done_marriage_cert >= 0.70`) are tested against 69 labeled edge cases (typos, apostrophe variants, Spanish crisis phrases, false-alarm idioms, fuzzy-collision words, cross-state birth certificates, marriage certificates, and divorce decrees):
 
 ```sh
 dart run civicdesk_calibrate:calibrate --cards routes

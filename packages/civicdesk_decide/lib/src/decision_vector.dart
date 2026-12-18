@@ -243,6 +243,39 @@ final class DecisionVector {
     );
   }
 
+  /// Returns a copy with safety triggers cleared after the visitor explicitly confirms
+  /// their note is not about safety, so follow-up screens never loop back to safety help.
+  DecisionVector withoutSafetyTrigger() {
+    return DecisionVector(
+      residenceState: residenceState,
+      birthState: birthState,
+      languageChoice: languageChoice,
+      languageConfidence: languageConfidence,
+      immediateDanger: 0.0,
+      selfHarmCrisis: 0.0,
+      aboutChild: aboutChild,
+      goalLegalName: goalLegalName,
+      goalLicenseId: goalLicenseId,
+      goalBirthCert: goalBirthCert,
+      goalSsn: goalSsn,
+      goalPassport: goalPassport,
+      goalProtectiveOrder: 0.0,
+      doneCourtOrder: doneCourtOrder,
+      doneDivorceDecree: doneDivorceDecree,
+      doneMarriageCert: doneMarriageCert,
+      doneSsnUpdate: doneSsnUpdate,
+      feeBarrier: feeBarrier,
+      privacyPubFear: privacyPubFear,
+      missingDocsBarrier: missingDocsBarrier,
+      overwhelmScore: overwhelmScore,
+      overwhelmConfidence: overwhelmConfidence,
+      blockedBySafety: false,
+      usedFallback: usedFallback,
+      fallbackReason: fallbackReason,
+      sourceNote: sourceNote,
+    );
+  }
+
   /// Serializes ONLY numeric probabilities and enum codes (never visitor text)
   /// so stateless follow-up forms (`POST /resolve`) avoid re-calling Gemini.
   String toCompactToken() {

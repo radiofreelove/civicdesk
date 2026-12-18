@@ -410,8 +410,12 @@ void main() {
         secondaryCard: crisisCard,
         isSelfHarmCrisis: false,
         isSpanish: true,
+        vectorToken: 'mock_token_123',
       ),
     );
+    expect(dvSafetyHtml, contains('name="step" value="skip_safety"'));
+    expect(dvSafetyHtml, contains('name="vec" value="mock_token_123"'));
+    expect(dvSafetyHtml, contains('Show my guide (this is not about safety)'));
     expect(
       dvSafetyHtml,
       contains(
@@ -715,6 +719,7 @@ void main() {
         secondaryCard: sampleCrisis,
         isSelfHarmCrisis: false,
         resolvedState: CivicState.ut,
+        vectorToken: 'mock_token_123',
       ),
       'safety_crisis': CivicPages.buildSafetyDocument(
         stylesheetHref: '/styles.css',

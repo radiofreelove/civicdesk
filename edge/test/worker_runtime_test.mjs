@@ -472,6 +472,43 @@ function makeMockD1(
       'noindex, nofollow',
     );
     assert.ok(!(await errorBoundaryRes.text()).includes('<script'));
+
+    // Dynamic safety screen includes one-tap skip_safety bypass that clears danger flags cleanly.
+    const safetyAskRes = await worker.fetch(
+      new Request('https://civicdesk.net/ask', {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          question: 'I need a name change in Salt Lake and my husband scares me',
+        }).toString(),
+      }),
+      { DB: db, ASK_RATE_LIMITER: allowLimiter },
+      {},
+    );
+    assert.equal(safetyAskRes.status, 200);
+    const safetyHtml = await safetyAskRes.text();
+    assert.match(safetyHtml, /Your safety comes first/);
+    assert.match(safetyHtml, /name="step" value="skip_safety"/);
+    const safetyVecMatch = safetyHtml.match(/name="vec" value="([^"]+)"/);
+    assert.ok(safetyVecMatch, 'Expected vec token on dynamic safety screen');
+
+    const skipRes = await worker.fetch(
+      new Request('https://civicdesk.net/resolve', {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          vec: safetyVecMatch[1],
+          step: 'skip_safety',
+          theme: 'auto',
+        }).toString(),
+      }),
+      { DB: db, ASK_RATE_LIMITER: allowLimiter },
+      {},
+    );
+    assert.equal(skipRes.status, 200);
+    const skipHtml = await skipRes.text();
+    assert.match(skipHtml, /Ask the Utah district court for a name change order/);
+    assert.ok(!skipHtml.includes('Your safety comes first'));
   } finally {
     globalThis.fetch = origFetch;
   }

@@ -828,6 +828,7 @@ final class CivicPages {
     CivicState? resolvedState,
     bool isStaticHub = false,
     bool isSpanish = false,
+    String? vectorToken,
     CivicThemeMode theme = CivicThemeMode.auto,
   }) {
     final headline = isSelfHarmCrisis
@@ -906,6 +907,40 @@ final class CivicPages {
             ),
           ],
         ),
+        if (!isStaticHub && vectorToken != null && vectorToken.isNotEmpty)
+          _el(
+            'form',
+            cls: 'section-block',
+            attrs: {'method': 'post', 'action': '/resolve'},
+            children: [
+              _el(
+                'input',
+                attrs: {'type': 'hidden', 'name': 'vec', 'value': vectorToken},
+              ),
+              _el(
+                'input',
+                attrs: {
+                  'type': 'hidden',
+                  'name': 'step',
+                  'value': 'skip_safety',
+                },
+              ),
+              _el(
+                'input',
+                attrs: {
+                  'type': 'hidden',
+                  'name': 'theme',
+                  'value': theme.value,
+                },
+              ),
+              _el(
+                'button',
+                cls: 'btn-secondary',
+                attrs: {'type': 'submit'},
+                children: [_t('Show my guide (this is not about safety)')],
+              ),
+            ],
+          ),
         _renderCardPanel(
           card: card,
           openFeeWaiver: false,

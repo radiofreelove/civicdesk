@@ -914,5 +914,53 @@ void main() {
         );
       },
     );
+
+    test('withoutSafetyTrigger clears safety signals for one-tap bypass without losing civic goals', () {
+      const flagged = DecisionVector(
+        residenceState: StateDistribution(
+          utah: 0.96,
+          idaho: 0.01,
+          montana: 0.0,
+          wyoming: 0.0,
+          other: 0.02,
+          unclear: 0.01,
+        ),
+        birthState: StateDistribution.allUnclear,
+        languageChoice: 'english',
+        languageConfidence: 0.99,
+        immediateDanger: 0.92,
+        selfHarmCrisis: 0.85,
+        blockedBySafety: true,
+        aboutChild: 0.0,
+        goalLegalName: 0.9,
+        goalLicenseId: 0.0,
+        goalBirthCert: 0.0,
+        goalSsn: 0.0,
+        goalPassport: 0.0,
+        goalProtectiveOrder: 0.8,
+        doneCourtOrder: 0.0,
+        doneDivorceDecree: 0.0,
+        doneSsnUpdate: 0.0,
+        feeBarrier: 0.0,
+        privacyPubFear: 0.0,
+        missingDocsBarrier: 0.0,
+        overwhelmScore: 1,
+        overwhelmConfidence: 0.9,
+      );
+      final cleared = flagged.withoutSafetyTrigger();
+      expect(cleared.immediateDanger, equals(0.0));
+      expect(cleared.selfHarmCrisis, equals(0.0));
+      expect(cleared.goalProtectiveOrder, equals(0.0));
+      expect(cleared.blockedBySafety, isFalse);
+      final res = RouteAssembler.resolve(
+        vector: cleared,
+        cardsById: _sampleCatalog(),
+      );
+      expect(res, isA<RoutePassResolution>());
+      expect(
+        (res as RoutePassResolution).stepToday.id,
+        equals('ut_adult_name_change'),
+      );
+    });
   });
 }

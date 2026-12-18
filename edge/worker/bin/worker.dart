@@ -285,7 +285,8 @@ Future<String> _routeAsync(
       );
     }
 
-    if (stateOverride == null && courtAnswer == null) {
+    final skipSafety = form['step'] == 'skip_safety';
+    if (!skipSafety && stateOverride == null && courtAnswer == null) {
       return _htmlResponse(
         400,
         CivicPages.buildStateChoiceDocument(
@@ -302,7 +303,7 @@ Future<String> _routeAsync(
     }
 
     final resolution = RouteAssembler.resolve(
-      vector: vector,
+      vector: skipSafety ? vector.withoutSafetyTrigger() : vector,
       cardsById: cardsById,
       stateOverride: stateOverride,
       courtDoneOverride: courtAnswer,
@@ -352,6 +353,7 @@ String _resolutionResponse(RouteResolution resolution, CivicThemeMode theme) {
           isSelfHarmCrisis: isSelfHarmCrisis,
           resolvedState: resolvedState,
           isSpanish: resolution.isSpanish,
+          vectorToken: resolution.vector.toCompactToken(),
           theme: theme,
         ),
       );
