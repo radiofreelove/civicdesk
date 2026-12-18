@@ -37,13 +37,6 @@ final class CivicPages {
       '<polyline points="12 19 5 12 12 5"/>'
       '</svg>';
 
-  static const String _shieldLockSvg =
-      '<svg class="icon privacy-strip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-      '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'
-      '<rect x="9" y="11" width="6" height="5" rx="1"/>'
-      '<path d="M10 11V9a2 2 0 0 1 4 0v2"/>'
-      '</svg>';
-
   static const String _chevronSvg =
       '<svg class="icon drawer__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
       '<polyline points="6 9 12 15 18 9"/>'
@@ -171,13 +164,6 @@ final class CivicPages {
                               cls: 'brand-name',
                               children: [_t('CivicDesk')],
                             ),
-                            _el(
-                              'span',
-                              cls: 'brand-tagline',
-                              children: [
-                                _t('Independent public-interest rules'),
-                              ],
-                            ),
                           ],
                         ),
                         _el(
@@ -224,7 +210,7 @@ final class CivicPages {
                               cls: 'body-sm',
                               children: [
                                 _t(
-                                  'CivicDesk is not a law office. Humans write and review every guide card.',
+                                  'Not legal advice. Every guide is written by humans.',
                                 ),
                               ],
                             ),
@@ -237,7 +223,7 @@ final class CivicPages {
                                   'a',
                                   cls: 'text-link text-link--md',
                                   attrs: {'href': '/directory/'},
-                                  children: [_t('Plain directory')],
+                                  children: [_t('Guides by state')],
                                 ),
                                 _el(
                                   'a',
@@ -249,13 +235,13 @@ final class CivicPages {
                                   'a',
                                   cls: 'text-link text-link--md',
                                   attrs: {'href': '/how-it-works/'},
-                                  children: [_t('How CivicDesk works')],
+                                  children: [_t('How it works')],
                                 ),
                                 _el(
                                   'a',
                                   cls: 'text-link text-link--md',
                                   attrs: {'href': '/privacy/'},
-                                  children: [_t('Privacy details')],
+                                  children: [_t('Privacy')],
                                 ),
                               ],
                             ),
@@ -292,58 +278,15 @@ final class CivicPages {
     String? infoNoticeTitle,
     String? infoNotice,
   }) {
+    final hasError = errorNotice != null && errorNotice.isNotEmpty;
     return buildShell(
       title: 'CivicDesk - How can we help?',
-      description: 'Plain-language starting steps for Utah, Idaho birth record preview, and federal identity and safety guides.',
+      description: 'Plain-language starting steps for legal and government paperwork, safety help, and federal identity guides.',
       stylesheetHref: stylesheetHref,
       theme: theme,
       centerMain: true,
       activeFormId: 'ask-form',
       mainChildren: [
-        _el(
-          'div',
-          cls: 'page-intro',
-          children: [
-            _el('h1', cls: 'display-title', children: [_t('How can we help?')]),
-            _el(
-              'p',
-              cls: 'lead-copy',
-              children: [
-                _t(
-                  'Write what you need in your own words, however messy. We pick the one office to start with and park the rest for later.',
-                ),
-              ],
-            ),
-            _el(
-              'p',
-              cls: 'body-copy muted-copy',
-              children: [
-                _t(
-                  'Covers Utah guides, Idaho birth record preview, national safety contacts, Social Security, and passports.',
-                ),
-              ],
-            ),
-          ],
-        ),
-        if (infoNotice != null && infoNotice.isNotEmpty)
-          _noticeBanner(
-            title: infoNoticeTitle ?? 'Start a new question',
-            body: infoNotice,
-          ),
-        if (errorNotice != null && errorNotice.isNotEmpty)
-          _el(
-            'div',
-            cls: 'notice-banner notice-banner--error',
-            attrs: {'role': 'alert'},
-            children: [
-              _el(
-                'p',
-                cls: 'notice-banner__title',
-                children: [_t('Please add a few details first')],
-              ),
-              _el('p', cls: 'notice-banner__body', children: [_t(errorNotice)]),
-            ],
-          ),
         _el(
           'form',
           id: 'ask-form',
@@ -355,18 +298,46 @@ final class CivicPages {
               cls: 'field-group',
               children: [
                 _el(
-                  'label',
-                  cls: 'field-label',
-                  attrs: {'for': 'question-input'},
-                  children: [_t('Describe your situation')],
+                  'h1',
+                  cls: 'display-title',
+                  children: [
+                    _el(
+                      'label',
+                      attrs: {'for': 'question-input'},
+                      children: [_t('How can we help?')],
+                    ),
+                  ],
                 ),
+                if (infoNotice != null && infoNotice.isNotEmpty)
+                  _noticeBanner(
+                    title: infoNoticeTitle ?? 'Start a new question',
+                    body: infoNotice,
+                  ),
+                if (hasError)
+                  _el(
+                    'div',
+                    cls: 'notice-banner notice-banner--error',
+                    attrs: {'role': 'alert'},
+                    children: [
+                      _el(
+                        'p',
+                        cls: 'notice-banner__title',
+                        children: [_t('Please add a few details first')],
+                      ),
+                      _el(
+                        'p',
+                        cls: 'notice-banner__body',
+                        children: [_t(errorNotice)],
+                      ),
+                    ],
+                  ),
                 _el(
                   'p',
                   id: 'question-hint',
                   cls: 'field-hint',
                   children: [
                     _t(
-                      'Share your state and what you need to update. Do not enter your full name, birthday, address, or phone number.',
+                      'Include your state and what you need to update, in your own words. Leave out names, birthdays, case numbers, and addresses.',
                     ),
                   ],
                 ),
@@ -379,8 +350,9 @@ final class CivicPages {
                     'rows': '4',
                     'maxlength': '400',
                     'required': '',
+                    if (hasError) 'aria-invalid': 'true',
                     'aria-describedby': 'question-hint',
-                    'placeholder': 'Example: I live in Salt Lake City, was born in Boise, and need to update my license and birth certificate.',
+                    'placeholder': 'Example: I live in Utah, was born in Idaho, and need to update my license and birth certificate.',
                   },
                   children: [
                     if (initialQuestion.isNotEmpty) _t(initialQuestion),
@@ -398,38 +370,16 @@ final class CivicPages {
                   attrs: {'type': 'submit'},
                   children: [_t('Show my next step')],
                 ),
-                _el(
-                  'a',
-                  cls: 'text-link text-link--lg',
-                  attrs: {'href': '/directory/'},
-                  children: [
-                    _el('span', children: [_t('Browse plain directory')]),
-                    const UiRawSvg(_arrowForwardSvg),
-                  ],
-                ),
               ],
             ),
           ],
         ),
         _el(
-          'div',
-          cls: 'privacy-strip',
+          'p',
+          cls: 'body-sm form-caption',
           children: [
-            const UiRawSvg(_shieldLockSvg),
-            _el(
-              'p',
-              cls: 'body-sm',
-              children: [
-                _t(
-                  'We scrub personal details before calling Google Gemini Decision 2, and CivicDesk stores no questions. Google may briefly log API requests to stop abuse. ',
-                ),
-                _el(
-                  'a',
-                  cls: 'text-link text-link--md',
-                  attrs: {'href': '/privacy/'},
-                  children: [_t('Read privacy details')],
-                ),
-              ],
+            _t(
+              'CivicDesk saves nothing. Scrubbed notes go to Google for routing, where brief abuse logs apply.',
             ),
           ],
         ),
@@ -537,7 +487,7 @@ final class CivicPages {
                   'a',
                   cls: 'text-link text-link--md',
                   attrs: {'href': '/directory/'},
-                  children: [_t('Browse plain directory instead')],
+                  children: [_t('Browse guides by state instead')],
                 ),
               ],
             ),
@@ -800,7 +750,7 @@ final class CivicPages {
         _backLink(
           isStaticGuide ? '/directory/' : '/',
           isStaticGuide
-              ? 'Back to plain directory'
+              ? 'Back to guides by state'
               : 'Back to the one-box front door',
         ),
         if (!isStaticGuide && resolution.isSpanish) _spanishSupportBanner(),
@@ -893,7 +843,7 @@ final class CivicPages {
         _backLink(
           isStaticHub ? '/directory/' : '/',
           isStaticHub
-              ? 'Back to plain directory'
+              ? 'Back to guides by state'
               : 'Back to the one-box front door',
         ),
         if (!isStaticHub && isSpanish) _spanishSupportBanner(),
@@ -1005,7 +955,7 @@ final class CivicPages {
     );
   }
 
-  /// Plain directory listing all pre-written cards grouped by jurisdiction.
+  /// Directory listing all pre-written cards grouped by jurisdiction.
   static UiElement buildDirectoryDocument({
     required String stylesheetHref,
     required List<RouteCard> cards,
@@ -1024,8 +974,8 @@ final class CivicPages {
         .toList();
 
     return buildShell(
-      title: 'CivicDesk - Plain directory of official guides',
-      description: 'Browse every human-written CivicDesk guide by jurisdiction without calling AI.',
+      title: 'CivicDesk - Guides by state',
+      description: 'Browse every human-written CivicDesk guide by state without calling AI.',
       stylesheetHref: stylesheetHref,
       theme: theme,
       mainChildren: [
@@ -1034,11 +984,7 @@ final class CivicPages {
           'div',
           cls: 'page-intro page-intro--ruled',
           children: [
-            _el(
-              'h1',
-              cls: 'display-title',
-              children: [_t('Plain directory of official guides')],
-            ),
+            _el('h1', cls: 'display-title', children: [_t('Guides by state')]),
             _el(
               'p',
               cls: 'lead-copy',
@@ -1104,7 +1050,7 @@ final class CivicPages {
         ),
         _howSection(
           '3. Hard spend caps switch smoothly to built-in rules',
-          'If front-door API usage hits its monthly cap, or if the API is unreachable, CivicDesk switches smoothly to a built-in typo-tolerant matcher. The plain directory and safety pages always stay online.',
+          'If front-door API usage hits its monthly cap, or if the API is unreachable, CivicDesk switches smoothly to a built-in typo-tolerant matcher. The guides by state directory and safety pages always stay online.',
         ),
         _el(
           'div',
@@ -1209,7 +1155,7 @@ final class CivicPages {
               'a',
               cls: 'btn-primary',
               attrs: {'href': '/directory/'},
-              children: [_t('Browse plain directory with zero AI')],
+              children: [_t('Browse guides by state with zero AI')],
             ),
             _el(
               'a',
@@ -1279,7 +1225,7 @@ final class CivicPages {
               'a',
               cls: 'btn-primary',
               attrs: {'href': '/directory/'},
-              children: [_t('Browse plain directory')],
+              children: [_t('Browse guides by state')],
             ),
             _el(
               'a',
@@ -1315,7 +1261,7 @@ final class CivicPages {
               cls: 'lead-copy',
               children: [
                 _t(
-                  'We could not find that page. Return to the front door or pick a guide from the plain directory.',
+                  'We could not find that page. Return to the front door or pick a guide from guides by state.',
                 ),
               ],
             ),
@@ -1336,7 +1282,7 @@ final class CivicPages {
               cls: 'text-link text-link--lg',
               attrs: {'href': '/directory/'},
               children: [
-                _el('span', children: [_t('Browse plain directory')]),
+                _el('span', children: [_t('Browse guides by state')]),
                 const UiRawSvg(_arrowForwardSvg),
               ],
             ),

@@ -390,23 +390,6 @@ body {
   color: var(--cd-on-surface);
 }
 
-.brand-tagline {
-  display: none;
-  font-family: var(--font-body);
-  font-size: 13px;
-  line-height: 20px;
-  letter-spacing: 0.1px;
-  color: var(--cd-on-surface-variant);
-  border-left: 1px solid var(--cd-outline-variant);
-  padding-left: var(--gutter-sm);
-}
-
-@media (min-width: 640px) {
-  .brand-tagline {
-    display: inline;
-  }
-}
-
 .quick-exit-btn {
   display: inline-flex;
   align-items: center;
@@ -616,10 +599,19 @@ body {
   gap: var(--gutter-lg);
 }
 
+.display-title label {
+  display: block;
+  cursor: pointer;
+}
+
 .field-group {
   display: flex;
   flex-direction: column;
   gap: var(--gutter-sm);
+}
+
+.field-group .display-title {
+  margin-bottom: var(--gutter-xs);
 }
 
 .field-label {
@@ -647,11 +639,15 @@ body {
   background-color: var(--cd-surface-lowest);
   color: var(--cd-on-surface);
   font-family: var(--font-body);
-  font-size: 15px;
+  font-size: max(1rem, 1em);
   font-weight: 400;
   line-height: 24px;
   resize: vertical;
   transition: border-color var(--duration-state) ease-out;
+}
+
+.field-group .textarea-input {
+  margin-top: var(--gutter-xs);
 }
 
 .textarea-input::placeholder {
@@ -670,6 +666,10 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: var(--gutter-md);
+}
+
+.form-caption {
+  margin-top: var(--gutter-md);
 }
 
 .btn-primary {
@@ -739,21 +739,6 @@ body {
 
 .btn-danger:hover {
   opacity: 0.9;
-}
-
-/* Privacy disclosure strip */
-.privacy-strip {
-  margin-top: var(--gutter-xl);
-  padding-top: var(--gutter-lg);
-  border-top: 1px solid var(--cd-outline-variant);
-  display: flex;
-  align-items: flex-start;
-  gap: var(--gutter-sm);
-}
-
-.privacy-strip__icon {
-  margin-top: 2px;
-  color: var(--cd-on-surface-variant);
 }
 
 /* Hairline directory lists */
