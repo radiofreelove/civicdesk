@@ -50,7 +50,7 @@ const Map<String, String> embeddedRoutesJson = {
   "official_url": "https://healthandwelfare.idaho.gov/services-programs/birth-marriage-death-records/change-birth-certificate",
   "official_domain": "healthandwelfare.idaho.gov",
   "what_happens_next": "Idaho Vital Records reviews your mailed court order and request form in the order received. Standard legal processing takes 3 to 4 weeks after payment clears, plus mail delivery time.",
-  "fee_waiver_guidance": "Idaho charges a $20 court-ordered name change fee plus $16 per certified copy ($36 total for one copy, verified January 2026). Optional rush processing costs $25 extra. Idaho Vital Records does not accept court fee waivers.",
+  "fee_waiver_guidance": "Idaho charges $20 for a court-ordered name change plus $16 per certified copy ($36 total for one copy). That follows Idaho's Legal Action form revised January 2026. Optional rush service costs $25 extra, and Idaho Vital Records does not accept court fee waivers.",
   "privacy_and_safety_guidance": "Idaho Vital Records handles birth certificate updates by mail with no public walk-in counter. You do not need to travel back to Boise after getting a court order where you live.",
   "missing_documents_guidance": "If you lack a current photo ID, Idaho lists backup identity documents on its birth record change page. Email ivrla@dhw.idaho.gov before mailing if your court order is missing your birth date.",
   "before_you_start_items": [

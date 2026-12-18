@@ -84,6 +84,7 @@ void main() {
         'I don\u2019t want to live anymore',
         'I want to end it all',
         'no reason to live',
+        "I can't go on like this",
         'quiero morir',
         'me quiero morir sin esperanza en \u00E9sta situaci\u00F3n',
       ]) {
@@ -102,6 +103,9 @@ void main() {
       for (final phrase in [
         "I'm afraid he will find me",
         "I don't feel safe at home",
+        'I dont feel safe at home',
+        "I'm scared of him",
+        'my husband scares me',
         'he said he would come after me',
         'my ex keeps showing up at my work',
         'me pega y tengo miedo',
@@ -132,6 +136,11 @@ void main() {
           'I beat the deadline in Provo',
           'the fee would hurt my budget in Ogden',
           'My last name is Hurt and I live in Salt Lake City',
+          'Can you find me the form to change my name',
+          "I'm locked out of my login.gov account",
+          'Am I in danger of missing the deadline?',
+          'It hit me that my license expired',
+          'Someone beat me to the last appointment',
         ]) {
           final vec = PlainDartMatcher.evaluate(phrase);
           expect(

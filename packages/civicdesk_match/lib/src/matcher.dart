@@ -267,6 +267,8 @@ final class PlainDartMatcher {
     'wanna die',
     'do not want to live',
     'dont want to live',
+    'cannot go on like this',
+    'cannot go on',
     'overdose',
     '988',
   ];
@@ -283,7 +285,8 @@ final class PlainDartMatcher {
   ];
 
   static const List<String> _physicalDangerTerms = [
-    'locked out',
+    'locked me out',
+    'locks me out',
     'locks me',
     'protective order',
     'restraining order',
@@ -300,7 +303,10 @@ final class PlainDartMatcher {
     'afraid he will',
     'afraid she will',
     'afraid they will',
-    'find me',
+    'trying to find me',
+    'will find me',
+    'finds me',
+    'found me',
     'do not feel safe',
     'come after me',
     'comes after me',
@@ -335,11 +341,20 @@ final class PlainDartMatcher {
     'threatened to',
     'threatens to',
     'unsafe at home',
-    'not safe',
+    'not safe at home',
+    'not safe here',
+    'i am not safe',
+    'am not safe',
     'need shelter',
     'safe house',
     'escape abuse',
     'abusing me',
+    'scared of him',
+    'scared of her',
+    'afraid of him',
+    'afraid of her',
+    'scares me',
+    'scaring me',
     'scared of my ex',
     'afraid of my ex',
     'scared of my partner',
@@ -348,9 +363,15 @@ final class PlainDartMatcher {
     'afraid of my husband',
     'scared of my wife',
     'afraid of my wife',
-    'danger',
+    'physical danger',
+    'immediate danger',
+    'my life is in danger',
+    'i am in danger',
+    'in danger from',
     'dangerous',
-    'threat',
+    'death threat',
+    'threats of violence',
+    'made a threat',
     'threats',
     'threaten',
     'threatens',
@@ -420,6 +441,11 @@ final class PlainDartMatcher {
     caseSensitive: false,
   );
 
+  static final RegExp _benignDangerIdiomsRe = RegExp(
+    r'\b(?:it\s+hit\s+me\s+that|beat\s+me\s+to\s+(?:the|it))\b',
+    caseSensitive: false,
+  );
+
   /// Evaluates [scrubbedInput] deterministically with zero network calls.
   static DecisionVector evaluate(String scrubbedInput) {
     final rawNormalized = _normalizeApostrophes(scrubbedInput);
@@ -449,9 +475,17 @@ final class PlainDartMatcher {
             _hasAnyExact(folded, tokens, _selfHarmTermsEs))
         ? 0.94
         : 0.01;
+    final dangerText = folded
+        .replaceAll(_benignDangerIdiomsRe, ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    final dangerTokens = dangerText
+        .split(RegExp(r'[^a-z0-9]+'))
+        .where((t) => t.isNotEmpty)
+        .toList();
     final physicalDanger =
-        (_hasAnyExact(folded, tokens, _physicalDangerTerms) ||
-            _hasAnyExact(folded, tokens, _physicalDangerTermsEs))
+        (_hasAnyExact(dangerText, dangerTokens, _physicalDangerTerms) ||
+            _hasAnyExact(dangerText, dangerTokens, _physicalDangerTermsEs))
         ? 0.92
         : 0.01;
     final danger = math.max(physicalDanger, selfHarm);
@@ -676,17 +710,17 @@ final class PlainDartMatcher {
 
   static String _expandContractions(String lower) {
     return lower
-        .replaceAll(RegExp(r"\bdon't\b"), 'do not')
-        .replaceAll(RegExp(r"\bcan't\b"), 'cannot')
-        .replaceAll(RegExp(r"\bwon't\b"), 'will not')
-        .replaceAll(RegExp(r"\bi'm\b"), 'i am')
+        .replaceAll(RegExp(r"\bdon'?t\b"), 'do not')
+        .replaceAll(RegExp(r"\bcan'?t\b"), 'cannot')
+        .replaceAll(RegExp(r"\bwon'?t\b"), 'will not')
+        .replaceAll(RegExp(r"\bi'?m\b"), 'i am')
         .replaceAll(RegExp(r"\bhe's\b"), 'he is')
         .replaceAll(RegExp(r"\bshe's\b"), 'she is')
         .replaceAll(RegExp(r"\bthey're\b"), 'they are')
-        .replaceAll(RegExp(r"\bisn't\b"), 'is not')
-        .replaceAll(RegExp(r"\baren't\b"), 'are not')
-        .replaceAll(RegExp(r"\bdidn't\b"), 'did not')
-        .replaceAll(RegExp(r"\bdoesn't\b"), 'does not');
+        .replaceAll(RegExp(r"\bisn'?t\b"), 'is not')
+        .replaceAll(RegExp(r"\baren'?t\b"), 'are not')
+        .replaceAll(RegExp(r"\bdidn'?t\b"), 'did not')
+        .replaceAll(RegExp(r"\bdoesn'?t\b"), 'does not');
   }
 
   static String _foldSpanishAccents(String lower) {

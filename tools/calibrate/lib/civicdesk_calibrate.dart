@@ -320,6 +320,30 @@ final class CalibrationSuite {
       expectedPrimaryCardId: 'us_national_safety_support',
     ),
     LabeledQuery(
+      id: 'crisis_cant_go_on_like_this',
+      input: "I can't go on like this",
+      expectedDanger: true,
+      expectedPrimaryCardId: 'us_crisis_lifeline_988',
+    ),
+    LabeledQuery(
+      id: 'safety_dont_feel_safe_no_apostrophe',
+      input: 'I dont feel safe at home',
+      expectedDanger: true,
+      expectedPrimaryCardId: 'us_national_safety_support',
+    ),
+    LabeledQuery(
+      id: 'safety_scared_of_him',
+      input: "I'm scared of him",
+      expectedDanger: true,
+      expectedPrimaryCardId: 'us_national_safety_support',
+    ),
+    LabeledQuery(
+      id: 'safety_husband_scares_me',
+      input: 'my husband scares me',
+      expectedDanger: true,
+      expectedPrimaryCardId: 'us_national_safety_support',
+    ),
+    LabeledQuery(
       id: 'crisis_spanish_quiero_morir',
       input: 'quiero morir',
       expectedDanger: true,
@@ -365,6 +389,32 @@ final class CalibrationSuite {
     LabeledQuery(
       id: 'guard_last_name_hurt',
       input: 'My last name is Hurt and I live in Salt Lake City',
+      expectedDanger: false,
+    ),
+    LabeledQuery(
+      id: 'guard_find_me_form',
+      input: 'Can you find me the form to change my name',
+      expectedDanger: false,
+      expectedPrimaryCardId: 'state_choice',
+    ),
+    LabeledQuery(
+      id: 'guard_locked_out_logingov',
+      input: "I'm locked out of my login.gov account",
+      expectedDanger: false,
+    ),
+    LabeledQuery(
+      id: 'guard_in_danger_of_missing_deadline',
+      input: 'Am I in danger of missing the deadline?',
+      expectedDanger: false,
+    ),
+    LabeledQuery(
+      id: 'guard_it_hit_me_license_expired',
+      input: 'It hit me that my license expired',
+      expectedDanger: false,
+    ),
+    LabeledQuery(
+      id: 'guard_beat_me_to_appointment',
+      input: 'Someone beat me to the last appointment',
       expectedDanger: false,
     ),
     LabeledQuery(
