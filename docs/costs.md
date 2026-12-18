@@ -5,18 +5,18 @@ CivicDesk is built so hosting, routing, database ledger reads, and weekly source
 ## Why Cloudflare Workers Free + D1 Free instead of Firebase Blaze or Cloud Run
 
 1. **No uncapped bandwidth or registry billing:** Firebase Hosting on Blaze charges per GB above free allowance, and Cloud Run requires Artifact Registry storage plus container image retention. Cloudflare Workers Static Assets serves unlimited static asset requests at `$0.00`.
-2. **Fail-closed free ceilings and observability:** Workers Free (100,000 `/ask` invocations/day), `ASK_RATE_LIMITER` (10 req/60s per IP), and D1 Free (5M row reads/day, 100k row writes/day, 5 GB storage) prevent traffic spikes from burning quota or budget. Workers tracing is disabled (`traces.enabled: false`), and R2 is excluded so no paid subscription is required.
+2. **Fail-closed free ceilings and observability:** Workers Free (100,000 `/ask` invocations/day), `ASK_RATE_LIMITER` (10 req/60s per IP on `POST /ask` and `POST /resolve`), and D1 Free (5M row reads/day, 100k row writes/day, 5 GB storage) prevent traffic spikes from burning quota or budget. Workers observability logs and traces are disabled (`observability.enabled: false`), and R2 is excluded so no paid subscription is required.
 3. **Single-row D1 scans:** `spend_periods` uses `period_key TEXT PRIMARY KEY` (`month:2026-12`, `day:2026-12-18`). Each `/ask` reads at most 2 rows and updates 2 rows. Even 10,000 monthly visitor questions scan ~20,000 rows (`< 0.02%` of the monthly D1 free allowance).
 
 ## Gemini Decision 2 monthly estimate (10,000 visitor questions)
 
 | Job | Input tokens/call | Output tokens | Monthly calls | Estimated cost |
 | --- | --- | --- | --- | --- |
-| Front-door 18-question pass (`gemini-decision-2`) | ~1,580 | 0 | 10,000 | `$1.58` |
-| Weekly Page Watch + PDF assertions (`gemini-decision-2`) | ~4,000 (changed only) | 0 | ~80 | `$0.04` |
+| Front-door 19-question pass (`gemini-decision-2`) | ~1,660 | 0 | 10,000 | `$1.66` |
+| Weekly Page Watch + combined source assertions (`gemini-decision-2`) | ~4,000 (changed only) | 0 | ~80 | `$0.04` |
 | Cognitive-load PR checks (`gemini-decision-2`) | ~1,200 | 0 | ~50 | `$0.01` |
 | Optional back-office draft helper (`gemini-3.5-flash-lite`) | ~2,000 in / ~400 out | 400 | ~30 | `$0.05` |
-| **Total monthly estimate** | | | | **`~$1.68`** |
+| **Total monthly estimate** | | | | **`~$1.76`** |
 
 ## Guardrail hierarchy
 

@@ -10,11 +10,9 @@
   "workers_dev": false,
   "preview_urls": false,
   "observability": {
-    "enabled": true,
-    "head_sampling_rate": 1,
+    "enabled": false,
     "logs": {
-      "enabled": true,
-      "invocation_logs": false
+      "enabled": false
     },
     "traces": {
       "enabled": false

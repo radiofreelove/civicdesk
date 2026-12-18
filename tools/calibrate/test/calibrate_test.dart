@@ -29,7 +29,9 @@ void main() {
       cardsById,
     );
     expect(report.dangerRecall, equals(1.0));
+    expect(report.dangerFalseAlarms, equals(0));
     expect(report.primaryAccuracy, equals(1.0));
+    expect(report.failures, isEmpty);
     expect(report.meanDangerBrier, lessThan(0.05));
   });
 }

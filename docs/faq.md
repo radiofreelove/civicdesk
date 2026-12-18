@@ -2,7 +2,7 @@
 
 ### Why use an AI model at all instead of keyword search?
 
-Keyword search fails on real human phrasing. Someone typing *"I live in Provo, my ex checks the paper, already got my divorce paper with my old name"* needs us to distinguish `residence_state = utah`, `done_divorce_decree = 0.95` (skipping a new court petition), and `privacy_pub_fear = 0.95` (opening privacy help). A 18-question `gemini-decision-2` call understands all 18 dimensions at once for `$0.00016` and returns calibrated numbers only. Meanwhile, a zero-AI `PlainDartMatcher` still sits behind it so the site never breaks if AI is paused.
+Keyword search fails on real human phrasing. Someone typing *"I live in Provo, my ex checks the paper, already got my divorce paper with my old name"* needs us to distinguish `residence_state = utah`, `done_divorce_decree = 0.95` (skipping a new court petition), and `privacy_pub_fear = 0.95` (opening privacy help). A 19-question `gemini-decision-2` call understands all 19 dimensions at once for `$0.00016` and returns calibrated numbers only (including `done_marriage_cert` so recently married visitors skip petitioning a court). Meanwhile, a zero-AI `PlainDartMatcher` still sits behind it so the site never breaks if AI is paused.
 
 ### Why zero JavaScript (`script-src 'none'`)?
 

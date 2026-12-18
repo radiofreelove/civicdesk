@@ -14,12 +14,14 @@
   "official_url": "https://vitalrecords.utah.gov/amend-a-vital-record",
   "official_domain": "vitalrecords.utah.gov",
   "what_happens_next": "Vital Records reviews your Form 902 request, certified court order, and payment. They mail your updated certified birth certificate within 6 to 12 weeks.",
-  "fee_waiver_guidance": "Effective July 1, 2026, a court-order amendment costs $25 plus $25 for one certified copy ($50 total). Extra copies ordered together are $10 each. Vital Records fees are separate from court fee waivers.",
+  "fee_waiver_guidance": "Effective July 1, 2026, a court-order amendment costs $25 plus $25 for one certified copy ($50 total), and extra copies cost $10 each. Mailed packets require a check or money order with no credit cards, and court waivers do not cover Vital Records. Incomplete packets expire with non-refundable fees if left unanswered for 90 days.",
   "privacy_and_safety_guidance": "Utah Vital Records marks the birth record as amended and attaches an amendment history as a permanent part of the record. Only people named on the record or authorized family members can request copies.",
+  "missing_documents_guidance": "If you do not have photo ID, check Utah Vital Records accepted secondary ID combinations on vitalrecords.utah.gov before mailing Form 902. Missing papers can cause your mailed packet to expire after 90 days.",
   "before_you_start_items": [
     "Court-certified copy of your signed name-change order",
     "Completed Utah Form 902 (Amendment of a Record by Court Order) and birth certificate application",
-    "Clear photocopy of your current photo ID and check or money order payable to Vital Records"
+    "Clear photocopy of your current photo ID and check or money order payable to Vital Records",
+    "Reply within 90 days if Vital Records requests missing papers, or the packet expires and fees are not refunded"
   ],
   "contact_channels": [
     {

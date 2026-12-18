@@ -15,7 +15,7 @@ final class Decision2Schemas {
     'unclear': 'The message does not name or clearly suggest a US state.',
   };
 
-  /// Builds the single-pass 18-question `CreateDecisionRequest` payload for `/ask`.
+  /// Builds the single-pass 19-question `CreateDecisionRequest` payload for `/ask`.
   static Map<String, Object?> buildFrontDoorRequest(String scrubbedInput) {
     return {
       'model': modelId,
@@ -87,6 +87,10 @@ final class Decision2Schemas {
         'done_divorce_decree': {
           'type': 'noul',
           'instructions': 'Does the message say the person already has a divorce decree that restores or sets their name?',
+        },
+        'done_marriage_cert': {
+          'type': 'noul',
+          'instructions': 'Is the person changing their name using a marriage certificate from a recent or existing marriage rather than asking a court for a name-change petition?',
         },
         'done_ssn_update': {
           'type': 'noul',

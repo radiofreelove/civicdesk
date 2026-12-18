@@ -11,14 +11,16 @@ GET  /safety/             -> Static national hotline hub with 988 & Utah cross-l
 GET  /privacy/            -> Static plain-language privacy & API retention page ($0.00)
 POST /ask                 -> edge/worker.dart (compiled to JS via dart compile js -O2)
   1. ASK_RATE_LIMITER checks 10 requests / 60s per client IP (429 Retry-After: 60)
+     (production/preview hostnames fail closed to offline matcher if limiter missing)
   2. Stream-bound body reader stops above 4,096 bytes before decoding (413)
-  3. PiiScrubber strips emails, phones, SSNs, addresses, Utah grids, dates, and case numbers
+  3. PiiScrubber pre-caps at 400 chars and strips emails, phones, SSNs, PO Boxes, street and Utah grid addresses, dates, docket IDs, and self-introduced names
   4. SpendGuard runs per-request D1 reads (month:YYYY-MM and day:YYYY-MM-DD); read errors fail closed
-  5. If inside $0.25/day and $3.00/mo: 1 call to gemini-decision-2 (8s AbortController timeout, 0 out tokens)
+  5. If inside $0.25/day and $3.00/mo: 1 call to gemini-decision-2 (19 questions, 8s AbortController timeout, 0 out tokens)
      Else (capped, missing key, D1 error, or network fault): PlainDartMatcher runs locally at $0.00
-  6. RouteAssembler resolves safety/988, state disambiguation, out-of-scope, tiebreaker, or Route Pass
+  6. RouteAssembler resolves safety/988, state disambiguation, out-of-scope, tiebreaker, or ordered Route Pass
   7. Shared civicdesk_ui HTML5 AST renders the response with footer Day/Auto/Night preserved
-POST /resolve             -> Stateless base64url DecisionVector token (zero second Gemini call)
+GET  /ask, GET /resolve   -> Calm front door with a clear notice that answers are not saved in URLs (200)
+POST /resolve             -> Same 10/60s rate limit + stateless DecisionVector token (zero second Gemini call)
 GET  /healthz             -> Returns {"ok":true,"mode":"..."} without exposing spend totals
 ```
 

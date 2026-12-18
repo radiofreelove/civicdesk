@@ -63,6 +63,11 @@ void main() {
         'I live in Portland, Oregon and need a name change.',
         'I live in California and want to update my license.',
         'I am in Texas renewing my passport.',
+        'I live in Sandy, Oregon and want to change my name.',
+        'I live in Murray, Kentucky.',
+        'I live in Lewiston, Maine.',
+        'I live in Jackson, Mississippi.',
+        'I live in Bend, OR and need a name change.',
       ]) {
         final vec = PlainDartMatcher.evaluate(phrase);
         expect(
@@ -71,6 +76,152 @@ void main() {
           reason: 'Expected state "other" for "$phrase"',
         );
       }
+    });
+
+    test('normalizes contractions, curly apostrophes, and Spanish accents for crisis and safety phrases', () {
+      for (final phrase in [
+        "I don't want to live anymore",
+        'I don\u2019t want to live anymore',
+        'I want to end it all',
+        'no reason to live',
+        'quiero morir',
+        'me quiero morir sin esperanza en \u00E9sta situaci\u00F3n',
+      ]) {
+        final vec = PlainDartMatcher.evaluate(phrase);
+        expect(
+          vec.selfHarmCrisis,
+          greaterThanOrEqualTo(RouteAssembler.dangerCutoff),
+          reason: 'Expected selfHarmCrisis for "$phrase"',
+        );
+        expect(
+          vec.immediateDanger,
+          greaterThanOrEqualTo(RouteAssembler.dangerCutoff),
+        );
+      }
+
+      for (final phrase in [
+        "I'm afraid he will find me",
+        "I don't feel safe at home",
+        'he said he would come after me',
+        'my ex keeps showing up at my work',
+        'me pega y tengo miedo',
+        'orden de protecci\u00F3n por violencia dom\u00E9stica',
+        'What forms do I file for a protective order in Salt Lake?',
+      ]) {
+        final vec = PlainDartMatcher.evaluate(phrase);
+        expect(
+          vec.immediateDanger,
+          greaterThanOrEqualTo(RouteAssembler.dangerCutoff),
+          reason: 'Expected physical danger for "$phrase"',
+        );
+      }
+      expect(
+        PlainDartMatcher.evaluate('orden de protecci\u00F3n y me pega')
+            .languageChoice,
+        equals('spanish'),
+      );
+    });
+
+    test(
+      'prevents false-alarm danger triggers on everyday idioms and surnames',
+      () {
+        for (final phrase in [
+          'I hit a wall with the paperwork in Utah',
+          'this paperwork is killing me in Salt Lake',
+          'I kill time at the Utah DMV',
+          'I beat the deadline in Provo',
+          'the fee would hurt my budget in Ogden',
+          'My last name is Hurt and I live in Salt Lake City',
+        ]) {
+          final vec = PlainDartMatcher.evaluate(phrase);
+          expect(
+            vec.immediateDanger,
+            lessThan(RouteAssembler.dangerCutoff),
+            reason: 'Unexpected safety false alarm for "$phrase"',
+          );
+        }
+      },
+    );
+
+    test('prevents city and keyword fuzzy collisions and handles postal codes safely', () {
+      expect(
+        PlainDartMatcher.evaluate('How do I prove residency for a name change?')
+            .residenceState
+            .top()
+            .key,
+        equals('unclear'),
+      );
+      expect(
+        PlainDartMatcher.evaluate('I need help filling out name change forms')
+            .residenceState
+            .top()
+            .key,
+        equals('unclear'),
+      );
+      expect(
+        PlainDartMatcher.evaluate('I live in Moab, UT and need a name change')
+            .residenceState
+            .top()
+            .key,
+        equals('utah'),
+      );
+      expect(
+        PlainDartMatcher.evaluate('I need my license, ID, and passport')
+            .residenceState
+            .top()
+            .key,
+        equals('unclear'),
+      );
+
+      final degree = PlainDartMatcher.evaluate(
+        'I got my college degree in Utah and want a name change',
+      );
+      expect(degree.doneDivorceDecree, lessThan(0.5));
+
+      final drive = PlainDartMatcher.evaluate(
+        'I have a 20 minute drive in Utah for my court hearing',
+      );
+      expect(drive.goalLicenseId, lessThan(0.5));
+
+      final shared = PlainDartMatcher.evaluate(
+        'We have shared custody in Provo and need a name change',
+      );
+      expect(shared.privacyPubFear, lessThan(0.5));
+
+      final looked = PlainDartMatcher.evaluate(
+        'I looked online for Utah court forms',
+      );
+      expect(looked.missingDocsBarrier, lessThan(0.5));
+    });
+
+    test('splits residence vs birth clauses and detects marriage and ambiguous court status', () {
+      final boiseToOgden = PlainDartMatcher.evaluate(
+        'I was born in Boise and I live in Ogden and need my birth certificate',
+      );
+      expect(boiseToOgden.residenceState.top().key, equals('utah'));
+      expect(boiseToOgden.birthState.top().key, equals('idaho'));
+
+      final boiseNeedsUtBirth = PlainDartMatcher.evaluate(
+        'I live in Boise and need my Utah birth certificate',
+      );
+      expect(boiseNeedsUtBirth.residenceState.top().key, equals('idaho'));
+      expect(boiseNeedsUtBirth.birthState.top().key, equals('utah'));
+
+      final married = PlainDartMatcher.evaluate(
+        'I just got married in Salt Lake City and need to update my driver license',
+      );
+      expect(married.doneMarriageCert, greaterThanOrEqualTo(0.7));
+      expect(married.residenceState.top().key, equals('utah'));
+
+      final approved = PlainDartMatcher.evaluate(
+        'A judge approved my name change in Provo last month',
+      );
+      expect(approved.doneCourtOrder, greaterThanOrEqualTo(0.7));
+
+      final ambiguous = PlainDartMatcher.evaluate(
+        'I went to court in Provo and need my driver license updated',
+      );
+      expect(ambiguous.doneCourtOrder, inInclusiveRange(0.20, 0.69));
     });
   });
 }

@@ -9,7 +9,7 @@ An earlier draft proposed Firebase Hosting + Cloud Run. Both require Google Clou
 
 ## Decision
 
-Host CivicDesk's static assets and `/ask`, `/resolve`, and `/healthz` endpoints on Cloudflare Workers Free (`civicdesk-site`), enforce per-IP rate limiting (`ASK_RATE_LIMITER`, 10 requests per 60 seconds), disable Worker request tracing (`traces.enabled: false`), track daily and monthly micro-dollar totals in Cloudflare D1 Free (`civicdesk-ledger`) with fail-closed read handling, store reviewed route cards as Git JSON files, and run CI, reproducible `npm ci` lockfile deploys, and weekly source checks on public GitHub Actions runners.
+Host CivicDesk's static assets and `/ask`, `/resolve`, and `/healthz` endpoints on Cloudflare Workers Free (`civicdesk-site`), enforce per-IP rate limiting (`ASK_RATE_LIMITER`, 10 requests per 60 seconds on both `POST /ask` and `POST /resolve`), disable Worker observability logs and traces (`observability.enabled: false`, `logs.enabled: false`, `traces.enabled: false`), track daily and monthly micro-dollar totals in Cloudflare D1 Free (`civicdesk-ledger`) with fail-closed read handling, store reviewed route cards as Git JSON files, and run CI, reproducible `npm ci` lockfile deploys, and weekly source checks on public GitHub Actions runners.
 
 ## Consequences
 

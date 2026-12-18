@@ -109,6 +109,9 @@ final class CopyRules {
     'visit',
     'file',
     'find',
+    'show',
+    'browse',
+    'leave',
   };
 
   /// Directive or outcome-predicting phrases crossing the legal-advice boundary.
@@ -143,6 +146,7 @@ final class CopyRules {
     'HTTPS',
     'HTTP',
     'START',
+    'AYUDA',
   };
 
   static final RegExp _statutoryCodeRe = RegExp(
@@ -171,6 +175,8 @@ final class CopyRules {
       ('what_happens_next', card.whatHappensNext),
       ('fee_waiver_guidance', card.feeWaiverGuidance),
       ('privacy_and_safety_guidance', card.privacyAndSafetyGuidance),
+      if (card.missingDocumentsGuidance != null)
+        ('missing_documents_guidance', card.missingDocumentsGuidance!),
       for (var i = 0; i < card.beforeYouStartItems.length; i++)
         ('before_you_start_items[$i]', card.beforeYouStartItems[i]),
       for (var i = 0; i < card.contactChannels.length; i++)
@@ -562,6 +568,40 @@ final class CopyRules {
               'official_url must use https and match official_domain (${card.officialDomain}).',
         ),
       );
+    }
+    for (var i = 0; i < card.contactChannels.length; i++) {
+      final channel = card.contactChannels[i];
+      if (channel.type == ContactChannelType.web ||
+          channel.type == ContactChannelType.webchat ||
+          channel.type == ContactChannelType.onlineFiling) {
+        final channelUri = Uri.tryParse(channel.value);
+        if (channelUri == null ||
+            channelUri.scheme != 'https' ||
+            channelUri.host.isEmpty) {
+          findings.add(
+            RuleFinding(
+              ruleId: 'anxiety_expectations',
+              field: 'contact_channels[$i].value',
+              message:
+                  'URL-typed contact channel must use a valid https:// URL.',
+            ),
+          );
+        }
+      }
+    }
+    for (var i = 0; i < card.sources.length; i++) {
+      final sourceUri = Uri.tryParse(card.sources[i].url);
+      if (sourceUri == null ||
+          sourceUri.scheme != 'https' ||
+          sourceUri.host.isEmpty) {
+        findings.add(
+          RuleFinding(
+            ruleId: 'anxiety_expectations',
+            field: 'sources[$i].url',
+            message: 'source url must use a valid https:// URL.',
+          ),
+        );
+      }
     }
     return findings;
   }

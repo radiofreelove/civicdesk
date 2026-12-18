@@ -11,21 +11,22 @@
   "fee_summary": "$0 (always free)",
   "typical_timeline": "24 to 48 hours electronically; new card mails in 5 to 10 business days",
   "cta_label": "Open Social Security name change page",
-  "official_url": "https://www.ssa.gov/personal-record/change-name",
+  "official_url": "https://www.ssa.gov/life-events/change-name",
   "official_domain": "www.ssa.gov",
   "what_happens_next": "After an office clerk scans your certified order, your Social Security computer record usually updates within 24 to 48 hours. Your new paper card arrives by mail in 5 to 10 business days.",
   "fee_waiver_guidance": "Changing the name on your Social Security card and record is always free. Beware of any website that charges money to file Form SS-5.",
   "privacy_and_safety_guidance": "In-person offices hand your original certified court order back across the counter the same day so you do not have to mail it away. Only your name updates; your Social Security number stays the same.",
+  "missing_documents_guidance": "If your photo ID is missing, Social Security may accept an employee ID, school ID, or signed medical record. Check ssa.gov or call 1-800-772-1213 before visiting.",
   "before_you_start_items": [
     "Completed Form SS-5 (available online or at the local Social Security counter)",
-    "Original or court-certified copy of your signed court order or divorce order",
+    "Original or court-certified copy of your signed court order, marriage certificate, or divorce order",
     "Current unexpired photo ID, such as a state driver license or passport"
   ],
   "contact_channels": [
     {
       "type": "online_filing",
       "label": "Social Security online application starter",
-      "value": "https://www.ssa.gov/personal-record/change-name"
+      "value": "https://www.ssa.gov/life-events/change-name"
     },
     {
       "type": "voice",
@@ -53,7 +54,7 @@
   "sources": [
     {
       "label": "Social Security Administration Change Name",
-      "url": "https://www.ssa.gov/personal-record/change-name",
+      "url": "https://www.ssa.gov/life-events/change-name",
       "kind": "official_html"
     }
   ]

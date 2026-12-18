@@ -14,8 +14,9 @@
   "official_url": "https://988lifeline.org/",
   "official_domain": "988lifeline.org",
   "what_happens_next": "After you call, text, or start a chat, a trained crisis counselor connects with you within a few minutes. They listen without judgment and share local support options if you want them.",
-  "fee_waiver_guidance": "Calling, texting, or chatting with 988 is free nationwide. Standard mobile carrier messaging rates do not block reaching 988.",
+  "fee_waiver_guidance": "Calling, texting, or chatting online with 988 is always free nationwide.",
   "privacy_and_safety_guidance": "Your conversation with 988 is confidential and free. If you are in immediate physical danger right now, call 911 or go to the nearest emergency room.",
+  "has_fee_waiver": false,
   "before_you_start_items": [
     "You do not need ID, health insurance, or money to contact 988",
     "Call or text 988 from anywhere in the United States, or open online chat",
@@ -40,7 +41,7 @@
     {
       "type": "web",
       "label": "988 Lifeline Deaf and hard of hearing support",
-      "value": "https://988lifeline.org/help-yourself/for-deaf-hard-of-hearing/"
+      "value": "https://988lifeline.org/deaf-hard-of-hearing-hearing-loss/"
     }
   ],
   "allowed_official_terms": [],

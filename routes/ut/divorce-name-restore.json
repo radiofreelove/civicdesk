@@ -8,14 +8,15 @@
   "title": "Use your signed Utah divorce order without a new court filing",
   "summary": "Check whether your signed divorce order already lists your restored name. If it does, skip a new court case and start at Social Security.",
   "office": "Utah District Court clerk (only if you need a certified copy)",
-  "fee_summary": "$0 to use an existing copy ($4 to $10 for a new certified copy)",
+  "fee_summary": "$0 if you already hold a certified copy ($4 per document plus $0.50 per page for a new certified copy)",
   "typical_timeline": "Same day at the clerk counter if you need a copy",
   "cta_label": "Open Utah Courts divorce records page",
-  "official_url": "https://www.utcourts.gov/en/self-help/services/copies.html",
+  "official_url": "https://www.utcourts.gov/en/self-help/legal-help/procedures/fees.html",
   "official_domain": "www.utcourts.gov",
   "what_happens_next": "Take a certified divorce copy with the raised court seal to Social Security first. Wait 24 to 48 hours before visiting Utah DLD.",
-  "fee_waiver_guidance": "You do not pay any court petition fee because the judge already signed your name change inside the divorce order. Extra certified copies from the clerk cost only a small per-page fee.",
+  "fee_waiver_guidance": "You pay $0 if you already hold a certified divorce copy because the judge already signed your name change. New certified copies from the Utah clerk cost $4 per document plus $0.50 per page.",
   "privacy_and_safety_guidance": "Using your existing divorce order avoids opening a new public name-change case and avoids any newspaper notice. If an unsafe ex checks public records, ask Utah Safe at Home for an alternate mailing address.",
+  "missing_documents_guidance": "If you lost your divorce order, look up your case on Utah Courts MyCase or contact the clerk in that county. You can buy a new certified copy for $4 plus $0.50 per page.",
   "before_you_start_items": [
     "Read the final pages of your divorce papers to check that your restored name is written out clearly",
     "Get an official court-certified copy with a stamp or raised seal (plain photocopies are refused)",
@@ -40,15 +41,15 @@
   "assertions": [
     {
       "id": "ut_divorce_copies",
-      "question": "Does Utah Courts still let people request certified copies of signed divorce orders from the district court clerk?",
+      "question": "Does the Utah Courts fees page list $4 per document plus $0.50 per page for certified copies of court records?",
       "expected_answer": true,
       "min_confidence": 0.85
     }
   ],
   "sources": [
     {
-      "label": "Utah State Courts Obtaining Copies of Court Records",
-      "url": "https://www.utcourts.gov/en/self-help/services/copies.html",
+      "label": "Utah State Courts Fees and Certified Copies",
+      "url": "https://www.utcourts.gov/en/self-help/legal-help/procedures/fees.html",
       "kind": "official_html"
     }
   ]

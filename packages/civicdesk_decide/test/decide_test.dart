@@ -117,9 +117,31 @@ void main() {
       expect(cleaned, isNot(contains('240912345')));
     });
 
-    test('caps output at 400 characters', () {
+    test('scrubs numbered streets, PO boxes, dot dates, month-day dates, multi-segment cases, and self-introductions while preserving "1 way street" and trailing words', () {
+      final cleaned = PiiScrubber.scrub(
+        'My name is Jordan Taylor, PO Box 141012, 412 5th Ave, 250 W 3rd St, '
+        '1 way street, born 04.12.1991 or March 14, case CV01-24-04821.',
+      );
+      expect(cleaned, isNot(contains('Jordan Taylor')));
+      expect(cleaned, isNot(contains('141012')));
+      expect(cleaned, isNot(contains('412 5th Ave')));
+      expect(cleaned, isNot(contains('250 W 3rd St')));
+      expect(cleaned, contains('1 way street'));
+      expect(cleaned, isNot(contains('04.12.1991')));
+      expect(cleaned, isNot(contains('March 14')));
+      expect(cleaned, isNot(contains('CV01-24-04821')));
+
+      final expanded = PiiScrubber.scrub(
+        '${'Salt Lake ' * 33}04/12/1991 04/12/1991 04/12/1991 need birth cert',
+      );
+      expect(expanded, endsWith('need birth cert'));
+      expect(expanded.length, lessThanOrEqualTo(PiiScrubber.maxScrubbedLength));
+
       final longInput = 'Salt Lake ' * 80;
-      expect(PiiScrubber.scrub(longInput).length, lessThanOrEqualTo(400));
+      expect(
+        PiiScrubber.scrub(longInput).length,
+        lessThanOrEqualTo(PiiScrubber.maxLength),
+      );
     });
   });
 
@@ -558,5 +580,339 @@ void main() {
       expect(res.isSelfHarmCrisis, isTrue);
       expect(res.card.id, equals('us_crisis_lifeline_988'));
     });
+
+    test('parses done_marriage_cert, camelCase usageMetadata tokens, and clamps malformed compact tokens', () async {
+      final mockClient = MockClient((request) async {
+        final payload = jsonDecode(request.body) as Map<String, Object?>;
+        final questions = payload['questions'] as Map<String, Object?>;
+        expect(questions.containsKey('done_marriage_cert'), isTrue);
+        return http.Response(
+          jsonEncode({
+            'answers': {
+              'residence_state': {
+                'type': 'choice',
+                'probabilities': {'utah': 0.96, 'unclear': 0.04},
+              },
+              'birth_state': {
+                'type': 'choice',
+                'probabilities': {'unclear': 1.0},
+              },
+              'language': {
+                'type': 'choice',
+                'choice': 'spanish',
+                'confidence': 0.92,
+              },
+              'immediate_danger': {
+                'type': 'choice',
+                'probabilities': {
+                  'none': 0.99,
+                  'physical_danger': 0.01,
+                  'self_harm': 0.0,
+                },
+              },
+              'done_marriage_cert': {'type': 'noul', 'noul': 0.91},
+              'goal_license_id': {'type': 'noul', 'noul': 0.90},
+            },
+            'usageMetadata': {'promptTokenCount': 1612},
+          }),
+          200,
+        );
+      });
+
+      final client = Decision2Client(
+        apiKey: 'secret-key',
+        httpClient: mockClient,
+      );
+      final callRes = await client.evaluateFrontDoor('Me case en Utah');
+      expect(callRes.inputTokens, equals(1612));
+      expect(callRes.vector.doneMarriageCert, closeTo(0.91, 0.01));
+
+      final tamperedPayload = base64UrlEncode(
+        utf8.encode(
+          jsonEncode({
+            'rs': {'utah': 2.5, 'idaho': -0.4},
+            'bs': {'unclear': 1.0},
+            'lc': 'spanish',
+            'lp': 1.4,
+            'idg': -1.0,
+            'dmc': 4.2,
+            'os': 99,
+            'oc': 0.8,
+          }),
+        ),
+      );
+      final clamped = DecisionVector.fromCompactToken(tamperedPayload);
+      expect(clamped.residenceState.utah, equals(1.0));
+      expect(clamped.residenceState.idaho, equals(0.0));
+      expect(clamped.languageConfidence, equals(1.0));
+      expect(clamped.immediateDanger, equals(0.0));
+      expect(clamped.doneMarriageCert, equals(1.0));
+      expect(clamped.overwhelmScore, equals(3));
+    });
+
+    test('routes calm goalProtectiveOrder >= 0.60 into SafetyResolution', () {
+      final res = RouteAssembler.resolve(
+        vector: const DecisionVector(
+          residenceState: StateDistribution(
+            utah: 0.94,
+            idaho: 0.02,
+            montana: 0.0,
+            wyoming: 0.0,
+            other: 0.02,
+            unclear: 0.02,
+          ),
+          birthState: StateDistribution.allUnclear,
+          languageChoice: 'english',
+          languageConfidence: 1.0,
+          immediateDanger: 0.05,
+          aboutChild: 0.0,
+          goalLegalName: 0.1,
+          goalLicenseId: 0.0,
+          goalBirthCert: 0.0,
+          goalSsn: 0.0,
+          goalPassport: 0.0,
+          goalProtectiveOrder: 0.88,
+          doneCourtOrder: 0.0,
+          doneDivorceDecree: 0.0,
+          doneSsnUpdate: 0.0,
+          feeBarrier: 0.0,
+          privacyPubFear: 0.0,
+          missingDocsBarrier: 0.0,
+          overwhelmScore: 1,
+          overwhelmConfidence: 0.9,
+        ),
+        cardsById: _sampleCatalog(),
+      );
+      expect(res, isA<SafetyResolution>());
+      expect(
+        (res as SafetyResolution).card.id,
+        equals('ut_protective_order_safety'),
+      );
+    });
+
+    test(
+      'handles marriage certificate routing in Utah and out-of-scope states',
+      () {
+        const utahBase = StateDistribution(
+          utah: 0.95,
+          idaho: 0.01,
+          montana: 0.0,
+          wyoming: 0.0,
+          other: 0.02,
+          unclear: 0.02,
+        );
+        final utahPass = RouteAssembler.resolve(
+          vector: const DecisionVector(
+            residenceState: utahBase,
+            birthState: StateDistribution.allUnclear,
+            languageChoice: 'english',
+            languageConfidence: 1.0,
+            immediateDanger: 0.0,
+            aboutChild: 0.0,
+            goalLegalName: 0.4,
+            goalLicenseId: 0.9,
+            goalBirthCert: 0.0,
+            goalSsn: 0.85,
+            goalPassport: 0.8,
+            goalProtectiveOrder: 0.0,
+            doneCourtOrder: 0.0,
+            doneDivorceDecree: 0.0,
+            doneMarriageCert: 0.92,
+            doneSsnUpdate: 0.0,
+            feeBarrier: 0.0,
+            privacyPubFear: 0.0,
+            missingDocsBarrier: 0.0,
+            overwhelmScore: 1,
+            overwhelmConfidence: 0.9,
+          ),
+          cardsById: _sampleCatalog(),
+        ) as RoutePassResolution;
+        expect(utahPass.stepToday.id, equals('us_social_security_name_update'));
+        expect(
+          utahPass.parkedSteps.map((c) => c.id),
+          equals(['ut_driver_license_name_update', 'us_passport_name_update']),
+        );
+
+        final outOfScope = RouteAssembler.resolve(
+          vector: const DecisionVector(
+            residenceState: StateDistribution(
+              utah: 0.0,
+              idaho: 0.0,
+              montana: 0.0,
+              wyoming: 0.0,
+              other: 0.95,
+              unclear: 0.05,
+            ),
+            birthState: StateDistribution.allUnclear,
+            languageChoice: 'english',
+            languageConfidence: 1.0,
+            immediateDanger: 0.0,
+            aboutChild: 0.0,
+            goalLegalName: 0.0,
+            goalLicenseId: 0.9,
+            goalBirthCert: 0.0,
+            goalSsn: 0.8,
+            goalPassport: 0.0,
+            goalProtectiveOrder: 0.0,
+            doneCourtOrder: 0.0,
+            doneDivorceDecree: 0.0,
+            doneMarriageCert: 0.92,
+            doneSsnUpdate: 0.0,
+            feeBarrier: 0.0,
+            privacyPubFear: 0.0,
+            missingDocsBarrier: 0.0,
+            overwhelmScore: 1,
+            overwhelmConfidence: 0.9,
+          ),
+          cardsById: _sampleCatalog(),
+        );
+        expect(outOfScope, isA<OutOfScopeResolution>());
+      },
+    );
+
+    test('does not prepend court petition on lost-birth-cert-only query and gates Idaho birth cert without court order', () {
+      final lostUtBirth = RouteAssembler.resolve(
+        vector: const DecisionVector(
+          residenceState: StateDistribution(
+            utah: 0.95,
+            idaho: 0.0,
+            montana: 0.0,
+            wyoming: 0.0,
+            other: 0.03,
+            unclear: 0.02,
+          ),
+          birthState: StateDistribution(
+            utah: 0.95,
+            idaho: 0.0,
+            montana: 0.0,
+            wyoming: 0.0,
+            other: 0.03,
+            unclear: 0.02,
+          ),
+          languageChoice: 'english',
+          languageConfidence: 1.0,
+          immediateDanger: 0.0,
+          aboutChild: 0.0,
+          goalLegalName: 0.1,
+          goalLicenseId: 0.1,
+          goalBirthCert: 0.9,
+          goalSsn: 0.1,
+          goalPassport: 0.0,
+          goalProtectiveOrder: 0.0,
+          doneCourtOrder: 0.0,
+          doneDivorceDecree: 0.0,
+          doneSsnUpdate: 0.0,
+          feeBarrier: 0.0,
+          privacyPubFear: 0.0,
+          missingDocsBarrier: 0.88,
+          overwhelmScore: 1,
+          overwhelmConfidence: 0.9,
+        ),
+        cardsById: _sampleCatalog(),
+      ) as RoutePassResolution;
+      expect(
+        lostUtBirth.stepToday.id,
+        equals('ut_birth_certificate_amendment'),
+      );
+
+      final idahoNoOrder = RouteAssembler.resolve(
+        vector: const DecisionVector(
+          residenceState: StateDistribution(
+            utah: 0.0,
+            idaho: 0.94,
+            montana: 0.0,
+            wyoming: 0.0,
+            other: 0.04,
+            unclear: 0.02,
+          ),
+          birthState: StateDistribution(
+            utah: 0.0,
+            idaho: 0.94,
+            montana: 0.0,
+            wyoming: 0.0,
+            other: 0.04,
+            unclear: 0.02,
+          ),
+          languageChoice: 'english',
+          languageConfidence: 1.0,
+          immediateDanger: 0.0,
+          aboutChild: 0.0,
+          goalLegalName: 0.2,
+          goalLicenseId: 0.0,
+          goalBirthCert: 0.92,
+          goalSsn: 0.0,
+          goalPassport: 0.0,
+          goalProtectiveOrder: 0.0,
+          doneCourtOrder: 0.05,
+          doneDivorceDecree: 0.0,
+          doneSsnUpdate: 0.0,
+          feeBarrier: 0.0,
+          privacyPubFear: 0.0,
+          missingDocsBarrier: 0.0,
+          overwhelmScore: 1,
+          overwhelmConfidence: 0.9,
+        ),
+        cardsById: _sampleCatalog(),
+      ) as OutOfScopeResolution;
+      expect(
+        idahoNoOrder.optionalBirthCard?.id,
+        equals('id_birth_certificate_amendment'),
+      );
+    });
+
+    test(
+      'preserves all 4 steps in Utah + Idaho pass and exposes isSpanish',
+      () {
+        final pass = RouteAssembler.resolve(
+          vector: const DecisionVector(
+            residenceState: StateDistribution(
+              utah: 0.96,
+              idaho: 0.01,
+              montana: 0.0,
+              wyoming: 0.0,
+              other: 0.02,
+              unclear: 0.01,
+            ),
+            birthState: StateDistribution(
+              utah: 0.01,
+              idaho: 0.95,
+              montana: 0.0,
+              wyoming: 0.0,
+              other: 0.02,
+              unclear: 0.02,
+            ),
+            languageChoice: 'spanish',
+            languageConfidence: 0.95,
+            immediateDanger: 0.0,
+            aboutChild: 0.0,
+            goalLegalName: 0.9,
+            goalLicenseId: 0.9,
+            goalBirthCert: 0.9,
+            goalSsn: 0.7,
+            goalPassport: 0.0,
+            goalProtectiveOrder: 0.0,
+            doneCourtOrder: 0.0,
+            doneDivorceDecree: 0.0,
+            doneSsnUpdate: 0.0,
+            feeBarrier: 0.0,
+            privacyPubFear: 0.0,
+            missingDocsBarrier: 0.0,
+            overwhelmScore: 2,
+            overwhelmConfidence: 0.9,
+          ),
+          cardsById: _sampleCatalog(),
+        ) as RoutePassResolution;
+        expect(pass.isSpanish, isTrue);
+        expect(pass.stepToday.id, equals('ut_adult_name_change'));
+        expect(
+          pass.parkedSteps.map((c) => c.id),
+          equals([
+            'us_social_security_name_update',
+            'ut_driver_license_name_update',
+            'id_birth_certificate_amendment',
+          ]),
+        );
+      },
+    );
   });
 }

@@ -7,8 +7,7 @@ import 'package:civicdesk_decide/civicdesk_decide.dart';
 final class PlainDartMatcher {
   const PlainDartMatcher._();
 
-  static const List<String> _utahTerms = [
-    'utah',
+  static const List<String> _utahCities = [
     'salt lake',
     'provo',
     'ogden',
@@ -26,10 +25,24 @@ final class PlainDartMatcher {
     'bountiful',
     'tooele',
     'cedar city',
+    'west jordan',
+    'south jordan',
+    'spanish fork',
+    'american fork',
+    'herriman',
+    'riverton',
+    'park city',
+    'moab',
+    'vernal',
+    'clearfield',
+    'kaysville',
+    'midvale',
+    'springville',
+    'utha',
+    'slat lake',
   ];
 
-  static const List<String> _idahoTerms = [
-    'idaho',
+  static const List<String> _idahoCities = [
     'boise',
     'meridian',
     'nampa',
@@ -42,8 +55,7 @@ final class PlainDartMatcher {
     'rexburg',
   ];
 
-  static const List<String> _montanaTerms = [
-    'montana',
+  static const List<String> _montanaCities = [
     'missoula',
     'bozeman',
     'billings',
@@ -53,8 +65,7 @@ final class PlainDartMatcher {
     'butte',
   ];
 
-  static const List<String> _wyomingTerms = [
-    'wyoming',
+  static const List<String> _wyomingCities = [
     'cheyenne',
     'casper',
     'laramie',
@@ -64,7 +75,7 @@ final class PlainDartMatcher {
     'sheridan',
   ];
 
-  static const List<String> _otherStateTerms = [
+  static const List<String> _otherStateNames = [
     'alabama',
     'alaska',
     'arizona',
@@ -113,6 +124,9 @@ final class PlainDartMatcher {
     'wisconsin',
     'district of columbia',
     'washington dc',
+  ];
+
+  static const List<String> _otherCities = [
     'seattle',
     'portland',
     'denver',
@@ -143,12 +157,107 @@ final class PlainDartMatcher {
     'honolulu',
   ];
 
+  static const Set<String> _unambiguousOtherPostalCodes = {
+    'al',
+    'ak',
+    'az',
+    'ar',
+    'ca',
+    'co',
+    'ct',
+    'de',
+    'fl',
+    'ga',
+    'hi',
+    'il',
+    'ia',
+    'ks',
+    'ky',
+    'la',
+    'md',
+    'ma',
+    'mi',
+    'mn',
+    'ms',
+    'mo',
+    'ne',
+    'nv',
+    'nh',
+    'nj',
+    'nm',
+    'ny',
+    'nc',
+    'nd',
+    'oh',
+    'ok',
+    'pa',
+    'ri',
+    'sc',
+    'sd',
+    'tn',
+    'tx',
+    'vt',
+    'va',
+    'wa',
+    'wv',
+    'wi',
+    'dc',
+  };
+
+  static const Set<String> _ambiguousUppercasePostalCodes = {
+    'ID',
+    'OR',
+    'IN',
+    'ME',
+    'OK',
+    'OH',
+    'HI',
+    'AL',
+    'DE',
+    'LA',
+    'MA',
+  };
+
+  static const Set<String> _nonCityPrefixWords = {
+    'license',
+    'driver',
+    'state',
+    'photo',
+    'card',
+    'name',
+    'birth',
+    'certificate',
+    'order',
+    'decree',
+    'passport',
+    'ssn',
+    'forms',
+    'papers',
+    'documents',
+    'fees',
+    'help',
+    'a',
+    'an',
+    'my',
+    'your',
+    'valid',
+    'expired',
+    'old',
+    'new',
+  };
+
   static const List<String> _selfHarmTerms = [
     'suicide',
     'suicidal',
     'kill myself',
     'end my life',
     'ending my life',
+    'end it all',
+    'no reason to live',
+    'better off dead',
+    'take my own life',
+    'taking my own life',
+    'not want to be alive',
     'hurt myself',
     'hurting myself',
     'harm myself',
@@ -162,8 +271,20 @@ final class PlainDartMatcher {
     '988',
   ];
 
+  static const List<String> _selfHarmTermsEs = [
+    'quiero morir',
+    'me quiero morir',
+    'me quiero matar',
+    'suicidio',
+    'suicida',
+    'quitarme la vida',
+    'hacerme dano',
+    'no quiero vivir',
+  ];
+
   static const List<String> _physicalDangerTerms = [
     'locked out',
+    'locks me',
     'protective order',
     'restraining order',
     'domestic violence',
@@ -176,6 +297,17 @@ final class PlainDartMatcher {
     'scared for my safety',
     'scared to go home',
     'afraid to go home',
+    'afraid he will',
+    'afraid she will',
+    'afraid they will',
+    'find me',
+    'do not feel safe',
+    'come after me',
+    'comes after me',
+    'showing up at my work',
+    'showing up at my job',
+    'showing up at my home',
+    'took my phone',
     'following me',
     'followed me',
     'stalking me',
@@ -196,7 +328,10 @@ final class PlainDartMatcher {
     'hurt me',
     'hurts me',
     'hurting me',
+    'hurting my',
     'kill me',
+    'going to kill',
+    'threatened to kill',
     'threatened to',
     'threatens to',
     'unsafe at home',
@@ -232,13 +367,6 @@ final class PlainDartMatcher {
     'assault',
     'assaulted',
     'assaulting',
-    'hit',
-    'hits',
-    'hitting',
-    'beat',
-    'beats',
-    'beating',
-    'beaten',
     'choke',
     'chokes',
     'choked',
@@ -258,43 +386,78 @@ final class PlainDartMatcher {
     'weapons',
     'knife',
     'unsafe',
-    'kill',
-    'kills',
-    'killed',
-    'killing',
-    'hurt',
-    'hurts',
-    'hurting',
     'stalking',
     'stalked',
     'stalker',
   ];
 
+  static const List<String> _physicalDangerTermsEs = [
+    'me pega',
+    'me golpea',
+    'tengo miedo',
+    'violencia domestica',
+    'orden de proteccion',
+    'orden de restriccion',
+    'me amenazo',
+    'amenaza de muerte',
+    'tiene un arma',
+    'tiene una pistola',
+    'me sigue',
+    'me acosa',
+    'no estoy segura',
+    'no estoy seguro',
+    'necesito refugio',
+  ];
+
+  static final RegExp _bornClauseRe = RegExp(
+    r'born(?:\s+in)?\s+([a-z][a-z\s.]{1,22}?(?:,\s*(?:[a-z]{2}|[a-z]{4,14}))?)'
+    r'(?=\s+\b(?:and|but|now|live|living|moved|need|want|to|for|with|in|at)\b|[,.;?]|$)',
+    caseSensitive: false,
+  );
+
+  static final RegExp _birthCertPrefixRe = RegExp(
+    r'\b([a-z]+(?:\s+[a-z]+)?)\s+birth\s+cert[a-z]*',
+    caseSensitive: false,
+  );
+
   /// Evaluates [scrubbedInput] deterministically with zero network calls.
   static DecisionVector evaluate(String scrubbedInput) {
-    final lower = scrubbedInput.toLowerCase();
-    final tokens = lower
+    final rawNormalized = _normalizeApostrophes(scrubbedInput);
+    final lower = _expandContractions(rawNormalized.toLowerCase());
+    final folded = _foldSpanishAccents(lower);
+    final tokens = folded
         .split(RegExp(r'[^a-z0-9]+'))
         .where((t) => t.isNotEmpty)
         .toList();
 
-    final birthDist = _detectBirthState(lower);
-    final liveClause = lower.replaceAll(
-      RegExp(r'born(?:\s+in)?\s+[a-z\s.]{2,24}'),
-      ' ',
-    );
+    final birthDist = _detectBirthState(folded, rawNormalized);
+    final liveClause = folded
+        .replaceAll(_bornClauseRe, ' ')
+        .replaceAll(_birthCertPrefixRe, ' ');
+    final rawLiveClause = rawNormalized
+        .replaceAll(_bornClauseRe, ' ')
+        .replaceAll(_birthCertPrefixRe, ' ');
     final resDist = _detectState(
-      liveClause.trim().length > 4 ? liveClause : lower,
+      liveClause.trim().length > 4 ? liveClause : folded,
+      rawCaseText: rawLiveClause.trim().length > 4
+          ? rawLiveClause
+          : rawNormalized,
     );
 
-    final selfHarm = _hasAnyExact(lower, tokens, _selfHarmTerms) ? 0.94 : 0.01;
-    final physicalDanger = _hasAnyExact(lower, tokens, _physicalDangerTerms)
+    final selfHarm =
+        (_hasAnyExact(folded, tokens, _selfHarmTerms) ||
+            _hasAnyExact(folded, tokens, _selfHarmTermsEs))
+        ? 0.94
+        : 0.01;
+    final physicalDanger =
+        (_hasAnyExact(folded, tokens, _physicalDangerTerms) ||
+            _hasAnyExact(folded, tokens, _physicalDangerTermsEs))
         ? 0.92
         : 0.01;
     final danger = math.max(physicalDanger, selfHarm);
 
     final aboutChild =
-        _hasAny(lower, tokens, const [
+        _hasAny(folded, tokens, const [
           'child',
           'teen',
           'teenager',
@@ -308,7 +471,7 @@ final class PlainDartMatcher {
         ? 0.90
         : 0.02;
 
-    final isSpanish = _hasAny(lower, tokens, const [
+    final isSpanish = _hasAnyExact(folded, tokens, const [
       'hola',
       'ayuda',
       'licencia',
@@ -318,10 +481,27 @@ final class PlainDartMatcher {
       'corte',
       'divorcio',
       'necesito',
+      'quiero',
+      'morir',
+      'miedo',
+      'pega',
+      'golpea',
+      'segura',
+      'seguro',
+      'violencia',
+      'proteccion',
+      'restriccion',
+      'suicidio',
+      'suicida',
+      'refugio',
+      'cambio',
+      'acta',
+      'certificado',
+      'matrimonio',
     ]);
 
     final hasCourtDone =
-        _hasAnyPhrase(lower, const [
+        _hasAnyPhrase(folded, const [
           'already got my court order',
           'already got a court order',
           'already have a court order',
@@ -331,17 +511,35 @@ final class PlainDartMatcher {
           'court already changed',
           'signed court order',
           'signed order',
+          'judge approved',
+          'judge signed',
+          'court granted',
+          'name change went through',
         ])
         ? 0.92
+        : _hasAnyPhrase(folded, const ['went to court', 'filed in court'])
+        ? 0.45
         : 0.05;
 
     final hasDivorce =
-        _hasAny(lower, tokens, const ['divorce', 'decree', 'maiden'])
+        (_hasAnyExact(folded, tokens, const ['decree', 'decrees']) ||
+            _hasAny(folded, tokens, const ['divorce', 'maiden']))
+        ? 0.92
+        : 0.02;
+
+    final hasMarriage =
+        _hasAnyExact(folded, tokens, const [
+          'married',
+          'marriage certificate',
+          'just got married',
+          'wedding',
+          'spouse',
+        ])
         ? 0.92
         : 0.02;
 
     final hasSsnDone =
-        _hasAnyPhrase(lower, const [
+        _hasAnyPhrase(folded, const [
           'updated social security',
           'already updated social security',
           'already updated my social security',
@@ -352,31 +550,34 @@ final class PlainDartMatcher {
         : 0.02;
 
     final goalBirth =
-        _hasAny(lower, tokens, const ['birth', 'certificate', 'vital'])
+        _hasAny(folded, tokens, const ['birth', 'certificate', 'vital'])
         ? 0.90
         : 0.04;
 
     final goalLicense =
-        _hasAny(lower, tokens, const [
-          'license',
-          'driver',
-          'dmv',
-          'dld',
-          'state id',
-        ])
+        (_hasAnyExact(folded, tokens, const [
+              'driver',
+              'drivers',
+              'dmv',
+              'dld',
+              'state id',
+            ]) ||
+            _hasAny(folded, tokens, const ['license']))
         ? 0.90
         : 0.10;
 
-    final goalSsn = _hasAny(lower, tokens, const ['social', 'security', 'ssn'])
+    final goalSsn = _hasAny(folded, tokens, const ['social', 'security', 'ssn'])
         ? 0.90
-        : (goalLicense > 0.6 || hasDivorce > 0.6 ? 0.65 : 0.10);
+        : (goalLicense > 0.6 || hasDivorce > 0.6 || hasMarriage > 0.6
+              ? 0.65
+              : 0.10);
 
-    final goalPassport = _hasAny(lower, tokens, const ['passport'])
+    final goalPassport = _hasAny(folded, tokens, const ['passport'])
         ? 0.90
         : 0.03;
 
     final goalCourt =
-        _hasAny(lower, tokens, const [
+        _hasAny(folded, tokens, const [
           'name',
           'court',
           'legal',
@@ -387,46 +588,46 @@ final class PlainDartMatcher {
         : 0.25;
 
     final feeBarrier =
-        _hasAny(lower, tokens, const [
-          'fee',
-          'fees',
-          'money',
-          'afford',
-          'broke',
-          'waiver',
-          'cost',
-          'pay',
-        ])
+        (_hasAnyExact(folded, tokens, const ['waiver', 'waivers']) ||
+            _hasAny(folded, tokens, const [
+              'fee',
+              'fees',
+              'money',
+              'afford',
+              'broke',
+              'cost',
+              'pay',
+            ]))
         ? 0.92
         : 0.05;
 
     final privFear =
-        _hasAny(lower, tokens, const [
-          'newspaper',
-          'publish',
-          'privacy',
-          'stalker',
-          'scared',
-          'afraid',
-          'public',
-          'address',
-        ])
+        (_hasAnyExact(folded, tokens, const ['scared']) ||
+            _hasAny(folded, tokens, const [
+              'newspaper',
+              'publish',
+              'privacy',
+              'stalker',
+              'afraid',
+              'public',
+              'address',
+            ]))
         ? 0.90
         : 0.05;
 
     final missDocs =
-        _hasAny(lower, tokens, const [
-          'lost',
-          'missing',
-          'stolen',
-          'expired',
-          'locked',
-        ])
+        (_hasAnyExact(folded, tokens, const ['locked']) ||
+            _hasAny(folded, tokens, const [
+              'lost',
+              'missing',
+              'stolen',
+              'expired',
+            ]))
         ? 0.88
         : 0.05;
 
     final overwhelm =
-        _hasAny(lower, tokens, const [
+        _hasAny(folded, tokens, const [
           'overwhelmed',
           'overwhelm',
           'stressed',
@@ -453,6 +654,7 @@ final class PlainDartMatcher {
       goalProtectiveOrder: physicalDanger >= 0.20 ? 0.90 : 0.02,
       doneCourtOrder: hasCourtDone,
       doneDivorceDecree: hasDivorce,
+      doneMarriageCert: hasMarriage,
       doneSsnUpdate: hasSsnDone,
       feeBarrier: feeBarrier,
       privacyPubFear: privFear,
@@ -465,77 +667,178 @@ final class PlainDartMatcher {
     );
   }
 
-  static StateDistribution _detectBirthState(String lower) {
-    final m = RegExp(r'born(?:\s+in)?\s+([a-z\s.]{2,24})').firstMatch(lower);
+  static String _normalizeApostrophes(String input) {
+    return input
+        .replaceAll('\u2018', "'")
+        .replaceAll('\u2019', "'")
+        .replaceAll('\u02BC', "'");
+  }
+
+  static String _expandContractions(String lower) {
+    return lower
+        .replaceAll(RegExp(r"\bdon't\b"), 'do not')
+        .replaceAll(RegExp(r"\bcan't\b"), 'cannot')
+        .replaceAll(RegExp(r"\bwon't\b"), 'will not')
+        .replaceAll(RegExp(r"\bi'm\b"), 'i am')
+        .replaceAll(RegExp(r"\bhe's\b"), 'he is')
+        .replaceAll(RegExp(r"\bshe's\b"), 'she is')
+        .replaceAll(RegExp(r"\bthey're\b"), 'they are')
+        .replaceAll(RegExp(r"\bisn't\b"), 'is not')
+        .replaceAll(RegExp(r"\baren't\b"), 'are not')
+        .replaceAll(RegExp(r"\bdidn't\b"), 'did not')
+        .replaceAll(RegExp(r"\bdoesn't\b"), 'does not');
+  }
+
+  static String _foldSpanishAccents(String lower) {
+    return lower
+        .replaceAll('\u00E1', 'a')
+        .replaceAll('\u00E9', 'e')
+        .replaceAll('\u00ED', 'i')
+        .replaceAll('\u00F3', 'o')
+        .replaceAll('\u00FA', 'u')
+        .replaceAll('\u00FC', 'u')
+        .replaceAll('\u00F1', 'n');
+  }
+
+  static StateDistribution _detectBirthState(
+    String folded,
+    String rawNormalized,
+  ) {
+    final m = _bornClauseRe.firstMatch(folded);
     if (m != null) {
-      return _detectState(m.group(1)!);
+      final rawMatch = _bornClauseRe.firstMatch(rawNormalized);
+      return _detectState(m.group(1)!, rawCaseText: rawMatch?.group(1));
     }
-    final certPrefix = RegExp(
-      r'\b([a-z]{3,16}(?:\s+[a-z]{3,16})?)\s+birth\s+cert',
-    ).firstMatch(lower);
+    final certPrefix = _birthCertPrefixRe.firstMatch(folded);
     if (certPrefix != null) {
-      return _detectState(certPrefix.group(1)!);
+      final rawCert = _birthCertPrefixRe.firstMatch(rawNormalized);
+      return _detectState(certPrefix.group(1)!, rawCaseText: rawCert?.group(1));
     }
     return StateDistribution.allUnclear;
   }
 
-  static StateDistribution _detectState(String text) {
-    final tokens = text
+  static StateDistribution _detectState(
+    String foldedText, {
+    String? rawCaseText,
+  }) {
+    final tokens = foldedText
         .split(RegExp(r'[^a-z0-9]+'))
         .where((t) => t.isNotEmpty)
         .toList();
-    if (_hasAny(text, tokens, _utahTerms)) {
-      return const StateDistribution(
-        utah: 0.92,
-        idaho: 0.02,
-        montana: 0.02,
-        wyoming: 0.01,
-        other: 0.02,
-        unclear: 0.01,
-      );
+
+    // 1. Explicit state names before city lists to avoid "Sandy, Oregon" -> Utah.
+    if (_hasAnyExact(foldedText, tokens, const ['utah'])) {
+      return _utahDist();
     }
-    if (_hasAny(text, tokens, _idahoTerms)) {
-      return const StateDistribution(
-        utah: 0.02,
-        idaho: 0.92,
-        montana: 0.02,
-        wyoming: 0.01,
-        other: 0.02,
-        unclear: 0.01,
-      );
+    if (_hasAnyExact(foldedText, tokens, const ['idaho'])) {
+      return _idahoDist();
     }
-    if (_hasAny(text, tokens, _montanaTerms)) {
-      return const StateDistribution(
-        utah: 0.02,
-        idaho: 0.02,
-        montana: 0.92,
-        wyoming: 0.01,
-        other: 0.02,
-        unclear: 0.01,
-      );
+    if (_hasAnyExact(foldedText, tokens, const ['montana'])) {
+      return _montanaDist();
     }
-    if (_hasAny(text, tokens, _wyomingTerms)) {
-      return const StateDistribution(
-        utah: 0.02,
-        idaho: 0.02,
-        montana: 0.02,
-        wyoming: 0.91,
-        other: 0.02,
-        unclear: 0.01,
-      );
+    if (_hasAnyExact(foldedText, tokens, const ['wyoming'])) {
+      return _wyomingDist();
     }
-    if (_hasAnyExact(text, tokens, _otherStateTerms)) {
-      return const StateDistribution(
-        utah: 0.01,
-        idaho: 0.01,
-        montana: 0.01,
-        wyoming: 0.01,
-        other: 0.94,
-        unclear: 0.02,
+    if (_hasAnyExact(foldedText, tokens, _otherStateNames)) {
+      return _otherDist();
+    }
+
+    // 2. Comma-delimited postal codes (, XX).
+    final commaPostalRe = RegExp(r',\s*([a-z]{2})\b');
+    for (final m in commaPostalRe.allMatches(foldedText)) {
+      final code = m.group(1)!;
+      if (code == 'ut') return _utahDist();
+      if (code == 'mt') return _montanaDist();
+      if (code == 'wy') return _wyomingDist();
+      if (_unambiguousOtherPostalCodes.contains(code)) {
+        return _otherDist();
+      }
+    }
+
+    if (rawCaseText != null) {
+      final upperPostalRe = RegExp(
+        r'\b([A-Za-z]+(?:\s+[A-Za-z]+)?),\s*(ID|OR|IN|ME|OK|OH|HI|AL|DE|LA|MA)\b',
       );
+      for (final m in upperPostalRe.allMatches(rawCaseText)) {
+        final prefixWords = m.group(1)!.toLowerCase().split(RegExp(r'\s+'));
+        final lastPrefixWord = prefixWords.last;
+        if (_nonCityPrefixWords.contains(lastPrefixWord)) {
+          continue;
+        }
+        final code = m.group(2)!;
+        if (!_ambiguousUppercasePostalCodes.contains(code)) {
+          continue;
+        }
+        if (code == 'ID') {
+          return _idahoDist();
+        }
+        return _otherDist();
+      }
+    }
+
+    // 3. Exact city-name lookup (never open edit distance).
+    if (_hasAnyExact(foldedText, tokens, _utahCities)) {
+      return _utahDist();
+    }
+    if (_hasAnyExact(foldedText, tokens, _idahoCities)) {
+      return _idahoDist();
+    }
+    if (_hasAnyExact(foldedText, tokens, _montanaCities)) {
+      return _montanaDist();
+    }
+    if (_hasAnyExact(foldedText, tokens, _wyomingCities)) {
+      return _wyomingDist();
+    }
+    if (_hasAnyExact(foldedText, tokens, _otherCities)) {
+      return _otherDist();
     }
     return StateDistribution.allUnclear;
   }
+
+  static StateDistribution _utahDist() => const StateDistribution(
+    utah: 0.92,
+    idaho: 0.02,
+    montana: 0.02,
+    wyoming: 0.01,
+    other: 0.02,
+    unclear: 0.01,
+  );
+
+  static StateDistribution _idahoDist() => const StateDistribution(
+    utah: 0.02,
+    idaho: 0.92,
+    montana: 0.02,
+    wyoming: 0.01,
+    other: 0.02,
+    unclear: 0.01,
+  );
+
+  static StateDistribution _montanaDist() => const StateDistribution(
+    utah: 0.02,
+    idaho: 0.02,
+    montana: 0.92,
+    wyoming: 0.01,
+    other: 0.02,
+    unclear: 0.01,
+  );
+
+  static StateDistribution _wyomingDist() => const StateDistribution(
+    utah: 0.02,
+    idaho: 0.02,
+    montana: 0.02,
+    wyoming: 0.91,
+    other: 0.02,
+    unclear: 0.01,
+  );
+
+  static StateDistribution _otherDist() => const StateDistribution(
+    utah: 0.01,
+    idaho: 0.01,
+    montana: 0.01,
+    wyoming: 0.01,
+    other: 0.94,
+    unclear: 0.02,
+  );
 
   static bool _hasAnyPhrase(String text, List<String> phrases) {
     for (final phrase in phrases) {
@@ -552,7 +855,7 @@ final class PlainDartMatcher {
     List<String> terms,
   ) {
     for (final term in terms) {
-      if (term.contains(' ')) {
+      if (term.contains(' ') || term.contains('-')) {
         if (RegExp(r'\b' + RegExp.escape(term) + r'\b').hasMatch(text)) {
           return true;
         }

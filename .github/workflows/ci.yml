@@ -55,6 +55,9 @@ jobs:
       - name: Validate route cards with UK Home Office rules
         run: dart run packages/civicdesk_rules/bin/check_copy.dart --cards routes
 
+      - name: Run routing and safety calibration suite
+        run: dart run civicdesk_calibrate:calibrate --cards routes
+
       - name: Run repository hygiene and security checks
         run: dart run tools/repo_check/bin/repo_check.dart
 

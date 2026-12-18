@@ -22,6 +22,15 @@ Future<void> main(List<String> arguments) async {
       defaultsTo: true,
       help: 'Skip live network and AI calls.',
     )
+    ..addFlag(
+      'links-only',
+      defaultsTo: false,
+      help: 'Check HTTP status of card and UI links without AI verification.',
+    )
+    ..addOption(
+      'ui-file',
+      help: 'Optional source file whose external https:// URLs should be link-checked.',
+    )
     ..addFlag('help', abbr: 'h', negatable: false);
 
   final ArgResults options;
@@ -43,9 +52,10 @@ Future<void> main(List<String> arguments) async {
   }
 
   final dryRun = options.flag('dry-run');
+  final linksOnly = options.flag('links-only');
   final apiKey = Platform.environment['GEMINI_API_KEY'] ?? '';
   final runner = WatchRunner(
-    decisionClient: (!dryRun && apiKey.isNotEmpty)
+    decisionClient: (!dryRun && !linksOnly && apiKey.isNotEmpty)
         ? Decision2Client(apiKey: apiKey)
         : null,
   );
@@ -59,18 +69,70 @@ Future<void> main(List<String> arguments) async {
           .toList()
         ..sort((a, b) => a.path.compareTo(b.path));
 
-  var totalFlags = 0;
+  var hardFlags = 0;
+  var warningFlags = 0;
+  var monthSpentMicros = 0;
   for (final file in files) {
     final card = RouteCard.fromJson(
       jsonDecode(file.readAsStringSync()) as Map<String, Object?>,
     );
-    final flags = await runner.checkCard(card: card, dryRun: dryRun);
+    final flags = await runner.checkCard(
+      card: card,
+      dryRun: dryRun,
+      linksOnly: linksOnly,
+      monthSpentMicros: monthSpentMicros,
+    );
+    monthSpentMicros += runner.lastCallSpentMicros;
     for (final flag in flags) {
-      totalFlags++;
-      stdout.writeln('FLAG [${flag.cardId}] ${flag.sourceUrl}: ${flag.reason}');
+      if (flag.isWarning) {
+        warningFlags++;
+        stdout.writeln(
+          'WARN [${flag.cardId}] ${flag.sourceUrl}: ${flag.reason}',
+        );
+      } else {
+        hardFlags++;
+        stdout.writeln(
+          'FLAG [${flag.cardId}] ${flag.sourceUrl}: ${flag.reason}',
+        );
+      }
     }
   }
+
+  final uiFilePath = options.option('ui-file');
+  if (uiFilePath != null && uiFilePath.isNotEmpty) {
+    final uiFile = File(uiFilePath);
+    if (!uiFile.existsSync()) {
+      stderr.writeln('UI file not found: $uiFilePath');
+      exitCode = 2;
+      return;
+    }
+    if (!dryRun || linksOnly) {
+      final urls = WatchRunner.extractHttpsUrls(uiFile.readAsStringSync());
+      final uiFlags = await runner.checkExtraUrls(
+        sourceLabel: uiFilePath,
+        urls: urls,
+      );
+      for (final flag in uiFlags) {
+        if (flag.isWarning) {
+          warningFlags++;
+          stdout.writeln(
+            'WARN [${flag.cardId}] ${flag.sourceUrl}: ${flag.reason}',
+          );
+        } else {
+          hardFlags++;
+          stdout.writeln(
+            'FLAG [${flag.cardId}] ${flag.sourceUrl}: ${flag.reason}',
+          );
+        }
+      }
+    }
+  }
+
   stdout.writeln(
-    'watch: checked ${files.length} card(s) (dryRun=$dryRun), $totalFlags flag(s).',
+    'watch: checked ${files.length} card(s) (dryRun=$dryRun, linksOnly=$linksOnly), '
+    '$hardFlags flag(s), $warningFlags warning(s), spent $monthSpentMicros micro-USD.',
   );
+  if (hardFlags > 0) {
+    exitCode = 1;
+  }
 }
