@@ -4,7 +4,7 @@
   "state": "us",
   "service": "passport",
   "status": "verified",
-  "last_checked": "2026-12-17",
+  "last_checked": "2026-12-18",
   "title": "Update the name on your United States passport",
   "summary": "Mail or submit the official passport name-change form with your certified court order and current passport.",
   "office": "United States Department of State Passport Services",
@@ -46,7 +46,7 @@
   "assertions": [
     {
       "id": "passport_ds5504_free",
-      "question": "Does travel.state.gov still list Form DS-5504 as free when updating a name within 1 year of passport issue?",
+      "question": "Does travel.state.gov still list Form DS-5504 as $0 within 1 year of passport issue and $130 for an adult DS-82 renewal?",
       "expected_answer": true,
       "min_confidence": 0.85
     }

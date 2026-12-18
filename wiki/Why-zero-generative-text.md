@@ -1,6 +1,6 @@
 # Why Zero Generative Text
 
-If you show generative LLM output directly to someone dealing with a protective order, a court filing deadline, or a vital records amendment, you have built a hallucination risk into a high-stakes workflow. Asking a chat model to "only cite verified links" or wrapping a prompt in disclaimers does not stop invented phone numbers, wrong filing fees, or subtle unauthorized legal advice.
+If you show generative LLM output directly to someone dealing with a protective order, crisis helpline, court filing deadline, or vital records amendment, you have built a hallucination risk into a high-stakes workflow. Asking a chat model to "only cite verified links" or wrapping a prompt in disclaimers does not stop invented phone numbers, wrong filing fees, or subtle unauthorized legal advice.
 
 CivicDesk removes text generation from the visitor path completely.
 
@@ -15,7 +15,7 @@ Unlike `generateContent`, the Decisions API has **no text output decoder** on th
 - **Generated tokens:** `0`.
 - **Unit cost:** `$0.10` per 1,000,000 input tokens, `$0.00` output.
 
-Every single sentence, fee estimate, address, phone number, TTY line, form number, and `https://` official link on the resulting Route Pass comes strictly from static JSON files under `routes/` that passed schema validation, SHA-256 link checks, and the 9 UK Home Office rules in [civicdesk_rules](../packages/civicdesk_rules/lib/src/rules.dart).
+Every single sentence, fee estimate, address, phone number, TTY/SMS line, email, form number, and `https://` official link on the resulting Route Pass or safety page comes strictly from static JSON files under `routes/` that passed schema validation, SHA-256 link checks, and the 9 UK Home Office rules in [civicdesk_rules](../packages/civicdesk_rules/lib/src/rules.dart).
 
 ## Why parallel numerical questions beat a top-1 intent classifier
 
@@ -25,17 +25,17 @@ Visitors rarely arrive with one clean keyword. Real questions look like:
 
 A traditional single-label classifier has to pick one winner (`driver_license` OR `birth_certificate`) and throws away context. Evaluating 18 questions in one Decision 2 call yields simultaneous scores for:
 
-1. **Geography split:** `residence_state` (`UT` -> `0.94`) separate from `birth_state` (`ID` -> `0.91`).
-2. **Parallel goals:** `goal_license_id`, `goal_birth_cert`, `goal_ssn`, `goal_passport` each scored independently on `[0.0, 1.0]`.
-3. **Already finished work:** `done_court_order`, `done_divorce_decree`, `done_ssn_update` skip steps you do not need to repeat, or trigger a one-tap confirmation question when uncertain (`0.20 <= done_court_order < 0.70`).
-4. **Friction triggers:** `fee_barrier`, `privacy_pub_fear`, `missing_docs_barrier` automatically open the matching `<details>` guidance drawer in the static HTML card.
-5. **Emotional load:** `overwhelm_signal` (`score` criteria `0`, `1`, `2`) displays the calm reassurance strip (`Take this one step at a time`) without injecting patronizing AI chat filler.
+1. **Geography split:** `residence_state` (`utah` -> `0.94`) separate from `birth_state` (`idaho` -> `0.91`), plus `other` for honest out-of-scope routing.
+2. **Urgent danger distinction:** `immediate_danger` (`choice`: `none`, `physical_danger`, `self_harm`) distinguishes physical domestic violence safety (`us_national_safety_support` / `ut_protective_order_safety`) from mental health crisis (`us_crisis_lifeline_988`).
+3. **Parallel goals:** `goal_license_id`, `goal_birth_cert`, `goal_ssn`, `goal_passport` each scored independently on `[0.0, 1.0]`.
+4. **Already finished work:** `done_court_order`, `done_divorce_decree`, `done_ssn_update` skip steps you do not need to repeat, or trigger a one-tap confirmation question when uncertain (`0.20 <= done_court_order < 0.70`).
+5. **Friction and cognitive load:** `fee_barrier`, `privacy_pub_fear`, and `missing_docs_barrier` auto-open matching `<details>` guidance drawers, while `overwhelm_signal` displays the calm reassurance banner without injecting patronizing AI chat filler.
 
 ## What happens when Gemini is off, capped, or unavailable
 
-Because routing depends only on the 18 numerical signals in `DecisionVector`, CivicDesk does not break when the API key is missing, a network request fails, or `SpendGuard` pauses Gemini at `$0.25/day` or `$3.00/month`.
+Because routing depends only on the 18 numerical signals in `DecisionVector`, CivicDesk does not break when the API key is missing, D1 fails closed, a request hits the 8-second timeout, or `SpendGuard` pauses Gemini at `$0.25/day` or `$3.00/month`.
 
-The Worker swaps in `PlainDartMatcher` (`packages/civicdesk_match/lib/src/matcher.dart`), a zero-cost deterministic scorer using normalized tokenization and bounded Levenshtein edit distance to populate the exact same `DecisionVector` struct and hand it to `RouteAssembler`.
+The Worker swaps in `PlainDartMatcher` (`packages/civicdesk_match/lib/src/matcher.dart`), a zero-cost deterministic scorer using normalized tokenization and bounded edit distance to populate the exact same `DecisionVector` struct with explicit `FallbackReason` notices (`budgetCap` vs `unavailable`).
 
 ## Where AI helps off the visitor path (optional)
 

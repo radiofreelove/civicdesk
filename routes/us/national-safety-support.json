@@ -1,0 +1,73 @@
+{
+  "id": "us_national_safety_support",
+  "slug": "safety-support",
+  "state": "us",
+  "service": "protective_order",
+  "status": "verified",
+  "last_checked": "2026-12-18",
+  "title": "Get safe support and local emergency help right now",
+  "summary": "Free, confidential advocates are available 24/7 across the United States to help with safety planning, shelter, and local court protection, even without your ID.",
+  "office": "National Domestic Violence Hotline and local district or family court",
+  "fee_summary": "$0 for hotline support; protective order filings have no fee in most states",
+  "typical_timeline": "Immediate phone, text, or chat support within minutes",
+  "cta_label": "Open National Domestic Violence Hotline",
+  "official_url": "https://www.thehotline.org/",
+  "official_domain": "www.thehotline.org",
+  "what_happens_next": "An advocate answers day or night, usually within minutes, without asking for your name. They can help you plan next steps and find local shelter or emergency court forms in your state.",
+  "fee_waiver_guidance": "Hotline calls, texts, and online chat are always free. Most states also charge $0 to file for a domestic violence protective or restraining order.",
+  "privacy_and_safety_guidance": "Advocates do not share your call or chat with the other person. If someone may check your device, ask the advocate about safe ways to reach local courts and address confidentiality programs.",
+  "before_you_start_items": [
+    "You do not need your driver license or birth certificate to call a hotline or ask for shelter",
+    "Call 911 if someone is threatening you right now, or ask local police for a civil standby to collect essentials",
+    "Free 24/7 confidential support is available by phone, text, TTY, and online chat"
+  ],
+  "contact_channels": [
+    {
+      "type": "voice",
+      "label": "National Domestic Violence Hotline (free 24/7)",
+      "value": "1-800-799-7233"
+    },
+    {
+      "type": "sms",
+      "label": "National Domestic Violence Hotline text line (free 24/7)",
+      "value": "Text START to 88788"
+    },
+    {
+      "type": "tty",
+      "label": "National Domestic Violence Hotline TTY line",
+      "value": "1-800-787-3224"
+    },
+    {
+      "type": "webchat",
+      "label": "National Domestic Violence Hotline live chat (24/7)",
+      "value": "https://www.thehotline.org/"
+    },
+    {
+      "type": "web",
+      "label": "Find your state courts and government directory on USA.gov",
+      "value": "https://www.usa.gov/state-government"
+    }
+  ],
+  "allowed_official_terms": [],
+  "prerequisites": [],
+  "assertions": [
+    {
+      "id": "ndvh_phone_and_text",
+      "question": "Does thehotline.org still list 1-800-799-7233 by phone, texting START to 88788, and 24/7 free confidential chat?",
+      "expected_answer": true,
+      "min_confidence": 0.90
+    }
+  ],
+  "sources": [
+    {
+      "label": "National Domestic Violence Hotline",
+      "url": "https://www.thehotline.org/",
+      "kind": "official_html"
+    },
+    {
+      "label": "USA.gov State Governments",
+      "url": "https://www.usa.gov/state-government",
+      "kind": "official_html"
+    }
+  ]
+}

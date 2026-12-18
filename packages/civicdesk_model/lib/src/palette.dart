@@ -1,207 +1,233 @@
 import 'dart:math' as math;
 
-/// Color palette tokens exported from Stitch and tuned for WCAG 2.2 AA/AAA contrast.
+/// Color palette tokens exported from the CivicDesk Editorial System and tuned for WCAG 2.2 AA/AAA contrast.
 ///
-/// Both Daylight and Night Mode palettes live here as the single source of truth
-/// shared across CSS generation, Jaspr static builds, and unit tests.
+/// Both Daylight (light) and Night (dark) palettes live here as the single source of truth
+/// shared across CSS generation, static builds, and unit tests.
 final class CivicPalette {
   const CivicPalette._({
     required this.name,
-    required this.skyTop,
-    required this.skyBottom,
-    required this.porcelain,
-    required this.textWell,
-    required this.parkedSurface,
-    required this.ink,
-    required this.slate,
-    required this.mutedSlate,
-    required this.cobaltTop,
-    required this.cobaltBottom,
-    required this.cobaltLink,
-    required this.onCobalt,
-    required this.seaGlassBg,
-    required this.seaGlassInk,
-    required this.amberBg,
-    required this.amberInk,
-    required this.amberBorder,
-    required this.crisisBg,
-    required this.crisisInk,
-    required this.crisisAccent,
-    required this.crisisAccentBottom,
-    required this.hairline,
-    required this.hairlineStrong,
+    required this.primary,
+    required this.onPrimary,
+    required this.primaryContainer,
+    required this.onPrimaryContainer,
+    required this.secondary,
+    required this.onSecondary,
+    required this.secondaryContainer,
+    required this.onSecondaryContainer,
+    required this.tertiary,
+    required this.onTertiary,
+    required this.error,
+    required this.onError,
+    required this.errorContainer,
+    required this.onErrorContainer,
+    required this.surface,
+    required this.surfaceDim,
+    required this.surfaceBright,
+    required this.surfaceContainerLowest,
+    required this.surfaceContainerLow,
+    required this.surfaceContainer,
+    required this.surfaceContainerHigh,
+    required this.surfaceContainerHighest,
+    required this.onSurface,
+    required this.surfaceVariant,
+    required this.onSurfaceVariant,
+    required this.outline,
+    required this.outlineVariant,
   });
 
   final String name;
-  final int skyTop;
-  final int skyBottom;
-  final int porcelain;
-  final int textWell;
-  final int parkedSurface;
-  final int ink;
-  final int slate;
-  final int mutedSlate;
-  final int cobaltTop;
-  final int cobaltBottom;
-  final int cobaltLink;
-  final int onCobalt;
-  final int seaGlassBg;
-  final int seaGlassInk;
-  final int amberBg;
-  final int amberInk;
-  final int amberBorder;
-  final int crisisBg;
-  final int crisisInk;
-  final int crisisAccent;
-  final int crisisAccentBottom;
-  final int hairline;
-  final int hairlineStrong;
+  final int primary;
+  final int onPrimary;
+  final int primaryContainer;
+  final int onPrimaryContainer;
+  final int secondary;
+  final int onSecondary;
+  final int secondaryContainer;
+  final int onSecondaryContainer;
+  final int tertiary;
+  final int onTertiary;
+  final int error;
+  final int onError;
+  final int errorContainer;
+  final int onErrorContainer;
+  final int surface;
+  final int surfaceDim;
+  final int surfaceBright;
+  final int surfaceContainerLowest;
+  final int surfaceContainerLow;
+  final int surfaceContainer;
+  final int surfaceContainerHigh;
+  final int surfaceContainerHighest;
+  final int onSurface;
+  final int surfaceVariant;
+  final int onSurfaceVariant;
+  final int outline;
+  final int outlineVariant;
 
-  /// Daylight palette: mineral sky canvas with elevated porcelain sheets.
+  /// Daylight palette: porcelain-white editorial grounds with deep civic navy ink.
   static const CivicPalette daylight = CivicPalette._(
     name: 'daylight',
-    skyTop: 0xFFE7EFF8,
-    skyBottom: 0xFFF2F6FB,
-    porcelain: 0xFFFFFFFF,
-    textWell: 0xFFEEF3FA,
-    parkedSurface: 0xFFF3F7FC,
-    ink: 0xFF0F1D35,
-    slate: 0xFF41526E,
-    mutedSlate: 0xFF4A5C7A,
-    cobaltTop: 0xFF2557FF,
-    cobaltBottom: 0xFF163FD6,
-    cobaltLink: 0xFF163FD6,
-    onCobalt: 0xFFFFFFFF,
-    seaGlassBg: 0xFFE6F5EF,
-    seaGlassInk: 0xFF0C563F,
-    amberBg: 0xFFFDF3E1,
-    amberInk: 0xFF5C3B09,
-    amberBorder: 0xFFE5D0A8,
-    crisisBg: 0xFFFDF0F2,
-    crisisInk: 0xFF8E192D,
-    crisisAccent: 0xFFB4233B,
-    crisisAccentBottom: 0xFF96182D,
-    hairline: 0xFFDCE5F2,
-    hairlineStrong: 0xFF9FB0C9,
+    primary: 0xFF002550,
+    onPrimary: 0xFFFFFFFF,
+    primaryContainer: 0xFF143B6E,
+    onPrimaryContainer: 0xFF86A6E0,
+    secondary: 0xFF585E6D,
+    onSecondary: 0xFFFFFFFF,
+    secondaryContainer: 0xFFDDE2F4,
+    onSecondaryContainer: 0xFF5E6473,
+    tertiary: 0xFF3F1C00,
+    onTertiary: 0xFFFFFFFF,
+    error: 0xFFBA1A1A,
+    onError: 0xFFFFFFFF,
+    errorContainer: 0xFFFFDAD6,
+    onErrorContainer: 0xFF93000A,
+    surface: 0xFFF9F9FF,
+    surfaceDim: 0xFFD4DAEB,
+    surfaceBright: 0xFFF9F9FF,
+    surfaceContainerLowest: 0xFFFFFFFF,
+    surfaceContainerLow: 0xFFF1F3FF,
+    surfaceContainer: 0xFFE8EEFF,
+    surfaceContainerHigh: 0xFFE2E8F9,
+    surfaceContainerHighest: 0xFFDDE2F3,
+    onSurface: 0xFF161C28,
+    surfaceVariant: 0xFFE0E2ED,
+    onSurfaceVariant: 0xFF43474F,
+    outline: 0xFF747780,
+    outlineVariant: 0xFFC3C6D1,
   );
 
-  /// Night mode palette: soft cool ink on deep slate to prevent halation.
+  /// Night mode palette: deep slate-navy surfaces with crisp cool ink to avoid halation.
   static const CivicPalette night = CivicPalette._(
     name: 'night',
-    skyTop: 0xFF0B1322,
-    skyBottom: 0xFF101B2E,
-    porcelain: 0xFF152238,
-    textWell: 0xFF0D1627,
-    parkedSurface: 0xFF111C30,
-    ink: 0xFFEDF3FC,
-    slate: 0xFFB0C1DA,
-    mutedSlate: 0xFF9AB0CF,
-    cobaltTop: 0xFF2D5BFF,
-    cobaltBottom: 0xFF1B46E0,
-    cobaltLink: 0xFF8AB0FF,
-    onCobalt: 0xFFFFFFFF,
-    seaGlassBg: 0xFF0E2C24,
-    seaGlassInk: 0xFF9CE0C8,
-    amberBg: 0xFF2B2112,
-    amberInk: 0xFFF7DFB2,
-    amberBorder: 0xFF574323,
-    crisisBg: 0xFF2D1419,
-    crisisInk: 0xFFFCA5B3,
-    crisisAccent: 0xFFC42A44,
-    crisisAccentBottom: 0xFFA11E35,
-    hairline: 0xFF23334F,
-    hairlineStrong: 0xFF3D557D,
+    primary: 0xFFA9C7FF,
+    onPrimary: 0xFF013062,
+    primaryContainer: 0xFF143B6E,
+    onPrimaryContainer: 0xFF86A6E0,
+    secondary: 0xFFC1C6D7,
+    onSecondary: 0xFF2A303D,
+    secondaryContainer: 0xFF414755,
+    onSecondaryContainer: 0xFFAFB5C5,
+    tertiary: 0xFFFFB783,
+    onTertiary: 0xFF4F2500,
+    error: 0xFFFFB4AB,
+    onError: 0xFF690005,
+    errorContainer: 0xFF93000A,
+    onErrorContainer: 0xFFFFDAD6,
+    surface: 0xFF0D131F,
+    surfaceDim: 0xFF0D131F,
+    surfaceBright: 0xFF333946,
+    surfaceContainerLowest: 0xFF080E1A,
+    surfaceContainerLow: 0xFF161C28,
+    surfaceContainer: 0xFF1A202C,
+    surfaceContainerHigh: 0xFF242A37,
+    surfaceContainerHighest: 0xFF2F3542,
+    onSurface: 0xFFDDE2F3,
+    surfaceVariant: 0xFF43474F,
+    onSurfaceVariant: 0xFFC3C6D1,
+    outline: 0xFF8D909A,
+    outlineVariant: 0xFF43474F,
   );
 
-  /// Returns every foreground-background pair that must pass WCAG 2.2 AA (>= 4.5:1).
+  /// Returns every foreground-background and UI-border pair checked against WCAG 2.2 AA/AAA.
   List<({String label, int fg, int bg, double minRatio})> contrastPairs() {
     return [
-      (label: '$name ink on porcelain', fg: ink, bg: porcelain, minRatio: 7.0),
-      (label: '$name ink on textWell', fg: ink, bg: textWell, minRatio: 7.0),
       (
-        label: '$name ink on parkedSurface',
-        fg: ink,
-        bg: parkedSurface,
+        label: '$name onSurface on surface',
+        fg: onSurface,
+        bg: surface,
         minRatio: 7.0,
       ),
-      (label: '$name ink on skyTop', fg: ink, bg: skyTop, minRatio: 7.0),
       (
-        label: '$name slate on porcelain',
-        fg: slate,
-        bg: porcelain,
+        label: '$name onSurface on surfaceContainerLowest',
+        fg: onSurface,
+        bg: surfaceContainerLowest,
+        minRatio: 7.0,
+      ),
+      (
+        label: '$name onSurface on surfaceContainerLow',
+        fg: onSurface,
+        bg: surfaceContainerLow,
+        minRatio: 7.0,
+      ),
+      (
+        label: '$name onSurface on surfaceContainer',
+        fg: onSurface,
+        bg: surfaceContainer,
+        minRatio: 7.0,
+      ),
+      (
+        label: '$name onSurfaceVariant on surface',
+        fg: onSurfaceVariant,
+        bg: surface,
         minRatio: 4.5,
       ),
       (
-        label: '$name slate on textWell',
-        fg: slate,
-        bg: textWell,
+        label: '$name onSurfaceVariant on surfaceContainerLowest',
+        fg: onSurfaceVariant,
+        bg: surfaceContainerLowest,
         minRatio: 4.5,
       ),
       (
-        label: '$name slate on parkedSurface',
-        fg: slate,
-        bg: parkedSurface,
+        label: '$name onSurfaceVariant on surfaceContainerLow',
+        fg: onSurfaceVariant,
+        bg: surfaceContainerLow,
         minRatio: 4.5,
       ),
       (
-        label: '$name mutedSlate on porcelain',
-        fg: mutedSlate,
-        bg: porcelain,
+        label: '$name onSurfaceVariant on surfaceContainer',
+        fg: onSurfaceVariant,
+        bg: surfaceContainer,
         minRatio: 4.5,
       ),
       (
-        label: '$name mutedSlate on parkedSurface',
-        fg: mutedSlate,
-        bg: parkedSurface,
+        label: '$name primary on surface',
+        fg: primary,
+        bg: surface,
         minRatio: 4.5,
       ),
       (
-        label: '$name cobaltLink on porcelain',
-        fg: cobaltLink,
-        bg: porcelain,
+        label: '$name primary on surfaceContainerLowest',
+        fg: primary,
+        bg: surfaceContainerLowest,
         minRatio: 4.5,
       ),
       (
-        label: '$name cobaltLink on parkedSurface',
-        fg: cobaltLink,
-        bg: parkedSurface,
+        label: '$name primary on surfaceContainerLow',
+        fg: primary,
+        bg: surfaceContainerLow,
         minRatio: 4.5,
       ),
       (
-        label: '$name onCobalt on cobaltTop',
-        fg: onCobalt,
-        bg: cobaltTop,
+        label: '$name onPrimary on primary',
+        fg: onPrimary,
+        bg: primary,
         minRatio: 4.5,
       ),
       (
-        label: '$name onCobalt on cobaltBottom',
-        fg: onCobalt,
-        bg: cobaltBottom,
+        label: '$name onSecondary on secondary',
+        fg: onSecondary,
+        bg: secondary,
+        minRatio: 4.5,
+      ),
+      (label: '$name onError on error', fg: onError, bg: error, minRatio: 4.5),
+      (
+        label: '$name onErrorContainer on errorContainer',
+        fg: onErrorContainer,
+        bg: errorContainer,
         minRatio: 4.5,
       ),
       (
-        label: '$name seaGlassInk on seaGlassBg',
-        fg: seaGlassInk,
-        bg: seaGlassBg,
-        minRatio: 4.5,
+        label: '$name outline on surfaceContainerLowest (border)',
+        fg: outline,
+        bg: surfaceContainerLowest,
+        minRatio: 3.0,
       ),
       (
-        label: '$name amberInk on amberBg',
-        fg: amberInk,
-        bg: amberBg,
-        minRatio: 4.5,
-      ),
-      (
-        label: '$name crisisInk on crisisBg',
-        fg: crisisInk,
-        bg: crisisBg,
-        minRatio: 4.5,
-      ),
-      (
-        label: '$name onCobalt on crisisAccent',
-        fg: onCobalt,
-        bg: crisisAccent,
-        minRatio: 4.5,
+        label: '$name outline on surface (border)',
+        fg: outline,
+        bg: surface,
+        minRatio: 3.0,
       ),
     ];
   }

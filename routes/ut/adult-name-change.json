@@ -4,7 +4,7 @@
   "state": "ut",
   "service": "legal_name",
   "status": "verified",
-  "last_checked": "2026-12-17",
+  "last_checked": "2026-12-18",
   "title": "Ask the Utah district court for a name change order",
   "summary": "File your adult name change forms with the district court clerk in the Utah county where you have lived for at least 1 year.",
   "office": "Utah District Court (county where you live)",
@@ -13,12 +13,12 @@
   "cta_label": "Open Utah Courts name change guide",
   "official_url": "https://www.utcourts.gov/en/self-help/case-categories/family/name-change.html",
   "official_domain": "www.utcourts.gov",
-  "what_happens_next": "After you file your forms and background check letter, the court schedules a short hearing within 4 to 8 weeks. Once the judge signs your order, buy 2 or 3 certified copies from the clerk before leaving.",
+  "what_happens_next": "After you file your forms and offender registry disclosure, the court schedules a short hearing within 4 to 8 weeks. Once the judge signs your order, buy 2 or 3 certified copies from the clerk before leaving.",
   "fee_waiver_guidance": "If you cannot afford the $375 filing fee, include the Utah Motion to Waive Fees form when you file. The court reviews your income or public benefits before asking for payment.",
-  "privacy_and_safety_guidance": "Utah does not ask adults to publish a name change notice in a newspaper. If safety is a concern, ask the court clerk about Utah Safe at Home to keep your street address private.",
+  "privacy_and_safety_guidance": "Utah does not automatically require newspaper publication, though the judge decides what notice, if any, is needed for your hearing. If safety is a concern, ask the court clerk about Utah Safe at Home to keep your street address private.",
   "before_you_start_items": [
-    "Completed name change petition made with the free Utah Courts online form tool",
-    "Utah BCI criminal background clearance letter ($15 fee, also eligible for a fee waiver)",
+    "Completed name change request forms from the Utah Courts website",
+    "Sex and kidnap offender registry certification form (included in the Utah Courts packet)",
     "Current photo ID, even if it still shows your former name",
     "Proof that you have lived in your county for at least 1 year"
   ],
@@ -30,13 +30,23 @@
     },
     {
       "type": "voice",
-      "label": "Utah State Law Library help desk",
-      "value": "1-801-238-7990"
+      "label": "Utah Courts Self-Help Center phone line (Mon to Fri, 11 am to 5 pm)",
+      "value": "1-888-683-0009"
     },
     {
-      "type": "webchat",
-      "label": "Utah Courts email and online question form",
-      "value": "https://www.utcourts.gov/en/self-help.html"
+      "type": "sms",
+      "label": "Utah Courts Self-Help Center text line (Mon to Fri, 11 am to 5 pm)",
+      "value": "1-801-742-1898"
+    },
+    {
+      "type": "email",
+      "label": "Utah Courts Self-Help Center email",
+      "value": "selfhelp@utcourts.gov"
+    },
+    {
+      "type": "web",
+      "label": "Utah Courts Self-Help Center contact page",
+      "value": "https://www.utcourts.gov/en/self-help/services/contact.html"
     }
   ],
   "allowed_official_terms": [],
@@ -44,13 +54,13 @@
   "assertions": [
     {
       "id": "ut_filing_fee_375",
-      "question": "Does the Utah Courts district court page still list a $375 filing fee (with a fee waiver option) for an adult name change?",
+      "question": "Does the Utah Courts district court page still list a $375 filing fee (with a fee waiver option) and 1-year county residency for an adult name change?",
       "expected_answer": true,
       "min_confidence": 0.85
     },
     {
-      "id": "ut_no_newspaper_notice",
-      "question": "Does Utah still handle adult name changes through a district court petition without requiring a newspaper notice?",
+      "id": "ut_registry_and_notice_rule",
+      "question": "Does Utah still require a sex offender registry certification (without a statewide BCI background check requirement) and let the judge decide what hearing notice is needed?",
       "expected_answer": true,
       "min_confidence": 0.85
     }
@@ -64,6 +74,11 @@
     {
       "label": "Utah Courts Fee Waiver Forms",
       "url": "https://www.utcourts.gov/en/self-help/services/fee-waiver.html",
+      "kind": "official_html"
+    },
+    {
+      "label": "Utah Courts Self-Help Center Contact",
+      "url": "https://www.utcourts.gov/en/self-help/services/contact.html",
       "kind": "official_html"
     }
   ]

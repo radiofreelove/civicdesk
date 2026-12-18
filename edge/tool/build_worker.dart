@@ -91,67 +91,80 @@ if (!globalThis.self) {
 
 let _dartHandler = null;
 let _initialized = false;
+let _nextReqId = 1;
+const _requestDbs = new Map();
 
 globalThis.__civicdeskSetHandler = (fn) => {
   _dartHandler = fn;
 };
 
-const _activeDbs = [];
-
-function _currentDb() {
-  return _activeDbs.length > 0 ? _activeDbs[_activeDbs.length - 1] : null;
-}
-
-globalThis.__civicdeskReadSpend = async (monthKey, dayKey) => {
-  const db = _currentDb();
+globalThis.__civicdeskReadSpend = async (reqId, monthKey, dayKey) => {
+  const db = _requestDbs.get(reqId) || null;
   if (!db) {
-    return JSON.stringify({ monthMicros: 0, dayMicros: 0 });
+    return JSON.stringify({ ok: false, error: 'unbound_db' });
   }
-  const monthRow = await db
-    .prepare('SELECT spent_micros FROM spend_periods WHERE period_key = ?')
-    .bind(monthKey)
-    .first();
-  const dayRow = await db
-    .prepare('SELECT spent_micros FROM spend_periods WHERE period_key = ?')
-    .bind(dayKey)
-    .first();
-  return JSON.stringify({
-    monthMicros: monthRow ? Number(monthRow.spent_micros || 0) : 0,
-    dayMicros: dayRow ? Number(dayRow.spent_micros || 0) : 0,
-  });
+  try {
+    const monthRow = await db
+      .prepare('SELECT spent_micros FROM spend_periods WHERE period_key = ?')
+      .bind(monthKey)
+      .first();
+    const dayRow = await db
+      .prepare('SELECT spent_micros FROM spend_periods WHERE period_key = ?')
+      .bind(dayKey)
+      .first();
+    return JSON.stringify({
+      ok: true,
+      monthMicros: monthRow ? Number(monthRow.spent_micros || 0) : 0,
+      dayMicros: dayRow ? Number(dayRow.spent_micros || 0) : 0,
+    });
+  } catch (_) {
+    return JSON.stringify({ ok: false, error: 'read_error' });
+  }
 };
 
-globalThis.__civicdeskRecordSpend = async (monthKey, dayKey, micros, isFallback) => {
-  const db = _currentDb();
+globalThis.__civicdeskRecordSpend = async (reqId, monthKey, dayKey, micros, isFallback) => {
+  const db = _requestDbs.get(reqId) || null;
   if (!db) return;
   const now = new Date().toISOString();
   const incCall = isFallback ? 0 : 1;
   const incFallback = isFallback ? 1 : 0;
-  for (const key of [monthKey, dayKey]) {
-    await db
-      .prepare(
-        'INSERT INTO spend_periods (period_key, spent_micros, call_count, fallback_count, updated_at) ' +
-          'VALUES (?1, ?2, ?3, ?4, ?5) ' +
-          'ON CONFLICT(period_key) DO UPDATE SET ' +
-          'spent_micros = spent_micros + ?2, ' +
-          'call_count = call_count + ?3, ' +
-          'fallback_count = fallback_count + ?4, ' +
-          'updated_at = ?5'
-      )
-      .bind(key, micros, incCall, incFallback, now)
-      .run();
+  try {
+    for (const key of [monthKey, dayKey]) {
+      await db
+        .prepare(
+          'INSERT INTO spend_periods (period_key, spent_micros, call_count, fallback_count, updated_at) ' +
+            'VALUES (?1, ?2, ?3, ?4, ?5) ' +
+            'ON CONFLICT(period_key) DO UPDATE SET ' +
+            'spent_micros = spent_micros + ?2, ' +
+            'call_count = call_count + ?3, ' +
+            'fallback_count = fallback_count + ?4, ' +
+            'updated_at = ?5'
+        )
+        .bind(key, micros, incCall, incFallback, now)
+        .run();
+    }
+  } catch (_) {
+    // Non-fatal: do not block visitor routing if spend write fails.
   }
 };
 
 globalThis.__civicdeskPostJson = async (url, headersJson, bodyText) => {
   const headers = JSON.parse(headersJson);
-  const resp = await fetch(url, {
-    method: 'POST',
-    headers,
-    body: bodyText,
-  });
-  const text = await resp.text();
-  return JSON.stringify({ status: resp.status, body: text });
+  const timeoutMs = Number(globalThis.__civicdeskFetchTimeoutMs ?? 8000);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(new Error('timeout')), timeoutMs);
+  try {
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers,
+      body: bodyText,
+      signal: controller.signal,
+    });
+    const text = await resp.text();
+    return JSON.stringify({ status: resp.status, body: text });
+  } finally {
+    clearTimeout(timer);
+  }
 };
 
 function _ensureDartLoaded() {
@@ -174,6 +187,59 @@ const SECURITY_HEADERS = {
   'Cache-Control': 'no-store',
 };
 
+async function _readBodyBounded(request, maxBytes) {
+  if (!request.body) {
+    const text = await request.text();
+    if (new TextEncoder().encode(text).length > maxBytes) {
+      return { oversized: true, text: '' };
+    }
+    return { oversized: false, text };
+  }
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) {
+        total += value.byteLength;
+        if (total > maxBytes) {
+          await reader.cancel().catch(() => {});
+          return { oversized: true, text: '' };
+        }
+        chunks.push(value);
+      }
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const merged = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return { oversized: false, text: new TextDecoder().decode(merged) };
+}
+
+function _toHttpResponse(rawOut, url) {
+  const res = JSON.parse(rawOut);
+  const headers = new Headers(SECURITY_HEADERS);
+  headers.set('Content-Type', res.contentType || 'text/html; charset=utf-8');
+  if (res.headers && typeof res.headers === 'object') {
+    for (const [k, v] of Object.entries(res.headers)) {
+      if (v != null) {
+        headers.set(k, String(v));
+      }
+    }
+  }
+  if (url.hostname === 'preview.civicdesk.net') {
+    headers.set('X-Robots-Tag', 'noindex, nofollow');
+  }
+  return new Response(res.body, { status: res.status || 200, headers });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -191,32 +257,56 @@ export default {
       return new Response('Worker handler failed to initialize.', { status: 500 });
     }
 
-    const bodyText =
-      request.method === 'POST' ? await request.text() : '';
+    const reqId = _nextReqId++;
     const apiKey = (env && env.GEMINI_API_KEY) ? String(env.GEMINI_API_KEY) : '';
     const utcIso = new Date().toISOString();
 
-    _activeDbs.push(env ? env.DB : null);
-    let rawOut;
+    _requestDbs.set(reqId, env ? env.DB : null);
     try {
-      rawOut = await _dartHandler(
+      if (
+        request.method === 'POST' &&
+        url.pathname === '/ask' &&
+        env &&
+        env.ASK_RATE_LIMITER
+      ) {
+        const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+        const limitRes = await env.ASK_RATE_LIMITER.limit({ key: `ask:\${ip}` });
+        if (!limitRes || !limitRes.success) {
+          const rawOut = await _dartHandler(
+            reqId,
+            'POST',
+            '/__rate_limited',
+            '',
+            apiKey,
+            utcIso
+          );
+          return _toHttpResponse(rawOut, url);
+        }
+      }
+
+      let targetPath = url.pathname;
+      let bodyText = '';
+      if (request.method === 'POST') {
+        const bodyResult = await _readBodyBounded(request, 4096);
+        if (bodyResult.oversized) {
+          targetPath = '/__oversized';
+        } else {
+          bodyText = bodyResult.text;
+        }
+      }
+
+      const rawOut = await _dartHandler(
+        reqId,
         request.method,
-        url.pathname,
+        targetPath,
         bodyText,
         apiKey,
         utcIso
       );
+      return _toHttpResponse(rawOut, url);
     } finally {
-      _activeDbs.pop();
+      _requestDbs.delete(reqId);
     }
-
-    const res = JSON.parse(rawOut);
-    const headers = new Headers(SECURITY_HEADERS);
-    headers.set('Content-Type', res.contentType || 'text/html; charset=utf-8');
-    if (url.hostname === 'preview.civicdesk.net') {
-      headers.set('X-Robots-Tag', 'noindex, nofollow');
-    }
-    return new Response(res.body, { status: res.status || 200, headers });
   },
 };
 ''';

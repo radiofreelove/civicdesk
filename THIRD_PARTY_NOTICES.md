@@ -1,15 +1,20 @@
 # Third-Party Notices
 
-CivicDesk bundles two self-hosted web font families from `@fontsource` so visitors never make network requests to third-party font servers.
+CivicDesk bundles three self-hosted web font families from `@fontsource` so visitors never make network requests to third-party font servers.
 
-## Plus Jakarta Sans
+## Gelasio
 
-- Source: `@fontsource/plus-jakarta-sans` (Tokotype)
+- Source: `@fontsource/gelasio`
 - License: SIL Open Font License 1.1 (OFL-1.1)
 
-## Open Sans
+## Lato
 
-- Source: `@fontsource/open-sans` (Steve Matteson, Ascender Corp)
+- Source: `@fontsource/lato`
+- License: SIL Open Font License 1.1 (OFL-1.1)
+
+## Red Hat Mono
+
+- Source: `@fontsource/red-hat-mono`
 - License: SIL Open Font License 1.1 (OFL-1.1)
 
 ## Accessibility posters inspiration

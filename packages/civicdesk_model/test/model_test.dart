@@ -43,7 +43,7 @@ void main() {
             'Utah does not require newspaper notice for adult name changes.',
         beforeYouStartItems: [
           'Photo ID, even if it has your old name',
-          'Background check letter from Utah BCI',
+          'Offender registry certification form from the court packet',
         ],
         contactChannels: [
           CardContactChannel(
@@ -51,15 +51,38 @@ void main() {
             label: 'Online court form tool',
             value: 'https://www.utcourts.gov/ocap/',
           ),
+          CardContactChannel(
+            type: ContactChannelType.web,
+            label: 'Self-Help Center contact page',
+            value:
+                'https://www.utcourts.gov/en/self-help/services/contact.html',
+          ),
+          CardContactChannel(
+            type: ContactChannelType.email,
+            label: 'Self-Help Center email',
+            value: 'selfhelp@utcourts.gov',
+          ),
         ],
-        allowedOfficialTerms: ['Utah BCI'],
+        allowedOfficialTerms: [],
       );
 
       final parsed = RouteCard.fromJson(card.toJson());
       expect(parsed.id, equals('ut_court_name'));
       expect(parsed.routePath, equals('/ut/adult-name-change/'));
+      expect(parsed.contactChannels.length, equals(3));
       expect(parsed.contentDigest(), equals(card.contentDigest()));
       expect(parsed.contentDigest().length, equals(64));
+
+      expect(CivicState.tryParse('other'), equals(CivicState.other));
+      expect(
+        CivicServiceId.tryParse('crisis_support'),
+        equals(CivicServiceId.crisisSupport),
+      );
+      expect(ContactChannelType.parse('web'), equals(ContactChannelType.web));
+      expect(
+        ContactChannelType.parse('email'),
+        equals(ContactChannelType.email),
+      );
     });
   });
 }

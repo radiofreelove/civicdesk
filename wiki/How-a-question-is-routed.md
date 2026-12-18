@@ -7,42 +7,39 @@ When a user enters one everyday sentence into the single home box (`"I live in S
 `PiiScrubber.scrub()` ([pii_scrubber.dart](../packages/civicdesk_decide/lib/src/pii_scrubber.dart)) cleans the text before anything touches Gemini or internal matching:
 
 - Caps length to 400 characters.
-- Replaces email addresses (`[email removed]`), phone numbers (`[phone removed]`), Social Security numbers (`[id removed]`), street addresses (`[address removed]`), calendar dates (`[date removed]`), and remaining 5+ digit numbers (`[number removed]`).
-- Leaves meaningful routing clues intact (city/state names, life events, document names, overwhelm signals).
+- Replaces email addresses (`[email removed]`), phone numbers (`[phone removed]`), Social Security numbers (`[id removed]`), street addresses and Utah grid coordinates (`[address removed]`), numeric/ISO/written calendar dates (`[date removed]`), and labeled case numbers or 5+ digit numbers (`[number removed]`).
+- Preserves meaningful routing clues intact (`circuit court`, `DS-5504`, `SS-5`, city/state names, life events, document names, overwhelm signals).
 
 ## Step 2: Populate the 18-signal `DecisionVector`
 
-If D1 `SpendGuard` permits a request (`day < $0.25` and `month < $3.00`), `Decision2Client` evaluates the 18 questions defined in [decision2_schema.dart](../packages/civicdesk_decide/lib/src/decision2_schema.dart) in a single `POST /v1beta/decisions` request:
+If D1 `SpendGuard` permits a request (`day < $0.25` and `month < $3.00`) and the D1 read succeeds, `Decision2Client` evaluates the 18 questions defined in [decision2_schema.dart](../packages/civicdesk_decide/lib/src/decision2_schema.dart) in a single `POST /v1beta/decisions` request:
 
-- `residence_state` and `birth_state` (`choice`: `UT`, `ID`, `CA`, `NY`, `OTHER`, `UNSPECIFIED`)
-- `language` (`choice`: `EN`, `ES`, `OTHER`)
-- `immediate_danger` (`noul` `[0, 1]`)
+- `residence_state` and `birth_state` (`choice`: `utah`, `idaho`, `montana`, `wyoming`, `other`, `unclear`)
+- `language` (`choice`: `english`, `spanish`, `other`)
+- `immediate_danger` (`choice`: `none`, `physical_danger`, `self_harm`)
 - `about_child` (`noul` `[0, 1]`)
 - Six parallel goal probabilities (`noul` `[0, 1]`): `goal_legal_name`, `goal_license_id`, `goal_birth_cert`, `goal_ssn`, `goal_passport`, `goal_protective_order`
 - Three completion flags (`noul` `[0, 1]`): `done_court_order`, `done_divorce_decree`, `done_ssn_update`
 - Three friction flags (`noul` `[0, 1]`): `fee_barrier`, `privacy_pub_fear`, `missing_docs_barrier`
 - `overwhelm_signal` (`score` criteria `0`, `1`, `2`)
 
-If Gemini fails, returns a safety `block_reason`, hits rate limits, or `SpendGuard` pauses Gemini, `PlainDartMatcher` produces the exact same `DecisionVector` locally using normalized token matching and bounded Levenshtein distance (catching common typos like `"birht certifcate"`, `"divroce"`, `"pasport"`, `"scared"`).
+If Gemini fails, times out at 8 seconds, returns a safety `block_reason`, is not configured, D1 fails closed, or `SpendGuard` pauses Gemini, `PlainDartMatcher` produces the exact same `DecisionVector` locally using normalized token matching (exact token/phrase checks for danger/self-harm plus bounded Levenshtein distance for dyslexia-prone terms).
 
 ## Step 3: Deterministic `RouteAssembler` rules
 
 `RouteAssembler` ([route_assembler.dart](../packages/civicdesk_decide/lib/src/route_assembler.dart)) owns every ordering and branching rule. The AI never orders steps or picks URLs.
 
-1. **Safety override first:** If `immediate_danger >= 0.20` (or `PromptFeedback.block_reason` triggers fail-safe), ignore routine paperwork completely and render the crisis / protective-order safety screen (`routes/ut/protective-order-safety.json` or verified emergency contacts + fast escape button to `weather.gov`). Notice the intentionally low `0.20` bar: `tools/calibrate` gates releases on `100%` danger recall.
-2. **State disambiguation:** If no residence state meets `>= 0.80` (for routes that require a state like court orders or state DLD/vital records), render **One quick question** so the user taps their state in one click instead of reading guessed rules from the wrong state.
-3. **One-tap court order tiebreaker:** When a user wants an ID or birth certificate update and `done_court_order` is uncertain (`0.20 <= done_court_order < 0.70`), pause briefly with a binary follow-up: *"Do you already have a signed court order or divorce decree?"*
-4. **Topological dependency resolution:**
-   - Need a legal name change and neither `done_court_order >= 0.70` nor `done_divorce_decree >= 0.70`? Prepend the residence court order (`ut/adult-name-change`, or `ut/divorce-name-restore` if divorce is mentioned).
-   - Federal agencies (`us/social-security-name-update`) come **before** state DLD (`ut/driver-license-name-update`) because driver licensing systems validate against SSA records.
-   - Birth certificate amendments route to **birth state** (`birth_state` -> e.g., `id/birth-certificate-amendment` even when living in Utah), not residence state.
-5. **Cognitive load shaping:**
-   - Step 1 gets full visual focus above the boarding-pass perforation seam (`Today: Step 1`).
-   - Steps 2 and 3 park quietly below the seam (`Parked for later`) so stressed or neurodivergent readers do not hit a wall of 15 mixed tasks at once.
-   - Any friction trigger `>= 0.60` (`fee_barrier`, `privacy_pub_fear`, `missing_docs_barrier`) opens the matching `<details open>` guidance drawer and highlights it softly in amber.
+1. **Safety and crisis override first:** If `immediate_danger >= 0.20`, `selfHarmCrisis >= 0.20`, or `PromptFeedback.block_reason` triggers fail-safe, ignore routine paperwork completely. Self-harm queries route first to the 988 Suicide and Crisis Lifeline (`routes/us/crisis-lifeline-988.json`); physical danger queries route to national hotline support (`routes/us/national-safety-support.json`) when state is unclear or to Utah protective order support (`routes/ut/protective-order-safety.json`) when Utah is confirmed. Every safety page leads with `tel:911`, tappable `tel:`/`sms:`/`https://` channels, and a quick-exit browser-history note.
+2. **State disambiguation (`StateChoiceResolution`):** If no residence state meets `>= 0.80`, render **Where should we start?** with zero pre-checked radios (`ut`, `id`, and `other`: `"My state is not listed"`). CivicDesk never defaults silently to Utah.
+3. **Out-of-scope handling (`OutOfScopeResolution`):** When a state is outside Utah and the Idaho birth-record preview (such as Oregon or `other`), explain coverage honestly, offer any applicable federal cards (`us/social-security-name-update`, `us/passport-name-update`) or Idaho birth card, and link to USA.gov.
+4. **One-tap court order tiebreaker:** When a user wants an ID or birth certificate update and `done_court_order` is uncertain (`0.20 <= done_court_order < 0.70`), pause briefly with a follow-up asking if a judge has already signed a court order or divorce decree.
+5. **Topological dependency resolution and cognitive shaping:**
+   - Federal updates (`us/social-security-name-update`) precede state DLD (`ut/driver-license-name-update`); unmapped out-of-state birth requests set `unmappedBirthState` notice rather than guessing Utah records.
+   - Step 1 sits cleanly inside the main editorial `.panel`; Steps 2 and 3 wait calmly below an Editorial hairline divider (`.directory-list`).
+   - Triggered friction flags (`>= 0.60`) open and highlight the matching `<details class="drawer is-highlighted" open>` card.
 
 ## Step 4: Stateless `/resolve` follow-ups
 
-When a user answers **One quick question** (state tap or tiebreaker), the form carries a compact base64url `vec` token containing only the quantized probabilities and state codes, zero raw question text. `/resolve` decodes the vector, updates the tapped field, and runs `RouteAssembler` without making a second Gemini call or spending another fraction of a cent.
+When a user answers the state picker or tiebreaker, the form carries a compact base64url `vec` token containing quantized probabilities and state codes, zero raw question text. `/resolve` decodes the vector, updates the tapped field (or shows a 400 validation notice if blank), and runs `RouteAssembler` without making a second Gemini call.
 
 See [Decisions API and budget](../docs/decisions-api-and-budget.md).

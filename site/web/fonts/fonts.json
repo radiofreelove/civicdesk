@@ -1,36 +1,50 @@
 {
+  "license": "OFL-1.1",
   "fonts": [
     {
-      "family": "Plus Jakarta Sans",
+      "family": "Gelasio",
+      "package": "@fontsource/gelasio@5.3.1",
+      "weight": 500,
+      "style": "normal",
+      "subset": "latin",
+      "file": "gelasio-latin-500-normal.woff2",
+      "sha256": "4d7df92976b7d7ec1c5630c69cc9946c566520fe9f193142856d021a64df7493"
+    },
+    {
+      "family": "Gelasio",
+      "package": "@fontsource/gelasio@5.3.1",
       "weight": 600,
       "style": "normal",
-      "file": "plus-jakarta-sans-latin-600-normal.woff2",
-      "license": "SIL Open Font License 1.1",
-      "sha256": "8872bb5c9111df9bd3162c2394aee6354d782b13408a4dd5bbf65c48207206e6"
+      "subset": "latin",
+      "file": "gelasio-latin-600-normal.woff2",
+      "sha256": "e504d14fb4c655a6b0cbdd2d75e9979dd6331bd3e49f00aabc125c814e1636ca"
     },
     {
-      "family": "Plus Jakarta Sans",
-      "weight": 700,
-      "style": "normal",
-      "file": "plus-jakarta-sans-latin-700-normal.woff2",
-      "license": "SIL Open Font License 1.1",
-      "sha256": "2050755bf475817c96ac7d914c7f07cc3c2d11ff4b3fb4747b8d41de584aad17"
-    },
-    {
-      "family": "Open Sans",
+      "family": "Lato",
+      "package": "@fontsource/lato@5.3.1",
       "weight": 400,
       "style": "normal",
-      "file": "open-sans-latin-400-normal.woff2",
-      "license": "SIL Open Font License 1.1",
-      "sha256": "0e44026ad31376af1b56593cd4acb4f353f8e8789c51759e18f64578e4ef296a"
+      "subset": "latin",
+      "file": "lato-latin-400-normal.woff2",
+      "sha256": "918b7dc3e2e2d015c16ce08b57bcb64d2253bafc1707658f361e72865498e537"
     },
     {
-      "family": "Open Sans",
-      "weight": 600,
+      "family": "Lato",
+      "package": "@fontsource/lato@5.3.1",
+      "weight": 700,
       "style": "normal",
-      "file": "open-sans-latin-600-normal.woff2",
-      "license": "SIL Open Font License 1.1",
-      "sha256": "a97a6ed7ef9f75c495e9224f5c59b2271d826e4a4345b738b390b0c76cc9f412"
+      "subset": "latin",
+      "file": "lato-latin-700-normal.woff2",
+      "sha256": "c447dd7677b419db7b21dbdfc6277c7816a913ffda76fd2e52702df538de0e49"
+    },
+    {
+      "family": "Red Hat Mono",
+      "package": "@fontsource/red-hat-mono@5.3.1",
+      "weight": 500,
+      "style": "normal",
+      "subset": "latin",
+      "file": "red-hat-mono-latin-500-normal.woff2",
+      "sha256": "f0c8d8a580be4e8b26344c5205726cdd86233a11533c8125ffaf7eb5b7ebc294"
     }
   ]
 }

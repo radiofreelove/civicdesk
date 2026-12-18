@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import worker from '../build/worker.mjs';
 
-function makeMockD1(initialMonthMicros = 0, initialDayMicros = 0) {
+function makeMockD1(
+  initialMonthMicros = 0,
+  initialDayMicros = 0,
+  { failReads = false, failWrites = false } = {},
+) {
   const rows = new Map();
   const now = new Date().toISOString();
   const monthKey = `month:${now.slice(0, 7)}`;
@@ -20,10 +24,16 @@ function makeMockD1(initialMonthMicros = 0, initialDayMicros = 0) {
         bind(...args) {
           return {
             async first() {
+              if (failReads) {
+                throw new Error('d1 read failure');
+              }
               const row = rows.get(args[0]);
               return row ? { ...row } : null;
             },
             async run() {
+              if (failWrites) {
+                throw new Error('d1 write failure');
+              }
               if (sql.includes('INSERT INTO spend_periods')) {
                 const [key, micros, incCall, incFb] = args;
                 const prev = rows.get(key) || { spent_micros: 0, call_count: 0, fallback_count: 0 };
@@ -42,7 +52,7 @@ function makeMockD1(initialMonthMicros = 0, initialDayMicros = 0) {
   };
 }
 
-// 1. /healthz in fallback mode when GEMINI_API_KEY is unset
+// 1. /healthz omits spend totals and fails closed if D1 is unbound or throwing
 {
   const db = makeMockD1();
   const res = await worker.fetch(
@@ -54,16 +64,25 @@ function makeMockD1(initialMonthMicros = 0, initialDayMicros = 0) {
   const body = await res.json();
   assert.equal(body.ok, true);
   assert.equal(body.mode, 'fallback_matcher');
+  assert.equal('month_spent_micros' in body, false);
+  assert.equal('day_spent_micros' in body, false);
   assert.equal(res.headers.get('X-Robots-Tag'), 'noindex, nofollow');
   assert.match(res.headers.get('Content-Security-Policy'), /script-src 'none'/);
 
-  const apexRes = await worker.fetch(
+  const unboundRes = await worker.fetch(
     new Request('https://civicdesk.net/healthz'),
-    { DB: db },
+    { GEMINI_API_KEY: 'mock-key-only' },
     {},
   );
-  assert.equal(apexRes.status, 200);
-  assert.equal(apexRes.headers.get('X-Robots-Tag'), null);
+  assert.equal((await unboundRes.json()).mode, 'fallback_matcher');
+
+  const failingRes = await worker.fetch(
+    new Request('https://civicdesk.net/healthz'),
+    { DB: makeMockD1(0, 0, { failReads: true }), GEMINI_API_KEY: 'mock-key-only' },
+    {},
+  );
+  assert.equal((await failingRes.json()).mode, 'fallback_matcher');
+  assert.equal(failingRes.headers.get('X-Robots-Tag'), null);
 }
 
 // 2. POST /ask multi-step Utah + Idaho birth cert + fee waiver via fallback matcher
@@ -87,11 +106,12 @@ function makeMockD1(initialMonthMicros = 0, initialDayMicros = 0) {
   assert.match(html, /Ask the Utah district court for a name change order/);
   assert.match(html, /Parked for later, in exact order/);
   assert.match(html, /Amend your Idaho birth certificate by mail/);
+  assert.match(html, /Decision 2 could not be reached right now/);
   assert.match(html, /id="theme-night" type="radio" name="theme" value="night" checked/);
   assert.ok(!html.includes('<script'), 'Worker HTML must have zero script tags');
 }
 
-// 3. POST /ask safety gate on Ogden emergency
+// 3. POST /ask safety gate on Ogden emergency renders national + Utah secondary + tappable links
 {
   const db = makeMockD1();
   const res = await worker.fetch(
@@ -107,11 +127,142 @@ function makeMockD1(initialMonthMicros = 0, initialDayMicros = 0) {
   );
   assert.equal(res.status, 200);
   const html = await res.text();
-  assert.match(html, /Get safe support and a free protective order right now/);
   assert.match(html, /Your safety comes first/);
+  assert.match(html, /1-800-799-7233/);
+  assert.match(html, /Get safe support and a free protective order right now/);
+  assert.match(html, /href="tel:911"/);
+  assert.match(html, /href="sms:88788"/);
 }
 
-// 4. POST /ask live Gemini Decision 2 call with mocked fetch() and spend ledger accounting
+// 4. POST /ask self-harm crisis triggers 988 Lifeline first
+{
+  const db = makeMockD1();
+  const res = await worker.fetch(
+    new Request('https://civicdesk.net/ask', {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        question: 'I want to die tonight and need someone to talk to.',
+      }).toString(),
+    }),
+    { DB: db },
+    {},
+  );
+  assert.equal(res.status, 200);
+  const html = await res.text();
+  assert.match(html, /988 Suicide and Crisis Lifeline/);
+  assert.match(html, /href="tel:988"/);
+  assert.match(html, /href="tel:911"/);
+}
+
+// 5. Out-of-scope Oregon question shows honest out-of-scope page (never Utah defaults)
+{
+  const db = makeMockD1();
+  const res = await worker.fetch(
+    new Request('https://civicdesk.net/ask', {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        question: 'I live in Portland, Oregon and need to change my legal name.',
+      }).toString(),
+    }),
+    { DB: db },
+    {},
+  );
+  assert.equal(res.status, 200);
+  const html = await res.text();
+  assert.match(html, /State rules outside Utah and Idaho/);
+  assert.ok(!html.includes('Ask the Utah district court for a name change order'));
+}
+
+// 6. Rate limiting, oversized payload, D1 write resilience, budget-cap notice, and Gemini timeout
+{
+  const limited = await worker.fetch(
+    new Request('https://civicdesk.net/ask', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/x-www-form-urlencoded',
+        'cf-connecting-ip': '203.0.113.5',
+      },
+      body: 'question=utah+name+change',
+    }),
+    {
+      DB: makeMockD1(),
+      ASK_RATE_LIMITER: { limit: async () => ({ success: false }) },
+    },
+    {},
+  );
+  assert.equal(limited.status, 429);
+  assert.equal(limited.headers.get('Retry-After'), '60');
+  assert.match(limited.headers.get('Content-Security-Policy'), /script-src 'none'/);
+  const limitedHtml = await limited.text();
+  assert.match(limitedHtml, /Wait one minute and try again/);
+
+  const tooBig = await worker.fetch(
+    new Request('https://civicdesk.net/ask', {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: 'question=' + 'a'.repeat(5000),
+    }),
+    { DB: makeMockD1() },
+    {},
+  );
+  assert.equal(tooBig.status, 413);
+
+  const budgetDb = makeMockD1(3000000, 0);
+  const budgetRes = await worker.fetch(
+    new Request('https://civicdesk.net/ask', {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: 'question=utah+adult+name+change',
+    }),
+    { DB: budgetDb, GEMINI_API_KEY: 'mock-key-only' },
+    {},
+  );
+  assert.equal(budgetRes.status, 200);
+  assert.match(await budgetRes.text(), /Monthly AI budget limit was reached/);
+
+  const writeFailRes = await worker.fetch(
+    new Request('https://civicdesk.net/ask', {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: 'question=utah+adult+name+change',
+    }),
+    { DB: makeMockD1(0, 0, { failWrites: true }) },
+    {},
+  );
+  assert.equal(writeFailRes.status, 200);
+
+  const origFetch = globalThis.fetch;
+  globalThis.__civicdeskFetchTimeoutMs = 50;
+  let aborted = false;
+  globalThis.fetch = (_url, init) =>
+    new Promise((_, reject) => {
+      init.signal.addEventListener('abort', () => {
+        aborted = true;
+        reject(new Error('timeout'));
+      });
+    });
+  try {
+    const timedOut = await worker.fetch(
+      new Request('https://civicdesk.net/ask', {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: 'question=live+in+utah+name+change',
+      }),
+      { DB: makeMockD1(), GEMINI_API_KEY: 'mock-key-only' },
+      {},
+    );
+    assert.equal(timedOut.status, 200);
+    assert.equal(aborted, true);
+    assert.match(await timedOut.text(), /Decision 2 could not be reached right now/);
+  } finally {
+    delete globalThis.__civicdeskFetchTimeoutMs;
+    globalThis.fetch = origFetch;
+  }
+}
+
+// 7. POST /ask live Gemini Decision 2 call with mocked fetch() and /resolve tiebreak
 {
   const db = makeMockD1();
   const origFetch = globalThis.fetch;
@@ -135,7 +286,12 @@ function makeMockD1(initialMonthMicros = 0, initialDayMicros = 0) {
             probabilities: { utah: 0.1, unclear: 0.9 },
           },
           language: { type: 'choice', choice: 'english', confidence: 0.99 },
-          immediate_danger: { type: 'noul', noul: 0.001 },
+          immediate_danger: {
+            type: 'choice',
+            choice: 'none',
+            confidence: 0.99,
+            probabilities: { none: 0.99, physical_danger: 0.005, self_harm: 0.005 },
+          },
           about_child: { type: 'noul', noul: 0.0 },
           goal_legal_name: { type: 'noul', noul: 0.45 },
           goal_license_id: { type: 'noul', noul: 0.93 },
@@ -174,7 +330,6 @@ function makeMockD1(initialMonthMicros = 0, initialDayMicros = 0) {
     const tieHtml = await res.text();
     assert.match(tieHtml, /One quick question/);
 
-    // Extract stateless vec token and submit POST /resolve with court_done=yes (0 Gemini calls)
     const vecMatch = tieHtml.match(/name="vec" value="([^"]+)"/);
     assert.ok(vecMatch, 'Expected hidden vec field in tiebreaker form');
 

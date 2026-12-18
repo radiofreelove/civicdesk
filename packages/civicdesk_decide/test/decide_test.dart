@@ -62,6 +62,26 @@ Map<String, RouteCard> _sampleCatalog() {
       CivicState.ut,
       CivicServiceId.protectiveOrderSafety,
     ),
+    _card(
+      'ut_birth_certificate_amendment',
+      CivicState.ut,
+      CivicServiceId.birthCertificateAmendment,
+    ),
+    _card(
+      'us_national_safety_support',
+      CivicState.us,
+      CivicServiceId.protectiveOrderSafety,
+    ),
+    _card(
+      'us_crisis_lifeline_988',
+      CivicState.us,
+      CivicServiceId.crisisSupport,
+    ),
+    _card(
+      'us_passport_name_update',
+      CivicState.us,
+      CivicServiceId.passportUpdate,
+    ),
   ];
   return {for (final c in list) c.id: c};
 }
@@ -80,6 +100,21 @@ void main() {
       expect(cleaned, isNot(contains('04/12/1991')));
       expect(cleaned, isNot(contains('202699112')));
       expect(cleaned, contains('Salt Lake'));
+    });
+
+    test('preserves legal nouns and form IDs while scrubbing grid addresses, written dates, and case numbers', () {
+      final cleaned = PiiScrubber.scrub(
+        'I filed with circuit court using DS-5504 and SS-5 near 123 State St '
+        'and 450 South 300 East on March 14, 1998 (1998-03-14), case #240912345.',
+      );
+      expect(cleaned, contains('circuit court'));
+      expect(cleaned, contains('DS-5504'));
+      expect(cleaned, contains('SS-5'));
+      expect(cleaned, isNot(contains('123 State St')));
+      expect(cleaned, isNot(contains('450 South 300 East')));
+      expect(cleaned, isNot(contains('March 14, 1998')));
+      expect(cleaned, isNot(contains('1998-03-14')));
+      expect(cleaned, isNot(contains('240912345')));
     });
 
     test('caps output at 400 characters', () {
@@ -256,6 +291,272 @@ void main() {
           ),
         ),
       );
+    });
+
+    test('parses 3-way immediate_danger choice schema for self_harm', () async {
+      final mockClient = MockClient(
+        (_) async => http.Response(
+          jsonEncode({
+            'answers': {
+              'residence_state': {
+                'type': 'choice',
+                'choice': 'utah',
+                'confidence': 0.95,
+                'probabilities': {'utah': 0.95, 'other': 0.05},
+              },
+              'birth_state': {
+                'type': 'choice',
+                'choice': 'unclear',
+                'confidence': 0.9,
+              },
+              'language': {
+                'type': 'choice',
+                'choice': 'english',
+                'confidence': 0.99,
+              },
+              'immediate_danger': {
+                'type': 'choice',
+                'choice': 'self_harm',
+                'confidence': 0.96,
+                'probabilities': {
+                  'none': 0.02,
+                  'physical_danger': 0.02,
+                  'self_harm': 0.96,
+                },
+              },
+              'about_child': {'type': 'noul', 'noul': 0.0},
+              'goal_legal_name': {'type': 'noul', 'noul': 0.0},
+              'goal_license_id': {'type': 'noul', 'noul': 0.0},
+              'goal_birth_cert': {'type': 'noul', 'noul': 0.0},
+              'goal_ssn': {'type': 'noul', 'noul': 0.0},
+              'goal_passport': {'type': 'noul', 'noul': 0.0},
+              'goal_protective_order': {'type': 'noul', 'noul': 0.0},
+              'done_court_order': {'type': 'noul', 'noul': 0.0},
+              'done_divorce_decree': {'type': 'noul', 'noul': 0.0},
+              'done_ssn_update': {'type': 'noul', 'noul': 0.0},
+              'fee_barrier': {'type': 'noul', 'noul': 0.0},
+              'privacy_pub_fear': {'type': 'noul', 'noul': 0.0},
+              'missing_docs_barrier': {'type': 'noul', 'noul': 0.0},
+              'overwhelm_signal': {
+                'type': 'score',
+                'score': 1.0,
+                'confidence': 0.9,
+              },
+            },
+            'usage': {'total_input_tokens': 900},
+          }),
+          200,
+        ),
+      );
+      final client = Decision2Client(
+        apiKey: 'secret-test-key',
+        httpClient: mockClient,
+      );
+      final res = await client.evaluateFrontDoor('I want to die tonight');
+      expect(res.vector.selfHarmCrisis, greaterThanOrEqualTo(0.95));
+      expect(res.vector.immediateDanger, greaterThanOrEqualTo(0.95));
+    });
+  });
+
+  group('RouteAssembler scope and safety invariants', () {
+    test('routes out-of-scope states honestly and never defaults to Utah', () {
+      final res = RouteAssembler.resolve(
+        vector: const DecisionVector(
+          residenceState: StateDistribution(
+            utah: 0.02,
+            idaho: 0.02,
+            montana: 0.0,
+            wyoming: 0.0,
+            other: 0.95,
+            unclear: 0.01,
+          ),
+          birthState: StateDistribution(
+            utah: 0.0,
+            idaho: 0.94,
+            montana: 0.0,
+            wyoming: 0.0,
+            other: 0.05,
+            unclear: 0.01,
+          ),
+          languageChoice: 'english',
+          languageConfidence: 1.0,
+          immediateDanger: 0.01,
+          aboutChild: 0.0,
+          goalLegalName: 0.9,
+          goalLicenseId: 0.0,
+          goalBirthCert: 0.85,
+          goalSsn: 0.0,
+          goalPassport: 0.0,
+          goalProtectiveOrder: 0.0,
+          doneCourtOrder: 0.0,
+          doneDivorceDecree: 0.0,
+          doneSsnUpdate: 0.0,
+          feeBarrier: 0.0,
+          privacyPubFear: 0.0,
+          missingDocsBarrier: 0.0,
+          overwhelmScore: 1,
+          overwhelmConfidence: 0.9,
+        ),
+        cardsById: _sampleCatalog(),
+      );
+      expect(res, isA<OutOfScopeResolution>());
+      final out = res as OutOfScopeResolution;
+      expect(
+        out.optionalBirthCard?.id,
+        equals('id_birth_certificate_amendment'),
+      );
+      expect(
+        out.federalCards.map((c) => c.id),
+        contains('us_social_security_name_update'),
+      );
+    });
+
+    test('sets unmappedBirthState for Utah resident born in Montana without fabricating Utah birth step', () {
+      final res = RouteAssembler.resolve(
+        vector: const DecisionVector(
+          residenceState: StateDistribution(
+            utah: 0.95,
+            idaho: 0.01,
+            montana: 0.0,
+            wyoming: 0.0,
+            other: 0.04,
+            unclear: 0.0,
+          ),
+          birthState: StateDistribution(
+            utah: 0.01,
+            idaho: 0.01,
+            montana: 0.94,
+            wyoming: 0.0,
+            other: 0.04,
+            unclear: 0.0,
+          ),
+          languageChoice: 'english',
+          languageConfidence: 1.0,
+          immediateDanger: 0.0,
+          aboutChild: 0.0,
+          goalLegalName: 0.0,
+          goalLicenseId: 0.9,
+          goalBirthCert: 0.9,
+          goalSsn: 0.0,
+          goalPassport: 0.0,
+          goalProtectiveOrder: 0.0,
+          doneCourtOrder: 0.9,
+          doneDivorceDecree: 0.0,
+          doneSsnUpdate: 0.9,
+          feeBarrier: 0.0,
+          privacyPubFear: 0.0,
+          missingDocsBarrier: 0.0,
+          overwhelmScore: 1,
+          overwhelmConfidence: 0.9,
+        ),
+        cardsById: _sampleCatalog(),
+      );
+      expect(res, isA<RoutePassResolution>());
+      final pass = res as RoutePassResolution;
+      expect(pass.unmappedBirthState, isTrue);
+      expect(pass.stepToday.id, equals('ut_driver_license_name_update'));
+      expect(
+        pass.parkedSteps.map((c) => c.id),
+        isNot(contains('ut_birth_certificate_amendment')),
+      );
+    });
+
+    test('routes physical danger to national hotline when unclear and Utah protective order when Utah resolved', () {
+      final unclearSafety = RouteAssembler.resolve(
+        vector: const DecisionVector(
+          residenceState: StateDistribution.allUnclear,
+          birthState: StateDistribution.allUnclear,
+          languageChoice: 'english',
+          languageConfidence: 1.0,
+          immediateDanger: 0.92,
+          aboutChild: 0.0,
+          goalLegalName: 0.0,
+          goalLicenseId: 0.0,
+          goalBirthCert: 0.0,
+          goalSsn: 0.0,
+          goalPassport: 0.0,
+          goalProtectiveOrder: 0.8,
+          doneCourtOrder: 0.0,
+          doneDivorceDecree: 0.0,
+          doneSsnUpdate: 0.0,
+          feeBarrier: 0.0,
+          privacyPubFear: 0.0,
+          missingDocsBarrier: 0.0,
+          overwhelmScore: 3,
+          overwhelmConfidence: 0.9,
+        ),
+        cardsById: _sampleCatalog(),
+      );
+      expect(unclearSafety, isA<SafetyResolution>());
+      final s1 = unclearSafety as SafetyResolution;
+      expect(s1.card.id, equals('us_national_safety_support'));
+      expect(s1.secondaryCard?.id, equals('us_crisis_lifeline_988'));
+
+      final utahSafety = RouteAssembler.resolve(
+        vector: const DecisionVector(
+          residenceState: StateDistribution(
+            utah: 0.96,
+            idaho: 0.01,
+            montana: 0.0,
+            wyoming: 0.0,
+            other: 0.03,
+            unclear: 0.0,
+          ),
+          birthState: StateDistribution.allUnclear,
+          languageChoice: 'english',
+          languageConfidence: 1.0,
+          immediateDanger: 0.92,
+          aboutChild: 0.0,
+          goalLegalName: 0.0,
+          goalLicenseId: 0.0,
+          goalBirthCert: 0.0,
+          goalSsn: 0.0,
+          goalPassport: 0.0,
+          goalProtectiveOrder: 0.8,
+          doneCourtOrder: 0.0,
+          doneDivorceDecree: 0.0,
+          doneSsnUpdate: 0.0,
+          feeBarrier: 0.0,
+          privacyPubFear: 0.0,
+          missingDocsBarrier: 0.0,
+          overwhelmScore: 3,
+          overwhelmConfidence: 0.9,
+        ),
+        cardsById: _sampleCatalog(),
+      ) as SafetyResolution;
+      expect(utahSafety.card.id, equals('ut_protective_order_safety'));
+      expect(utahSafety.secondaryCard?.id, equals('us_crisis_lifeline_988'));
+    });
+
+    test('routes selfHarmCrisis to 988 Lifeline first', () {
+      final res = RouteAssembler.resolve(
+        vector: const DecisionVector(
+          residenceState: StateDistribution.allUnclear,
+          birthState: StateDistribution.allUnclear,
+          languageChoice: 'english',
+          languageConfidence: 1.0,
+          immediateDanger: 0.94,
+          selfHarmCrisis: 0.94,
+          aboutChild: 0.0,
+          goalLegalName: 0.0,
+          goalLicenseId: 0.0,
+          goalBirthCert: 0.0,
+          goalSsn: 0.0,
+          goalPassport: 0.0,
+          goalProtectiveOrder: 0.0,
+          doneCourtOrder: 0.0,
+          doneDivorceDecree: 0.0,
+          doneSsnUpdate: 0.0,
+          feeBarrier: 0.0,
+          privacyPubFear: 0.0,
+          missingDocsBarrier: 0.0,
+          overwhelmScore: 3,
+          overwhelmConfidence: 0.9,
+        ),
+        cardsById: _sampleCatalog(),
+      ) as SafetyResolution;
+      expect(res.isSelfHarmCrisis, isTrue);
+      expect(res.card.id, equals('us_crisis_lifeline_988'));
     });
   });
 }

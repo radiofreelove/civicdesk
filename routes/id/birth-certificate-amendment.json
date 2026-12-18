@@ -4,22 +4,23 @@
   "state": "id",
   "service": "birth_certificate",
   "status": "preview",
-  "last_checked": "2026-12-17",
+  "last_checked": "2026-12-18",
   "title": "Amend your Idaho birth certificate by mail",
   "summary": "Send your signed court order from any state to Idaho Vital Records if you were born in Idaho.",
   "office": "Idaho Bureau of Vital Records and Health Statistics (Boise)",
-  "fee_summary": "$20 amendment fee plus $16 per certified copy",
-  "typical_timeline": "4 to 6 weeks by mail",
+  "fee_summary": "$16 per certified copy plus applicable legal change fee (checked April 2026; $0 standard rush-free processing)",
+  "typical_timeline": "3 to 4 weeks by mail (plus mailing time)",
   "cta_label": "Open Idaho Vital Records amendment page",
-  "official_url": "https://healthandwelfare.idaho.gov/services-programs/birth-marriage-death-records",
+  "official_url": "https://healthandwelfare.idaho.gov/services-programs/birth-marriage-death-records/change-birth-certificate",
   "official_domain": "healthandwelfare.idaho.gov",
-  "what_happens_next": "Idaho Vital Records reviews your mailed court order and notarized request, then mails your updated birth certificate within 4 to 6 weeks.",
-  "fee_waiver_guidance": "Idaho Vital Records charges $20 to process an amendment plus $16 for one certified copy ($36 total). Vital records offices do not waive copy fees with a court fee waiver.",
-  "privacy_and_safety_guidance": "Idaho Vital Records handles birth certificate updates by mail. You do not need to travel back to Boise after getting a court order where you live.",
+  "what_happens_next": "Idaho Vital Records reviews your mailed court order and request form in the order received. Standard legal processing takes 3 to 4 weeks after payment clears, plus mail delivery time.",
+  "fee_waiver_guidance": "Idaho Vital Records charges $16 per certified copy and $0 for standard legal processing (checked April 2026; optional rush processing is $25). Confirm any added legal or copy fees on Idaho's current form before mailing a check.",
+  "privacy_and_safety_guidance": "Idaho Vital Records handles birth certificate updates by mail with no public walk-in counter. You do not need to travel back to Boise after getting a court order where you live.",
   "before_you_start_items": [
     "Court-certified copy of your signed name-change order from the court where you live",
-    "Signed Idaho birth certificate amendment request form (check notary requirement on the current form)",
-    "Copy of your valid photo ID and check or money order for $36"
+    "Signed Idaho legal action or birth certificate change form (check notary rules on the form)",
+    "Clear copy of both sides of your photo ID showing signature and expiration date",
+    "Signed check or money order payable to Idaho Vital Records for the current fees"
   ],
   "contact_channels": [
     {
@@ -33,9 +34,9 @@
       "value": "1-208-334-5980"
     },
     {
-      "type": "webchat",
-      "label": "Idaho Health and Welfare online record portal",
-      "value": "https://healthandwelfare.idaho.gov/services-programs/birth-marriage-death-records"
+      "type": "web",
+      "label": "Idaho Health and Welfare birth record change page",
+      "value": "https://healthandwelfare.idaho.gov/services-programs/birth-marriage-death-records/change-birth-certificate"
     }
   ],
   "allowed_official_terms": [],
@@ -48,12 +49,23 @@
       "question": "Does Idaho Vital Records still accept a certified out-of-state court name-change order by mail to amend a birth certificate?",
       "expected_answer": true,
       "min_confidence": 0.85
+    },
+    {
+      "id": "id_birth_fees_and_time",
+      "question": "Does Idaho Vital Records still charge $16 per certified copy and quote 3 to 4 weeks for standard legal action processing?",
+      "expected_answer": true,
+      "min_confidence": 0.85
     }
   ],
   "sources": [
     {
-      "label": "Idaho Department of Health and Welfare Vital Records",
-      "url": "https://healthandwelfare.idaho.gov/services-programs/birth-marriage-death-records",
+      "label": "Idaho Department of Health and Welfare Change a Birth Certificate",
+      "url": "https://healthandwelfare.idaho.gov/services-programs/birth-marriage-death-records/change-birth-certificate",
+      "kind": "official_html"
+    },
+    {
+      "label": "Idaho Vital Records Processing Times and Fees",
+      "url": "https://healthandwelfare.idaho.gov/services-programs/birth-marriage-death-records/processing-times-and-fees",
       "kind": "official_html"
     }
   ]

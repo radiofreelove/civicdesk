@@ -579,6 +579,8 @@ final class CopyRules {
           c.type == ContactChannelType.sms ||
           c.type == ContactChannelType.tty ||
           c.type == ContactChannelType.webchat ||
+          c.type == ContactChannelType.web ||
+          c.type == ContactChannelType.email ||
           c.type == ContactChannelType.onlineFiling,
     );
     if (!hasNonVoice) {
@@ -586,9 +588,8 @@ final class CopyRules {
         RuleFinding(
           ruleId: 'deaf_non_phone_channel',
           field: 'contact_channels',
-          message: 'Card lists a voice phone number without any text, TTY, chat, or online option.',
-          suggestion:
-              'Add at least one SMS, TTY, webchat, or online filing channel.',
+          message: 'Card lists a voice phone number without any text, TTY, chat, web, email, or online option.',
+          suggestion: 'Add at least one SMS, TTY, webchat, web, email, or online filing channel.',
         ),
       ];
     }

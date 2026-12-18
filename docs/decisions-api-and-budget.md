@@ -15,13 +15,13 @@ Defined in `packages/civicdesk_decide/lib/src/decision2_schema.dart`:
 
 | Group | Questions | Type | How deterministic code uses it |
 | --- | --- | --- | --- |
-| Geography | `residence_state`, `birth_state` | `choice` (6 buckets) | Separates where you live (court, DLD) from where you were born (vital records); asks state picker below `0.80` |
+| Geography | `residence_state`, `birth_state` | `choice` (6 buckets) | Separates where you live (court, DLD) from where you were born (vital records); asks state picker below `0.80` (with `My state is not listed` routing to `OutOfScopeResolution`) |
 | Language | `language` | `choice` (3 buckets) | Identifies Spanish or other non-English input |
-| Safety and minor scope | `immediate_danger`, `about_child` | `noul` `[0, 1]` | `immediate_danger >= 0.20` jumps immediately to the safety screen; `about_child >= 0.70` adds parent guidance |
+| Safety and minor scope | `immediate_danger` (`choice`: `none`, `physical_danger`, `self_harm`), `about_child` (`noul`) | `choice` / `noul` | Any danger or self-harm probability `>= 0.20` jumps immediately to the safety or 988 Lifeline screen; `about_child >= 0.70` adds parent guidance |
 | Parallel goals | `goal_legal_name`, `goal_license_id`, `goal_birth_cert`, `goal_ssn`, `goal_passport`, `goal_protective_order` | `noul` `[0, 1]` | Each goal `>= 0.60` enters the dependency graph without cannibalizing sibling goals |
 | Already completed | `done_court_order`, `done_divorce_decree`, `done_ssn_update` | `noul` `[0, 1]` | Skips finished steps; `0.20 <= done_court_order < 0.70` triggers the 1-tap tiebreaker |
 | Friction triggers | `fee_barrier`, `privacy_pub_fear`, `missing_docs_barrier` | `noul` `[0, 1]` | Signals `>= 0.60` auto-open and highlight the matching `<details>` guidance drawer |
-| Cognitive load | `overwhelm_signal` | `score` (0, 1, 2) | Expected score `>= 0.70` displays the sea-glass reassurance strip |
+| Cognitive load | `overwhelm_signal` | `score` (0, 1, 2) | Expected score `>= 0.70` displays the calm reassurance banner |
 
 ### Gemini Decision 2 migration rules observed
 
@@ -29,7 +29,7 @@ Per `aistudio.google.com/docs/decisions-api`:
 
 - `noul` spans the full `[0.0, 1.0]` interval (no `[0.01, 0.99]` bounds assumptions from `gemini-decision-1`).
 - `ScoreQuestion` criteria are 0-based arrays (`0`, `1`, `2`), and `ScoreAnswer.score` is the probability-weighted expected value (`[0.0, 2.0]`), paired with clustering `confidence`.
-- `PromptFeedback.block_reason` triggers fail-safe routing to the protective-order safety screen rather than crashing.
+- `PromptFeedback.block_reason` triggers fail-safe routing to the safety screen rather than crashing.
 
 ## Integer micro-dollar spend guard
 
@@ -37,7 +37,8 @@ All money arithmetic in `packages/civicdesk_decide/lib/src/spend_guard.dart` use
 
 - Pre-flight worst-case tokens: `ceil(utf8Bytes / 3)`.
 - Pre-flight cost: `ceil(tokens * 100_000 / 1_000_000)`. For a ~4,800-byte request (~1,600 worst-case tokens), pre-flight reserve is `160` micro-dollars (`$0.00016`).
-- **Three code layers inside the `$5.00` AI Studio cap:**
+- **Four code and provider layers inside the `$5.00` AI Studio cap:**
   1. `$0.25/day` (`250,000` micros) front-door daily cap prevents a single spike day from burning the month.
-  2. `$3.00/month` (`3,000,000` micros) soft pause routes `/ask` seamlessly to `PlainDartMatcher` (`$0.00`), preserving `$1.00` for weekly watch jobs.
+  2. `$3.00/month` (`3,000,000` micros) soft pause routes `/ask` smoothly to `PlainDartMatcher` (`$0.00`) with a budget-cap notice, preserving `$1.00` for weekly watch jobs.
   3. `$4.00/month` (`4,000,000` micros) hard stop blocks all Gemini calls until UTC month rollover.
+  4. D1 read failures fail closed immediately (`FallbackReason.unavailable`), preventing uncounted API usage.

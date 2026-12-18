@@ -2,6 +2,25 @@ import 'dart:convert';
 
 import 'package:meta/meta.dart';
 
+/// Reason the offline matcher was used instead of Gemini Decision 2.
+enum FallbackReason {
+  none('none'),
+  budgetCap('budget_cap'),
+  unavailable('unavailable');
+
+  const FallbackReason(this.id);
+  final String id;
+
+  static FallbackReason parse(String? raw) {
+    for (final reason in FallbackReason.values) {
+      if (reason.id == raw) {
+        return reason;
+      }
+    }
+    return FallbackReason.none;
+  }
+}
+
 /// Probability distribution over the 6 state buckets returned by Decision 2.
 @immutable
 final class StateDistribution {
@@ -70,7 +89,7 @@ final class StateDistribution {
   };
 }
 
-/// Complete 18-signal vector returned by either `gemini-decision-2` or `civicdesk_match`.
+/// Complete 18-question signal vector returned by either `gemini-decision-2` or `civicdesk_match`.
 @immutable
 final class DecisionVector {
   const DecisionVector({
@@ -94,8 +113,10 @@ final class DecisionVector {
     required this.missingDocsBarrier,
     required this.overwhelmScore,
     required this.overwhelmConfidence,
+    this.selfHarmCrisis = 0.0,
     this.blockedBySafety = false,
     this.usedFallback = false,
+    this.fallbackReason = FallbackReason.none,
     this.sourceNote = 'gemini-decision-2',
   });
 
@@ -106,6 +127,8 @@ final class DecisionVector {
       throw const FormatException('Invalid decision vector token.');
     }
     double r(String k) => (raw[k] as num?)?.toDouble() ?? 0.0;
+    final usedFallback = (raw['fbk'] as bool?) ?? false;
+    final rawReason = raw['fbr'] as String?;
     return DecisionVector(
       residenceState: StateDistribution.fromMap(
         raw['rs'] as Map<String, Object?>? ?? const {},
@@ -116,6 +139,7 @@ final class DecisionVector {
       languageChoice: (raw['lc'] as String?) ?? 'english',
       languageConfidence: r('lp'),
       immediateDanger: r('idg'),
+      selfHarmCrisis: r('shc'),
       aboutChild: r('ac'),
       goalLegalName: r('gln'),
       goalLicenseId: r('gli'),
@@ -132,7 +156,10 @@ final class DecisionVector {
       overwhelmScore: (raw['os'] as num?)?.toInt() ?? 1,
       overwhelmConfidence: r('oc'),
       blockedBySafety: (raw['bsa'] as bool?) ?? false,
-      usedFallback: (raw['fbk'] as bool?) ?? false,
+      usedFallback: usedFallback,
+      fallbackReason: rawReason != null
+          ? FallbackReason.parse(rawReason)
+          : (usedFallback ? FallbackReason.unavailable : FallbackReason.none),
       sourceNote: (raw['src'] as String?) ?? 'compact',
     );
   }
@@ -142,6 +169,7 @@ final class DecisionVector {
   final String languageChoice;
   final double languageConfidence;
   final double immediateDanger;
+  final double selfHarmCrisis;
   final double aboutChild;
   final double goalLegalName;
   final double goalLicenseId;
@@ -159,7 +187,43 @@ final class DecisionVector {
   final double overwhelmConfidence;
   final bool blockedBySafety;
   final bool usedFallback;
+  final FallbackReason fallbackReason;
   final String sourceNote;
+
+  /// Returns a copy overriding fallback status/reason while keeping all probability signals.
+  DecisionVector copyWith({
+    bool? usedFallback,
+    FallbackReason? fallbackReason,
+    String? sourceNote,
+  }) {
+    return DecisionVector(
+      residenceState: residenceState,
+      birthState: birthState,
+      languageChoice: languageChoice,
+      languageConfidence: languageConfidence,
+      immediateDanger: immediateDanger,
+      selfHarmCrisis: selfHarmCrisis,
+      aboutChild: aboutChild,
+      goalLegalName: goalLegalName,
+      goalLicenseId: goalLicenseId,
+      goalBirthCert: goalBirthCert,
+      goalSsn: goalSsn,
+      goalPassport: goalPassport,
+      goalProtectiveOrder: goalProtectiveOrder,
+      doneCourtOrder: doneCourtOrder,
+      doneDivorceDecree: doneDivorceDecree,
+      doneSsnUpdate: doneSsnUpdate,
+      feeBarrier: feeBarrier,
+      privacyPubFear: privacyPubFear,
+      missingDocsBarrier: missingDocsBarrier,
+      overwhelmScore: overwhelmScore,
+      overwhelmConfidence: overwhelmConfidence,
+      blockedBySafety: blockedBySafety,
+      usedFallback: usedFallback ?? this.usedFallback,
+      fallbackReason: fallbackReason ?? this.fallbackReason,
+      sourceNote: sourceNote ?? this.sourceNote,
+    );
+  }
 
   /// Serializes ONLY numeric probabilities and enum codes (never visitor text)
   /// so stateless follow-up forms (`POST /resolve`) avoid re-calling Gemini.
@@ -179,6 +243,7 @@ final class DecisionVector {
       'lc': languageChoice,
       'lp': q(languageConfidence),
       'idg': q(immediateDanger),
+      'shc': q(selfHarmCrisis),
       'ac': q(aboutChild),
       'gln': q(goalLegalName),
       'gli': q(goalLicenseId),
@@ -196,6 +261,7 @@ final class DecisionVector {
       'oc': q(overwhelmConfidence),
       'bsa': blockedBySafety,
       'fbk': usedFallback,
+      'fbr': fallbackReason.id,
       'src': sourceNote,
     };
     return base64UrlEncode(utf8.encode(jsonEncode(payload)));
