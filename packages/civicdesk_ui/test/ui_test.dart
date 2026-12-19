@@ -112,7 +112,7 @@ void main() {
       expect(
         frontHtml,
         contains(
-          '<p class="body-sm form-caption">CivicDesk saves nothing. Scrubbed notes go to Google for routing, where brief abuse logs apply.</p>',
+          '<p class="body-sm form-caption">CivicDesk saves nothing. Scrubbed notes go to Google for routing, which may keep abuse logs for 55 days.</p>',
         ),
       );
       expect(

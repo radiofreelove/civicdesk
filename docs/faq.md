@@ -18,7 +18,7 @@ Firebase Blaze and Cloud Run expose uncapped egress, build, and Artifact Registr
 
 ### How do I know `PiiScrubber` really runs before Gemini sees anything?
 
-Read [packages/civicdesk_decide/lib/src/pii_scrubber.dart](../packages/civicdesk_decide/lib/src/pii_scrubber.dart) and [edge/worker/bin/worker.dart](../edge/worker/bin/worker.dart). `PiiScrubber.scrub(rawQuestion)` executes before `SpendGuard` and before `Decision2Client.evaluateFrontDoor(scrubbed)`. `edge/test/worker_runtime_test.mjs` proves that an email in the POST body is replaced with `[email removed]` before `fetch()` is called. See also `/privacy/` on the live site for what CivicDesk keeps, what is scrubbed, and Google's short-lived abuse logs.
+Read [packages/civicdesk_decide/lib/src/pii_scrubber.dart](../packages/civicdesk_decide/lib/src/pii_scrubber.dart) and [edge/worker/bin/worker.dart](../edge/worker/bin/worker.dart). `PiiScrubber.scrub(rawQuestion)` executes before `SpendGuard` and before `Decision2Client.evaluateFrontDoor(scrubbed)`. `edge/test/worker_runtime_test.mjs` proves that an email in the POST body is replaced with `[email removed]` before `fetch()` is called. See also `/privacy/` on the live site for what CivicDesk keeps, what is scrubbed, and Google's 55-day abuse-monitoring retention policy.
 
 ### Why compile Dart to JavaScript for the Worker instead of writing TypeScript?
 

@@ -7,7 +7,7 @@ When a user enters one everyday sentence into the single home box (`"I live in S
 `PiiScrubber.scrub()` ([pii_scrubber.dart](../packages/civicdesk_decide/lib/src/pii_scrubber.dart)) cleans the text before anything touches Gemini or internal matching:
 
 - Caps raw normalized input at 400 characters while allowing placeholder expansion up to 520 characters so the final words of a question are never cut off.
-- Replaces email addresses (`[email removed]`), phone numbers (`[phone removed]`), Social Security numbers (`[id removed]`), PO Boxes, ordinal/named street addresses, and Utah grid coordinates (`[address removed]`), numeric/ISO/written/month-day calendar dates (`[date removed]`), self-introduced names (`my name is [name removed]`), and multi-segment court docket numbers or 5+ digit numbers (`[case number removed]` / `[number removed]`).
+- Replaces email addresses (`[email removed]`), phone numbers (`[phone removed]`), Social Security numbers (`[id removed]`), PO Boxes, ordinal/named street addresses, and Utah grid coordinates (`[address removed]`), numeric/ISO/written/month-day calendar dates (`[date removed]`), capitalized self-introduced names after `"my name is"` (`my name is [name removed]`), and multi-segment court docket numbers or 5+ digit numbers (`[case number removed]` / `[number removed]`).
 - Preserves meaningful routing clues intact (`circuit court`, `"1 way street"`, `DS-5504`, `SS-5`, city/state names, life events, document names, overwhelm signals).
 
 ## Step 2: Populate the 19-signal `DecisionVector`
@@ -23,7 +23,7 @@ If D1 `SpendGuard` permits a request (`day < $0.25` and `month < $3.00`) and the
 - Three friction flags (`noul` `[0, 1]`): `fee_barrier`, `privacy_pub_fear`, `missing_docs_barrier`
 - `overwhelm_signal` (`score` criteria `0`, `1`, `2`)
 
-If Gemini fails, times out at 8 seconds, returns a safety `block_reason`, is not configured, D1 fails closed, or `SpendGuard` pauses Gemini, `PlainDartMatcher` produces the exact same `DecisionVector` locally using contraction/apostrophe/accent normalization, English and Spanish safety phrase checks, and exact/curated matching for dyslexia-prone terms.
+Every live Decision 2 reply also runs through `PlainDartMatcher` as a deterministic safety backstop (`DecisionVector.withSafetyBackstop`), taking the maximum danger, self-harm, and protective-order scores so a missed model signal cannot suppress crisis support. If Gemini fails, times out at 8 seconds, omits or invalidates `immediate_danger`, returns a safety `block_reason`, is not configured, D1 fails closed, or `SpendGuard` pauses Gemini, `PlainDartMatcher` produces the exact same `DecisionVector` locally using contraction/apostrophe/accent normalization, English and Spanish safety phrase checks, and exact/curated matching for dyslexia-prone terms.
 
 ## Step 3: Deterministic `RouteAssembler` rules
 

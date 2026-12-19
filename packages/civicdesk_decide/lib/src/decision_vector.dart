@@ -243,6 +243,56 @@ final class DecisionVector {
     );
   }
 
+  /// Takes the maximum danger, self-harm, and protective-order signals from
+  /// [backstop] so deterministic safety detection always guards live AI calls.
+  DecisionVector withSafetyBackstop(DecisionVector backstop) {
+    final maxDanger = backstop.immediateDanger > immediateDanger
+        ? backstop.immediateDanger
+        : immediateDanger;
+    final maxSelfHarm = backstop.selfHarmCrisis > selfHarmCrisis
+        ? backstop.selfHarmCrisis
+        : selfHarmCrisis;
+    final maxProtectiveOrder =
+        backstop.goalProtectiveOrder > goalProtectiveOrder
+        ? backstop.goalProtectiveOrder
+        : goalProtectiveOrder;
+    final raised =
+        maxDanger > immediateDanger ||
+        maxSelfHarm > selfHarmCrisis ||
+        maxProtectiveOrder > goalProtectiveOrder;
+    if (!raised) {
+      return this;
+    }
+    return DecisionVector(
+      residenceState: residenceState,
+      birthState: birthState,
+      languageChoice: languageChoice,
+      languageConfidence: languageConfidence,
+      immediateDanger: maxDanger,
+      selfHarmCrisis: maxSelfHarm,
+      aboutChild: aboutChild,
+      goalLegalName: goalLegalName,
+      goalLicenseId: goalLicenseId,
+      goalBirthCert: goalBirthCert,
+      goalSsn: goalSsn,
+      goalPassport: goalPassport,
+      goalProtectiveOrder: maxProtectiveOrder,
+      doneCourtOrder: doneCourtOrder,
+      doneDivorceDecree: doneDivorceDecree,
+      doneMarriageCert: doneMarriageCert,
+      doneSsnUpdate: doneSsnUpdate,
+      feeBarrier: feeBarrier,
+      privacyPubFear: privacyPubFear,
+      missingDocsBarrier: missingDocsBarrier,
+      overwhelmScore: overwhelmScore,
+      overwhelmConfidence: overwhelmConfidence,
+      blockedBySafety: blockedBySafety,
+      usedFallback: usedFallback,
+      fallbackReason: fallbackReason,
+      sourceNote: '$sourceNote+safety_backstop',
+    );
+  }
+
   /// Returns a copy with safety triggers cleared after the visitor explicitly confirms
   /// their note is not about safety, so follow-up screens never loop back to safety help.
   DecisionVector withoutSafetyTrigger() {

@@ -3,7 +3,7 @@
 Terms used across CivicDesk code, documentation, and issue triage.
 
 - **Allowed official term:** A legal or government form phrase (such as `"Ex Parte"` or `"Waiver of Court Fees"`) explicitly listed on a Route Card, wrapped in double quotes, and paired with a plain-English explanation in the same paragraph so `civicdesk_rules` accepts it.
-- **Calibration lab (`tools/calibrate`):** Offline benchmark suite validating `Decision2` thresholds against labeled scenarios and gating releases on 100% recall for safety/crisis inputs.
+- **Calibration lab (`tools/calibrate`):** Benchmark suite of 69 labeled scenarios gating CI on 100% safety recall using `PlainDartMatcher` offline, with an optional `--live` mode that tests `gemini-decision-2` paired with the deterministic safety backstop.
 - **CivicDesk Editorial System:** The high-contrast daylight and night color palettes, self-hosted Gelasio/Lato/Red Hat Mono fonts, and `1px` hairline layout exported from Google Stitch into [palette.dart](../packages/civicdesk_model/lib/src/palette.dart) and [styles.css](../site/web/styles.css).
 - **D1 (`civicdesk-ledger`):** Cloudflare's serverless SQLite database on the Free tier holding only aggregate `month:YYYY-MM` and `day:YYYY-MM-DD` micro-dollar spend counters.
 - **Decision 2 (`gemini-decision-2`):** Google's non-generative classification and scoring model (`POST /v1beta/decisions`) returning typed numbers (`noul`, `choice`, `score`) with zero text output tokens.

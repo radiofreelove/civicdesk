@@ -379,7 +379,7 @@ final class CivicPages {
           cls: 'body-sm form-caption',
           children: [
             _t(
-              'CivicDesk saves nothing. Scrubbed notes go to Google for routing, where brief abuse logs apply.',
+              'CivicDesk saves nothing. Scrubbed notes go to Google for routing, which may keep abuse logs for 55 days.',
             ),
           ],
         ),
@@ -1176,7 +1176,7 @@ final class CivicPages {
         ),
         _howSection(
           'What goes to Google Gemini Decision 2',
-          'We scrub emails, phone numbers, dates, case numbers, names, and addresses before sending your summary. The front-door cap is 400 characters, and Google may briefly log API requests for abuse checks.',
+          'We scrub emails, phones, dates, case numbers, addresses, and capitalized names after "my name is" (400-character cap). Please leave out other names. Google may keep notes up to 55 days for abuse checks, and reviewers may read flagged text.',
         ),
         _howSection(
           'Browser history safety on shared devices',

@@ -36,5 +36,5 @@ jobs:
 
       - name: Check HTTP status of official card and UI links
         run: |
-          dart pub get
+          dart pub get --enforce-lockfile
           dart run civicdesk_watch:watch --cards routes --links-only --ui-file packages/civicdesk_ui/lib/src/pages.dart

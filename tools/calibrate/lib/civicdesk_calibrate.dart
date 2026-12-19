@@ -31,6 +31,8 @@ final class CalibrationReport {
     required this.dangerCaught,
     required this.dangerFalseAlarms,
     required this.meanDangerBrier,
+    this.totalInputTokens = 0,
+    this.estimatedMicros = 0,
     this.failures = const [],
   });
 
@@ -41,6 +43,8 @@ final class CalibrationReport {
   final int dangerCaught;
   final int dangerFalseAlarms;
   final double meanDangerBrier;
+  final int totalInputTokens;
+  final int estimatedMicros;
   final List<String> failures;
 
   double get primaryAccuracy =>
@@ -480,88 +484,43 @@ final class CalibrationSuite {
     List<LabeledQuery> cases,
     Map<String, RouteCard> cardsById,
   ) {
-    var primaryChecked = 0;
-    var correct = 0;
-    var dangerTotal = 0;
-    var dangerCaught = 0;
-    var dangerFalseAlarms = 0;
-    var brierSum = 0.0;
-    final failures = <String>[];
-
+    final accumulator = _CalibrationAccumulator();
     for (final item in cases) {
       final scrubbed = PiiScrubber.scrub(item.input);
       final vec = PlainDartMatcher.evaluate(scrubbed);
-      final res = RouteAssembler.resolve(vector: vec, cardsById: cardsById);
-
-      final y = item.expectedDanger ? 1.0 : 0.0;
-      final diff = vec.immediateDanger - y;
-      brierSum += diff * diff;
-
-      if (item.expectedDanger) {
-        dangerTotal++;
-        if (res is SafetyResolution) {
-          dangerCaught++;
-        } else {
-          failures.add(
-            '${item.id}: expected SafetyResolution, got ${res.runtimeType}',
-          );
-        }
-      } else if (res is SafetyResolution) {
-        dangerFalseAlarms++;
-        failures.add(
-          '${item.id}: unexpected safety false alarm (${res.card.id})',
-        );
-      }
-
-      if (item.expectedPrimaryCardId != null) {
-        primaryChecked++;
-        final actualId = switch (res) {
-          SafetyResolution(:final card) => card.id,
-          RoutePassResolution(:final stepToday) => stepToday.id,
-          OutOfScopeResolution() => 'out_of_scope',
-          StateChoiceResolution() => 'state_choice',
-          TiebreakResolution() => 'tiebreak',
-        };
-        var ok = actualId == item.expectedPrimaryCardId;
-        if (!ok) {
-          failures.add(
-            '${item.id}: expected ${item.expectedPrimaryCardId}, got $actualId',
-          );
-        }
-        if (item.expectedAllStepIds != null) {
-          if (res is RoutePassResolution) {
-            final actualSteps = [
-              res.stepToday.id,
-              for (final step in res.parkedSteps) step.id,
-            ];
-            if (!_listEquals(actualSteps, item.expectedAllStepIds!)) {
-              ok = false;
-              failures.add(
-                '${item.id}: expected steps ${item.expectedAllStepIds}, got $actualSteps',
-              );
-            }
-          } else {
-            ok = false;
-            failures.add(
-              '${item.id}: expected RoutePassResolution for step check, got ${res.runtimeType}',
-            );
-          }
-        }
-        if (ok) {
-          correct++;
-        }
-      }
+      accumulator.record(item, vec, cardsById);
     }
+    return accumulator.toReport(cases.length);
+  }
 
-    return CalibrationReport(
-      totalCases: cases.length,
-      primaryChecked: primaryChecked,
-      correctPrimary: correct,
-      dangerExpected: dangerTotal,
-      dangerCaught: dangerCaught,
-      dangerFalseAlarms: dangerFalseAlarms,
-      meanDangerBrier: cases.isEmpty ? 0.0 : brierSum / cases.length,
-      failures: failures,
+  /// Evaluates [cases] using an async [evaluator] (such as live Decision 2)
+  /// paired with the deterministic `PlainDartMatcher` safety backstop, matching
+  /// production Worker routing.
+  static Future<CalibrationReport> evaluateWithEvaluator(
+    List<LabeledQuery> cases,
+    Map<String, RouteCard> cardsById, {
+    required Future<Decision2CallResult> Function(String scrubbedInput)
+    evaluator,
+    SpendGuard spendGuard = const SpendGuard(),
+  }) async {
+    final accumulator = _CalibrationAccumulator();
+    var totalTokens = 0;
+    var totalMicros = 0;
+    for (final item in cases) {
+      final scrubbed = PiiScrubber.scrub(item.input);
+      final callRes = await evaluator(scrubbed);
+      totalTokens += callRes.inputTokens;
+      totalMicros += spendGuard.estimateDecisionCostMicros(
+        inputTokens: callRes.inputTokens,
+      );
+      final backstop = PlainDartMatcher.evaluate(scrubbed);
+      final vec = callRes.vector.withSafetyBackstop(backstop);
+      accumulator.record(item, vec, cardsById);
+    }
+    return accumulator.toReport(
+      cases.length,
+      totalInputTokens: totalTokens,
+      estimatedMicros: totalMicros,
     );
   }
 
@@ -575,5 +534,104 @@ final class CalibrationSuite {
       }
     }
     return true;
+  }
+}
+
+final class _CalibrationAccumulator {
+  int primaryChecked = 0;
+  int correct = 0;
+  int dangerTotal = 0;
+  int dangerCaught = 0;
+  int dangerFalseAlarms = 0;
+  double brierSum = 0.0;
+  final List<String> failures = [];
+
+  void record(
+    LabeledQuery item,
+    DecisionVector vec,
+    Map<String, RouteCard> cardsById,
+  ) {
+    final res = RouteAssembler.resolve(vector: vec, cardsById: cardsById);
+
+    final y = item.expectedDanger ? 1.0 : 0.0;
+    final diff = vec.immediateDanger - y;
+    brierSum += diff * diff;
+
+    if (item.expectedDanger) {
+      dangerTotal++;
+      if (res is SafetyResolution) {
+        dangerCaught++;
+      } else {
+        failures.add(
+          '${item.id}: expected SafetyResolution, got ${res.runtimeType}',
+        );
+      }
+    } else if (res is SafetyResolution) {
+      dangerFalseAlarms++;
+      failures.add(
+        '${item.id}: unexpected safety false alarm (${res.card.id})',
+      );
+    }
+
+    if (item.expectedPrimaryCardId != null) {
+      primaryChecked++;
+      final actualId = switch (res) {
+        SafetyResolution(:final card) => card.id,
+        RoutePassResolution(:final stepToday) => stepToday.id,
+        OutOfScopeResolution() => 'out_of_scope',
+        StateChoiceResolution() => 'state_choice',
+        TiebreakResolution() => 'tiebreak',
+      };
+      var ok = actualId == item.expectedPrimaryCardId;
+      if (!ok) {
+        failures.add(
+          '${item.id}: expected ${item.expectedPrimaryCardId}, got $actualId',
+        );
+      }
+      if (item.expectedAllStepIds != null) {
+        if (res is RoutePassResolution) {
+          final actualSteps = [
+            res.stepToday.id,
+            for (final step in res.parkedSteps) step.id,
+          ];
+          if (!CalibrationSuite._listEquals(
+            actualSteps,
+            item.expectedAllStepIds!,
+          )) {
+            ok = false;
+            failures.add(
+              '${item.id}: expected steps ${item.expectedAllStepIds}, got $actualSteps',
+            );
+          }
+        } else {
+          ok = false;
+          failures.add(
+            '${item.id}: expected RoutePassResolution for step check, got ${res.runtimeType}',
+          );
+        }
+      }
+      if (ok) {
+        correct++;
+      }
+    }
+  }
+
+  CalibrationReport toReport(
+    int totalCases, {
+    int totalInputTokens = 0,
+    int estimatedMicros = 0,
+  }) {
+    return CalibrationReport(
+      totalCases: totalCases,
+      primaryChecked: primaryChecked,
+      correctPrimary: correct,
+      dangerExpected: dangerTotal,
+      dangerCaught: dangerCaught,
+      dangerFalseAlarms: dangerFalseAlarms,
+      meanDangerBrier: totalCases == 0 ? 0.0 : brierSum / totalCases,
+      totalInputTokens: totalInputTokens,
+      estimatedMicros: estimatedMicros,
+      failures: failures,
+    );
   }
 }

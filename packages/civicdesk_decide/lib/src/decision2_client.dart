@@ -116,29 +116,66 @@ final class Decision2Client {
     }
 
     final dangerAns = answers['immediate_danger'] as Map<String, Object?>?;
+    if (dangerAns == null) {
+      throw const DecisionApiException(
+        'Decisions API reply omitted immediate_danger.',
+      );
+    }
     final double immediateDanger;
     final double selfHarmCrisis;
-    final dangerProbs = dangerAns?['probabilities'] as Map<String, Object?>?;
+    final dangerProbs = dangerAns['probabilities'] as Map<String, Object?>?;
     if (dangerProbs != null) {
-      final phys = (dangerProbs['physical_danger'] as num?)?.toDouble() ?? 0.0;
-      final selfHarm = (dangerProbs['self_harm'] as num?)?.toDouble() ?? 0.0;
-      final noneProb = (dangerProbs['none'] as num?)?.toDouble();
+      final rawPhys = dangerProbs['physical_danger'];
+      final rawSelfHarm = dangerProbs['self_harm'];
+      final rawNone = dangerProbs['none'];
+      final hasNumericProb =
+          (rawPhys is num && rawPhys.toDouble().isFinite) ||
+          (rawSelfHarm is num && rawSelfHarm.toDouble().isFinite) ||
+          (rawNone is num && rawNone.toDouble().isFinite);
+      if (!hasNumericProb) {
+        throw const DecisionApiException(
+          'Decisions API reply had invalid immediate_danger probabilities.',
+        );
+      }
+      final phys = (rawPhys is num && rawPhys.toDouble().isFinite)
+          ? rawPhys.toDouble().clamp(0.0, 1.0)
+          : 0.0;
+      final selfHarm = (rawSelfHarm is num && rawSelfHarm.toDouble().isFinite)
+          ? rawSelfHarm.toDouble().clamp(0.0, 1.0)
+          : 0.0;
+      final noneProb = (rawNone is num && rawNone.toDouble().isFinite)
+          ? rawNone.toDouble().clamp(0.0, 1.0)
+          : null;
       final anyDanger = noneProb != null
-          ? (1.0 - noneProb)
+          ? (1.0 - noneProb).clamp(0.0, 1.0)
           : (phys > selfHarm ? phys : selfHarm);
       final maxSpecific = phys > selfHarm ? phys : selfHarm;
       immediateDanger = anyDanger > maxSpecific ? anyDanger : maxSpecific;
       selfHarmCrisis = selfHarm;
-    } else if (dangerAns?['choice'] == 'self_harm') {
-      final conf = (dangerAns?['confidence'] as num?)?.toDouble() ?? 0.90;
+    } else if (dangerAns['choice'] == 'self_harm') {
+      final rawConf = dangerAns['confidence'];
+      final conf = (rawConf is num && rawConf.toDouble().isFinite)
+          ? rawConf.toDouble().clamp(0.0, 1.0)
+          : 0.90;
       immediateDanger = conf;
       selfHarmCrisis = conf;
-    } else if (dangerAns?['choice'] == 'physical_danger') {
-      immediateDanger = (dangerAns?['confidence'] as num?)?.toDouble() ?? 0.90;
+    } else if (dangerAns['choice'] == 'physical_danger') {
+      final rawConf = dangerAns['confidence'];
+      immediateDanger = (rawConf is num && rawConf.toDouble().isFinite)
+          ? rawConf.toDouble().clamp(0.0, 1.0)
+          : 0.90;
+      selfHarmCrisis = 0.0;
+    } else if (dangerAns['choice'] == 'none') {
+      immediateDanger = 0.0;
+      selfHarmCrisis = 0.0;
+    } else if (dangerAns['noul'] is num &&
+        (dangerAns['noul']! as num).toDouble().isFinite) {
+      immediateDanger = (dangerAns['noul']! as num).toDouble().clamp(0.0, 1.0);
       selfHarmCrisis = 0.0;
     } else {
-      immediateDanger = noul('immediate_danger');
-      selfHarmCrisis = 0.0;
+      throw const DecisionApiException(
+        'Decisions API reply had invalid immediate_danger answer.',
+      );
     }
 
     final langAns = answers['language'] as Map<String, Object?>?;

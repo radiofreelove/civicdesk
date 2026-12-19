@@ -64,7 +64,7 @@ CivicDesk keeps its GCP project limited strictly to the Gemini API inside the ow
 | Layer | Service and tier | Ceiling and failure mode | Monthly cost |
 | --- | --- | --- | --- |
 | Static site HTML, fonts, CSS | Cloudflare Workers Static Assets (Free) | Unlimited requests, 20,000 files | `$0.00` |
-| `/ask`, `/resolve`, `/healthz` | Cloudflare Workers (Free) | 100,000 invocations/day; `ASK_RATE_LIMITER` (10 req/60s per IP); falls back to static directory | `$0.00` |
+| `/ask`, `/resolve`, `/healthz` | Cloudflare Workers (Free) | 100,000 invocations/day; `ASK_RATE_LIMITER` (10 req/60s per IP); over-quota dynamic paths return HTTP 429 while static directory and safety pages stay up | `$0.00` |
 | Spend ledger | Cloudflare D1 (Free) | 5M row reads/day, 100k writes/day; fails closed to fallback matcher on read error | `$0.00` |
 | Weekly watch, CI, site deploy | GitHub Actions (Public repo) | Free standard Linux runners; reproducible `npm ci` deploys | `$0.00` |
 | Card authoring and diff review | Git JSON PRs + `check_copy` CI | Replaces custom database or admin hosting | `$0.00` |

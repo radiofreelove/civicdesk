@@ -40,7 +40,7 @@ jobs:
         env:
           REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
         run: |
-          dart pub get
+          dart pub get --enforce-lockfile
           dart run tools/repo_check/bin/wiki_export.dart \
             --out "$RUNNER_TEMP/wiki-pages" \
             --repository-url "$REPOSITORY_URL"

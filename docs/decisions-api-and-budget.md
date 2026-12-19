@@ -45,3 +45,4 @@ All money arithmetic in `packages/civicdesk_decide/lib/src/spend_guard.dart` use
   2. `$3.00/month` (`3,000,000` micros) soft pause routes `/ask` smoothly to `PlainDartMatcher` (`$0.00`) with a budget-cap notice, preserving `$1.00` for weekly watch jobs.
   3. `$4.00/month` (`4,000,000` micros) hard stop blocks all Gemini calls until UTC month rollover.
   4. D1 read failures fail closed immediately (`FallbackReason.unavailable`), preventing uncounted API usage.
+  5. Calls whose billing outcome is unknown (timeout, network error, 5xx, or a reply missing or invalidating `immediate_danger`) record the pre-flight estimated micro-dollar cost rather than `$0`, while definitive HTTP `4xx` rejections record `0`. Live replies also run through `PlainDartMatcher` via `DecisionVector.withSafetyBackstop` so deterministic safety detection always guards production traffic.

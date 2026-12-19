@@ -7,7 +7,7 @@ These rules apply to every human and automated contributor working in this repos
 1. No generative model ever writes text a public visitor reads.
 2. At the front door, `gemini-decision-2` evaluates 19 fixed questions over the scrubbed input and returns calibrated probabilities and 0 output tokens.
 3. Deterministic Dart code in `civicdesk_decide` turns those probabilities into pre-written route cards approved in `routes/`.
-4. Back-office watch jobs verify official `.gov` pages and court PDFs with `gemini-decision-2` and open pull requests when a card drifts.
+4. Back-office watch jobs verify official `.gov` pages and court PDFs with `gemini-decision-2` and exit with code `1` when a card drifts (automated PR creation is planned in Phase 3).
 
 ## 2. Plain language and UK Home Office accessibility rules
 

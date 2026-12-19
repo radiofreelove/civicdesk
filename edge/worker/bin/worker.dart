@@ -28,6 +28,10 @@ external JSPromise<JSAny?> _recordSpend(
   JSBoolean isFallback,
 );
 
+final Map<String, RouteCard> _embeddedCardsById = _loadEmbeddedCards();
+final SpendConfig _embeddedSpendConfig = _loadEmbeddedSpendConfig();
+final SpendGuard _embeddedSpendGuard = SpendGuard(config: _embeddedSpendConfig);
+
 void main() {
   _setJsHandler(_handleRequest.toJS);
 }
@@ -58,9 +62,9 @@ Future<String> _routeAsync(
   String apiKey,
   String utcDateIso,
 ) async {
-  final cardsById = _loadEmbeddedCards();
-  final spendConfig = _loadEmbeddedSpendConfig();
-  final guard = SpendGuard(config: spendConfig);
+  final cardsById = _embeddedCardsById;
+  final spendConfig = _embeddedSpendConfig;
+  final guard = _embeddedSpendGuard;
 
   if (method == 'GET' && path == '/healthz') {
     final monthKey = 'month:${utcDateIso.substring(0, 7)}';
@@ -180,9 +184,16 @@ Future<String> _routeAsync(
             ? guard.estimateDecisionCostMicros(inputTokens: res.inputTokens)
             : estMicros;
         await _safeRecordSpend(reqId, monthKey, dayKey, actualMicros, false);
-        vector = res.vector;
-      } on Object {
-        await _safeRecordSpend(reqId, monthKey, dayKey, 0, true);
+        final safetyBackstop = PlainDartMatcher.evaluate(scrubbed);
+        vector = res.vector.withSafetyBackstop(safetyBackstop);
+      } on Object catch (error) {
+        final definitiveClientRejection =
+            error is DecisionApiException &&
+            error.statusCode != null &&
+            error.statusCode! >= 400 &&
+            error.statusCode! < 500;
+        final recordedMicros = definitiveClientRejection ? 0 : estMicros;
+        await _safeRecordSpend(reqId, monthKey, dayKey, recordedMicros, true);
         vector = PlainDartMatcher.evaluate(scrubbed).copyWith(
           usedFallback: true,
           fallbackReason: FallbackReason.unavailable,

@@ -13,6 +13,8 @@ concurrency:
 jobs:
   deploy:
     name: Build and deploy CivicDesk Worker and static site
+    if: github.ref == 'refs/heads/main'
+    environment: production
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -39,9 +41,12 @@ jobs:
 
       - name: Build site and Worker
         run: |
-          dart pub get
+          dart pub get --enforce-lockfile
           dart run civicdesk_site:build
           dart run edge/tool/build_worker.dart
+
+      - name: Run Worker runtime tests before deploy
+        run: node edge/test/worker_runtime_test.mjs
 
       - name: Install pinned Wrangler
         working-directory: edge
@@ -53,3 +58,25 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           WRANGLER_SEND_METRICS: 'false'
         run: npx wrangler deploy --config wrangler.jsonc
+
+      - name: Verify live production and preview headers
+        run: |
+          set -euo pipefail
+          check_host() {
+            local host="$1"
+            local expect_noindex="$2"
+            local headers_file
+            local body_file
+            headers_file="$(mktemp)"
+            body_file="$(mktemp)"
+            curl -sfSL --retry 3 --retry-delay 3 --retry-all-errors \
+              -D "$headers_file" -o "$body_file" "https://${host}/healthz"
+            grep -q '"ok":true' "$body_file"
+            grep -iq "content-security-policy:.*script-src 'none'" "$headers_file"
+            if [ "$expect_noindex" = "true" ]; then
+              grep -iq 'x-robots-tag:.*noindex' "$headers_file"
+            fi
+            rm -f "$headers_file" "$body_file"
+          }
+          check_host civicdesk.net false
+          check_host preview.civicdesk.net true

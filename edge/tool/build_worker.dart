@@ -172,6 +172,7 @@ function _ensureDartLoaded() {
   _initialized = true;
 $compiledJs
 }
+_ensureDartLoaded();
 
 const SECURITY_HEADERS = {
   'Content-Security-Policy':

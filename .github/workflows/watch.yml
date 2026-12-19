@@ -34,7 +34,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          dart pub get
+          dart pub get --enforce-lockfile
           if [ -z "$GEMINI_API_KEY" ]; then
             dart run civicdesk_watch:watch --cards routes --links-only --ui-file packages/civicdesk_ui/lib/src/pages.dart
           else
