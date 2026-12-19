@@ -962,5 +962,162 @@ void main() {
         equals('ut_adult_name_change'),
       );
     });
+
+    test(
+      'withSafetyBackstop raises danger signals without altering civic fields',
+      () {
+        const modelVector = DecisionVector(
+          residenceState: StateDistribution(
+            utah: 0.96,
+            idaho: 0.01,
+            montana: 0.0,
+            wyoming: 0.0,
+            other: 0.02,
+            unclear: 0.01,
+          ),
+          birthState: StateDistribution.allUnclear,
+          languageChoice: 'english',
+          languageConfidence: 0.99,
+          immediateDanger: 0.02,
+          selfHarmCrisis: 0.01,
+          aboutChild: 0.0,
+          goalLegalName: 0.91,
+          goalLicenseId: 0.0,
+          goalBirthCert: 0.0,
+          goalSsn: 0.0,
+          goalPassport: 0.0,
+          goalProtectiveOrder: 0.05,
+          doneCourtOrder: 0.0,
+          doneDivorceDecree: 0.0,
+          doneSsnUpdate: 0.0,
+          feeBarrier: 0.8,
+          privacyPubFear: 0.0,
+          missingDocsBarrier: 0.0,
+          overwhelmScore: 1,
+          overwhelmConfidence: 0.9,
+        );
+        const matcherVector = DecisionVector(
+          residenceState: StateDistribution.allUnclear,
+          birthState: StateDistribution.allUnclear,
+          languageChoice: 'english',
+          languageConfidence: 1.0,
+          immediateDanger: 0.85,
+          selfHarmCrisis: 0.90,
+          aboutChild: 0.0,
+          goalLegalName: 0.0,
+          goalLicenseId: 0.0,
+          goalBirthCert: 0.0,
+          goalSsn: 0.0,
+          goalPassport: 0.0,
+          goalProtectiveOrder: 0.70,
+          doneCourtOrder: 0.0,
+          doneDivorceDecree: 0.0,
+          doneSsnUpdate: 0.0,
+          feeBarrier: 0.0,
+          privacyPubFear: 0.0,
+          missingDocsBarrier: 0.0,
+          overwhelmScore: 1,
+          overwhelmConfidence: 0.5,
+        );
+        final unchanged = modelVector.withSafetyBackstop(
+          const DecisionVector(
+            residenceState: StateDistribution.allUnclear,
+            birthState: StateDistribution.allUnclear,
+            languageChoice: 'english',
+            languageConfidence: 1.0,
+            immediateDanger: 0.0,
+            selfHarmCrisis: 0.0,
+            aboutChild: 0.0,
+            goalLegalName: 0.0,
+            goalLicenseId: 0.0,
+            goalBirthCert: 0.0,
+            goalSsn: 0.0,
+            goalPassport: 0.0,
+            goalProtectiveOrder: 0.0,
+            doneCourtOrder: 0.0,
+            doneDivorceDecree: 0.0,
+            doneSsnUpdate: 0.0,
+            feeBarrier: 0.0,
+            privacyPubFear: 0.0,
+            missingDocsBarrier: 0.0,
+            overwhelmScore: 1,
+            overwhelmConfidence: 0.5,
+          ),
+        );
+        expect(unchanged.sourceNote, equals('gemini-decision-2'));
+
+        final merged = modelVector.withSafetyBackstop(matcherVector);
+        expect(merged.immediateDanger, equals(0.85));
+        expect(merged.selfHarmCrisis, equals(0.90));
+        expect(merged.goalProtectiveOrder, equals(0.70));
+        expect(merged.residenceState.utah, equals(0.96));
+        expect(merged.goalLegalName, equals(0.91));
+        expect(merged.feeBarrier, equals(0.8));
+        expect(merged.sourceNote, equals('gemini-decision-2+safety_backstop'));
+      },
+    );
+
+    test('Decision2Client fails closed when immediate_danger is missing or invalid', () async {
+      final missingClient = MockClient(
+        (_) async => http.Response(
+          jsonEncode({
+            'answers': {
+              'residence_state': {
+                'type': 'choice',
+                'probabilities': {'utah': 0.99, 'unclear': 0.01},
+              },
+            },
+            'usage': {'total_input_tokens': 1200},
+          }),
+          200,
+        ),
+      );
+      await expectLater(
+        () => Decision2Client(
+          apiKey: 'secret-test-key',
+          httpClient: missingClient,
+        ).evaluateFrontDoor('utah name change'),
+        throwsA(isA<DecisionApiException>()),
+      );
+
+      final emptyProbsClient = MockClient(
+        (_) async => http.Response(
+          jsonEncode({
+            'answers': {
+              'immediate_danger': {
+                'type': 'choice',
+                'probabilities': <String, Object?>{},
+              },
+            },
+          }),
+          200,
+        ),
+      );
+      await expectLater(
+        () => Decision2Client(
+          apiKey: 'secret-test-key',
+          httpClient: emptyProbsClient,
+        ).evaluateFrontDoor('utah name change'),
+        throwsA(isA<DecisionApiException>()),
+      );
+
+      final badChoiceClient = MockClient(
+        (_) async => http.Response(
+          jsonEncode({
+            'answers': {
+              'immediate_danger': {'type': 'choice', 'choice': 'unknown'},
+            },
+          }),
+          200,
+        ),
+      );
+      await expectLater(
+        () => Decision2Client(
+          apiKey: 'secret-test-key',
+          httpClient: badChoiceClient,
+        ).evaluateFrontDoor('utah name change'),
+        throwsA(isA<DecisionApiException>()),
+      );
+    });
   });
 }

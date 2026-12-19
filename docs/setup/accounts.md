@@ -12,7 +12,7 @@ These steps require owner credentials and are never automated by agents without 
 ## 2. Cloudflare Worker deployment secret (for GitHub Actions deploys)
 
 1. Create a scoped Account API token on account `92589f29386406d94475e596ed8c09b8` with only `Workers Scripts: Write` (or `Edit` on User tokens) and `D1: Write` (or `Edit`) permissions. No Zone permissions are needed once custom domains are attached.
-2. Save it in GitHub repository settings under `Settings -> Secrets and variables -> Actions -> CLOUDFLARE_API_TOKEN` so manual `workflow_dispatch` runs of `site-deploy.yml` succeed.
+2. In GitHub repository settings under `Settings -> Environments`, create the `production` environment, restrict deployment branches to `main` only, and move `CLOUDFLARE_API_TOKEN` into that environment's secrets so feature branches cannot read it. (`site-deploy.yml` already restricts its `deploy` job to `refs/heads/main` and references `environment: production`.)
 
 ## 3. Initialize the GitHub Wiki (one-time click)
 
@@ -30,3 +30,8 @@ GitHub creates a repository's `.wiki.git` remote only after the first page is sa
 
 1. In Cloudflare DNS for `civicdesk.net`, a proxied `AAAA` record for `www` points to `100::` (the RFC 6666 discard placeholder used consistently alongside apex and preview Worker records, with all traffic handled by the Redirect Rule).
 2. In `Rules -> Redirect Rules`, the `www-to-apex` 301 Redirect Rule matches hostname `www.civicdesk.net` (covering both HTTP and HTTPS via Universal SSL and existing CAA records) and redirects to `https://civicdesk.net` plus the original path with **Preserve query string** enabled (for example `https://www.civicdesk.net/about?x=1` -> `https://civicdesk.net/about?x=1`).
+
+## 6. Free WAF rate-limiting rule and Google retention check (recommended)
+
+1. In Cloudflare `Security -> WAF -> Rate limiting rules`, configure the Free plan's included rate-limiting rule (10-second mitigation timeout) for `/ask`, `/resolve`, and `/healthz` so flood traffic is blocked before consuming the 100,000/day Workers Free quota or running `/healthz` D1 reads.
+2. Confirm in Google AI Studio whether zero-data-retention approval is available for `gemini-decision-2` (or consider migrating to Vertex AI if guaranteed zero retention is required), since the Developer API retains prompts up to 55 days for abuse monitoring by default.

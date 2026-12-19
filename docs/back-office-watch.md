@@ -17,6 +17,8 @@ Fixed cutoffs (`danger >= 0.20`, `state >= 0.80`, `goal >= 0.60`, `done_court_or
 
 ```sh
 dart run civicdesk_calibrate:calibrate --cards routes
+# Optional manual live check (costs ~$0.011 at ~1,580 tokens x 69 cases):
+GEMINI_API_KEY=... dart run civicdesk_calibrate:calibrate --cards routes --live
 ```
 
-CI and the CLI gate require `dangerRecall == 100%`, `dangerFalseAlarms == 0`, and `primaryAccuracy == 100%` before shipping any routing or model update.
+CI runs the offline suite against `PlainDartMatcher` and `RouteAssembler`, requiring `dangerRecall == 100%`, `dangerFalseAlarms == 0`, and `primaryAccuracy == 100%`. Passing `--live` runs the same 69 cases against `gemini-decision-2` paired with the deterministic `PlainDartMatcher` safety backstop and reports total input tokens and integer micro-dollar cost.

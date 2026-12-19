@@ -1,24 +1,90 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { fileURLToPath } from 'node:url';
 import worker from '../build/worker.mjs';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const ledgerSchemaSql = readFileSync(
+  resolve(__dirname, '../migrations/0001_spend_ledger.sql'),
+  'utf8',
+);
+const headersFileText = readFileSync(
+  resolve(__dirname, '../_headers'),
+  'utf8',
+);
+
+function parseGlobalSecurityHeaders(text) {
+  const headers = {};
+  let inGlobal = false;
+  for (const rawLine of text.split('\n')) {
+    const trimmed = rawLine.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    if (!rawLine.startsWith(' ') && !rawLine.startsWith('\t')) {
+      inGlobal = trimmed === '/*';
+      continue;
+    }
+    if (!inGlobal) continue;
+    const colon = trimmed.indexOf(':');
+    if (colon === -1) continue;
+    headers[trimmed.slice(0, colon).trim()] = trimmed.slice(colon + 1).trim();
+  }
+  return headers;
+}
+
+const expectedHeaders = parseGlobalSecurityHeaders(headersFileText);
+assert.ok(
+  expectedHeaders['Content-Security-Policy'],
+  'Expected CSP header in edge/_headers',
+);
+
+function assertMatchesEdgeHeaders(res, label) {
+  for (const [name, value] of Object.entries(expectedHeaders)) {
+    assert.equal(
+      res.headers.get(name),
+      value,
+      `${label}: header "${name}" drifted from edge/_headers`,
+    );
+  }
+}
 
 function makeMockD1(
   initialMonthMicros = 0,
   initialDayMicros = 0,
   { failReads = false, failWrites = false } = {},
 ) {
-  const rows = new Map();
+  const sqlite = new DatabaseSync(':memory:');
+  sqlite.exec(ledgerSchemaSql);
   const now = new Date().toISOString();
   const monthKey = `month:${now.slice(0, 7)}`;
   const dayKey = `day:${now.slice(0, 10)}`;
   if (initialMonthMicros > 0) {
-    rows.set(monthKey, { spent_micros: initialMonthMicros, call_count: 1, fallback_count: 0 });
+    sqlite
+      .prepare(
+        'INSERT INTO spend_periods (period_key, spent_micros, call_count, fallback_count, updated_at) VALUES (?1, ?2, 1, 0, ?3)',
+      )
+      .run(monthKey, initialMonthMicros, now);
   }
   if (initialDayMicros > 0) {
-    rows.set(dayKey, { spent_micros: initialDayMicros, call_count: 1, fallback_count: 0 });
+    sqlite
+      .prepare(
+        'INSERT INTO spend_periods (period_key, spent_micros, call_count, fallback_count, updated_at) VALUES (?1, ?2, 1, 0, ?3)',
+      )
+      .run(dayKey, initialDayMicros, now);
   }
 
   return {
-    rows,
+    monthKey,
+    dayKey,
+    getRow(key) {
+      const row = sqlite
+        .prepare(
+          'SELECT period_key, spent_micros, call_count, fallback_count, updated_at FROM spend_periods WHERE period_key = ?',
+        )
+        .get(key);
+      return row ? { ...row } : null;
+    },
     prepare(sql) {
       return {
         bind(...args) {
@@ -27,22 +93,14 @@ function makeMockD1(
               if (failReads) {
                 throw new Error('d1 read failure');
               }
-              const row = rows.get(args[0]);
+              const row = sqlite.prepare(sql).get(...args);
               return row ? { ...row } : null;
             },
             async run() {
               if (failWrites) {
                 throw new Error('d1 write failure');
               }
-              if (sql.includes('INSERT INTO spend_periods')) {
-                const [key, micros, incCall, incFb] = args;
-                const prev = rows.get(key) || { spent_micros: 0, call_count: 0, fallback_count: 0 };
-                rows.set(key, {
-                  spent_micros: prev.spent_micros + micros,
-                  call_count: prev.call_count + incCall,
-                  fallback_count: prev.fallback_count + incFb,
-                });
-              }
+              sqlite.prepare(sql).run(...args);
               return { success: true };
             },
           };
@@ -509,6 +567,187 @@ function makeMockD1(
     const skipHtml = await skipRes.text();
     assert.match(skipHtml, /Ask the Utah district court for a name change order/);
     assert.ok(!skipHtml.includes('Your safety comes first'));
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+}
+
+// 8. Header parity with edge/_headers, live safety backstop, partial reply fallback, and unknown-outcome spend accounting
+{
+  const allowLimiter = { limit: async () => ({ success: true }) };
+  const denyLimiter = { limit: async () => ({ success: false }) };
+  const origFetch = globalThis.fetch;
+
+  const okRes = await worker.fetch(
+    new Request('https://civicdesk.net/ask', { method: 'GET' }),
+    { DB: makeMockD1() },
+    {},
+  );
+  assert.equal(okRes.status, 200);
+  assertMatchesEdgeHeaders(okRes, 'GET /ask 200');
+
+  const rateRes = await worker.fetch(
+    new Request('https://civicdesk.net/ask', {
+      method: 'POST',
+      headers: { 'cf-connecting-ip': '203.0.113.9' },
+      body: 'question=utah',
+    }),
+    { DB: makeMockD1(), ASK_RATE_LIMITER: denyLimiter },
+    {},
+  );
+  assert.equal(rateRes.status, 429);
+  assertMatchesEdgeHeaders(rateRes, 'POST /ask 429');
+
+  const boomStream = new ReadableStream({
+    start(controller) {
+      controller.error(new Error('boom'));
+    },
+  });
+  const errRes = await worker.fetch(
+    new Request('https://civicdesk.net/ask', {
+      method: 'POST',
+      body: boomStream,
+      duplex: 'half',
+    }),
+    { DB: makeMockD1(), ASK_RATE_LIMITER: allowLimiter },
+    {},
+  );
+  assert.equal(errRes.status, 500);
+  assertMatchesEdgeHeaders(errRes, 'POST /ask 500');
+
+  // 8a. Live Decision 2 misses danger -> deterministic safety backstop still forces safety screen
+  try {
+    const db = makeMockD1();
+    globalThis.fetch = async () =>
+      new Response(
+        JSON.stringify({
+          answers: {
+            residence_state: {
+              type: 'choice',
+              choice: 'utah',
+              confidence: 0.99,
+              probabilities: { utah: 0.99, unclear: 0.01 },
+            },
+            birth_state: {
+              type: 'choice',
+              choice: 'unclear',
+              probabilities: { unclear: 1.0 },
+            },
+            language: { type: 'choice', choice: 'english', confidence: 0.99 },
+            immediate_danger: {
+              type: 'choice',
+              choice: 'none',
+              confidence: 0.99,
+              probabilities: { none: 0.99, physical_danger: 0.01, self_harm: 0.0 },
+            },
+            goal_legal_name: { type: 'noul', noul: 0.85 },
+            goal_protective_order: { type: 'noul', noul: 0.0 },
+          },
+          usage: { total_input_tokens: 1580 },
+        }),
+        { status: 200 },
+      );
+    const res = await worker.fetch(
+      new Request('https://civicdesk.net/ask', {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          question: 'My partner locked me out in Ogden and threatened to hurt me.',
+        }).toString(),
+      }),
+      { DB: db, GEMINI_API_KEY: 'mock-key-only', ASK_RATE_LIMITER: allowLimiter },
+      {},
+    );
+    assert.equal(res.status, 200);
+    const html = await res.text();
+    assert.match(html, /Your safety comes first/);
+    assert.match(html, /1-800-799-7233/);
+    const monthRow = db.getRow(db.monthKey);
+    assert.equal(monthRow.spent_micros, 158);
+    assert.equal(monthRow.call_count, 1);
+    assert.equal(monthRow.fallback_count, 0);
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+
+  // 8b. Partial reply missing immediate_danger fails closed to fallback matcher and records estimated cost
+  try {
+    const db = makeMockD1();
+    globalThis.fetch = async () =>
+      new Response(
+        JSON.stringify({
+          answers: {
+            residence_state: {
+              type: 'choice',
+              choice: 'utah',
+              probabilities: { utah: 0.99, unclear: 0.01 },
+            },
+          },
+          usage: { total_input_tokens: 1500 },
+        }),
+        { status: 200 },
+      );
+    const res = await worker.fetch(
+      new Request('https://civicdesk.net/ask', {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: 'question=live+in+utah+name+change',
+      }),
+      { DB: db, GEMINI_API_KEY: 'mock-key-only', ASK_RATE_LIMITER: allowLimiter },
+      {},
+    );
+    assert.equal(res.status, 200);
+    const html = await res.text();
+    assert.match(html, /Decision 2 could not be reached right now/);
+    const monthRow = db.getRow(db.monthKey);
+    assert.ok(monthRow.spent_micros > 0, 'Partial reply must record estimated spend');
+    assert.equal(monthRow.fallback_count, 1);
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+
+  // 8c. Timeout records estimated spend; definitive HTTP 403 records 0 spend
+  try {
+    const timeoutDb = makeMockD1();
+    globalThis.__civicdeskFetchTimeoutMs = 50;
+    globalThis.fetch = (_url, init) =>
+      new Promise((_, reject) => {
+        init.signal.addEventListener('abort', () => reject(new Error('timeout')));
+      });
+    const tRes = await worker.fetch(
+      new Request('https://civicdesk.net/ask', {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: 'question=live+in+utah+name+change',
+      }),
+      { DB: timeoutDb, GEMINI_API_KEY: 'mock-key-only', ASK_RATE_LIMITER: allowLimiter },
+      {},
+    );
+    assert.equal(tRes.status, 200);
+    const tRow = timeoutDb.getRow(timeoutDb.monthKey);
+    assert.ok(tRow.spent_micros > 0, 'Timed-out call must record estimated spend');
+    assert.equal(tRow.fallback_count, 1);
+  } finally {
+    delete globalThis.__civicdeskFetchTimeoutMs;
+    globalThis.fetch = origFetch;
+  }
+
+  try {
+    const authDb = makeMockD1();
+    globalThis.fetch = async () => new Response('Forbidden', { status: 403 });
+    const aRes = await worker.fetch(
+      new Request('https://civicdesk.net/ask', {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: 'question=live+in+utah+name+change',
+      }),
+      { DB: authDb, GEMINI_API_KEY: 'mock-key-only', ASK_RATE_LIMITER: allowLimiter },
+      {},
+    );
+    assert.equal(aRes.status, 200);
+    const aRow = authDb.getRow(authDb.monthKey);
+    assert.equal(aRow.spent_micros, 0);
+    assert.equal(aRow.fallback_count, 1);
   } finally {
     globalThis.fetch = origFetch;
   }

@@ -9,7 +9,7 @@ CivicDesk avoids cloud services that convert a viral traffic spike into an uncap
 | Component | Tier | Limit | Why safe against surprise bills |
 | --- | --- | --- | --- |
 | Static HTML, CSS, fonts | Cloudflare Workers Static Assets Free | Unlimited static asset requests | Serves static files directly before invoking the Worker (`run_worker_first` excludes `/`, `/assets/*`, `/directory/`, `/safety/`, `/privacy/`) |
-| Dynamic edge routing | Cloudflare Workers Free | 100,000 `/ask` or `/resolve` runs/day | Over-quota dynamic requests return platform limit rather than auto-billing; `ASK_RATE_LIMITER` enforces 10 req/60s per IP (`429`) |
+| Dynamic edge routing | Cloudflare Workers Free | 100,000 invocations/day (account-wide) | Over-quota `run_worker_first` paths return HTTP 429 while static directory and safety pages stay up; `ASK_RATE_LIMITER` enforces 10 req/60s per IP (`429`) inside the Worker (pair with Cloudflare's Free-plan WAF rate-limiting rule to protect quota) |
 | Spend ledger DB | Cloudflare D1 Free | 5,000,000 row reads/day, 100,000 writes/day, 5 GB storage | Keyed by `period_key TEXT PRIMARY KEY` (`month:2026-12`, `day:2026-12-18`); read errors fail closed |
 | Weekly link watch & CI | Public GitHub Actions | Free minutes on public repositories | Reproducible `npm ci` deploys; no separate cron server or VM required |
 | Observability & tracing | Workers Telemetry | `"traces": { "enabled": false }` | Disables Cloudflare trace span emission and SQL query tracing |
@@ -32,7 +32,7 @@ Before calling `gemini-decision-2`:
 | 3. Monthly hard stop | Cloudflare D1 (`month:YYYY-MM`) | `$4.00/month` (`4,000,000` micros) | All Gemini calls (including watch jobs) halt until UTC month rollover |
 | 4. Provider hard cap | Google AI Studio GCP billing | `$5.00/month` | Upstream GCP project billing alert/cutoff blocks API key at provider boundary |
 
-After the HTTP response arrives (or times out at 8 seconds), `SpendGuard` reconciles reserved micros against `usageMetadata.promptTokenCount` (or commits the conservative reserve if usage metadata is absent; spend write failures never block visitor routing).
+After the HTTP response arrives (or fails with an unknown billing outcome such as timeout, network error, 5xx, or partial reply missing `immediate_danger`), the Worker records the actual `inputTokens` cost (or the conservative pre-flight estimate when outcome is unknown; definitive HTTP `4xx` rejections record `0`; spend write failures never block visitor routing).
 
 ## Real numbers at 10,000 questions per month
 
